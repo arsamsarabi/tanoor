@@ -4,8 +4,10 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./errors": "./src/errors/index.ts",
     "./instance": "./src/instance/index.ts",
-    "./log": "./src/log/index.ts"
+    "./log": "./src/log/index.ts",
+    "./recipes": "./src/recipes/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p .",
