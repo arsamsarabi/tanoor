@@ -1,5 +1,7 @@
 // Recipe rows. Thin data access: who may read or change a recipe is the server service's rule.
-import { and, desc, eq, sql } from 'drizzle-orm';
+
+import type { Allergen, RestrictedDiet } from '@tanoor/core/recipes';
+import { and, arrayContains, arrayOverlaps, desc, eq, not } from 'drizzle-orm';
 import type { Executor } from '../client';
 import { recipes } from '../schema';
 
@@ -39,9 +41,9 @@ export async function updateRecipe(
 
 export interface RecipeFilter {
   /** Keeps recipes suitable for all of these. */
-  diet?: readonly string[];
+  diet?: readonly RestrictedDiet[];
   /** Keeps recipes containing none of these. */
-  allergenFree?: readonly string[];
+  allergenFree?: readonly Allergen[];
 }
 
 /** The owner's recipes, most recently changed first. */
@@ -49,7 +51,6 @@ export async function listRecipesByOwner(
   db: Executor,
   ownerUserId: string,
   filter: RecipeFilter = {},
-  limit = 50,
 ): Promise<RecipeRow[]> {
   return db
     .select()
@@ -57,16 +58,12 @@ export async function listRecipesByOwner(
     .where(
       and(
         eq(recipes.ownerUserId, ownerUserId),
-        filter.diet?.length
-          ? sql`${recipes.suitableForDiet} @> ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(filter.diet)}::jsonb))`
-          : undefined,
-        filter.allergenFree?.length
-          ? sql`NOT (${recipes.allergens} && ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(filter.allergenFree)}::jsonb)))`
-          : undefined,
+        filter.diet?.length ? arrayContains(recipes.suitableForDiet, [...filter.diet]) : undefined,
+        filter.allergenFree?.length ? not(arrayOverlaps(recipes.allergens, [...filter.allergenFree])) : undefined,
       ),
     )
     .orderBy(desc(recipes.dateModified), desc(recipes.id))
-    .limit(limit);
+    .limit(50);
 }
 
 /** Owner only; the recipe's versions go with it. True when a row was deleted. */

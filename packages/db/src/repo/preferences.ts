@@ -12,9 +12,11 @@ export async function findPreferences(db: Executor, userId: string): Promise<Pre
 }
 
 export async function upsertPreferences(db: Executor, userId: string, values: PreferencesRow): Promise<PreferencesRow> {
-  await db
+  const [row] = await db
     .insert(userPreferences)
     .values({ userId, ...values })
-    .onConflictDoUpdate({ target: userPreferences.userId, set: values });
-  return findPreferences(db, userId);
+    .onConflictDoUpdate({ target: userPreferences.userId, set: values })
+    .returning({ suitableForDiet: userPreferences.suitableForDiet, allergens: userPreferences.allergens });
+  if (!row) throw new Error('upsert returned nothing');
+  return row;
 }

@@ -1,6 +1,13 @@
 // Recipes, their version history and each user's dietary preferences (ADR-008).
 // Columns map one-to-one onto the RecipeDocument fields in packages/core/src/recipes/document.ts.
-import { ALLERGENS, RESTRICTED_DIETS, type RecipeDocument, type RecipeSnapshot } from '@tanoor/core/recipes';
+import { VISIBILITIES } from '@tanoor/core/instance';
+import {
+  ALLERGENS,
+  DIFFICULTIES,
+  RESTRICTED_DIETS,
+  type RecipeDocument,
+  type RecipeSnapshot,
+} from '@tanoor/core/recipes';
 import { type SQL, sql } from 'drizzle-orm';
 import { check, index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 import { users } from './auth';
@@ -27,14 +34,12 @@ export const recipes = pgTable(
     recipeCuisine: text('recipe_cuisine'),
     suitableForDiet: text('suitable_for_diet').array().$type<RecipeDocument['suitableForDiet']>().notNull(),
     allergens: text('allergens').array().$type<RecipeDocument['allergens']>().notNull(),
-    difficulty: text('difficulty', { enum: ['easy', 'medium', 'hard'] }),
+    difficulty: text('difficulty', { enum: DIFFICULTIES }),
     notes: text('notes'),
     citation: text('citation'),
     additionalProperty: jsonb('additional_property').$type<RecipeDocument['additionalProperty']>().notNull(),
     // Extension: schema.org has no visibility term.
-    visibility: text('visibility', { enum: ['private', 'unlisted', 'public'] })
-      .notNull()
-      .default('private'),
+    visibility: text('visibility', { enum: VISIBILITIES }).notNull().default('private'),
     // Lineage (schema.org isBasedOn). No foreign keys: the link outlives a deleted original.
     parentRecipeId: uuid('parent_recipe_id'),
     adaptedFromVersionId: uuid('adapted_from_version_id'),
