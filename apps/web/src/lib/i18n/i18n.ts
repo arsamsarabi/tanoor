@@ -1,5 +1,5 @@
-// i18next setup. English only in the MVP; every user-facing string still goes through t() so more
-// languages (and right-to-left ones) need only a locale file.
+// i18next setup. English only in the MVP; every user-facing string still goes through t(). A second
+// language also needs <html lang dir> kept in step with i18n.language (use i18n.dir()).
 import i18n, { type i18n as I18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
