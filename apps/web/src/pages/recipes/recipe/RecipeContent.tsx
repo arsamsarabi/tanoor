@@ -2,7 +2,7 @@ import type { Schemas } from '@tanoor/api-client';
 import { durationMinutes, formatQuantity, totalTime } from '@tanoor/core/recipes';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Recipe } from '@/hooks';
+import type { RecipeInput } from '@/hooks';
 
 type Line = Schemas['IngredientAlternative'];
 type Ingredient = Schemas['IngredientItem'];
@@ -36,7 +36,7 @@ function IngredientLine({ item }: { readonly item: Ingredient }): ReactElement {
 }
 
 /** Times, amounts, ingredients, method, labels and notes of a recipe. */
-export function RecipeContent({ recipe }: { readonly recipe: Recipe }): ReactElement {
+export function RecipeContent({ recipe }: { readonly recipe: RecipeInput }): ReactElement {
   const { t } = useTranslation();
   const total = totalTime(recipe);
   const facts = (

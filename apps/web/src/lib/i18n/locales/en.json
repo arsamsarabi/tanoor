@@ -305,7 +305,8 @@
       "adapt": "Adapt",
       "adapting": "Adapting…",
       "adaptError": "Couldn't adapt this recipe. Try again.",
-      "signInToAdapt": "Sign in to adapt"
+      "signInToAdapt": "Sign in to adapt",
+      "history": "History"
     },
     "share": {
       "open": "Share",
@@ -325,6 +326,34 @@
       "saved": "Saved.",
       "copyError": "Couldn't copy automatically. Select the link and copy it yourself.",
       "saveError": "Couldn't change who can see this recipe. Try again."
+    },
+    "history": {
+      "title": "Version history",
+      "back": "Back to the recipe",
+      "all": "All versions",
+      "version": "Version {{n}}",
+      "by": "Saved by {{name}}",
+      "changed": "Changed: {{list}}",
+      "created": "First version",
+      "loadError": "Couldn't load the history."
+    },
+    "fields": {
+      "name": "Name",
+      "description": "Description",
+      "image": "Cover photo",
+      "recipeIngredient": "Ingredients",
+      "recipeInstructions": "Method",
+      "recipeYield": "Makes",
+      "prepTime": "Prep time",
+      "cookTime": "Cook time",
+      "totalTime": "Total time",
+      "recipeCuisine": "Cuisine",
+      "suitableForDiet": "Diets",
+      "allergens": "Allergens",
+      "difficulty": "Difficulty",
+      "notes": "Notes",
+      "citation": "Source",
+      "additionalProperty": "Extra details"
     }
   }
 }

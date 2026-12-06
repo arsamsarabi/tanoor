@@ -102,6 +102,7 @@ test('the owner gets Edit and Delete; Delete confirms, then goes to the library'
   const fake = show({ isOwner: true });
   const { router } = renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
   expect((await screen.findByRole('link', { name: 'Edit' })).getAttribute('href')).toBe(`/recipes/${ID}/edit`);
+  expect(screen.getByRole('link', { name: 'History' }).getAttribute('href')).toBe(`/recipes/${ID}/history`);
   expect(screen.queryByRole('button', { name: 'Adapt' })).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
   const dialog = await screen.findByRole('alertdialog', { name: 'Delete Pancakes?' });

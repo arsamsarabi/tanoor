@@ -1,0 +1,69 @@
+import { expect, test } from 'bun:test';
+import { screen, within } from '@testing-library/react';
+import { fakeApi, renderWithProviders } from '@/testing';
+import { HistoryPage, VersionPage } from './HistoryPages';
+
+const ID = '7b0c9a52-3f1e-4c55-9d8e-2f7a1b6c4d10';
+const v = (version: number, changedFields: string[], name: string): Record<string, unknown> => ({
+  version,
+  editor: { name },
+  dateCreated: `2026-12-0${version}T10:00:00.000Z`,
+  changedFields,
+});
+
+test('versions newest first with editor, time and changes, each linking to its snapshot', async () => {
+  fakeApi({
+    [`/api/recipes/${ID}/versions`]: () => Response.json([v(2, ['name', 'recipeIngredient'], 'Ada'), v(1, [], 'Ada')]),
+  });
+  renderWithProviders(<HistoryPage recipeId={ID} />);
+  const items = await screen.findAllByRole('listitem');
+  expect(items).toHaveLength(2);
+  const [newest, first] = items as [HTMLElement, HTMLElement];
+  expect(within(newest).getByRole('link', { name: 'Version 2' }).getAttribute('href')).toBe(`/recipes/${ID}/history/2`);
+  expect(newest.textContent).toContain('Saved by Ada');
+  expect(newest.textContent).toContain('Changed: Name, Ingredients');
+  expect(newest.querySelector('time')?.getAttribute('dateTime')).toBe('2026-12-02T10:00:00.000Z');
+  expect(newest.querySelector('time')?.textContent).not.toBe('');
+  expect(within(first).getByRole('link', { name: 'Version 1' })).toBeTruthy();
+  expect(first.textContent).toContain('First version');
+});
+
+test('a snapshot is read-only, with no edit controls', async () => {
+  fakeApi({
+    [`/api/recipes/${ID}/versions/1`]: () =>
+      Response.json({
+        ...v(1, [], 'Ada'),
+        document: {
+          name: 'Old soup',
+          description: null,
+          image: null,
+          recipeIngredient: [],
+          recipeInstructions: [{ name: null, itemListElement: [{ id: crypto.randomUUID(), text: 'Boil.' }] }],
+          recipeYield: null,
+          prepTime: null,
+          cookTime: null,
+          totalTime: null,
+          recipeCuisine: null,
+          suitableForDiet: [],
+          allergens: [],
+          difficulty: null,
+          notes: null,
+          citation: null,
+          additionalProperty: [],
+        },
+      }),
+  });
+  renderWithProviders(<VersionPage recipeId={ID} version={1} />);
+  expect(await screen.findByRole('heading', { name: 'Old soup' })).toBeTruthy();
+  expect(screen.getByText('Boil.')).toBeTruthy();
+  expect(screen.queryAllByRole('button')).toHaveLength(0);
+  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
+});
+
+test("someone else's history says it can't be found, without a retry", async () => {
+  fakeApi({ [`/api/recipes/${ID}/versions`]: () => Response.json({ error: 'Not found' }, { status: 404 }) });
+  renderWithProviders(<HistoryPage recipeId={ID} />);
+  expect((await screen.findByRole('alert')).textContent).toContain("This recipe doesn't exist");
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+});

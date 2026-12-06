@@ -28,6 +28,11 @@ function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
           {t('recipes.view.edit')}
         </Link>
       </Button>
+      <Button asChild variant="outline" className="h-11 px-4">
+        <Link to="/recipes/$recipeId/history" params={{ recipeId: recipe.id }}>
+          {t('recipes.view.history')}
+        </Link>
+      </Button>
       <ShareSheet recipe={recipe} />
       <AlertDialog>
         <AlertDialogTrigger asChild>
