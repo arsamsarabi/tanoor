@@ -2,13 +2,13 @@ import { expect, test } from 'bun:test';
 import { ALLERGENS, DIFFICULTIES, RESTRICTED_DIETS } from './vocabulary';
 
 test('diets are the RestrictedDiet values without the health claims', () => {
-  expect([...RESTRICTED_DIETS].sort()).toEqual(
+  expect([...RESTRICTED_DIETS].sort() as string[]).toEqual(
     ['GlutenFreeDiet', 'HalalDiet', 'HinduDiet', 'KosherDiet', 'LowLactoseDiet', 'VeganDiet', 'VegetarianDiet'].sort(),
   );
 });
 
 test('allergens are the 14 UK/EU ones', () => {
-  expect([...ALLERGENS].sort()).toEqual(
+  expect([...ALLERGENS].sort() as string[]).toEqual(
     [
       'celery',
       'cereals_containing_gluten',
