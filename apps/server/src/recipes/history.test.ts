@@ -53,19 +53,19 @@ describe.skipIf(!testDatabaseUrl)('recipe history API', () => {
     expect(Number.isNaN(Date.parse(v[0]?.dateCreated ?? ''))).toBe(false);
   });
 
-  test('a save that changes nothing writes nothing, a worked-out total time included', async () => {
+  test('a save that changes nothing writes nothing, and a blank total time stays null', async () => {
     const r = await create();
-    expect(r.totalTime).toBe('PT30M');
+    expect(r.totalTime).toBeNull();
     const res = await api.call('PUT', `/recipes/${r.id}`, ann, resend(r));
     expect(res.status).toBe(200);
-    expect(((await res.json()) as Recipe).version).toBe(1);
+    expect(await res.json()).toMatchObject({ version: 1, totalTime: null });
     expect((await history(r.id)).length).toBe(1);
   });
 
-  test('a worked-out total time follows a changed prep time', async () => {
-    const r = await create();
-    const res = await api.call('PUT', `/recipes/${r.id}`, ann, resend(r, { prepTime: 'PT40M' }));
-    expect(await res.json()).toMatchObject({ totalTime: 'PT1H', version: 2 });
+  test("the author's total time is kept when prep time changes", async () => {
+    const r = (await (await api.call('POST', '/recipes', ann, recipeBody({ totalTime: 'PT30M' }))).json()) as Recipe;
+    const res = await api.call('PUT', `/recipes/${r.id}`, ann, resend(r, { prepTime: 'PT15M' }));
+    expect(await res.json()).toMatchObject({ prepTime: 'PT15M', totalTime: 'PT30M', version: 2 });
   });
 
   test('a prior version opens read-only with its snapshot', async () => {
@@ -76,6 +76,7 @@ describe.skipIf(!testDatabaseUrl)('recipe history API', () => {
     expect(((await res.json()) as Version).document?.name).toBe('Lentil soup');
     expect((await api.call('GET', `/recipes/${r.id}/versions/9`, ann)).status).toBe(404);
     expect((await api.call('GET', `/recipes/${r.id}/versions/one`, ann)).status).toBe(400);
+    expect((await api.call('GET', `/recipes/${r.id}/versions/99999999999`, ann)).status).toBe(400);
   });
 
   test('history is owner only, even for a shared recipe', async () => {

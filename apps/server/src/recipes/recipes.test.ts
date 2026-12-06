@@ -33,7 +33,7 @@ describe.skipIf(!testDatabaseUrl)('recipe API', () => {
   });
   afterAll(() => t.drop());
 
-  test('a new recipe is Private, version 1, owned by its creator, with totalTime worked out', async () => {
+  test('a new recipe is Private, version 1, owned by its creator; the library works out its total time', async () => {
     const r = await create(ann);
     expect(r).toMatchObject({
       name: 'Lentil soup',
@@ -41,12 +41,14 @@ describe.skipIf(!testDatabaseUrl)('recipe API', () => {
       version: 1,
       isOwner: true,
       author: { name: 'Ann' },
-      totalTime: 'PT30M',
+      totalTime: null,
       isBasedOn: null,
     });
     const { rows } = await t.pool.query('select owner_user_id from recipes where id = $1', [r.id]);
     const { rows: me } = await t.pool.query("select id from users where name = 'Ann'");
     expect(rows[0].owner_user_id).toBe(me[0].id);
+    const library = (await (await api.call('GET', '/recipes', ann)).json()) as Recipe[];
+    expect(library.find((x) => x.id === r.id)?.totalTime).toBe('PT30M');
   });
 
   test('a total time the author gives is kept', async () => {
@@ -174,9 +176,19 @@ describe.skipIf(!testDatabaseUrl)('recipe API', () => {
     expect((await strict.call('GET', '/recipes', bob)).status).toBe(403);
   });
 
-  test('an oversized body gets 413', async () => {
-    const res = await api.call('POST', '/recipes', ann, recipeBody({ notes: 'x'.repeat(300 * 1024) }));
-    expect(res.status).toBe(413);
-    expect(await res.json()).toEqual({ error: expect.any(String) });
+  test('an oversized body gets 413 on every write route', async () => {
+    const r = await create(ann);
+    const big = { ...recipeBody({ notes: 'x'.repeat(300 * 1024) }), version: 1 };
+    for (const [method, path] of [
+      ['POST', '/recipes'],
+      ['PUT', `/recipes/${r.id}`],
+      ['PUT', `/recipes/${r.id}/visibility`],
+      ['POST', `/recipes/${r.id}/adaptations`],
+      ['PUT', '/me/preferences'],
+    ] as const) {
+      const res = await api.call(method, path, ann, big);
+      expect(res.status).toBe(413);
+      expect(await res.json()).toEqual({ error: expect.any(String) });
+    }
   });
 });

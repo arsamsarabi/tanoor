@@ -3,7 +3,7 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 import { type Db, repo } from '@tanoor/db';
 import { type Auth, requireUser, type UserVars } from '@/auth';
-import { errorResponses as errors, jsonBody, jsonContent, newApi } from '@/http/openapi';
+import { errorResponses as errors, jsonBody, jsonContent, newApi, writeLimit } from '@/http/openapi';
 import { Preferences } from './schemas';
 
 const tags: string[] = ['Preferences'];
@@ -25,7 +25,7 @@ const r = {
     tags,
     summary: 'Save your diets and allergens',
     request: jsonBody(Preferences),
-    responses: { 200: jsonContent(Preferences, 'Your preferences'), 400: errors[400], ...signedIn },
+    responses: { 200: jsonContent(Preferences, 'Your preferences'), 400: errors[400], ...signedIn, 413: errors[413] },
   }),
 };
 
@@ -37,6 +37,7 @@ export function preferencesApi(deps?: {
 }): OpenAPIHono<UserVars> {
   const app = newApi<UserVars>();
   app.use('/me/preferences', requireUser(deps?.auth, { requireVerified: Boolean(deps?.requireEmailVerification) }));
+  app.put('/me/preferences', writeLimit);
   const db = (): Db => {
     if (!deps) throw new Error('preference routes ran without a database');
     return deps.db;

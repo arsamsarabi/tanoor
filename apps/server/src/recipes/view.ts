@@ -1,7 +1,7 @@
 // Maps recipe rows to the API's response shapes. Who may see the original is decided by the caller
 // (canLinkOriginal); this only shapes what it is given.
 import type { z } from '@hono/zod-openapi';
-import { DOCUMENT_FIELDS, type RecipeDocument } from '@tanoor/core/recipes';
+import { DOCUMENT_FIELDS, type RecipeDocument, totalTime } from '@tanoor/core/recipes';
 import type { repo } from '@tanoor/db';
 import type { Recipe, RecipeSummary, RecipeVersion, RecipeVersionSummary } from './schemas';
 
@@ -45,7 +45,8 @@ export const summaryView = (row: Row): z.infer<typeof RecipeSummary> => ({
   name: row.name,
   image: row.image,
   visibility: row.visibility,
-  totalTime: row.totalTime,
+  // The author's total, else prep plus cook.
+  totalTime: totalTime(row),
   suitableForDiet: row.suitableForDiet,
   allergens: row.allergens,
   dateModified: row.dateModified.toISOString(),

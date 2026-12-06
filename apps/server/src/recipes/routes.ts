@@ -1,10 +1,8 @@
 // REST routes for recipes: the library, create, read, edit, delete, visibility, history and adaptations.
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Db } from '@tanoor/db';
-import type { Context } from 'hono';
-import { bodyLimit } from 'hono/body-limit';
 import { type Auth, optionalUser, requireUser, type UserVars, type ViewerVars } from '@/auth';
-import { ApiError, errorResponses as errors, jsonBody, jsonContent, newApi } from '@/http/openapi';
+import { errorResponses as errors, jsonBody, jsonContent, newApi, writeLimit } from '@/http/openapi';
 import * as recipes from './recipes-service';
 import {
   LibraryQuery,
@@ -21,7 +19,7 @@ import {
 import { summaryView, versionSummaryView, versionView } from './view';
 
 const tags: string[] = ['Recipes'];
-const tooLarge = { 413: jsonContent(ApiError, 'The body is over 256 KB') } as const;
+const tooLarge = { 413: errors[413] } as const;
 const signedIn = { 401: errors[401], 403: errors[403] } as const;
 
 const r = {
@@ -126,8 +124,6 @@ const r = {
   }),
 };
 
-const all = <T>(v: T | T[] | undefined): T[] => (v === undefined ? [] : ([v].flat() as T[]));
-
 /** Without `deps` (the OpenAPI dump) the routes are described but never run. */
 export function recipesApi(deps?: {
   db: Db;
@@ -146,22 +142,11 @@ export function recipesApi(deps?: {
   app.on(['PUT', 'DELETE'], '/recipes/:id', user);
   app.get('/recipes/:id', optionalUser(deps?.auth, verified));
   app.use('/recipes/:id/:rest{.+}', user);
-  // The schema caps alone allow bodies over 1 MB.
-  app.on(
-    ['POST', 'PUT'],
-    ['/recipes', '/recipes/*'],
-    bodyLimit({
-      maxSize: 256 * 1024,
-      onError: (c: Context): Response => c.json({ error: 'This recipe is too large to save.' }, 413),
-    }),
-  );
+  app.on(['POST', 'PUT'], ['/recipes', '/recipes/*'], writeLimit);
   return app
     .openapi(r.list, async (c) => {
       const q = c.req.valid('query');
-      const rows = await recipes.listLibrary(db(), c.var.userId, {
-        diet: all(q.diet),
-        allergenFree: all(q.allergenFree),
-      });
+      const rows = await recipes.listLibrary(db(), c.var.userId, q);
       return c.json(rows.map(summaryView), 200);
     })
     .openapi(r.create, async (c) => {

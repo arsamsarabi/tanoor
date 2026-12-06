@@ -27,11 +27,16 @@ export async function listVersions(db: Executor, recipeId: string): Promise<Vers
   return rows.map((r) => ({ ...r.version, editorName: r.editorName }));
 }
 
-export async function findVersion(db: Executor, recipeId: string, version: number): Promise<VersionRow | undefined> {
-  return (
-    await db
-      .select()
-      .from(recipeVersions)
-      .where(and(eq(recipeVersions.recipeId, recipeId), eq(recipeVersions.version, version)))
-  )[0];
+/** One version with its editor's name, like listVersions. */
+export async function findVersion(
+  db: Executor,
+  recipeId: string,
+  version: number,
+): Promise<VersionListRow | undefined> {
+  const [row] = await db
+    .select({ version: recipeVersions, editorName: users.name })
+    .from(recipeVersions)
+    .leftJoin(users, eq(recipeVersions.editorUserId, users.id))
+    .where(and(eq(recipeVersions.recipeId, recipeId), eq(recipeVersions.version, version)));
+  return row && { ...row.version, editorName: row.editorName };
 }

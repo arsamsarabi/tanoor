@@ -71,7 +71,7 @@ export const RecipeInput = z
       .nullable(),
     prepTime: duration,
     cookTime: duration,
-    /** Null: the server works it out from prepTime and cookTime. */
+    /** The author's own total; null when they gave none (readers show prep plus cook). */
     totalTime: duration,
     recipeCuisine: optional(L.name),
     suitableForDiet: z.array(Diet).max(RESTRICTED_DIETS.length),
@@ -125,8 +125,14 @@ export const RecipeSummary = z
 
 /** Repeat a parameter for several values: `?diet=VeganDiet&diet=HalalDiet`. */
 export const LibraryQuery = z.object({
-  diet: z.union([Diet, z.array(Diet)]).optional(),
-  allergenFree: z.union([Allergen, z.array(Allergen)]).optional(),
+  diet: z
+    .union([Diet, z.array(Diet)])
+    .optional()
+    .transform((v) => [v ?? []].flat()),
+  allergenFree: z
+    .union([Allergen, z.array(Allergen)])
+    .optional()
+    .transform((v) => [v ?? []].flat()),
 });
 
 export const RecipeId = z.object({ id: z.uuid() });
@@ -153,4 +159,4 @@ export const RecipeVersion = RecipeVersionSummary.extend({
   document: RecipeInput.extend({ image: z.string().nullable() }),
 }).openapi('RecipeVersion');
 
-export const VersionParams = z.object({ id: z.uuid(), version: z.coerce.number().int().positive() });
+export const VersionParams = z.object({ id: z.uuid(), version: z.coerce.number().int().positive().max(2_147_483_647) });

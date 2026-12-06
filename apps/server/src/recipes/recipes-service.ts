@@ -15,7 +15,6 @@ import {
   publishedAt,
   type RecipeDocument,
   toSnapshot,
-  totalTime,
 } from '@tanoor/core/recipes';
 import { type Db, type Executor, repo } from '@tanoor/db';
 import type { Recipe, RecipeEdit, RecipeInput } from './schemas';
@@ -24,20 +23,10 @@ import { documentOf, type Original, recipeView } from './view';
 type Row = repo.RecipeRow;
 type Input = z.infer<typeof RecipeInput>;
 
-export const NOT_FOUND = 'Recipe not found';
+const NOT_FOUND = 'Recipe not found';
 export const STALE = 'This recipe changed since you opened it. Reload to see the latest version.';
 
 const notFound = (): NotFoundError => new NotFoundError(NOT_FOUND);
-
-/**
- * A blank total time is prep plus cook (Decision 3). A total that still equals the old prep plus cook
- * was worked out, so it follows them; an author's own total stays as given.
- */
-function withTotalTime(doc: RecipeDocument, before?: RecipeDocument): RecipeDocument {
-  const derived =
-    doc.totalTime === null || (before !== undefined && doc.totalTime === totalTime({ ...before, totalTime: null }));
-  return derived ? { ...doc, totalTime: totalTime({ ...doc, totalTime: null }) } : doc;
-}
 
 function assertSound(doc: RecipeDocument): void {
   const problems = documentProblems(doc);
@@ -80,7 +69,7 @@ export async function insertNew(
 }
 
 export async function createRecipe(db: Db, userId: string, input: Input): Promise<Row> {
-  const doc = withTotalTime({ ...input, image: null });
+  const doc: RecipeDocument = { ...input, image: null };
   assertSound(doc);
   return db.transaction((tx) => insertNew(tx, userId, doc));
 }
@@ -122,7 +111,7 @@ export async function editRecipe(db: Db, id: string, userId: string, edit: z.inf
   return db.transaction(async (tx) => {
     const row = await lockOwn(tx, id, userId);
     if (row.version !== version) throw new ConflictError(STALE);
-    const after = withTotalTime({ ...input, image: row.image }, documentOf(row));
+    const after: RecipeDocument = { ...input, image: row.image };
     assertSound(after);
     return saveDocument(tx, row, after, userId);
   });
@@ -168,7 +157,7 @@ export async function getVersion(db: Db, id: string, userId: string, version: nu
   await getOwn(db, id, userId);
   const row = await repo.findVersion(db, id, version);
   if (!row) throw notFound();
-  return { ...row, editorName: row.editorUserId ? ((await repo.findUserName(db, row.editorUserId)) ?? null) : null };
+  return row;
 }
 
 async function getOwn(db: Executor, id: string, userId: string): Promise<Row> {

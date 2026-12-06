@@ -1907,7 +1907,8 @@
             "schema": {
               "type": "integer",
               "minimum": 0,
-              "exclusiveMinimum": true
+              "exclusiveMinimum": true,
+              "maximum": 2147483647
             },
             "required": true,
             "name": "version",
@@ -2129,6 +2130,16 @@
           },
           "403": {
             "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 256 KB",
             "content": {
               "application/json": {
                 "schema": {
