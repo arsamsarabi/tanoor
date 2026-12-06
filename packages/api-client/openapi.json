@@ -145,14 +145,6 @@
           "exploreSignedOut": {
             "type": "boolean"
           },
-          "defaultVisibility": {
-            "type": "string",
-            "enum": [
-              "private",
-              "unlisted",
-              "public"
-            ]
-          },
           "reportButton": {
             "type": "boolean"
           },
@@ -165,7 +157,6 @@
           "purpose",
           "registration",
           "exploreSignedOut",
-          "defaultVisibility",
           "reportButton",
           "features"
         ]
@@ -222,14 +213,6 @@
           },
           "exploreSignedOut": {
             "type": "boolean"
-          },
-          "defaultVisibility": {
-            "type": "string",
-            "enum": [
-              "private",
-              "unlisted",
-              "public"
-            ]
           },
           "reportButton": {
             "type": "boolean"

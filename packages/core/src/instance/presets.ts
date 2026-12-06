@@ -21,8 +21,6 @@ export interface InstancePolicy {
   registration: Registration;
   /** Whether signed-out visitors can open the Explore page. */
   exploreSignedOut: boolean;
-  /** The visibility new recipes start with. */
-  defaultVisibility: Visibility;
   reportButton: boolean;
   features: Features;
 }
@@ -36,21 +34,18 @@ export const PRESETS: Readonly<Record<Purpose, Preset>> = Object.freeze({
   personal: preset({
     registration: 'single_user',
     exploreSignedOut: false,
-    defaultVisibility: 'private',
     reportButton: false,
     features: { subscriptions: false },
   }),
   private_community: preset({
     registration: 'invite_only',
     exploreSignedOut: false,
-    defaultVisibility: 'private',
     reportButton: true,
     features: { subscriptions: false },
   }),
   public_community: preset({
     registration: 'open',
     exploreSignedOut: true,
-    defaultVisibility: 'private',
     reportButton: true,
     features: { subscriptions: false },
   }),

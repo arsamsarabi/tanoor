@@ -15,9 +15,6 @@ export const instanceSettings = pgTable(
       .notNull()
       .default('single_user'),
     exploreSignedOut: boolean('explore_signed_out').notNull().default(false),
-    defaultVisibility: text('default_visibility', { enum: ['private', 'unlisted', 'public'] })
-      .notNull()
-      .default('private'),
     reportButton: boolean('report_button').notNull().default(false),
     features: jsonb('features').$type<{ subscriptions: boolean }>().notNull().default({ subscriptions: false }),
     updatedAt: timestamp('updated_at', { withTimezone: true })

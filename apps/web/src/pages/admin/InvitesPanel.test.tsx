@@ -151,7 +151,6 @@ test('the settings page shows the panel only while registration is invite_only',
       purpose: 'private_community',
       registration,
       exploreSignedOut: false,
-      defaultVisibility: 'private',
       reportButton: true,
       features: { subscriptions: false },
     });

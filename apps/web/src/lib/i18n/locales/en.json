@@ -113,12 +113,6 @@
       "open": "Anyone"
     },
     "exploreSignedOut": "Signed-out visitors can open Explore",
-    "defaultVisibility": {
-      "label": "New recipes start as",
-      "private": "Private",
-      "unlisted": "Unlisted",
-      "public": "Public"
-    },
     "reportButton": "Show the Report button on recipes",
     "subscriptions": "Subscriptions (not available yet)",
     "save": "Save changes",

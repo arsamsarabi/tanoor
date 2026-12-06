@@ -1,0 +1,86 @@
+// Recipes, their version history and each user's dietary preferences (ADR-008).
+// Columns map one-to-one onto the RecipeDocument fields in packages/core/src/recipes/document.ts.
+import { ALLERGENS, RESTRICTED_DIETS, type RecipeDocument, type RecipeSnapshot } from '@tanoor/core/recipes';
+import { type SQL, sql } from 'drizzle-orm';
+import { check, index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { users } from './auth';
+
+const list = (values: readonly string[]): SQL => sql.raw(`ARRAY[${values.map((v) => `'${v}'`).join(',')}]::text[]`);
+
+export const recipes = pgTable(
+  'recipes',
+  {
+    id: uuid('id').primaryKey(),
+    ownerUserId: text('owner_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    description: text('description'),
+    /** Media id; set by P1-E03. */
+    image: text('image'),
+    recipeIngredient: jsonb('recipe_ingredient').$type<RecipeDocument['recipeIngredient']>().notNull(),
+    recipeInstructions: jsonb('recipe_instructions').$type<RecipeDocument['recipeInstructions']>().notNull(),
+    recipeYield: jsonb('recipe_yield').$type<RecipeDocument['recipeYield']>(),
+    prepTime: text('prep_time'),
+    cookTime: text('cook_time'),
+    totalTime: text('total_time'),
+    recipeCuisine: text('recipe_cuisine'),
+    suitableForDiet: text('suitable_for_diet').array().$type<RecipeDocument['suitableForDiet']>().notNull(),
+    allergens: text('allergens').array().$type<RecipeDocument['allergens']>().notNull(),
+    difficulty: text('difficulty', { enum: ['easy', 'medium', 'hard'] }),
+    notes: text('notes'),
+    citation: text('citation'),
+    additionalProperty: jsonb('additional_property').$type<RecipeDocument['additionalProperty']>().notNull(),
+    // Extension: schema.org has no visibility term.
+    visibility: text('visibility', { enum: ['private', 'unlisted', 'public'] })
+      .notNull()
+      .default('private'),
+    // Lineage (schema.org isBasedOn). No foreign keys: the link outlives a deleted original.
+    parentRecipeId: uuid('parent_recipe_id'),
+    adaptedFromVersionId: uuid('adapted_from_version_id'),
+    // Extension: schema.org has no version history; the number of the latest recipe_versions row.
+    version: integer('version').notNull().default(1),
+    dateCreated: timestamp('date_created', { withTimezone: true }).notNull().defaultNow(),
+    dateModified: timestamp('date_modified', { withTimezone: true }).notNull().defaultNow(),
+    datePublished: timestamp('date_published', { withTimezone: true }),
+  },
+  (t) => [
+    index('recipes_owner_modified_idx').on(t.ownerUserId, t.dateModified),
+    index('recipes_suitable_for_diet_idx').using('gin', t.suitableForDiet),
+    index('recipes_allergens_idx').using('gin', t.allergens),
+    check('recipes_suitable_for_diet_vocab', sql`${t.suitableForDiet} <@ ${list(RESTRICTED_DIETS)}`),
+    check('recipes_allergens_vocab', sql`${t.allergens} <@ ${list(ALLERGENS)}`),
+  ],
+);
+
+/** Append-only: a trigger (migration 0002) refuses UPDATE. */
+export const recipeVersions = pgTable(
+  'recipe_versions',
+  {
+    id: uuid('id').primaryKey(),
+    recipeId: uuid('recipe_id')
+      .notNull()
+      .references(() => recipes.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    snapshot: jsonb('snapshot').$type<RecipeSnapshot>().notNull(),
+    changedFields: text('changed_fields').array().$type<(keyof RecipeDocument)[]>().notNull(),
+    editorUserId: text('editor_user_id').references(() => users.id, { onDelete: 'set null' }),
+    dateCreated: timestamp('date_created', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique('recipe_versions_recipe_version_unique').on(t.recipeId, t.version)],
+);
+
+export const userPreferences = pgTable(
+  'user_preferences',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    suitableForDiet: text('suitable_for_diet').array().$type<RecipeDocument['suitableForDiet']>().notNull(),
+    allergens: text('allergens').array().$type<RecipeDocument['allergens']>().notNull(),
+  },
+  (t) => [
+    check('user_preferences_suitable_for_diet_vocab', sql`${t.suitableForDiet} <@ ${list(RESTRICTED_DIETS)}`),
+    check('user_preferences_allergens_vocab', sql`${t.allergens} <@ ${list(ALLERGENS)}`),
+  ],
+);

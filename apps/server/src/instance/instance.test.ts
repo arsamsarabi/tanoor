@@ -52,7 +52,6 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
       purpose: 'public_community',
       registration: 'open',
       exploreSignedOut: true,
-      defaultVisibility: 'private',
       reportButton: true,
       features: { subscriptions: false },
     });

@@ -9,7 +9,6 @@ const settings = {
   purpose: 'private_community',
   registration: 'invite_only',
   exploreSignedOut: false,
-  defaultVisibility: 'private',
   reportButton: true,
   features: { subscriptions: true },
 };

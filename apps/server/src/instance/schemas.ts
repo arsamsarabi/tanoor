@@ -1,5 +1,5 @@
 import { z } from '@hono/zod-openapi';
-import { INSTANCE_NAME_MAX, PURPOSES, REGISTRATIONS, VISIBILITIES } from '@tanoor/core/instance';
+import { INSTANCE_NAME_MAX, PURPOSES, REGISTRATIONS } from '@tanoor/core/instance';
 
 const Features = z.object({ subscriptions: z.boolean() }).strict().openapi('Features');
 
@@ -9,7 +9,6 @@ export const InstanceSettings = z
     purpose: z.enum(PURPOSES).nullable(),
     registration: z.enum(REGISTRATIONS),
     exploreSignedOut: z.boolean(),
-    defaultVisibility: z.enum(VISIBILITIES),
     reportButton: z.boolean(),
     features: Features,
   })
@@ -20,7 +19,6 @@ export const InstanceSettingsPatch = z
     name: z.string().trim().min(1).max(INSTANCE_NAME_MAX),
     registration: z.enum(REGISTRATIONS),
     exploreSignedOut: z.boolean(),
-    defaultVisibility: z.enum(VISIBILITIES),
     reportButton: z.boolean(),
     features: Features,
   })

@@ -167,8 +167,6 @@ export interface components {
             /** @enum {string} */
             registration: "single_user" | "invite_only" | "open";
             exploreSignedOut: boolean;
-            /** @enum {string} */
-            defaultVisibility: "private" | "unlisted" | "public";
             reportButton: boolean;
             features: components["schemas"]["Features"];
         };
@@ -185,8 +183,6 @@ export interface components {
             /** @enum {string} */
             registration?: "single_user" | "invite_only" | "open";
             exploreSignedOut?: boolean;
-            /** @enum {string} */
-            defaultVisibility?: "private" | "unlisted" | "public";
             reportButton?: boolean;
             features?: components["schemas"]["Features"];
         };
