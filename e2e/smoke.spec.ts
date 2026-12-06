@@ -1,0 +1,11 @@
+import { expect, test } from '@playwright/test';
+
+test('the API is ready and the web app loads in English @smoke', async ({ page, request }) => {
+  const ready = await request.get('/api/ready');
+  expect(ready.ok()).toBe(true);
+
+  await page.goto('/');
+  await expect(page).toHaveTitle('Tanoor');
+  await expect(page.getByRole('heading', { level: 1, name: 'Tanoor' })).toBeVisible();
+  await expect(page.getByText('Your recipes, ready to cook.')).toBeVisible();
+});
