@@ -1,22 +1,9 @@
 {
   "name": "Tanoor",
   "icons": [
-    {
-      "src": "/images/light/icons/bg/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/images/light/icons/bg/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "/images/light/icons/bg/maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "/images/light/icons/bg/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/images/light/icons/bg/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/images/light/icons/bg/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "theme_color": "#F7F8FA",
   "background_color": "#F7F8FA",
