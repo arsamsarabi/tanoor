@@ -53,15 +53,26 @@ export function useUpdateInstanceSettings() {
   });
 }
 
+/** The server answers 409 when onboarding already ran (for instance in another tab). */
+export class AlreadyOnboardedError extends Error {
+  constructor() {
+    super('This Tanoor is already set up');
+    this.name = 'AlreadyOnboardedError';
+  }
+}
+
 // biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
 export function useOnboard() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (body: Schemas['Onboard']): Promise<InstanceSettings> => {
-      const { data, error } = await api.POST('/admin/instance/onboard', { body });
+      const { data, error, response } = await api.POST('/admin/instance/onboard', { body });
+      if (response.status === 409) throw new AlreadyOnboardedError();
       if (error || !data) throw new Error(error?.error ?? 'Could not save');
       return data;
     },
     onSuccess: () => refresh(qc),
+    // Refresh either way, so the route guard sees the instance as onboarded.
+    onError: (err: Error) => (err instanceof AlreadyOnboardedError ? refresh(qc) : undefined),
   });
 }

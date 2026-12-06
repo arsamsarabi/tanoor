@@ -1,0 +1,81 @@
+import { useNavigate } from '@tanstack/react-router';
+import { type FormEvent, type ReactElement, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormError, TextField } from '@/components';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { AlreadyOnboardedError, useOnboard } from '@/hooks';
+import { cn } from '@/lib';
+
+const PURPOSES = ['personal', 'private_community', 'public_community'] as const;
+type Purpose = (typeof PURPOSES)[number];
+const isPurpose = (v: string): v is Purpose => (PURPOSES as readonly string[]).includes(v);
+
+/** Step 2: name the instance and pick the preset that sets registration, Explore and reporting. */
+export function PurposeStep({ defaultName }: { readonly defaultName: string }): ReactElement {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const onboard = useOnboard();
+  const [purpose, setPurpose] = useState<Purpose | undefined>();
+  const home = (): void => void navigate({ to: '/' });
+
+  const submit = (e: FormEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+    if (!purpose) return;
+    const name = String(new FormData(e.currentTarget).get('name') ?? '').trim();
+    onboard.mutate(
+      { name: name || defaultName, purpose },
+      {
+        onSuccess: home,
+        // Set up already (another tab, or a double submit): the instance was refreshed, so just go home.
+        onError: (err: Error) => (err instanceof AlreadyOnboardedError ? home() : undefined),
+      },
+    );
+  };
+
+  const error = onboard.error instanceof AlreadyOnboardedError ? undefined : onboard.error?.message;
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <FormError message={error ? error : undefined} />
+      <TextField name="name" defaultValue={defaultName} maxLength={80} required label={t('setup.instanceName')} />
+      <RadioGroup
+        aria-label={t('setup.purposeLabel')}
+        value={purpose ?? ''}
+        onValueChange={(v: string): void => {
+          if (isPurpose(v)) setPurpose(v);
+        }}
+      >
+        {PURPOSES.map((p) => (
+          <div
+            key={p}
+            className={cn(
+              'relative flex min-h-11 items-start gap-3 rounded-lg border bg-card p-4 transition-colors',
+              purpose === p ? 'border-primary' : 'border-input',
+            )}
+          >
+            <RadioGroupItem
+              id={`purpose-${p}`}
+              value={p}
+              aria-describedby={`purpose-${p}-body`}
+              className="relative z-10 mt-1"
+            />
+            <div className="flex flex-col gap-1">
+              {/* The label stretches over the whole card, so the card is one big tap target. */}
+              <Label htmlFor={`purpose-${p}`} className="font-heading text-base after:absolute after:inset-0">
+                {t(`setup.purpose.${p}.title`)}
+              </Label>
+              <p id={`purpose-${p}-body`} className="text-sm text-muted-foreground">
+                {t(`setup.purpose.${p}.body`)}
+              </p>
+            </div>
+          </div>
+        ))}
+      </RadioGroup>
+      <p className="text-sm text-muted-foreground">{t('setup.presetNote')}</p>
+      <Button type="submit" className="h-11 w-full" disabled={!purpose || onboard.isPending}>
+        {onboard.isPending ? t('setup.pending') : t('setup.finish')}
+      </Button>
+    </form>
+  );
+}

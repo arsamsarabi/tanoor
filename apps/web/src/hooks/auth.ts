@@ -128,3 +128,30 @@ export function useStashedSearchParam(name: string, value: string | undefined): 
   }, [name, value, navigate]);
   return value ?? stashed;
 }
+
+export interface AdminInput extends Credentials {
+  readonly name: string;
+  readonly setupCode: string;
+}
+
+/**
+ * First-run: creates the admin with the setup code, then signs in (with email confirmation on, sign-up
+ * alone makes no session). Resolves once the session and instance are fresh, so the setup page moves on.
+ */
+export function useCreateAdmin(): UseMutationResult<unknown, AuthError, AdminInput> {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ name, email, password, setupCode }: AdminInput): Promise<unknown> => {
+      unwrap(
+        await authClient.signUp.email({ name, email, password }, { headers: { 'x-tanoor-setup-code': setupCode } }),
+      );
+      return unwrap(await authClient.signIn.email({ email, password }));
+    },
+    onSuccess: async (): Promise<void> => {
+      await Promise.all([
+        qc.fetchQuery({ ...sessionQuery, staleTime: 0 }),
+        qc.invalidateQueries({ queryKey: ['instance'] }),
+      ]);
+    },
+  });
+}
