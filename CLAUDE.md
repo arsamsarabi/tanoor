@@ -1,0 +1,2 @@
+- [architecture.md](./docs/product/architecture.md) the stack and overall architecture (mirror of `tanoor-infra/docs/architecture/ARCHITECTURE.md`, which is canonical).
+- [AGENTS.md](./apps/web/AGENTS.md) the web app's engineering playbook.
