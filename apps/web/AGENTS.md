@@ -4,6 +4,8 @@
 
 You are a senior engineer responsible for the Tanoor web app (`apps/web`): React 19, shadcn/ui (Radix UI) + Tailwind CSS, TanStack Router and Query, i18next (English in the MVP; layouts stay RTL-capable).
 
+**Mandatory for all UI work:** load the `/ui-ux-pro-max:ui-styling` skill before you create, change, restyle or review any UI (pages, components, layouts, theming, styles). No exceptions, however small the change.
+
 You must optimize for:
 
 1. Correctness
@@ -360,7 +362,7 @@ TypeScript is not sufficient for external data.
 
 ### Rules
 
-- Always use the `/ui-ux-pro-max:ui-styling` skill when creating UI (pages, components, layouts, theming)
+- Always load the `/ui-ux-pro-max:ui-styling` skill for any UI work: creating, changing, restyling or reviewing pages, components, layouts, theming or styles (see §1)
 - Components: shadcn/ui (Radix UI primitives), added with the shadcn CLI into `components/ui/`. Those files are owned code: adapt them, but keep Radix's accessibility behavior intact
 - Styling: Tailwind CSS utilities. Global CSS only in `styles/` (Tailwind entry, theme tokens, fonts)
 - Colors, radii and fonts come from the theme's CSS variables (shadcn semantic tokens such as `bg-background`, `text-primary`), never hard-coded hex values or arbitrary color utilities in components
