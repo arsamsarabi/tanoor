@@ -1,4 +1,4 @@
-// REST routes for recipes: the library, create, read, edit and delete.
+// REST routes for recipes: the library, create, read, edit, delete and visibility.
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Db } from '@tanoor/db';
 import type { Context } from 'hono';
@@ -6,7 +6,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { type Auth, optionalUser, requireUser, type UserVars, type ViewerVars } from '@/auth';
 import { ApiError, errorResponses as errors, jsonBody, jsonContent, newApi } from '@/http/openapi';
 import * as recipes from './recipes-service';
-import { LibraryQuery, Recipe, RecipeEdit, RecipeId, RecipeInput, RecipeSummary } from './schemas';
+import { LibraryQuery, Recipe, RecipeEdit, RecipeId, RecipeInput, RecipeSummary, VisibilityInput } from './schemas';
 import { summaryView } from './view';
 
 const tags: string[] = ['Recipes'];
@@ -66,6 +66,21 @@ const r = {
     request: { params: RecipeId },
     responses: { 204: { description: 'Deleted' }, 400: errors[400], ...signedIn, 404: errors[404] },
   }),
+  setVisibility: createRoute({
+    method: 'put',
+    path: '/recipes/{id}/visibility',
+    operationId: 'setRecipeVisibility',
+    tags,
+    summary: 'Make your recipe Private, Unlisted or Public; sharing needs a cover. Writes no version.',
+    request: { params: RecipeId, ...jsonBody(VisibilityInput) },
+    responses: {
+      200: jsonContent(Recipe, 'The recipe'),
+      400: errors[400],
+      ...signedIn,
+      404: errors[404],
+      ...tooLarge,
+    },
+  }),
 };
 
 const all = <T>(v: T | T[] | undefined): T[] => (v === undefined ? [] : ([v].flat() as T[]));
@@ -121,5 +136,10 @@ export function recipesApi(deps?: {
     .openapi(r.remove, async (c) => {
       await recipes.deleteRecipe(db(), c.req.valid('param').id, c.var.userId);
       return c.body(null, 204);
+    })
+    .openapi(r.setVisibility, async (c) => {
+      const { id } = c.req.valid('param');
+      const row = await recipes.setVisibility(db(), id, c.var.userId, c.req.valid('json').visibility);
+      return c.json(await recipes.present(db(), row, c.var.userId), 200);
     });
 }

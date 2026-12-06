@@ -123,3 +123,8 @@ export const LibraryQuery = z.object({
 });
 
 export const RecipeId = z.object({ id: z.uuid() });
+
+export const VisibilityInput = z
+  .object({ visibility: z.enum(VISIBILITIES) })
+  .strict()
+  .openapi('VisibilityInput');

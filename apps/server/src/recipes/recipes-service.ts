@@ -4,11 +4,14 @@
 // edit to someone else's, is "not found", never "forbidden", so ids don't confirm what exists.
 import type { z } from '@hono/zod-openapi';
 import { ConflictError, NotFoundError, ValidationError } from '@tanoor/core/errors';
+import type { Visibility } from '@tanoor/core/instance';
 import {
+  assertCoverFor,
   canLinkOriginal,
   canRead,
   changedFields,
   documentProblems,
+  publishedAt,
   type RecipeDocument,
   toSnapshot,
   totalTime,
@@ -130,3 +133,25 @@ export async function deleteRecipe(db: Db, id: string, userId: string): Promise<
 
 export const listLibrary = (db: Db, userId: string, filter: repo.RecipeFilter): Promise<Row[]> =>
   repo.listRecipesByOwner(db, userId, filter);
+
+/** Not a version: visibility isn't part of the document, so dateModified stays too. */
+export async function setVisibility(db: Db, id: string, userId: string, visibility: Visibility): Promise<Row> {
+  return db.transaction(async (tx) => {
+    const row = await lockOwn(tx, id, userId);
+    assertCoverFor(visibility, row.image);
+    if (row.visibility === visibility) return row;
+    const datePublished = publishedAt(row.datePublished, row.visibility, visibility, new Date());
+    const updated = await repo.updateRecipe(tx, id, userId, { visibility, datePublished });
+    if (!updated) throw notFound();
+    return updated;
+  });
+}
+
+/** Sets or clears the cover (a media id), as a new version. P1-E03's upload route calls it. */
+export async function setRecipeImage(db: Db, id: string, userId: string, image: string | null): Promise<Row> {
+  return db.transaction(async (tx) => {
+    const row = await lockOwn(tx, id, userId);
+    assertCoverFor(row.visibility, image);
+    return saveDocument(tx, row, { ...documentOf(row), image }, userId);
+  });
+}
