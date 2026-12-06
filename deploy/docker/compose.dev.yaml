@@ -5,6 +5,7 @@
 # Browser:
 #   web  http://localhost:5190
 #   API  http://localhost:3100  (also proxied by Vite at /api)
+#   mail http://localhost:18025 (Mailpit: every email the dev server sends)
 # Ports differ from Homa's dev stack so both can run at once.
 name: tanoor-dev
 
@@ -27,6 +28,13 @@ services:
       timeout: 5s
       retries: 10
 
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    container_name: tanoor-dev-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18025:8025"
+
   app:
     image: oven/bun:1.4.3-alpine
     container_name: tanoor-dev-app
@@ -39,6 +47,10 @@ services:
       TANOOR_API_ORIGIN: http://127.0.0.1:3100
       BETTER_AUTH_SECRET: dev-only-secret-not-for-production-000
       TANOOR_URL: http://localhost:5190
+      TANOOR_SMTP_URL: smtp://mailpit:1025
+      TANOOR_MAIL_FROM: "Tanoor (dev) <tanoor@localhost>"
+      # The dev stack pins the setup code. Never pin it in the self-host stack.
+      TANOOR_SETUP_CODE: "0000"
       # Docker Desktop file watching
       CHOKIDAR_USEPOLLING: "true"
     volumes:
@@ -51,6 +63,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      mailpit:
+        condition: service_started
 
 volumes:
   pgdata:

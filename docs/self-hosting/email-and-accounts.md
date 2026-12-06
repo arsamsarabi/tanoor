@@ -1,0 +1,64 @@
+# Email and accounts
+
+How a new Tanoor instance gets its admin, who can sign up, and what email does.
+
+## First run
+
+1. Start Tanoor and open it in a browser. It asks you to create the first account.
+2. Find the 4-digit setup code in the server log:
+
+   ```sh
+   docker compose -f deploy/docker/compose.yaml logs api | grep "setup code"
+   ```
+
+   The code proves you run the server. Five wrong tries replace the code with a new one, and 25 lock setup until you restart Tanoor.
+3. Create the admin account, then choose what the instance is for. The choice sets starting values, and you can change each one later in Admin, Instance settings.
+
+| Purpose | Registration | Explore without signing in | New recipes start as | Report button |
+| --- | --- | --- | --- | --- |
+| Personal | Single user (nobody else can sign up) | Off | Private | Off |
+| Private community | Invite only | Off | Private | On |
+| Public community | Open (anyone can sign up) | On | Private | On |
+
+The Public community preset opens registration to anyone. Before you choose it, plan for spam and moderation. You can switch to invite-only at any time in Admin, Instance settings.
+
+The admin's email address counts as confirmed, so a mail server that is not working yet cannot lock you out.
+
+## Registration
+
+- **Single user**: nobody can sign up once the admin exists.
+- **Invite only**: a sign-up needs an invite link, made by the admin in Admin, Instance settings. Each link works once and expires after 7 days.
+- **Open**: anyone can sign up.
+
+Accounts the admin creates skip these rules.
+
+## Email
+
+Account emails (confirmation and password reset) need an SMTP server. Set both variables, or neither:
+
+```sh
+# Port 587, upgrade to TLS and refuse to continue without it (recommended)
+TANOOR_SMTP_URL=smtp://user:pass@mail.example.com:587?requireTLS=true
+# Port 465, TLS from the start
+TANOOR_SMTP_URL=smtps://user:pass@mail.example.com:465
+TANOOR_MAIL_FROM="Tanoor <tanoor@example.com>"
+```
+
+Use a plain `smtp://` URL without `requireTLS=true` only for a local mail catcher: it falls back to unencrypted delivery if the server does not offer TLS. URL-encode special characters in the user name or password.
+
+Without email there is no password reset and no email confirmation, and the web app hides "Forgot password?".
+
+## Email confirmation policy
+
+- With email set up, new accounts must confirm their address before they can sign in (`TANOOR_REQUIRE_EMAIL_VERIFICATION`, on by default). Set it to `false` to turn that off.
+- An account that has not confirmed its address cannot use the recipe APIs: they answer 403 "Confirm your email address first". This also covers sessions made before you switched the setting on.
+- The admin's account counts as confirmed.
+- Resetting a password signs that account out everywhere.
+
+## Testing email
+
+In development, the dev stack sends every email to Mailpit at <http://localhost:18025>. In automated tests, `apps/server/src/testing/fake-smtp.ts` is the SMTP server.
+
+## Behind a reverse proxy
+
+Set `TANOOR_TRUSTED_PROXY=true` only when your own proxy sets `X-Forwarded-For`. Sign-in rate limits are per client address, and Tanoor trusts that header only with this setting.

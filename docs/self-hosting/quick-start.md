@@ -11,13 +11,14 @@ git clone https://github.com/arsamsarabi/tanoor.git
 cd tanoor
 ```
 
-## 2. Set the database password
+## 2. Set the database password and the auth secret
 
 ```sh
 echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > deploy/docker/.env
+echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> deploy/docker/.env
 ```
 
-The password must be URL-safe because it goes into `DATABASE_URL`, hence the hex value. Compose refuses to start without it.
+The password must be URL-safe because it goes into `DATABASE_URL`, hence the hex value. Compose refuses to start without either value. `BETTER_AUTH_SECRET` signs sessions, so keep it.
 
 ## 3. Start
 
@@ -25,7 +26,7 @@ The password must be URL-safe because it goes into `DATABASE_URL`, hence the hex
 docker compose -f deploy/docker/compose.yaml up -d --build
 ```
 
-The `api` service is healthy once `/api/ready` reports that the database answers. Open <http://localhost:3000>. To use another port, set `TANOOR_PORT` in `deploy/docker/.env`.
+The `api` service is healthy once `/api/ready` reports that the database answers. Open <http://localhost:3000>; the first visit asks for a setup code from the log (see [email and accounts](./email-and-accounts.md)). To use another port, set `TANOOR_PORT` in `deploy/docker/.env`.
 
 ## Check it works
 

@@ -1,12 +1,13 @@
 # Environment variables
 
-Every variable Tanoor reads today. The Compose file takes the first three from `deploy/docker/.env` (or your shell); the rest are set for you in the image or in the development setup.
+Every variable Tanoor reads today. The Compose file takes the first four from `deploy/docker/.env` (or your shell); the rest are set for you in the image or in the development setup.
 
 ## Compose (`deploy/docker/compose.yaml`)
 
 | Variable | Required | Default | What it does |
 | --- | --- | --- | --- |
 | `POSTGRES_PASSWORD` | Yes | none | Password of the `tanoor` Postgres user, also used to build `DATABASE_URL` for the API and worker. Must be URL-safe (for example `openssl rand -hex 24`). Compose stops with an error if it is unset. |
+| `BETTER_AUTH_SECRET` | Yes | none | Signs sessions and email links, at least 32 characters (`openssl rand -hex 32`). Keep it secret and stable: changing it signs everyone out. |
 | `TANOOR_PORT` | No | `3000` | Host port the web app and API are published on. The container always listens on 3000. |
 | `TANOOR_VERSION` | No | `0.0.0` (image tag `local`) | Build argument that sets the version the image reports in `/api/health` and the OpenAPI document. |
 
@@ -17,6 +18,13 @@ Every variable Tanoor reads today. The Compose file takes the first three from `
 | `DATABASE_URL` | Yes | none | Postgres connection URL. The server fails at start if it is missing or not a valid URL; the worker exits if it is unset. Compose sets it for you. |
 | `PORT` | No | `3000` | Port the API listens on, 1 to 65535. An empty value counts as unset. |
 | `TANOOR_WEB_DIR` | No | unset | Directory of the built web app, relative to the working directory, which the API then serves. The image sets it to `apps/web/dist`. Leave it unset in development, where Vite serves the web app. |
+| `BETTER_AUTH_SECRET` | Yes | none | See above. The server fails at start without it. |
+| `TANOOR_URL` | Yes | Compose: `http://localhost:${TANOOR_PORT}` | Where people open Tanoor, such as `https://recipes.example.com`. Used for email and invite links and as the trusted origin. |
+| `TANOOR_SMTP_URL` | No | unset | SMTP server for account emails, such as `smtp://user:pass@host:587?requireTLS=true` or `smtps://user:pass@host:465`. Set together with `TANOOR_MAIL_FROM`. See [email and accounts](./email-and-accounts.md). |
+| `TANOOR_MAIL_FROM` | No | unset | Sender, such as `Tanoor <tanoor@example.com>`. Set together with `TANOOR_SMTP_URL`. |
+| `TANOOR_REQUIRE_EMAIL_VERIFICATION` | No | `true` with email, else `false` | New accounts confirm their address before signing in. `true` without email is a configuration error. |
+| `TANOOR_TRUSTED_PROXY` | No | `false` | Set `true` only behind your own reverse proxy that sets `X-Forwarded-For`; sign-in rate limits use the client address. |
+| `TANOOR_SETUP_CODE` | No | random each start | Pins the 4-digit first-run setup code. For automated tests only; never set it on a real instance. |
 | `TANOOR_VERSION` | No | `0.0.0` | Version reported by `/api/health` and the OpenAPI document. The image bakes in the build argument above. |
 
 ## Development only

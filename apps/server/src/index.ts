@@ -1,14 +1,44 @@
-// Entry point: validates config, connects to Postgres, serves the API (and the built web app in production).
+// Entry point: validates config, migrates, then serves the API and auth (and the built web app in production).
 import { log } from '@tanoor/core/log';
-import { createDb, ping } from '@tanoor/db';
+import { createDb, ping, repo, runMigrations } from '@tanoor/db';
+import { createAuth } from './auth';
 import { loadConfig } from './config';
+import { createMailer } from './email';
 import { createApp } from './http';
+import { createSetupGate } from './instance';
 
 const config = loadConfig();
 const { db, pool } = createDb(config.DATABASE_URL);
-const app = createApp({ ping: () => ping(db), webDir: config.TANOOR_WEB_DIR });
+await runMigrations(db);
+
+const setupGate = createSetupGate({
+  fixed: config.TANOOR_SETUP_CODE,
+  announce: (code: string): void => log.info('setup code for the first account', { code }),
+  onLock: (): void => log.warn('too many wrong setup codes: restart Tanoor to get a new one'),
+});
+const sendMail = config.smtp ? createMailer(config.smtp) : undefined;
+const auth = createAuth(db, {
+  secret: config.BETTER_AUTH_SECRET,
+  baseURL: config.TANOOR_URL,
+  setupGate,
+  sendMail,
+  requireEmailVerification: config.requireEmailVerification,
+});
+// Show the code at start while the instance has no admin, so the operator finds it in the log.
+if ((await repo.countUsers(db)) === 0) setupGate.current();
+
+const app = createApp({
+  ping: () => ping(db),
+  webDir: config.TANOOR_WEB_DIR,
+  db,
+  auth,
+  appUrl: config.TANOOR_URL,
+  emailEnabled: Boolean(sendMail),
+  requireEmailVerification: config.requireEmailVerification,
+  trustedProxy: config.trustedProxy,
+});
 const server = Bun.serve({ port: config.PORT, fetch: app.fetch });
-log.info('api listening', { port: server.port });
+log.info('api listening', { port: server.port, email: Boolean(sendMail) });
 
 async function stop(): Promise<void> {
   log.info('api stopping');

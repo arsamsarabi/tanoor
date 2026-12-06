@@ -6,6 +6,7 @@ The docs in this repository, for people running Tanoor and people working on it.
 
 - [Quick start](./self-hosting/quick-start.md): run Tanoor with Docker Compose.
 - [Environment variables](./self-hosting/environment.md): every setting, its default, and which ones are required.
+- [Email and accounts](./self-hosting/email-and-accounts.md): the first-run setup code, registration, email and confirmation.
 
 ## Product
 
