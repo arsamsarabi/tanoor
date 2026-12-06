@@ -1,0 +1,31 @@
+// What the server needs to know about accounts outside Better Auth.
+import { and, asc, eq, ne, sql } from 'drizzle-orm';
+import type { Executor } from '../client';
+import { users } from '../schema';
+
+export const countUsers = (db: Executor): Promise<number> => db.$count(users);
+
+export async function findUserRole(db: Executor, userId: string): Promise<string | undefined> {
+  const [row] = await db.select({ role: users.role }).from(users).where(eq(users.id, userId));
+  return row?.role;
+}
+
+/**
+ * Two first sign-ups racing on an empty instance can both become admin. Keeps the earliest and
+ * demotes `userId` when another admin was made first. True when it demoted.
+ */
+export async function demoteIfAdminTaken(db: Executor, userId: string): Promise<boolean> {
+  const [first] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.role, 'admin'))
+    .orderBy(asc(users.createdAt), asc(users.id))
+    .limit(1);
+  if (!first || first.id === userId) return false;
+  const demoted = await db
+    .update(users)
+    .set({ role: 'user' })
+    .where(and(eq(users.id, userId), ne(users.id, first.id), sql`${users.role} = 'admin'`))
+    .returning({ id: users.id });
+  return demoted.length > 0;
+}

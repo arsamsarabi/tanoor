@@ -1,0 +1,149 @@
+// Better Auth: email and password accounts, sessions in Postgres, and the admin plugin's roles.
+// The first account on an instance is its admin and must carry the setup code from the server log;
+// later sign-ups follow the instance's registration policy (single-user, invite-only or open).
+//
+// With email set up, Better Auth sends password reset links and, when required, new accounts confirm
+// their address before signing in. The admin's address counts as confirmed: the setup code already
+// proves they run the server, and a mail server that isn't working yet mustn't lock them out.
+import { admitSignUp } from '@tanoor/core/instance';
+import { log } from '@tanoor/core/log';
+import { type Db, repo, schema } from '@tanoor/db';
+import { type BetterAuthOptions, betterAuth } from 'better-auth';
+import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { APIError } from 'better-auth/api';
+import { admin } from 'better-auth/plugins';
+import { type AccountEmailKind, accountEmail, type SendMail } from '@/email';
+import { hashInviteToken, INVITE_HEADER } from '@/instance/invites';
+import { SETUP_CODE_HEADER, type SetupGate } from '@/instance/setup-code';
+
+export const SIGN_UPS_CLOSED = 'Sign-ups are closed on this Tanoor. Ask its admin if you need an account.';
+export const INVITE_REQUIRED = 'This Tanoor is invite-only. Ask its admin for an invite link.';
+export const INVITE_INVALID = 'That invite link has expired or has already been used. Ask for a new one.';
+export const WRONG_SETUP_CODE = "That setup code isn't right. Find the current one in the server log.";
+export const NAME_TOO_LONG = 'Use a name of 100 characters or fewer.';
+export const SETUP_LOCKED = 'Too many wrong setup codes. Restart Tanoor, then use the new code from the server log.';
+
+/** The header the HTTP app puts the resolved client address in before Better Auth sees a request. */
+export const CLIENT_IP_HEADER = 'x-tanoor-client-ip';
+
+/** Where the links in account emails land in the web app. */
+export const VERIFY_EMAIL_PATH = '/verify-email';
+export const RESET_PASSWORD_PATH = '/reset-password';
+
+export interface AuthOptions {
+  secret: string;
+  /** TANOOR_URL. */
+  baseURL: string;
+  setupGate: SetupGate;
+  /** Better Auth's per-IP limits (on in production by default); false only for automated tests. */
+  rateLimit?: boolean;
+  /** Without it there are no confirmation or reset emails. */
+  sendMail?: SendMail;
+  /** New accounts confirm their address before signing in. Needs `sendMail`. */
+  requireEmailVerification?: boolean;
+}
+
+interface EmailData {
+  user: { id: string; email: string; name: string; emailVerified: boolean };
+  url: string;
+}
+
+function emailSender(sendMail: SendMail, kind: AccountEmailKind): (data: EmailData) => Promise<void> {
+  return async ({ user, url }: EmailData): Promise<void> => {
+    // Better Auth asks on every sign-up; the admin is already confirmed.
+    if (kind === 'verify' && user.emailVerified) return;
+    // The links land on the web app's pages whatever the client asked for.
+    const link = new URL(url);
+    link.searchParams.set('callbackURL', kind === 'verify' ? VERIFY_EMAIL_PATH : RESET_PASSWORD_PATH);
+    // Not awaited: the reply must not take longer, or fail, only because the address has an account.
+    sendMail(accountEmail(kind, user, link.toString())).catch((err: unknown) =>
+      log.warn('account email failed', {
+        kind,
+        userId: user.id,
+        error: err instanceof Error ? err.message : 'unknown',
+      }),
+    );
+  };
+}
+
+// biome-ignore lint/nursery/useExplicitType: the inferred options type carries the plugin types Auth is built from.
+function authConfig(db: Db, opts: AuthOptions) {
+  const { sendMail } = opts;
+  return {
+    secret: opts.secret,
+    baseURL: opts.baseURL,
+    basePath: '/api/auth',
+    ...(opts.rateLimit === false && { rateLimit: { enabled: false } }),
+    database: drizzleAdapter(db, { provider: 'pg', schema, usePlural: true }),
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 10,
+      maxPasswordLength: 128,
+      requireEmailVerification: Boolean(opts.requireEmailVerification && sendMail),
+      ...(sendMail && { sendResetPassword: emailSender(sendMail, 'reset') }),
+      resetPasswordTokenExpiresIn: 60 * 60,
+      // A reset is often because someone else may know the old password: sign out everywhere.
+      revokeSessionsOnPasswordReset: true,
+    },
+    ...(sendMail && {
+      emailVerification: {
+        sendVerificationEmail: emailSender(sendMail, 'verify'),
+        // Someone who lost the first email gets a new link when they try to sign in.
+        sendOnSignIn: true,
+        autoSignInAfterVerification: true,
+        expiresIn: 60 * 60,
+      },
+    }),
+    plugins: [admin()],
+    // Rate limits key on the address the HTTP app resolved (clientIp), never on a client's own header.
+    advanced: { ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] } },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async <U extends { name: string }>(
+            user: U,
+            ctx: { path: string; headers?: Headers } | null,
+          ): Promise<{ data: U & { role: string; emailVerified?: boolean } }> => {
+            // The name goes into email text.
+            if (user.name.length > 100) throw new APIError('BAD_REQUEST', { message: NAME_TOO_LONG });
+            const selfSignUp = ctx !== null && ctx.path !== '/admin/create-user';
+            const inviteToken = selfSignUp ? ctx.headers?.get(INVITE_HEADER) : null;
+            const [users, settings] = await Promise.all([repo.countUsers(db), repo.findInstanceSettings(db)]);
+            // Claimed before admitting, in one UPDATE, so two sign-ups can't share an invite.
+            // Not FORBIDDEN: with confirmation on, Better Auth turns a 403 from here into its
+            // "check your email" reply, and the message would be lost.
+            let hasInvite = false;
+            if (inviteToken && users > 0 && settings.registration === 'invite_only') {
+              hasInvite = await repo.claimInvite(db, await hashInviteToken(inviteToken));
+              if (!hasInvite) throw new APIError('BAD_REQUEST', { message: INVITE_INVALID });
+            }
+            const admission = admitSignUp({ users, registration: settings.registration, selfSignUp, hasInvite });
+            if (!admission.ok)
+              throw new APIError('BAD_REQUEST', {
+                message: admission.reason === 'closed' ? SIGN_UPS_CLOSED : INVITE_REQUIRED,
+              });
+            if (admission.role === 'admin') {
+              if (!opts.setupGate.check(ctx?.headers?.get(SETUP_CODE_HEADER))) {
+                throw new APIError('BAD_REQUEST', {
+                  message: opts.setupGate.locked() ? SETUP_LOCKED : WRONG_SETUP_CODE,
+                });
+              }
+              return { data: { ...user, role: 'admin', emailVerified: true } };
+            }
+            return { data: { ...user, role: 'user' } };
+          },
+          after: async (user: { id: string }, ctx: { path: string; headers?: Headers } | null): Promise<void> => {
+            const inviteToken = ctx?.headers?.get(INVITE_HEADER);
+            if (inviteToken) await repo.recordInviteUser(db, await hashInviteToken(inviteToken), user.id);
+            if ((await repo.findUserRole(db, user.id)) === 'admin' && (await repo.demoteIfAdminTaken(db, user.id)))
+              log.warn('a second first sign-up became a user', { userId: user.id });
+          },
+        },
+      },
+    },
+  } satisfies BetterAuthOptions;
+}
+
+export type Auth = ReturnType<typeof betterAuth<ReturnType<typeof authConfig>>>;
+
+export const createAuth = (db: Db, opts: AuthOptions): Auth => betterAuth(authConfig(db, opts));

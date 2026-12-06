@@ -1,7 +1,11 @@
 // The HTTP app: /api routes, then (in production) the built web app with an SPA fallback to index.html.
 import { OpenAPIHono } from '@hono/zod-openapi';
+import type { Db } from '@tanoor/db';
 import type { Context } from 'hono';
 import { serveStatic } from 'hono/bun';
+import { secureHeaders } from 'hono/secure-headers';
+import { type Auth, CLIENT_IP_HEADER } from '@/auth';
+import { clientIp } from './client-ip';
 import { healthApi } from './health';
 import { version } from './openapi';
 import { type Ping, readyApi } from './ready';
@@ -11,6 +15,16 @@ export interface AppDeps {
   readonly ping: Ping;
   /** The built web app's folder, relative to the working directory. Unset in development (Vite serves it). */
   readonly webDir?: string;
+  /** The database and Better Auth. Without them (the OpenAPI dump) routes are described but not run. */
+  readonly db?: Db;
+  readonly auth?: Auth;
+  /** TANOOR_URL, for invite links. */
+  readonly appUrl?: string;
+  /** Whether email is set up (password reset is offered). */
+  readonly emailEnabled?: boolean;
+  readonly requireEmailVerification?: boolean;
+  /** TANOOR_TRUSTED_PROXY. */
+  readonly trustedProxy?: boolean;
 }
 
 export function createApp(deps: AppDeps): OpenAPIHono {
@@ -20,6 +34,18 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   api.doc('/openapi.json', { openapi: '3.1.0', info: { title: 'Tanoor API', version } });
 
   const app = new OpenAPIHono();
+  app.use(
+    '*',
+    secureHeaders({ xFrameOptions: 'DENY', strictTransportSecurity: false, crossOriginResourcePolicy: false }),
+  );
+  const { auth } = deps;
+  if (auth)
+    app.on(['GET', 'POST'], '/api/auth/*', (c) => {
+      // Whatever the client sent in this header is replaced by the address Tanoor trusts.
+      const req = new Request(c.req.raw);
+      req.headers.set(CLIENT_IP_HEADER, clientIp(c, deps.trustedProxy));
+      return auth.handler(req);
+    });
   app.route('/api', api);
   app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404));
   const { webDir } = deps;

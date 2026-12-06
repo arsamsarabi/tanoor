@@ -12,6 +12,11 @@ test('GET /api/health answers ok with the version', async () => {
   expect(await res.json()).toEqual({ status: 'ok', version: '0.0.0' });
 });
 
+test('responses carry security headers', async () => {
+  const res = await createApp({ ping: answers }).request('/api/health');
+  expect(res.headers.get('x-frame-options')).toBe('DENY');
+});
+
 test('GET /api/ready is 200 when the database answers', async () => {
   const res = await createApp({ ping: answers }).request('/api/ready');
   expect(res.status).toBe(200);
