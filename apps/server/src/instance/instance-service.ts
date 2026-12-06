@@ -17,8 +17,13 @@ export async function updateInstanceSettings(db: Db, patch: z.infer<typeof Insta
   );
 }
 
-/** Names the instance and applies the purpose's preset, overwriting the five preset values. */
-export async function onboard(db: Db, input: { name: string; purpose: Purpose }): Promise<Settings> {
+/**
+ * Names the instance and applies the purpose's preset, overwriting the five preset values.
+ * Runs once: returns null when a purpose is already set, so a second run can't undo the admin's edits.
+ */
+// shortcut: check-then-write is not atomic; two simultaneous onboards by the one admin can both pass, upgrade if admins ever multiply.
+export async function onboard(db: Db, input: { name: string; purpose: Purpose }): Promise<Settings | null> {
+  if ((await repo.findInstanceSettings(db)).purpose !== null) return null;
   return fromRow(
     await repo.updateInstanceSettings(db, {
       instanceName: input.name,

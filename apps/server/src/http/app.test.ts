@@ -1,7 +1,11 @@
 import { afterAll, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
+import type { Auth } from '@/auth';
 import { createApp } from './app';
+import { handleError } from './errors';
 import { readyApi } from './ready';
 
 const answers = (): Promise<void> => Promise.resolve();
@@ -70,4 +74,32 @@ test('with a web dir, app routes fall back to index.html', async () => {
   expect(res.status).toBe(200);
   expect(await res.text()).toBe('<h1>Tanoor</h1>');
   expect(res.headers.get('Cache-Control')).toBe('no-cache');
+});
+
+test('an unexpected error answers JSON 500 without leaking the cause; HTTPException passes through', async () => {
+  const app = new Hono();
+  app.onError(handleError);
+  app.get('/boom', () => {
+    throw new Error('secret detail');
+  });
+  app.get('/teapot', () => {
+    throw new HTTPException(418, { message: 'short and stout' });
+  });
+  const boom = await app.request('/boom');
+  expect(boom.status).toBe(500);
+  expect(await boom.json()).toEqual({ error: 'Internal server error' });
+  const teapot = await app.request('/teapot');
+  expect(teapot.status).toBe(418);
+  expect(await teapot.json()).toEqual({ error: 'short and stout' });
+});
+
+test('createApp turns a throwing handler into the JSON 500', async () => {
+  const auth = {
+    handler: () => {
+      throw new Error('secret detail');
+    },
+  } as unknown as Auth;
+  const res = await createApp({ ping: answers, auth }).request('/api/auth/anything');
+  expect(res.status).toBe(500);
+  expect(await res.json()).toEqual({ error: 'Internal server error' });
 });

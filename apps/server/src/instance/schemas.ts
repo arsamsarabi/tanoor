@@ -1,7 +1,7 @@
 import { z } from '@hono/zod-openapi';
 import { PURPOSES, REGISTRATIONS, VISIBILITIES } from '@tanoor/core/instance';
 
-const Features = z.object({ subscriptions: z.boolean() }).openapi('Features');
+const Features = z.object({ subscriptions: z.boolean() }).strict().openapi('Features');
 
 export const InstanceSettings = z
   .object({

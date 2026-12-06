@@ -59,6 +59,18 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
     expect(await (await app.request('/api/instance')).json()).toMatchObject({ needsSetup: false, onboarded: true });
   });
 
+  test('onboarding runs once: a second run is a 409 and changes nothing', async () => {
+    const res = await app.request('/api/admin/instance/onboard', {
+      method: 'POST',
+      headers: { ...json, cookie: adminCookie },
+      body: JSON.stringify({ name: 'Changed', purpose: 'personal' }),
+    });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'This Tanoor is already set up. Change settings in Instance settings.' });
+    const settings = await app.request('/api/admin/instance', { headers: { cookie: adminCookie } });
+    expect(await settings.json()).toMatchObject({ name: 'Our Kitchen', purpose: 'public_community' });
+  });
+
   test('every value stays editable after onboarding', async () => {
     const res = await app.request('/api/admin/instance', {
       method: 'PATCH',
@@ -81,6 +93,15 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
     expect(res.status).toBe(400);
   });
 
+  test('an unknown feature flag is refused', async () => {
+    const res = await app.request('/api/admin/instance', {
+      method: 'PATCH',
+      headers: { ...json, cookie: adminCookie },
+      body: JSON.stringify({ features: { subscriptions: true, foo: 1 } }),
+    });
+    expect(res.status).toBe(400);
+  });
+
   test('a non-admin cannot read or change instance settings or invites', async () => {
     const res = await app.request('/api/admin/invites', { method: 'POST', headers: { ...json, cookie: adminCookie } });
     const { url } = (await res.json()) as { url: string };
@@ -97,6 +118,7 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
       ['POST', '/api/admin/instance/onboard'],
       ['GET', '/api/admin/invites'],
       ['POST', '/api/admin/invites'],
+      ['DELETE', '/api/admin/invites/x'],
     ] as const) {
       expect(
         (

@@ -7,6 +7,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { type Auth, CLIENT_IP_HEADER } from '@/auth';
 import { instanceApi } from '@/instance';
 import { clientIp } from './client-ip';
+import { handleError } from './errors';
 import { healthApi } from './health';
 import { version } from './openapi';
 import { type Ping, readyApi } from './ready';
@@ -49,6 +50,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   api.doc('/openapi.json', { openapi: '3.1.0', info: { title: 'Tanoor API', version } });
 
   const app = new OpenAPIHono();
+  app.onError(handleError);
   app.use(
     '*',
     secureHeaders({ xFrameOptions: 'DENY', strictTransportSecurity: false, crossOriginResourcePolicy: false }),

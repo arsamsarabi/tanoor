@@ -1,10 +1,10 @@
 // REST routes for the instance: its public face, first-run onboarding, settings and invites (admin).
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
-import { type Db, repo } from '@tanoor/db';
+import type { Db, repo } from '@tanoor/db';
 import { type Auth, requireAdmin, type UserVars } from '@/auth';
 import { errorResponses as errors, jsonBody, jsonContent, newApi } from '@/http/openapi';
 import * as instance from './instance-service';
-import { createInviteLink } from './invites';
+import { createInviteLink, listInvites, revokeInvite } from './invites';
 import { CreatedInvite, InstanceSettings, InstanceSettingsPatch, Invite, Onboard, PublicInstance } from './schemas';
 
 const tags: string[] = ['Instance'];
@@ -24,9 +24,14 @@ const r = {
     path: '/admin/instance/onboard',
     operationId: 'onboardInstance',
     tags,
-    summary: 'Name the instance and apply a purpose preset (admin only)',
+    summary: 'Name the instance and apply a purpose preset, once (admin only)',
     request: jsonBody(Onboard),
-    responses: { 200: jsonContent(InstanceSettings, 'The settings'), 400: errors[400], ...admin },
+    responses: {
+      200: jsonContent(InstanceSettings, 'The settings'),
+      400: errors[400],
+      ...admin,
+      409: errors[409],
+    },
   }),
   getSettings: createRoute({
     method: 'get',
@@ -104,19 +109,22 @@ export function instanceApi(deps?: {
         200,
       ),
     )
-    .openapi(r.onboard, async (c) => c.json(await instance.onboard(d().db, c.req.valid('json')), 200))
+    .openapi(r.onboard, async (c) => {
+      const settings = await instance.onboard(d().db, c.req.valid('json'));
+      return settings
+        ? c.json(settings, 200)
+        : c.json({ error: 'This Tanoor is already set up. Change settings in Instance settings.' }, 409);
+    })
     .openapi(r.getSettings, async (c) => c.json(await instance.getInstanceSettings(d().db), 200))
     .openapi(r.updateSettings, async (c) =>
       c.json(await instance.updateInstanceSettings(d().db, c.req.valid('json')), 200),
     )
-    .openapi(r.listInvites, async (c) => c.json((await repo.listInvites(d().db)).map(inviteOut), 200))
+    .openapi(r.listInvites, async (c) => c.json((await listInvites(d().db)).map(inviteOut), 200))
     .openapi(r.createInvite, async (c) => {
       const { invite, url } = await createInviteLink(d().db, c.var.userId, d().appUrl);
       return c.json({ invite: inviteOut(invite), url }, 201);
     })
     .openapi(r.deleteInvite, async (c) =>
-      (await repo.deleteInvite(d().db, c.req.valid('param').id))
-        ? c.body(null, 204)
-        : c.json({ error: 'Not found' }, 404),
+      (await revokeInvite(d().db, c.req.valid('param').id)) ? c.body(null, 204) : c.json({ error: 'Not found' }, 404),
     );
 }
