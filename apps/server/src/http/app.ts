@@ -5,6 +5,7 @@ import type { Context } from 'hono';
 import { serveStatic } from 'hono/bun';
 import { secureHeaders } from 'hono/secure-headers';
 import { type Auth, CLIENT_IP_HEADER } from '@/auth';
+import { instanceApi } from '@/instance';
 import { clientIp } from './client-ip';
 import { healthApi } from './health';
 import { version } from './openapi';
@@ -31,6 +32,20 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   const api = new OpenAPIHono();
   api.route('/', healthApi());
   api.route('/', readyApi(deps.ping));
+  api.route(
+    '/',
+    instanceApi(
+      deps.db && deps.auth && deps.appUrl
+        ? {
+            db: deps.db,
+            auth: deps.auth,
+            appUrl: deps.appUrl,
+            emailEnabled: Boolean(deps.emailEnabled),
+            requireEmailVerification: Boolean(deps.requireEmailVerification),
+          }
+        : undefined,
+    ),
+  );
   api.doc('/openapi.json', { openapi: '3.1.0', info: { title: 'Tanoor API', version } });
 
   const app = new OpenAPIHono();

@@ -1,0 +1,63 @@
+import { z } from '@hono/zod-openapi';
+import { PURPOSES, REGISTRATIONS, VISIBILITIES } from '@tanoor/core/instance';
+
+const Features = z.object({ subscriptions: z.boolean() }).openapi('Features');
+
+export const InstanceSettings = z
+  .object({
+    name: z.string(),
+    purpose: z.enum(PURPOSES).nullable(),
+    registration: z.enum(REGISTRATIONS),
+    exploreSignedOut: z.boolean(),
+    defaultVisibility: z.enum(VISIBILITIES),
+    reportButton: z.boolean(),
+    features: Features,
+  })
+  .openapi('InstanceSettings');
+
+export const InstanceSettingsPatch = z
+  .object({
+    name: z.string().trim().min(1).max(60),
+    registration: z.enum(REGISTRATIONS),
+    exploreSignedOut: z.boolean(),
+    defaultVisibility: z.enum(VISIBILITIES),
+    reportButton: z.boolean(),
+    features: Features,
+  })
+  .partial()
+  .strict()
+  .openapi('InstanceSettingsPatch');
+
+export const Onboard = z
+  .object({ name: z.string().trim().min(1).max(60), purpose: z.enum(PURPOSES) })
+  .strict()
+  .openapi('Onboard');
+
+export const PublicInstance = z
+  .object({
+    name: z.string(),
+    /** No account exists yet: the first visitor sets the instance up. */
+    needsSetup: z.boolean(),
+    /** The admin has chosen a purpose. */
+    onboarded: z.boolean(),
+    registration: z.enum(REGISTRATIONS),
+    exploreSignedOut: z.boolean(),
+    reportButton: z.boolean(),
+    /** Email is set up, so "Forgot password?" works. */
+    passwordReset: z.boolean(),
+    /** New accounts confirm their email before signing in. */
+    emailVerification: z.boolean(),
+    features: Features,
+  })
+  .openapi('PublicInstance');
+
+export const Invite = z
+  .object({
+    id: z.string(),
+    expiresAt: z.string().datetime(),
+    usedAt: z.string().datetime().nullable(),
+    createdAt: z.string().datetime(),
+  })
+  .openapi('Invite');
+
+export const CreatedInvite = z.object({ invite: Invite, url: z.string().url() }).openapi('CreatedInvite');
