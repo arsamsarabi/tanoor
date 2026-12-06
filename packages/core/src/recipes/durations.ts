@@ -1,7 +1,8 @@
 // ISO 8601 durations, days/hours/minutes only (schema.org prepTime, cookTime, totalTime).
 const DURATION = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/;
 
-function toMinutes(duration: string): number | null {
+/** Whole minutes in a valid duration, else null. */
+export function durationMinutes(duration: string): number | null {
   const m = DURATION.exec(duration);
   // Refuses "P" and "PT", and a "T" with nothing after it ("P1DT").
   if (!m || duration === 'P' || duration.endsWith('T')) return null;
@@ -10,10 +11,11 @@ function toMinutes(duration: string): number | null {
 }
 
 export function isDuration(value: string): boolean {
-  return toMinutes(value) !== null;
+  return durationMinutes(value) !== null;
 }
 
-function fromMinutes(total: number): string {
+/** The shortest duration for whole minutes, such as PT1H30M. */
+export function minutesDuration(total: number): string {
   const d = Math.floor(total / 1440);
   const h = Math.floor((total % 1440) / 60);
   const m = total % 60;
@@ -31,5 +33,5 @@ export function totalTime(t: {
   if (t.totalTime) return t.totalTime;
   const parts = [t.prepTime, t.cookTime].filter((x): x is string => x !== null);
   if (parts.length === 0) return null;
-  return fromMinutes(parts.reduce((sum, p) => sum + (toMinutes(p) ?? 0), 0));
+  return minutesDuration(parts.reduce((sum, p) => sum + (durationMinutes(p) ?? 0), 0));
 }

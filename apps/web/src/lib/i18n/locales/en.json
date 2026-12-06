@@ -159,6 +159,19 @@
       "private": "Private",
       "unlisted": "Unlisted",
       "public": "Public"
+    },
+    "editor": {
+      "errors": {
+        "nameRequired": "Give the recipe a name.",
+        "ingredientName": "Name the ingredient.",
+        "quantity": "Enter an amount such as 2, 1 1/2, ½ or 2-3.",
+        "yield": "Enter how much it makes as a number above 0 and what it is, such as 4 servings.",
+        "duration": "Enter the time in whole minutes, such as 90.",
+        "property": "Give this detail both a name and a value, or clear both.",
+        "tooMany": "This list has too many entries. Remove some to save.",
+        "duplicateLabel": "Two entries here have the same name. Give each a different name.",
+        "duplicateId": "Something went wrong with this list. Reload the page and try again."
+      }
     }
   }
 }
