@@ -1,0 +1,32 @@
+import { expect, test } from 'bun:test';
+import { formatQuantity, parseQuantity } from './quantities';
+
+test('parses whole numbers, decimals, fractions, mixed numbers and ranges', () => {
+  expect(parseQuantity('2')).toEqual({ value: 2 });
+  expect(parseQuantity('0.25')).toEqual({ value: 0.25 });
+  expect(parseQuantity('3/4')).toEqual({ value: 0.75 });
+  expect(parseQuantity('1 1/2')).toEqual({ value: 1.5 });
+  expect(parseQuantity('½')).toEqual({ value: 0.5 });
+  expect(parseQuantity('1½')).toEqual({ value: 1.5 });
+  expect(parseQuantity('2-3')).toEqual({ value: 2, maxValue: 3 });
+  expect(parseQuantity('1/2 – 1')).toEqual({ value: 0.5, maxValue: 1 });
+});
+
+test('refuses non-positive, falling, empty and nonsense input', () => {
+  for (const bad of ['', 'abc', '0', '-1', '1/0', '3-2', '2-2', '1-2-3', '0-1', '1..5'])
+    expect(parseQuantity(bad)).toBeNull();
+});
+
+test('formats common fractions and parses back to the same value', () => {
+  expect(formatQuantity({ value: 1.5 })).toBe('1½');
+  expect(formatQuantity({ value: 2 })).toBe('2');
+  expect(formatQuantity({ value: 0.25, maxValue: 0.5 })).toBe('¼–½');
+  for (const q of [
+    { value: 1 / 3 },
+    { value: 2 + 2 / 3 },
+    { value: 0.125 },
+    { value: 4, maxValue: 5.5 },
+    { value: 0.3 },
+  ])
+    expect(parseQuantity(formatQuantity(q))).toEqual(q);
+});
