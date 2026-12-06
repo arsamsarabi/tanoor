@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { useInstance } from './instance';
-import { isAdmin } from './session';
+import { isAdmin, sessionQuery } from './session';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -38,4 +38,9 @@ test('isAdmin is true only for the admin role', () => {
   expect(isAdmin(s('admin'))).toBe(true);
   expect(isAdmin(s('user'))).toBe(false);
   expect(isAdmin(null)).toBe(false);
+});
+
+test('a failed session lookup throws instead of looking signed out', async () => {
+  globalThis.fetch = mock(async () => Response.json({ message: 'down' }, { status: 500 })) as unknown as typeof fetch;
+  await expect(new QueryClient().fetchQuery({ ...sessionQuery, retry: false })).rejects.toThrow();
 });

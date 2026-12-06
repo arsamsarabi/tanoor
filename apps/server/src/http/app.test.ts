@@ -103,3 +103,32 @@ test('createApp turns a throwing handler into the JSON 500', async () => {
   expect(res.status).toBe(500);
   expect(await res.json()).toEqual({ error: 'Internal server error' });
 });
+
+test('a Drizzle query error is logged without its bound params; a custom HTTPException response is kept', async () => {
+  const app = new Hono();
+  app.onError(handleError);
+  app.get('/db', () => {
+    const err = new Error('Failed query: select 1\nparams: secret-token', { cause: new Error('connection refused') });
+    err.name = 'DrizzleQueryError';
+    throw err;
+  });
+  app.get('/custom', () => {
+    throw new HTTPException(429, { res: new Response('slow down', { status: 429, headers: { 'Retry-After': '9' } }) });
+  });
+  const lines: string[] = [];
+  const realWrite = process.stderr.write;
+  process.stderr.write = ((chunk: string | Uint8Array): boolean => {
+    lines.push(String(chunk));
+    return true;
+  }) as typeof process.stderr.write;
+  try {
+    expect((await app.request('/db')).status).toBe(500);
+  } finally {
+    process.stderr.write = realWrite;
+  }
+  expect(lines.join('')).not.toContain('secret-token');
+  expect(lines.join('')).toContain('connection refused');
+  const custom = await app.request('/custom');
+  expect(custom.headers.get('Retry-After')).toBe('9');
+  expect(await custom.text()).toBe('slow down');
+});

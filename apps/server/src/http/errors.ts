@@ -5,7 +5,12 @@ import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 
 export function handleError(err: Error, c: Context): Response {
-  if (err instanceof HTTPException) return c.json({ error: err.message }, err.status);
-  log.error('unhandled error', { method: c.req.method, path: c.req.path, ...errorFields(err) });
+  if (err instanceof HTTPException) return err.res ? err.getResponse() : c.json({ error: err.message }, err.status);
+  // Drizzle's own message embeds the bound params (tokens, emails): log only the driver error beneath it.
+  const fields =
+    err.name === 'DrizzleQueryError' && err.cause instanceof Error
+      ? { ...errorFields(err.cause), query: 'redacted' }
+      : errorFields(err);
+  log.error('unhandled error', { method: c.req.method, path: c.req.path, ...fields });
   return c.json({ error: 'Internal server error' }, 500);
 }

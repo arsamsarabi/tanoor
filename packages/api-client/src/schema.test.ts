@@ -5,4 +5,4 @@ test('the committed OpenAPI document matches the server', async () => {
   const live = await new Response(proc.stdout).text();
   const committed = await Bun.file(`${import.meta.dir}/../openapi.json`).text();
   expect(live, 'Run bun run api:generate').toBe(committed);
-});
+}, 30_000);

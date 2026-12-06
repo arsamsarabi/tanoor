@@ -27,7 +27,8 @@ export async function listInvites(db: Executor): Promise<InviteRow[]> {
       createdAt: columns.createdAt,
     })
     .from(invites)
-    .orderBy(desc(invites.createdAt));
+    .orderBy(desc(invites.createdAt))
+    .limit(200);
 }
 
 export async function deleteInvite(db: Executor, id: string): Promise<boolean> {

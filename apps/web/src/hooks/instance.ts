@@ -35,9 +35,10 @@ export const instanceSettingsQuery = queryOptions({
 
 /** After any settings change, refresh both the admin and the public view. */
 const refresh = (qc: QueryClient): Promise<unknown> =>
-  qc
-    .invalidateQueries({ queryKey: ['instance'] })
-    .then(() => qc.invalidateQueries({ queryKey: ['admin', 'instance'] }));
+  Promise.all([
+    qc.invalidateQueries({ queryKey: ['instance'] }),
+    qc.invalidateQueries({ queryKey: ['admin', 'instance'] }),
+  ]);
 
 // biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
 export function useUpdateInstanceSettings() {

@@ -3,7 +3,11 @@ import { authClient, type Session } from '@/api';
 
 export const sessionQuery = queryOptions({
   queryKey: ['session'],
-  queryFn: async (): Promise<Session | null> => (await authClient.getSession()).data ?? null,
+  queryFn: async (): Promise<Session | null> => {
+    const { data, error } = await authClient.getSession();
+    if (error) throw new Error(error.message ?? 'Could not load the session');
+    return data ?? null;
+  },
   staleTime: 30_000,
 });
 

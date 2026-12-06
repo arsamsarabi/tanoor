@@ -115,7 +115,7 @@ If tradeoffs are required, follow that order. Security outranks convenience for 
 ### Rules
 
 - Every route is declared with `createRoute` and zod schemas, so the OpenAPI document and `@tanoor/api-client` stay generated, never hand-written
-- After changing a route or schema: `bun run openapi` and commit `packages/api-client` (CI fails otherwise)
+- After changing a route or schema: `bun run api:generate` and commit `packages/api-client` (`openapi.json` and `src/schema.d.ts`); its staleness test fails otherwise
 - Stable JSON error shape: `{ "error": "..." }` (the web client relies on it)
 - Use proper status codes; do not overload 200 for failures
 - Versioning: avoid breaking response fields without a plan; additive changes preferred
