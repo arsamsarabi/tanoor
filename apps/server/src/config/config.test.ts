@@ -18,3 +18,11 @@ test('the port and web dir are read from the environment', () => {
 test('every problem is listed at once', () => {
   expect(() => loadConfig({ DATABASE_URL: 'not a url', PORT: '-1' })).toThrow(/DATABASE_URL[\s\S]*PORT/);
 });
+
+test('an empty PORT counts as unset', () => {
+  expect(loadConfig({ DATABASE_URL, PORT: '' }).PORT).toBe(3000);
+});
+
+test('PORT above 65535 is rejected', () => {
+  expect(() => loadConfig({ DATABASE_URL, PORT: '70000' })).toThrow(/PORT/);
+});

@@ -6,7 +6,8 @@ import { Pool } from 'pg';
 export type Db = NodePgDatabase;
 
 export function createDb(url: string): { db: Db; pool: Pool } {
-  const pool = new Pool({ connectionString: url });
+  // A blackholed host would otherwise leave each readiness check and query hanging.
+  const pool = new Pool({ connectionString: url, connectionTimeoutMillis: 2000 });
   return { db: drizzle(pool, { casing: 'snake_case' }), pool };
 }
 

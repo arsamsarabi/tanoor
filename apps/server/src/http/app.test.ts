@@ -55,6 +55,11 @@ test('with a web dir, fingerprinted assets are cached for good', async () => {
   expect(res.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable');
 });
 
+test('with a web dir, a missing asset is a 404, not index.html', async () => {
+  const res = await createApp({ ping: answers, webDir }).request('/assets/missing.js');
+  expect(res.status).toBe(404);
+});
+
 test('with a web dir, app routes fall back to index.html', async () => {
   const res = await createApp({ ping: answers, webDir }).request('/recipes/42');
   expect(res.status).toBe(200);

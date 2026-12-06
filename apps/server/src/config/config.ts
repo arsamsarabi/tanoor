@@ -3,7 +3,8 @@ import { z } from 'zod';
 
 const Env = z.object({
   DATABASE_URL: z.url(),
-  PORT: z.coerce.number().int().positive().default(3000),
+  // Compose passes an unset PORT through as '', which counts as unset.
+  PORT: z.preprocess((v) => (v === '' ? undefined : v), z.coerce.number().int().min(1).max(65535).default(3000)),
   // The built web app to serve, relative to the working directory. Unset in development (Vite serves it).
   TANOOR_WEB_DIR: z.string().min(1).optional(),
 });

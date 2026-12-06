@@ -34,6 +34,8 @@ export function createApp(deps: AppDeps): OpenAPIHono {
         },
       }),
     );
+    // Anything under /assets/ that isn't on disk is a real 404, not the SPA page.
+    app.get('/assets/*', (c) => c.notFound());
     app.get(
       '/*',
       serveStatic({
