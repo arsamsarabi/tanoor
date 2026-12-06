@@ -1,0 +1,14 @@
+{
+  "name": "@tanoor/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@tanoor/core": "workspace:*",
+    "pg-boss": "12.40.0"
+  }
+}
