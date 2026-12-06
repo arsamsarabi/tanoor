@@ -255,6 +255,18 @@
             "nullable": true,
             "format": "date-time"
           },
+          "usedBy": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -264,6 +276,7 @@
           "id",
           "expiresAt",
           "usedAt",
+          "usedBy",
           "createdAt"
         ]
       },

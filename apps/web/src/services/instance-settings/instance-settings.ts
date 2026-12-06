@@ -17,10 +17,14 @@ export const draftOf = (s: Settings): SettingsDraft => ({
   reportButton: s.reportButton,
 });
 
+/** The name is required: the form shows an error and won't save while this is true. */
+export const nameBlank = (draft: SettingsDraft): boolean => draft.name.trim() === '';
+
 /** Only the fields whose draft value differs from the saved settings; the name is trimmed. */
 export function settingsPatch(saved: Settings, draft: SettingsDraft): Patch {
   const patch: Patch = {};
   const name = draft.name.trim();
+  // A blank name is never sent: the form blocks saving it (see nameBlank).
   if (name && name !== saved.name) patch.name = name;
   if (draft.registration !== saved.registration) patch.registration = draft.registration;
   if (draft.exploreSignedOut !== saved.exploreSignedOut) patch.exploreSignedOut = draft.exploreSignedOut;

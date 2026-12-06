@@ -76,3 +76,18 @@ test('a failed load shows an error with Try again', async () => {
   expect(within(alert).getByText("Couldn't load the settings.")).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
 });
+
+test('a blank name shows an error and keeps Save disabled even when another field changed', async () => {
+  const mock = api();
+  renderWithProviders(<InstanceSettingsPage />);
+  const name = await screen.findByLabelText('Name');
+  await userEvent.clear(name);
+  expect(screen.getByText('Give this Tanoor a name.')).toBeTruthy();
+  expect(name.getAttribute('aria-invalid')).toBe('true');
+  await userEvent.click(screen.getByRole('switch', { name: 'Show the Report button on recipes' }));
+  expect((screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(true);
+  expect(mock.requests.some((r) => r.method === 'PATCH')).toBe(false);
+  await userEvent.type(name, 'Back');
+  expect(screen.queryByText('Give this Tanoor a name.')).toBeNull();
+  expect((screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(false);
+});

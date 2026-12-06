@@ -39,4 +39,5 @@ export const instanceBody = (over: Record<string, unknown> = {}): Record<string,
 });
 
 export const signedOut = (): Response => Response.json(null);
-export const jsonError = (status: number, message: string): Response => Response.json({ message }, { status });
+export const jsonError = (status: number, message: string, code?: string): Response =>
+  Response.json({ message, ...(code ? { code } : {}) }, { status });

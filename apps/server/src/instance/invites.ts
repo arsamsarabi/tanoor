@@ -29,7 +29,7 @@ export async function createInviteLink(
 
 /** Newest first, capped at 200. */
 // shortcut: no pagination, an instance rarely has more live invites than this; add paging if it does.
-export async function listInvites(db: Db): Promise<repo.InviteRow[]> {
+export async function listInvites(db: Db): Promise<repo.InviteListRow[]> {
   return repo.listInvites(db);
 }
 

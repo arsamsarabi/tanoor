@@ -2,7 +2,7 @@
 // instead of throwing; these hooks turn that into thrown `AuthError`s so mutations see failures.
 import { type UseMutationResult, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { authClient } from '@/api';
 import { sessionQuery } from './session';
 
@@ -10,6 +10,8 @@ export class AuthError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** Better Auth's machine-readable error code, when the server set one (e.g. `WRONG_SETUP_CODE`). */
+    readonly code?: string,
   ) {
     super(message);
     this.name = 'AuthError';
@@ -17,8 +19,8 @@ export class AuthError extends Error {
 }
 
 /** Throws an AuthError for a failed Better Auth call. */
-function unwrap<T>(res: { data: T | null; error: { message?: string; status: number } | null }): T {
-  if (res.error) throw new AuthError(res.error.message ?? '', res.error.status);
+function unwrap<T>(res: { data: T | null; error: { message?: string; status: number; code?: string } | null }): T {
+  if (res.error) throw new AuthError(res.error.message ?? '', res.error.status, res.error.code);
   return res.data as T;
 }
 
@@ -82,6 +84,8 @@ export function useSignOut(): UseMutationResult<unknown, Error, void> {
     mutationFn: async (): Promise<unknown> => unwrap(await authClient.signOut()),
     onSuccess: async (): Promise<void> => {
       // Set, don't just invalidate: route guards read the cache with ensureQueryData and would see the old session.
+      // Clear first, so nothing user-scoped (invites, settings) lingers on a shared device; then the session is known to be gone.
+      qc.clear();
       qc.setQueryData(sessionQuery.queryKey, null);
       await navigate({ to: '/' });
     },
@@ -119,19 +123,24 @@ export interface AdminInput extends Credentials {
  * First-run: creates the admin with the setup code, then signs in (with email confirmation on, sign-up
  * alone makes no session). Resolves once the session and instance are fresh, so the setup page moves on.
  */
-export function useCreateAdmin(): UseMutationResult<unknown, AuthError, AdminInput> {
+export function useCreateAdmin(): UseMutationResult<unknown, AuthError, AdminInput> & {
+  /** The account exists: only signing in is left, so the form must keep the same email and password. */
+  readonly accountCreated: boolean;
+} {
   const qc = useQueryClient();
   // Set once sign-up succeeds, so a retry after a failed sign-in doesn't sign up (and hit the setup code) again.
-  const accountCreated = useRef(false);
-  return useMutation({
+  const created = useRef(false);
+  const [accountCreated, setAccountCreated] = useState(false);
+  const mutation = useMutation<unknown, AuthError, AdminInput>({
     mutationFn: async ({ name, email, password, setupCode }: AdminInput): Promise<unknown> => {
-      if (!accountCreated.current) {
-        const created = unwrap(
+      if (!created.current) {
+        const signedUp = unwrap(
           await authClient.signUp.email({ name, email, password }, { headers: { 'x-tanoor-setup-code': setupCode } }),
         );
-        accountCreated.current = true;
+        created.current = true;
+        setAccountCreated(true);
         // A token means sign-up already made a session; signing in again would make a duplicate.
-        if (created?.token) return created;
+        if (signedUp?.token) return signedUp;
       }
       return unwrap(await authClient.signIn.email({ email, password }));
     },
@@ -142,4 +151,5 @@ export function useCreateAdmin(): UseMutationResult<unknown, AuthError, AdminInp
       ]);
     },
   });
+  return { ...mutation, accountCreated };
 }

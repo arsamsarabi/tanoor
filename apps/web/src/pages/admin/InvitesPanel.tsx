@@ -63,7 +63,9 @@ function InviteRow({ invite }: { readonly invite: Invite }): ReactElement {
   const revoke = useRevokeInvite();
   const expired = !invite.usedAt && new Date(invite.expiresAt).getTime() < Date.now();
   const status = invite.usedAt
-    ? t('invites.used', { date: formatDate(invite.usedAt) })
+    ? invite.usedBy
+      ? t('invites.usedBy', { name: invite.usedBy.name, date: formatDate(invite.usedAt) })
+      : t('invites.used', { date: formatDate(invite.usedAt) })
     : expired
       ? t('invites.expired', { date: formatDate(invite.expiresAt) })
       : t('invites.unused');

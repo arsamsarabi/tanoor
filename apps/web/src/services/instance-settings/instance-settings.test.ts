@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { Schemas } from '@tanoor/api-client';
-import { draftOf, settingsPatch } from './instance-settings';
+import { draftOf, nameBlank, settingsPatch } from './instance-settings';
 
 const saved: Schemas['InstanceSettings'] = {
   name: 'Tanoor',
@@ -21,6 +21,8 @@ test('only changed fields are sent, and the name is trimmed', () => {
   expect(settingsPatch(saved, draft)).toEqual({ registration: 'open', name: 'Our kitchen' });
 });
 
-test('a blank name is never sent', () => {
+test('a blank name is never sent, and nameBlank flags it', () => {
   expect(settingsPatch(saved, { ...draftOf(saved), name: '   ' })).toEqual({});
+  expect(nameBlank({ ...draftOf(saved), name: '   ' })).toBe(true);
+  expect(nameBlank(draftOf(saved))).toBe(false);
 });

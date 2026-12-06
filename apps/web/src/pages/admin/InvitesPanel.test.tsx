@@ -11,6 +11,7 @@ const invite = (id: string, over: Record<string, unknown> = {}): Record<string, 
   createdAt: '2026-12-01T10:00:00.000Z',
   expiresAt: iso(5),
   usedAt: null,
+  usedBy: null,
   ...over,
 });
 
@@ -46,11 +47,14 @@ const stubClipboard = (writeText: (s: string) => Promise<void>): void => {
 test('lists metadata only: used with a date, unused with expiry, expired', async () => {
   api([
     invite('a'),
-    invite('b', { usedAt: '2026-12-03T10:00:00.000Z' }),
+    invite('b', { usedAt: '2026-12-03T10:00:00.000Z', usedBy: { name: 'Bob' } }),
+    invite('d', { usedAt: '2026-12-04T10:00:00.000Z', usedBy: null }),
     invite('c', { expiresAt: '2026-12-02T10:00:00.000Z' }),
   ]);
   renderWithProviders(<InvitesPanel />);
-  expect(await screen.findByText('Used 3 Dec 2026')).toBeTruthy();
+  expect(await screen.findByText('Used by Bob on 3 Dec 2026')).toBeTruthy();
+  // the account was deleted since: just the date
+  expect(screen.getByText('Used 4 Dec 2026')).toBeTruthy();
   expect(screen.getByText('Expired 2 Dec 2026')).toBeTruthy();
   expect(screen.getAllByText('Not used yet').length).toBe(1);
   // used and expired invites can't be used, so only the live one offers a revoke

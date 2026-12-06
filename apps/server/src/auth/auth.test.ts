@@ -38,7 +38,7 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
   test('the first sign-up needs the setup code, and becomes a confirmed admin', async () => {
     const wrong = await signUp('ada@example.com', { 'x-tanoor-setup-code': '0000' });
     expect(wrong.status).toBe(400);
-    expect(((await wrong.json()) as { message: string }).message).toBe(WRONG_SETUP_CODE);
+    expect(await wrong.json()).toMatchObject({ message: WRONG_SETUP_CODE, code: 'WRONG_SETUP_CODE' });
 
     expect((await signUp('ada@example.com', { 'x-tanoor-setup-code': '1234' })).status).toBe(200);
     const [ada] = await t.db.select().from(schema.users);
@@ -139,16 +139,16 @@ describe.skipIf(!testDatabaseUrl)('the setup gate locks', () => {
       auth: testAuth(t.db, { setupGate: gate }),
       appUrl: origin,
     });
-    let last = '';
+    let last = { message: '', code: '' };
     for (let i = 0; i < 26; i++) {
       const res = await app.request('/api/auth/sign-up/email', {
         method: 'POST',
         headers: { 'content-type': 'application/json', origin, 'x-tanoor-setup-code': 'nope' },
         body: JSON.stringify({ email: `x${i}@example.com`, password, name: 'x' }),
       });
-      last = ((await res.json()) as { message: string }).message;
+      last = (await res.json()) as { message: string; code: string };
     }
-    expect(last).toBe(SETUP_LOCKED);
+    expect(last).toMatchObject({ message: SETUP_LOCKED, code: 'SETUP_LOCKED' });
     await t.drop();
   });
 });

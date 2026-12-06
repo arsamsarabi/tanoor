@@ -109,9 +109,14 @@ test('signing out clears the cached session and goes home', async () => {
   });
   const { router, queryClient } = renderWithProviders(<AppHeader />, { route: '/somewhere' });
   await screen.findByText('Ada');
+  queryClient.setQueryData(['admin', 'invites'], [{ id: 'secret' }]);
+  queryClient.setQueryData(['admin', 'instance'], { name: 'Private' });
   await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/'));
   expect(queryClient.getQueryData(['session'])).toBeNull();
+  // user-scoped data doesn't outlive the session
+  expect(queryClient.getQueryData(['admin', 'invites'])).toBeUndefined();
+  expect(queryClient.getQueryData(['admin', 'instance'])).toBeUndefined();
 });
 
 test('sign-up stays pending until the session has been fetched', async () => {

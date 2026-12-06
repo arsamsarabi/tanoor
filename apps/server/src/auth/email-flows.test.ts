@@ -58,7 +58,8 @@ describe.skipIf(!testDatabaseUrl)('with a database and SMTP', () => {
     expect(link.searchParams.get('callbackURL')).toBe('/verify-email');
     await app.request(`${link.pathname}${link.search}`);
     expect((await signIn()).status).toBe(200);
-  });
+    // 15 s: sign-up and two sign-ins each hash a password (scrypt, CPU-bound), which is slow on a loaded runner.
+  }, 15_000);
 
   test('password reset sends a link, sets the new password and signs out everywhere', async () => {
     const old = await app.request('/api/auth/sign-in/email', {

@@ -1,9 +1,12 @@
 // Single-use invite links for invite-only registration. Only the token's SHA-256 is stored.
 import { and, desc, eq, gt, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { Executor } from '../client';
-import { invites } from '../schema';
+import { invites, users } from '../schema';
 
 export type InviteRow = Omit<typeof invites.$inferSelect, 'tokenHash'>;
+
+/** A listed invite, with the name of the account that used it (null while unused, or once that account is deleted). */
+export type InviteListRow = InviteRow & { usedByName: string | null };
 
 export async function createInvite(
   db: Executor,
@@ -15,7 +18,7 @@ export async function createInvite(
   return rest;
 }
 
-export async function listInvites(db: Executor): Promise<InviteRow[]> {
+export async function listInvites(db: Executor): Promise<InviteListRow[]> {
   const { tokenHash: _t, ...columns } = invites;
   return db
     .select({
@@ -25,8 +28,10 @@ export async function listInvites(db: Executor): Promise<InviteRow[]> {
       usedAt: columns.usedAt,
       usedBy: columns.usedBy,
       createdAt: columns.createdAt,
+      usedByName: users.name,
     })
     .from(invites)
+    .leftJoin(users, eq(invites.usedBy, users.id))
     .orderBy(desc(invites.createdAt))
     .limit(200);
 }

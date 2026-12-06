@@ -1,3 +1,4 @@
+import { INSTANCE_NAME_MAX, PURPOSES, type Purpose } from '@tanoor/core/instance';
 import { useNavigate } from '@tanstack/react-router';
 import { type FormEvent, type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,8 +9,6 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { AlreadyOnboardedError, useOnboard } from '@/hooks';
 import { cn } from '@/lib';
 
-const PURPOSES = ['personal', 'private_community', 'public_community'] as const;
-type Purpose = (typeof PURPOSES)[number];
 const isPurpose = (v: string): v is Purpose => (PURPOSES as readonly string[]).includes(v);
 
 /** Step 2: name the instance and pick the preset that sets registration, Explore and reporting. */
@@ -38,7 +37,13 @@ export function PurposeStep({ defaultName }: { readonly defaultName: string }): 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <FormError message={error ? error : undefined} />
-      <TextField name="name" defaultValue={defaultName} maxLength={80} required label={t('setup.instanceName')} />
+      <TextField
+        name="name"
+        defaultValue={defaultName}
+        maxLength={INSTANCE_NAME_MAX}
+        required
+        label={t('setup.instanceName')}
+      />
       <RadioGroup
         aria-labelledby="setup-step-title"
         value={purpose ?? ''}
@@ -50,8 +55,8 @@ export function PurposeStep({ defaultName }: { readonly defaultName: string }): 
           <div
             key={p}
             className={cn(
-              'relative flex min-h-11 items-start gap-3 rounded-lg border bg-card p-4 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring',
-              purpose === p ? 'border-2 border-ring' : 'border-input',
+              'relative flex min-h-11 items-start gap-3 rounded-lg border-2 bg-card p-4 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring',
+              purpose === p ? 'border-ring' : 'border-input',
             )}
           >
             <RadioGroupItem

@@ -1,5 +1,5 @@
 import { z } from '@hono/zod-openapi';
-import { PURPOSES, REGISTRATIONS, VISIBILITIES } from '@tanoor/core/instance';
+import { INSTANCE_NAME_MAX, PURPOSES, REGISTRATIONS, VISIBILITIES } from '@tanoor/core/instance';
 
 const Features = z.object({ subscriptions: z.boolean() }).strict().openapi('Features');
 
@@ -17,7 +17,7 @@ export const InstanceSettings = z
 
 export const InstanceSettingsPatch = z
   .object({
-    name: z.string().trim().min(1).max(60),
+    name: z.string().trim().min(1).max(INSTANCE_NAME_MAX),
     registration: z.enum(REGISTRATIONS),
     exploreSignedOut: z.boolean(),
     defaultVisibility: z.enum(VISIBILITIES),
@@ -29,7 +29,7 @@ export const InstanceSettingsPatch = z
   .openapi('InstanceSettingsPatch');
 
 export const Onboard = z
-  .object({ name: z.string().trim().min(1).max(60), purpose: z.enum(PURPOSES) })
+  .object({ name: z.string().trim().min(1).max(INSTANCE_NAME_MAX), purpose: z.enum(PURPOSES) })
   .strict()
   .openapi('Onboard');
 
@@ -56,6 +56,8 @@ export const Invite = z
     id: z.string(),
     expiresAt: z.string().datetime(),
     usedAt: z.string().datetime().nullable(),
+    /** Who used it; null while unused, or if that account was deleted since. */
+    usedBy: z.object({ name: z.string() }).nullable(),
     createdAt: z.string().datetime(),
   })
   .openapi('Invite');

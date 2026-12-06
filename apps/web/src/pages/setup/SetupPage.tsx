@@ -14,14 +14,16 @@ export function SetupPage(): ReactElement {
   const title = t('setup.title');
   // Read the fields the render uses up here: TanStack Query only re-renders for fields it saw read.
   const { data, isError, isPending } = session;
-  const step = data ? 'purpose' : 'account';
+  const step: 'account' | 'purpose' = data ? 'purpose' : 'account';
+  // Undefined until the session has settled, so a reload mid-setup doesn't count as a step change.
+  const settledStep = !data && (isPending || isError) ? undefined : step;
   const heading = useRef<HTMLHeadingElement>(null);
-  const first = useRef(true);
-  // Move focus to the new step's title when the step changes, not on first mount.
+  const shown = useRef<typeof settledStep>(undefined);
+  // Move focus to the new step's title only when one real step follows another.
   useEffect(() => {
-    if (first.current) first.current = false;
-    else heading.current?.focus();
-  }, [step]);
+    if (settledStep && shown.current && shown.current !== settledStep) heading.current?.focus();
+    if (settledStep) shown.current = settledStep;
+  }, [settledStep]);
   return (
     <InstanceGate title={title}>
       {(instance: PublicInstance): ReactElement => {

@@ -133,8 +133,11 @@ function authConfig(db: Db, opts: AuthOptions) {
               });
             if (admission.role === 'admin') {
               if (!opts.setupGate.check(ctx?.headers?.get(SETUP_CODE_HEADER))) {
+                const locked = opts.setupGate.locked();
+                // `code` lets the web app mark the setup-code field without matching message text.
                 throw new APIError('BAD_REQUEST', {
-                  message: opts.setupGate.locked() ? SETUP_LOCKED : WRONG_SETUP_CODE,
+                  message: locked ? SETUP_LOCKED : WRONG_SETUP_CODE,
+                  code: locked ? 'SETUP_LOCKED' : 'WRONG_SETUP_CODE',
                 });
               }
               return { data: { ...user, role: 'admin', emailVerified: true } };

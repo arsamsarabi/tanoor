@@ -138,8 +138,10 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
   test('the admin lists and revokes invites; the list never shows tokens', async () => {
     const list = (await (await app.request('/api/admin/invites', { headers: { cookie: adminCookie } })).json()) as {
       id: string;
+      usedBy: { name: string } | null;
     }[];
     expect(list.length).toBe(1);
+    expect(list[0]?.usedBy).toEqual({ name: 'Bob' });
     expect(JSON.stringify(list)).not.toContain('token');
     const del = await app.request(`/api/admin/invites/${list[0]?.id}`, {
       method: 'DELETE',

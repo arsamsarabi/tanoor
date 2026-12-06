@@ -38,7 +38,8 @@ test('a wrong code shows the server message and keeps the code', async () => {
   fakeApi({
     '/api/instance': () => Response.json(instanceBody({ needsSetup: true, onboarded: false })),
     '/api/auth/get-session': signedOut,
-    '/api/auth/sign-up/email': () => jsonError(400, "That setup code isn't right. Check the server log."),
+    '/api/auth/sign-up/email': () =>
+      jsonError(400, "That setup code isn't right. Check the server log.", 'WRONG_SETUP_CODE'),
   });
   renderWithProviders(<SetupPage />);
   await fillAccount();
@@ -119,11 +120,61 @@ test('only the code field is invalid after a wrong code', async () => {
   fakeApi({
     '/api/instance': () => Response.json(instanceBody({ needsSetup: true, onboarded: false })),
     '/api/auth/get-session': signedOut,
-    '/api/auth/sign-up/email': () => jsonError(400, "That setup code isn't right. Check the server log."),
+    '/api/auth/sign-up/email': () =>
+      jsonError(400, "That setup code isn't right. Check the server log.", 'WRONG_SETUP_CODE'),
   });
   renderWithProviders(<SetupPage />);
   await fillAccount();
   await screen.findByRole('alert');
   expect(screen.getByLabelText('Email').getAttribute('aria-invalid')).toBeNull();
   expect(screen.getByLabelText('Setup code').getAttribute('aria-invalid')).toBe('true');
+});
+
+test('an admin who reloads mid-setup lands on step 2 without a focus jump', async () => {
+  fakeApi({
+    '/api/instance': () => Response.json(instanceBody({ onboarded: false })),
+    '/api/auth/get-session': () => Response.json(admin),
+  });
+  renderWithProviders(<SetupPage />, { route: '/setup' });
+  await screen.findByRole('heading', { level: 2, name: "What's this Tanoor for?" });
+  await new Promise((r) => setTimeout(r, 50));
+  expect(document.activeElement).toBe(document.body);
+});
+
+test('an error without the setup-code code marks the account fields, not the code', async () => {
+  fakeApi({
+    '/api/instance': () => Response.json(instanceBody({ needsSetup: true, onboarded: false })),
+    '/api/auth/get-session': signedOut,
+    '/api/auth/sign-up/email': () => jsonError(400, 'Another setup code problem, in words', 'USER_ALREADY_EXISTS'),
+  });
+  renderWithProviders(<SetupPage />);
+  await fillAccount();
+  await screen.findByRole('alert');
+  expect(screen.getByLabelText('Email').getAttribute('aria-invalid')).toBe('true');
+  expect(screen.getByLabelText('Setup code').getAttribute('aria-invalid')).toBeNull();
+});
+
+test('after sign-up works but sign-in fails, the details lock and a retry signs in with them', async () => {
+  let signInOk = false;
+  const api = fakeApi({
+    '/api/instance': () => Response.json(instanceBody({ needsSetup: true, onboarded: false })),
+    '/api/auth/get-session': () => (signInOk ? Response.json(admin) : signedOut()),
+    '/api/auth/sign-up/email': () => Response.json({ token: null, user: { id: '1' } }),
+    '/api/auth/sign-in/email': () => {
+      if (!signInOk) return jsonError(500, 'down');
+      return Response.json({ token: 't', user: { id: '1' } });
+    },
+  });
+  renderWithProviders(<SetupPage />);
+  await fillAccount();
+  await screen.findByRole('alert');
+  for (const label of ['Your name', 'Email', 'Password', 'Setup code'])
+    expect((screen.getByLabelText(label) as HTMLInputElement).readOnly).toBe(true);
+  expect(screen.getByText(/Your account is created/)).toBeTruthy();
+  signInOk = true;
+  await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  expect(await screen.findByRole('radio', { name: 'Just me' })).toBeTruthy();
+  const signIns = api.requests.filter((r) => r.url.endsWith('/sign-in/email'));
+  expect(signIns.length).toBe(2);
+  expect(await signIns[1]?.json()).toEqual({ email: 'ada@example.com', password: 'correct horse battery' });
 });

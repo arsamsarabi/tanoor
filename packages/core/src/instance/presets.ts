@@ -3,6 +3,9 @@
 export const PURPOSES = ['personal', 'private_community', 'public_community'] as const;
 export type Purpose = (typeof PURPOSES)[number];
 
+/** The longest instance name, shared by the API schemas and the web inputs. */
+export const INSTANCE_NAME_MAX = 60;
+
 export const REGISTRATIONS = ['single_user', 'invite_only', 'open'] as const;
 export type Registration = (typeof REGISTRATIONS)[number];
 

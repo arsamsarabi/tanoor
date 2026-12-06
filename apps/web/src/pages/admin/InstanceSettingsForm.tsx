@@ -1,4 +1,11 @@
-import { type ChangeEvent, type FormEvent, type ReactElement, useId, useState } from 'react';
+import {
+  INSTANCE_NAME_MAX,
+  REGISTRATIONS,
+  type Registration,
+  VISIBILITIES,
+  type Visibility,
+} from '@tanoor/core/instance';
+import { type ChangeEvent, type FormEvent, type ReactElement, type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError, TextField } from '@/components';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -8,10 +15,10 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import type { InstanceSettings } from '@/hooks';
-import { draftOf, type SettingsDraft, settingsPatch } from '@/services';
+import { draftOf, nameBlank, type SettingsDraft, settingsPatch } from '@/services';
 
-const REGISTRATION = ['single_user', 'invite_only', 'open'] as const;
-const VISIBILITY = ['private', 'unlisted', 'public'] as const;
+const isRegistration = (v: string): v is Registration => (REGISTRATIONS as readonly string[]).includes(v);
+const isVisibility = (v: string): v is Visibility => (VISIBILITIES as readonly string[]).includes(v);
 
 interface Props {
   readonly settings: InstanceSettings;
@@ -21,7 +28,7 @@ interface Props {
   readonly error?: string | undefined;
 }
 
-function Section({ title, children }: { readonly title: string; readonly children: React.ReactNode }): ReactElement {
+function Section({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
   return (
     <Card>
       <CardHeader>
@@ -60,11 +67,12 @@ export function InstanceSettingsForm({ settings, onSave, saving, saved, error }:
   const [draft, setDraft] = useState<SettingsDraft>(() => draftOf(settings));
   const patch = settingsPatch(settings, draft);
   const dirty = Object.keys(patch).length > 0;
+  const blank = nameBlank(draft);
   const set = <K extends keyof SettingsDraft>(key: K, value: SettingsDraft[K]): void =>
     setDraft((d: SettingsDraft): SettingsDraft => ({ ...d, [key]: value }));
   const submit = (e: FormEvent): void => {
     e.preventDefault();
-    if (dirty) onSave(patch);
+    if (dirty && !blank) onSave(patch);
   };
 
   return (
@@ -74,8 +82,9 @@ export function InstanceSettingsForm({ settings, onSave, saving, saved, error }:
         <TextField
           name="name"
           value={draft.name}
-          maxLength={80}
+          maxLength={INSTANCE_NAME_MAX}
           required
+          error={blank ? t('admin.nameRequired') : undefined}
           label={t('admin.name')}
           onChange={(e: ChangeEvent<HTMLInputElement>): void => set('name', e.currentTarget.value)}
         />
@@ -85,13 +94,15 @@ export function InstanceSettingsForm({ settings, onSave, saving, saved, error }:
           <Label htmlFor={regId}>{t('admin.registration.label')}</Label>
           <Select
             value={draft.registration}
-            onValueChange={(v: string): void => set('registration', v as SettingsDraft['registration'])}
+            onValueChange={(v: string): void => {
+              if (isRegistration(v)) set('registration', v);
+            }}
           >
             <SelectTrigger id={regId} className="h-11 w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent position="popper">
-              {REGISTRATION.map((r) => (
+              {REGISTRATIONS.map((r) => (
                 <SelectItem key={r} value={r}>
                   {t(`admin.registration.${r}`)}
                 </SelectItem>
@@ -110,13 +121,15 @@ export function InstanceSettingsForm({ settings, onSave, saving, saved, error }:
           <Label htmlFor={visId}>{t('admin.defaultVisibility.label')}</Label>
           <Select
             value={draft.defaultVisibility}
-            onValueChange={(v: string): void => set('defaultVisibility', v as SettingsDraft['defaultVisibility'])}
+            onValueChange={(v: string): void => {
+              if (isVisibility(v)) set('defaultVisibility', v);
+            }}
           >
             <SelectTrigger id={visId} className="h-11 w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent position="popper">
-              {VISIBILITY.map((v) => (
+              {VISIBILITIES.map((v) => (
                 <SelectItem key={v} value={v}>
                   {t(`admin.defaultVisibility.${v}`)}
                 </SelectItem>
@@ -138,7 +151,7 @@ export function InstanceSettingsForm({ settings, onSave, saving, saved, error }:
         <SwitchRow label={t('admin.subscriptions')} checked={settings.features.subscriptions} disabled />
       </Section>
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" className="h-11 px-6" disabled={!dirty || saving}>
+        <Button type="submit" className="h-11 px-6" disabled={!dirty || blank || saving}>
           {saving ? t('admin.saving') : t('admin.save')}
         </Button>
         <p role="status" className="text-sm text-muted-foreground">

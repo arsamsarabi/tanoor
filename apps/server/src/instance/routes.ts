@@ -78,10 +78,11 @@ const r = {
 };
 
 const iso = (d: Date | null): string | null => (d ? d.toISOString() : null);
-const inviteOut = (i: repo.InviteRow): z.infer<typeof Invite> => ({
+const inviteOut = (i: repo.InviteRow & { usedByName?: string | null }): z.infer<typeof Invite> => ({
   id: i.id,
   expiresAt: i.expiresAt.toISOString(),
   usedAt: iso(i.usedAt),
+  usedBy: i.usedByName ? { name: i.usedByName } : null,
   createdAt: i.createdAt.toISOString(),
 });
 

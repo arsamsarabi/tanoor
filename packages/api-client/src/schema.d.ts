@@ -196,6 +196,9 @@ export interface components {
             expiresAt: string;
             /** Format: date-time */
             usedAt: string | null;
+            usedBy: {
+                name: string;
+            } | null;
             /** Format: date-time */
             createdAt: string;
         };
