@@ -155,3 +155,23 @@ export async function setRecipeImage(db: Db, id: string, userId: string, image: 
     return saveDocument(tx, row, { ...documentOf(row), image }, userId);
   });
 }
+
+/** Owner only, newest first. */
+export async function listHistory(db: Db, id: string, userId: string): Promise<repo.VersionListRow[]> {
+  await getOwn(db, id, userId);
+  return repo.listVersions(db, id);
+}
+
+/** Owner only: one version with its editor's name. */
+export async function getVersion(db: Db, id: string, userId: string, version: number): Promise<repo.VersionListRow> {
+  await getOwn(db, id, userId);
+  const row = await repo.findVersion(db, id, version);
+  if (!row) throw notFound();
+  return { ...row, editorName: row.editorUserId ? ((await repo.findUserName(db, row.editorUserId)) ?? null) : null };
+}
+
+async function getOwn(db: Executor, id: string, userId: string): Promise<Row> {
+  const row = await repo.findRecipe(db, id);
+  if (!row || row.ownerUserId !== userId) throw notFound();
+  return row;
+}

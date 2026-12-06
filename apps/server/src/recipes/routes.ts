@@ -1,4 +1,4 @@
-// REST routes for recipes: the library, create, read, edit, delete and visibility.
+// REST routes for recipes: the library, create, read, edit, delete, visibility and history.
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Db } from '@tanoor/db';
 import type { Context } from 'hono';
@@ -6,8 +6,19 @@ import { bodyLimit } from 'hono/body-limit';
 import { type Auth, optionalUser, requireUser, type UserVars, type ViewerVars } from '@/auth';
 import { ApiError, errorResponses as errors, jsonBody, jsonContent, newApi } from '@/http/openapi';
 import * as recipes from './recipes-service';
-import { LibraryQuery, Recipe, RecipeEdit, RecipeId, RecipeInput, RecipeSummary, VisibilityInput } from './schemas';
-import { summaryView } from './view';
+import {
+  LibraryQuery,
+  Recipe,
+  RecipeEdit,
+  RecipeId,
+  RecipeInput,
+  RecipeSummary,
+  RecipeVersion,
+  RecipeVersionSummary,
+  VersionParams,
+  VisibilityInput,
+} from './schemas';
+import { summaryView, versionSummaryView, versionView } from './view';
 
 const tags: string[] = ['Recipes'];
 const tooLarge = { 413: jsonContent(ApiError, 'The body is over 256 KB') } as const;
@@ -81,6 +92,29 @@ const r = {
       ...tooLarge,
     },
   }),
+  listVersions: createRoute({
+    method: 'get',
+    path: '/recipes/{id}/versions',
+    operationId: 'listRecipeVersions',
+    tags,
+    summary: "Your recipe's versions, newest first, with editor, time and changed fields",
+    request: { params: RecipeId },
+    responses: {
+      200: jsonContent(z.array(RecipeVersionSummary), 'Versions'),
+      400: errors[400],
+      ...signedIn,
+      404: errors[404],
+    },
+  }),
+  getVersion: createRoute({
+    method: 'get',
+    path: '/recipes/{id}/versions/{version}',
+    operationId: 'getRecipeVersion',
+    tags,
+    summary: 'One version of your recipe, with its read-only snapshot',
+    request: { params: VersionParams },
+    responses: { 200: jsonContent(RecipeVersion, 'The version'), 400: errors[400], ...signedIn, 404: errors[404] },
+  }),
 };
 
 const all = <T>(v: T | T[] | undefined): T[] => (v === undefined ? [] : ([v].flat() as T[]));
@@ -141,5 +175,12 @@ export function recipesApi(deps?: {
       const { id } = c.req.valid('param');
       const row = await recipes.setVisibility(db(), id, c.var.userId, c.req.valid('json').visibility);
       return c.json(await recipes.present(db(), row, c.var.userId), 200);
+    })
+    .openapi(r.listVersions, async (c) =>
+      c.json((await recipes.listHistory(db(), c.req.valid('param').id, c.var.userId)).map(versionSummaryView), 200),
+    )
+    .openapi(r.getVersion, async (c) => {
+      const { id, version } = c.req.valid('param');
+      return c.json(versionView(await recipes.getVersion(db(), id, c.var.userId, version)), 200);
     });
 }

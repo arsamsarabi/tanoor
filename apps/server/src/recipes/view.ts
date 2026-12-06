@@ -3,7 +3,7 @@
 import type { z } from '@hono/zod-openapi';
 import { DOCUMENT_FIELDS, type RecipeDocument } from '@tanoor/core/recipes';
 import type { repo } from '@tanoor/db';
-import type { Recipe, RecipeSummary } from './schemas';
+import type { Recipe, RecipeSummary, RecipeVersion, RecipeVersionSummary } from './schemas';
 
 type Row = repo.RecipeRow;
 
@@ -49,4 +49,16 @@ export const summaryView = (row: Row): z.infer<typeof RecipeSummary> => ({
   suitableForDiet: row.suitableForDiet,
   allergens: row.allergens,
   dateModified: row.dateModified.toISOString(),
+});
+
+export const versionSummaryView = (v: repo.VersionListRow): z.infer<typeof RecipeVersionSummary> => ({
+  version: v.version,
+  editor: v.editorName === null ? null : { name: v.editorName },
+  dateCreated: v.dateCreated.toISOString(),
+  changedFields: v.changedFields,
+});
+
+export const versionView = (v: repo.VersionListRow): z.infer<typeof RecipeVersion> => ({
+  ...versionSummaryView(v),
+  document: v.snapshot.document,
 });

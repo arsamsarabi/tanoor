@@ -2,7 +2,14 @@
 // packages/core/src/recipes/document.ts). Request schemas are strict: unknown keys are refused.
 import { z } from '@hono/zod-openapi';
 import { VISIBILITIES } from '@tanoor/core/instance';
-import { ALLERGENS, DIFFICULTIES, isDuration, RECIPE_LIMITS, RESTRICTED_DIETS } from '@tanoor/core/recipes';
+import {
+  ALLERGENS,
+  DIFFICULTIES,
+  DOCUMENT_FIELDS,
+  isDuration,
+  RECIPE_LIMITS,
+  RESTRICTED_DIETS,
+} from '@tanoor/core/recipes';
 
 const L: typeof RECIPE_LIMITS = RECIPE_LIMITS;
 const required = (max: number): z.ZodString => z.string().trim().min(1).max(max);
@@ -128,3 +135,22 @@ export const VisibilityInput = z
   .object({ visibility: z.enum(VISIBILITIES) })
   .strict()
   .openapi('VisibilityInput');
+
+// Extension: schema.org has no version history.
+export const RecipeVersionSummary = z
+  .object({
+    version: z.number().int(),
+    /** Null once the editor's account is deleted. */
+    editor: Person.nullable(),
+    dateCreated: z.string().datetime(),
+    /** The document fields this version changed; empty for version 1. */
+    changedFields: z.array(z.enum(DOCUMENT_FIELDS as [string, ...string[]])),
+  })
+  .openapi('RecipeVersionSummary');
+
+export const RecipeVersion = RecipeVersionSummary.extend({
+  /** The read-only snapshot. */
+  document: RecipeInput.extend({ image: z.string().nullable() }),
+}).openapi('RecipeVersion');
+
+export const VersionParams = z.object({ id: z.uuid(), version: z.coerce.number().int().positive() });
