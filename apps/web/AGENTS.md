@@ -410,7 +410,7 @@ The app is TypeScript only. Do not add `.js` / `.jsx` source files; config files
 - Public hooks/services must include usage examples
 - Record major decisions when they affect architecture
 - A change that needs operators or API clients to act on upgrade goes under `### Breaking` in `docs/CHANGELOG.md`'s `[Unreleased]` section, with the steps to take
-- Every user-facing string goes through i18next (`src/lib/i18n/locales/`); English only in the MVP, so no hard-coded copy in components. American spelling in English copy
+- Every user-facing string goes through i18next (`src/lib/i18n/locales/`); English only in the MVP, so no hard-coded copy in components. British spelling in English copy (organise, favourite, colour)
 
 ---
 
