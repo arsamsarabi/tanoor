@@ -36,3 +36,55 @@ test.each(PALETTES.map((p) => [p.id, p.scheme]))('palette %s sets every theme to
   for (const token of themeTokens) expect(css).toContain(`--${token}:`);
   expect(read('globals.css')).toContain(`@import "./palettes/${id}.css";`);
 });
+
+// WCAG 2.2 contrast: text pairs at least 4.5:1 (AA), focus rings and input borders at least 3:1.
+function tokens(css: string): Record<string, string> {
+  return Object.fromEntries([...css.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{6});/gi)].map((m) => [m[1], m[2]]));
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
+}
+
+const TEXT_PAIRS = [
+  ['foreground', 'background'],
+  ['card-foreground', 'card'],
+  ['popover-foreground', 'popover'],
+  ['primary-foreground', 'primary'],
+  ['secondary-foreground', 'secondary'],
+  ['muted-foreground', 'muted'],
+  ['muted-foreground', 'background'],
+  ['muted-foreground', 'card'],
+  ['accent-foreground', 'accent'],
+  ['destructive', 'background'],
+  ['destructive', 'card'],
+  ['sidebar-foreground', 'sidebar'],
+  ['sidebar-primary-foreground', 'sidebar-primary'],
+  ['sidebar-accent-foreground', 'sidebar-accent'],
+] as const;
+const NON_TEXT_PAIRS = [
+  ['ring', 'background'],
+  ['ring', 'card'],
+  ['input', 'background'],
+  ['input', 'card'],
+] as const;
+
+test.each(PALETTES.map((p) => [p.id]))('palette %s meets WCAG contrast', (id) => {
+  const t = tokens(read(`palettes/${id}.css`));
+  const failures = [
+    ...TEXT_PAIRS.map(([fg, bg]) => [fg, bg, 4.5] as const),
+    ...NON_TEXT_PAIRS.map(([fg, bg]) => [fg, bg, 3] as const),
+  ]
+    .map(([fg, bg, min]) => ({ pair: `${fg} on ${bg}`, ratio: contrast(t[fg] ?? '', t[bg] ?? ''), min }))
+    .filter((r) => !(r.ratio >= r.min));
+  expect(failures).toEqual([]);
+});
