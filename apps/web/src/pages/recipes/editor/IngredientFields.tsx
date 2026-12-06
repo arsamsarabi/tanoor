@@ -90,7 +90,6 @@ export function IngredientFields({ item, n, onChange, errorFor }: Props): ReactE
       </div>
       {item.alternatives.map((a: AlternativeDraft, i: number) => (
         // Alternatives have no id in the document; their order is their identity.
-        // biome-ignore lint/suspicious/noArrayIndexKey: see above.
         <fieldset key={i} className="flex flex-col gap-3 rounded-lg bg-muted p-3">
           <legend className="px-1 text-sm font-medium">
             {t('recipes.editor.ingredients.alternative', { n, m: i + 1 })}

@@ -270,6 +270,42 @@
       "easy": "Easy",
       "medium": "Medium",
       "hard": "Hard"
+    },
+    "time": {
+      "hours": "{{count}} h",
+      "minutes": "{{count}} min"
+    },
+    "view": {
+      "author": "By {{name}}",
+      "adaptedFrom": "Adapted from",
+      "by": "by {{name}}",
+      "adaptedUnavailable": "Adapted from a recipe that is no longer available.",
+      "makes": "Makes",
+      "prepTime": "Prep time",
+      "cookTime": "Cook time",
+      "totalTime": "Total time",
+      "cuisine": "Cuisine",
+      "difficulty": "Difficulty",
+      "ingredients": "Ingredients",
+      "method": "Method",
+      "or": "or {{line}}",
+      "optional": "(optional)",
+      "labels": "Diets and allergens",
+      "suitableFor": "Suitable for: {{list}}",
+      "contains": "Contains: {{list}}",
+      "noLabels": "The author hasn't labelled diets or allergens.",
+      "notes": "Notes",
+      "source": "Source: {{source}}",
+      "edit": "Edit",
+      "delete": "Delete",
+      "keep": "Keep it",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteBody": "This deletes the recipe and its history. Adaptations of it stay, but can no longer link to it. This can't be undone.",
+      "deleteError": "Couldn't delete the recipe. Try again.",
+      "adapt": "Adapt",
+      "adapting": "Adapting…",
+      "adaptError": "Couldn't adapt this recipe. Try again.",
+      "signInToAdapt": "Sign in to adapt"
     }
   }
 }

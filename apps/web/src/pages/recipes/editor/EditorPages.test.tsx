@@ -36,7 +36,7 @@ const recipe = (version: number, name: string): Record<string, unknown> => ({
   datePublished: null,
 });
 
-test('labelled fields send a structured ingredient, then go to the library', async () => {
+test('labelled fields send a structured ingredient, then open the recipe', async () => {
   const fake = fakeApi({ '/api/recipes': () => Response.json(recipe(1, 'Bread'), { status: 201 }) });
   const { router } = renderWithProviders(<NewRecipePage />, { route: '/recipes/new' });
   await userEvent.type(await screen.findByRole('textbox', { name: 'Recipe name' }), 'Bread');
@@ -48,7 +48,7 @@ test('labelled fields send a structured ingredient, then go to the library', asy
   await userEvent.type(box('Prep time (minutes)'), '90');
   await userEvent.type(box('Step 1'), 'Mix.');
   await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }));
-  await waitFor(() => expect(router.state.location.pathname).toBe('/recipes'));
+  await waitFor(() => expect(router.state.location.pathname).toBe(`/recipes/${ID}`));
   const body = await fake.requests.find((r) => r.method === 'POST')?.json();
   expect(body.recipeIngredient).toEqual([
     {

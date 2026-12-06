@@ -29,7 +29,9 @@ export function NewRecipePage(): ReactElement {
         saving={create.isPending}
         saveError={create.isError ? <FormError message={t('recipes.editor.saveError')} /> : null}
         onSave={(doc: RecipeInput): void =>
-          create.mutate(doc, { onSuccess: (): void => void navigate({ to: '/recipes' }) })
+          create.mutate(doc, {
+            onSuccess: (r: Recipe): void => void navigate({ to: '/recipes/$recipeId', params: { recipeId: r.id } }),
+          })
         }
       />
     </Page>
@@ -62,7 +64,10 @@ function EditForm({ recipe, onReload }: { readonly recipe: Recipe; readonly onRe
         ) : null
       }
       onSave={(doc: RecipeInput): void =>
-        edit.mutate({ ...doc, version: recipe.version }, { onSuccess: () => void navigate({ to: '/recipes' }) })
+        edit.mutate(
+          { ...doc, version: recipe.version },
+          { onSuccess: () => void navigate({ to: '/recipes/$recipeId', params: { recipeId: recipe.id } }) },
+        )
       }
     />
   );

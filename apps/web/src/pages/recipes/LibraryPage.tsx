@@ -25,7 +25,13 @@ export function LibraryPage(): ReactElement {
                 key={r.id}
                 className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-border py-3 first:border-t-0"
               >
-                <span className="font-medium">{r.name}</span>
+                <Link
+                  to="/recipes/$recipeId"
+                  params={{ recipeId: r.id }}
+                  className="inline-flex min-h-11 items-center rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+                >
+                  {r.name}
+                </Link>
                 <span className="rounded-full border border-border px-2 py-0.5 text-sm text-muted-foreground">
                   {t(`recipes.visibility.${r.visibility}`)}
                 </span>

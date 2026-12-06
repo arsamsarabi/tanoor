@@ -21,6 +21,11 @@ test('lists my recipes with their visibility', async () => {
   const items = await screen.findAllByRole('listitem');
   expect(items.map((li: HTMLElement) => li.textContent)).toEqual(['PilauPrivate', 'DalPublic']);
   expect(within(items[0] as HTMLElement).getByText('Private')).toBeTruthy();
+  expect(
+    within(items[0] as HTMLElement)
+      .getByRole('link', { name: 'Pilau' })
+      .getAttribute('href'),
+  ).toMatch(/^\/recipes\/[0-9a-f-]{36}$/);
 });
 
 test('an empty library says how to start', async () => {

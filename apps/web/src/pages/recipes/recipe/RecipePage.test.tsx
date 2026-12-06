@@ -1,0 +1,172 @@
+import { expect, test } from 'bun:test';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { fakeApi, renderWithProviders, signedOut } from '@/testing';
+import { RecipePage } from './RecipePage';
+
+const ID = '7b0c9a52-3f1e-4c55-9d8e-2f7a1b6c4d10';
+const COPY = '0d7e5b1a-9c2f-4e8d-8a6b-3f1c2d4e5a60';
+const ORIGINAL = '5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d';
+const signedIn = (): Response => Response.json({ user: { id: '2', name: 'Bo', emailVerified: true }, session: {} });
+
+const recipe = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
+  id: ID,
+  name: 'Pancakes',
+  description: 'Thin ones.',
+  image: null,
+  recipeIngredient: [
+    {
+      name: null,
+      items: [
+        {
+          id: crypto.randomUUID(),
+          name: 'flour',
+          quantity: { value: 1.5 },
+          unitText: 'cups',
+          preparation: 'sifted',
+          optional: false,
+          alternatives: [{ name: 'oat flour', quantity: { value: 2 }, unitText: 'cups', preparation: null }],
+        },
+        {
+          id: crypto.randomUUID(),
+          name: 'salt',
+          quantity: null,
+          unitText: null,
+          preparation: null,
+          optional: true,
+          alternatives: [],
+        },
+      ],
+    },
+  ],
+  recipeInstructions: [
+    { name: null, itemListElement: [{ id: crypto.randomUUID(), text: 'Whisk.' }] },
+    { name: 'Cooking', itemListElement: [{ id: crypto.randomUUID(), text: 'Fry.' }] },
+  ],
+  recipeYield: { value: 4, unitText: 'servings' },
+  prepTime: 'PT10M',
+  cookTime: 'PT1H20M',
+  totalTime: null,
+  recipeCuisine: null,
+  suitableForDiet: ['VegetarianDiet'],
+  allergens: ['eggs', 'milk'],
+  difficulty: null,
+  notes: null,
+  citation: null,
+  additionalProperty: [],
+  author: { name: 'Ada' },
+  visibility: 'private',
+  version: 1,
+  isOwner: false,
+  isBasedOn: null,
+  dateCreated: '2026-12-06T10:00:00.000Z',
+  dateModified: '2026-12-06T10:00:00.000Z',
+  datePublished: null,
+  ...over,
+});
+
+function show(over: Record<string, unknown> = {}, session = signedIn): ReturnType<typeof fakeApi> {
+  return fakeApi({
+    '/api/auth/get-session': session,
+    [`/api/recipes/${ID}`]: (req: Request) =>
+      req.method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json(recipe(over)),
+    [`/api/recipes/${ID}/adaptations`]: () => Response.json(recipe({ id: COPY, isOwner: true }), { status: 201 }),
+    '/api/recipes': () => Response.json([]),
+  });
+}
+
+const jsonLd = (): HTMLScriptElement | null => document.querySelector('script[type="application/ld+json"]');
+const noindex = (): Element | null => document.querySelector('meta[name="robots"][content="noindex"]');
+
+test('ingredients in order with amounts, optional and alternatives; numbered steps; labels with disclaimer', async () => {
+  show();
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  const ingredients = await screen.findByRole('region', { name: 'Ingredients' });
+  expect(
+    within(ingredients)
+      .getAllByRole('listitem')
+      .map((li: HTMLElement) => li.textContent),
+  ).toEqual(['1½ cups flour, sifted or 2 cups oat flour', 'salt (optional)']);
+  const method = screen.getByRole('region', { name: 'Method' });
+  const lists = within(method).getAllByRole('list');
+  expect(lists.map((ol: HTMLElement) => ol.getAttribute('start'))).toEqual(['1', '2']);
+  expect(within(method).getByRole('heading', { name: 'Cooking' })).toBeTruthy();
+  expect(screen.getByText('1 h 30 min')).toBeTruthy();
+  const labels = screen.getByRole('region', { name: 'Diets and allergens' });
+  expect(labels.textContent).toContain('Suitable for: Vegetarian');
+  expect(labels.textContent).toContain('Contains: Eggs, Milk');
+  expect(labels.textContent).toContain('They are not a guarantee');
+});
+
+test('the owner gets Edit and Delete; Delete confirms, then goes to the library', async () => {
+  const fake = show({ isOwner: true });
+  const { router } = renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  expect((await screen.findByRole('link', { name: 'Edit' })).getAttribute('href')).toBe(`/recipes/${ID}/edit`);
+  expect(screen.queryByRole('button', { name: 'Adapt' })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+  const dialog = await screen.findByRole('alertdialog', { name: 'Delete Pancakes?' });
+  expect(fake.requests.some((r) => r.method === 'DELETE')).toBe(false);
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+  await waitFor(() => expect(router.state.location.pathname).toBe('/recipes'));
+  expect(fake.requests.some((r) => r.method === 'DELETE')).toBe(true);
+});
+
+test('others get Adapt, which opens the copy; signed out it is a sign-in link', async () => {
+  show({ visibility: 'public' });
+  const { router, unmount } = renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
+  await userEvent.click(await screen.findByRole('button', { name: 'Adapt' }));
+  await waitFor(() => expect(router.state.location.pathname).toBe(`/recipes/${COPY}`));
+  unmount();
+
+  show({ visibility: 'public' }, signedOut);
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  expect((await screen.findByRole('link', { name: 'Sign in to adapt' })).getAttribute('href')).toBe('/sign-in');
+  expect(screen.queryByRole('button', { name: 'Adapt' })).toBeNull();
+});
+
+test('an adaptation credits its original, or says it is unavailable without naming it', async () => {
+  const original = { id: ORIGINAL, name: 'Crêpes', author: { name: 'Cy' } };
+  show({ isBasedOn: { recipe: original } });
+  const { unmount } = renderWithProviders(<RecipePage recipeId={ID} />);
+  const link = await screen.findByRole('link', { name: 'Crêpes' });
+  expect(link.getAttribute('href')).toBe(`/recipes/${ORIGINAL}`);
+  expect(screen.getByText(/by Cy/)).toBeTruthy();
+  unmount();
+
+  show({ isBasedOn: { recipe: null } });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  expect(await screen.findByText('Adapted from a recipe that is no longer available.')).toBeTruthy();
+  expect(screen.queryByText(/Crêpes/)).toBeNull();
+});
+
+test('JSON-LD only for Unlisted and Public; Unlisted also noindex', async () => {
+  show({ visibility: 'private' });
+  const first = renderWithProviders(<RecipePage recipeId={ID} />);
+  await screen.findByRole('heading', { name: 'Pancakes' });
+  expect(jsonLd()).toBeNull();
+  expect(noindex()).toBeNull();
+  first.unmount();
+
+  show({ visibility: 'unlisted', isBasedOn: { recipe: { id: ORIGINAL, name: 'Crêpes', author: { name: 'Cy' } } } });
+  const second = renderWithProviders(<RecipePage recipeId={ID} />);
+  await screen.findByRole('heading', { name: 'Pancakes' });
+  const ld = JSON.parse(jsonLd()?.textContent ?? '{}');
+  expect(ld).toMatchObject({ '@type': 'Recipe', name: 'Pancakes', totalTime: 'PT1H30M', recipeYield: '4 servings' });
+  expect(ld.isBasedOn).toBe(`http://localhost:3000/recipes/${ORIGINAL}`);
+  expect(noindex()).not.toBeNull();
+  second.unmount();
+
+  show({ visibility: 'public', isBasedOn: { recipe: null } });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  await screen.findByRole('heading', { name: 'Pancakes' });
+  expect(JSON.parse(jsonLd()?.textContent ?? '{}').isBasedOn).toBeUndefined();
+  expect(noindex()).toBeNull();
+});
+
+test('an unreadable recipe says so, without a retry', async () => {
+  fakeApi({ [`/api/recipes/${ID}`]: () => Response.json({ error: 'Not found' }, { status: 404 }) });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  expect((await screen.findByRole('alert')).textContent).toContain("This recipe doesn't exist");
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+});
