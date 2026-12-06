@@ -1,0 +1,153 @@
+import { type FocusEvent, type ReactElement, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormError } from '@/components';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { type Invite, useCreateInvite, useInvites, useRevokeInvite } from '@/hooks';
+
+const formatDate = (iso: string): string =>
+  new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(iso));
+
+/** The link exists only in this component's state, from creation until the admin leaves the page. */
+function NewLink({ id, url }: { readonly id: string; readonly url: string }): ReactElement {
+  const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const copy = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setStatus('copied');
+    } catch {
+      setStatus('failed');
+      input.current?.select();
+    }
+  };
+  return (
+    <div className="flex flex-col gap-2 rounded-lg bg-muted p-3" data-invite={id}>
+      <p className="text-sm">{t('invites.once')}</p>
+      <div className="flex flex-wrap gap-2">
+        <Input
+          ref={input}
+          readOnly
+          aria-label={t('invites.link')}
+          value={url}
+          onFocus={(e: FocusEvent<HTMLInputElement>): void => e.currentTarget.select()}
+          className="h-11 min-w-0 flex-1"
+        />
+        <Button type="button" variant="outline" className="h-11 px-4" onClick={() => void copy()}>
+          {t('invites.copy')}
+        </Button>
+      </div>
+      <p role="status" className="text-sm text-muted-foreground">
+        {status === 'copied' ? t('invites.copied') : null}
+      </p>
+      {status === 'failed' ? <FormError message={t('invites.copyError')} /> : null}
+    </div>
+  );
+}
+
+function InviteRow({ invite }: { readonly invite: Invite }): ReactElement {
+  const { t } = useTranslation();
+  const revoke = useRevokeInvite();
+  const expired = !invite.usedAt && new Date(invite.expiresAt).getTime() < Date.now();
+  const status = invite.usedAt
+    ? t('invites.used', { date: formatDate(invite.usedAt) })
+    : expired
+      ? t('invites.expired', { date: formatDate(invite.expiresAt) })
+      : t('invites.unused');
+  return (
+    <li className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-border py-2 first:border-t-0">
+      <div className="text-sm">
+        <p className="font-medium">{status}</p>
+        <p className="text-muted-foreground">
+          {t('invites.created', { date: formatDate(invite.createdAt) })}
+          {invite.usedAt || expired ? '' : ` · ${t('invites.expires', { date: formatDate(invite.expiresAt) })}`}
+        </p>
+      </div>
+      {invite.usedAt || expired ? null : (
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              type="button"
+              variant="destructive"
+              className="h-11 px-4"
+              aria-label={t('invites.revokeLabel', { date: formatDate(invite.createdAt) })}
+            >
+              {t('invites.revoke')}
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t('invites.revokeTitle')}</AlertDialogTitle>
+              <AlertDialogDescription>{t('invites.revokeBody')}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="h-11 px-4">{t('invites.cancel')}</AlertDialogCancel>
+              <AlertDialogAction variant="destructive" className="h-11 px-4" onClick={() => revoke.mutate(invite.id)}>
+                {t('invites.revoke')}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+      {revoke.isError ? <FormError message={t('invites.revokeError')} /> : null}
+    </li>
+  );
+}
+
+/** Admin-only. Lists invite metadata and makes new links; a link is shown in full once, right after creation. */
+export function InvitesPanel(): ReactElement {
+  const { t } = useTranslation();
+  const { data, isError, refetch } = useInvites();
+  const { mutate, isPending, isError: createFailed, data: created } = useCreateInvite();
+  return (
+    <Card>
+      <CardHeader>
+        <h2 className="font-heading text-lg font-semibold">{t('invites.title')}</h2>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <div>
+          <Button type="button" className="h-11 px-6" disabled={isPending} onClick={() => mutate()}>
+            {isPending ? t('invites.creating') : t('invites.create')}
+          </Button>
+        </div>
+        {createFailed ? <FormError message={t('invites.createError')} /> : null}
+        {created ? <NewLink key={created.invite.id} id={created.invite.id} url={created.url} /> : null}
+        {data ? (
+          data.length ? (
+            <ul>
+              {data.map((i: Invite) => (
+                <InviteRow key={i.id} invite={i} />
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t('invites.none')}</p>
+          )
+        ) : isError ? (
+          <div className="flex flex-col gap-3">
+            <FormError message={t('invites.loadError')} />
+            <div>
+              <Button type="button" className="h-11 px-6" onClick={() => void refetch()}>
+                {t('auth.errors.retry')}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <p role="status">{t('auth.loading')}</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

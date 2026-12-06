@@ -17,6 +17,7 @@ const settings = {
 function api(patch?: (req: Request) => Response): ReturnType<typeof fakeApi> {
   let current = { ...settings };
   return fakeApi({
+    '/api/admin/invites': () => Response.json([]),
     '/api/admin/instance': async (req) => {
       if (req.method === 'PATCH') {
         if (patch) return patch(req);

@@ -5,6 +5,7 @@ import { FormError } from '@/components';
 import { Button } from '@/components/ui/button';
 import { useInstanceSettings, useUpdateInstanceSettings } from '@/hooks';
 import { InstanceSettingsForm } from './InstanceSettingsForm';
+import { InvitesPanel } from './InvitesPanel';
 
 type InstanceSettingsPatch = Schemas['InstanceSettingsPatch'];
 
@@ -12,6 +13,7 @@ type InstanceSettingsPatch = Schemas['InstanceSettingsPatch'];
 export function InstanceSettingsPage(): ReactElement {
   const { t } = useTranslation();
   const settings = useInstanceSettings();
+  const registration = settings.data?.registration;
   const update = useUpdateInstanceSettings();
   return (
     <main className="mx-auto w-full max-w-2xl px-4 pb-12 pt-8">
@@ -34,6 +36,11 @@ export function InstanceSettingsPage(): ReactElement {
       ) : (
         <p role="status">{t('auth.loading')}</p>
       )}
+      {registration === 'invite_only' ? (
+        <div className="mt-6">
+          <InvitesPanel />
+        </div>
+      ) : null}
     </main>
   );
 }

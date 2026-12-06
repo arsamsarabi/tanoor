@@ -125,5 +125,29 @@
     "saveError": "Couldn't save the settings. Try again.",
     "loadError": "Couldn't load the settings.",
     "openWarning": "Anyone on the internet can create an account. Make sure you can moderate, or choose People I invite."
+  },
+  "invites": {
+    "title": "Invite links",
+    "create": "Create invite link",
+    "creating": "Creating…",
+    "link": "Invite link",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "copyError": "Couldn't copy automatically. Select the link and copy it yourself.",
+    "once": "Copy it now: for security, Tanoor won't show this link again. It works once and expires in 7 days.",
+    "revoke": "Revoke",
+    "revokeLabel": "Revoke invite created {{date}}",
+    "revokeTitle": "Revoke this invite link?",
+    "revokeBody": "Anyone holding the link can no longer use it to sign up. This can't be undone.",
+    "cancel": "Keep it",
+    "created": "Created {{date}}",
+    "used": "Used {{date}}",
+    "unused": "Not used yet",
+    "expires": "Expires {{date}}",
+    "expired": "Expired {{date}}",
+    "none": "No invite links yet.",
+    "loadError": "Couldn't load the invite links.",
+    "createError": "Couldn't create an invite link. Try again.",
+    "revokeError": "Couldn't revoke the invite link. Try again."
   }
 }
