@@ -10,21 +10,22 @@ const Env = z
     DATABASE_URL: z.url(),
     PORT: z.preprocess(blankIsUnset, z.coerce.number().int().min(1).max(65535).default(3000)),
     // The built web app to serve, relative to the working directory. Unset in development (Vite serves it).
-    TANOOR_WEB_DIR: z.string().min(1).optional(),
+    TANOOR_WEB_DIR: z.preprocess(blankIsUnset, z.string().min(1).optional()),
     // Signs sessions and email links. openssl rand -hex 32
-    BETTER_AUTH_SECRET: z.string().min(32, 'BETTER_AUTH_SECRET must be at least 32 characters'),
+    BETTER_AUTH_SECRET: z.string().trim().min(32, 'BETTER_AUTH_SECRET must be at least 32 characters'),
     // Where people open Tanoor, such as https://recipes.example.com: email links and trusted origins.
-    TANOOR_URL: z.url(),
-    // smtp://user:pass@host:587 (STARTTLS) or smtps://user:pass@host:465, with TANOOR_MAIL_FROM.
+    TANOOR_URL: z.url({ protocol: /^https?$/ }),
+    // With TANOOR_MAIL_FROM. Plain smtp://host:587 upgrades to TLS only if the server offers it; use
+    // smtp://user:pass@host:587?requireTLS=true to insist on it (or smtps://user:pass@host:465).
     TANOOR_SMTP_URL: z.preprocess(
       blankIsUnset,
       z
         .string()
-        .regex(/^smtps?:\/\//, 'TANOOR_SMTP_URL must start with smtp:// or smtps://')
+        .regex(/^smtps?:\/\/[^/\s]+/, 'TANOOR_SMTP_URL must start with smtp:// or smtps:// and name a host')
         .optional(),
     ),
     // The sender, such as `Tanoor <tanoor@example.com>`.
-    TANOOR_MAIL_FROM: z.preprocess(blankIsUnset, z.string().min(1).optional()),
+    TANOOR_MAIL_FROM: z.preprocess(blankIsUnset, z.string().trim().min(1).optional()),
     // New accounts confirm their email before signing in. Defaults to true with email, false without.
     TANOOR_REQUIRE_EMAIL_VERIFICATION: z.preprocess(blankIsUnset, bool.optional()),
     // Behind your own reverse proxy: take the client address from X-Forwarded-For (for rate limits).

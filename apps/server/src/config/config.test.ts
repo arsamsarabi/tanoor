@@ -58,3 +58,29 @@ test('requiring confirmation without SMTP is refused', () => {
 test('an SMTP URL must be smtp:// or smtps://', () => {
   expect(() => loadConfig({ ...base, TANOOR_SMTP_URL: 'http://mail', TANOOR_MAIL_FROM: 'x' })).toThrow(/smtp/);
 });
+
+test('an SMTP URL needs a host', () => {
+  expect(() => loadConfig({ ...base, TANOOR_SMTP_URL: 'smtp://', TANOOR_MAIL_FROM: 'x' })).toThrow(/TANOOR_SMTP_URL/);
+});
+
+test('TANOOR_URL must be http or https', () => {
+  expect(() => loadConfig({ ...base, TANOOR_URL: 'javascript:alert(1)' })).toThrow(/TANOOR_URL/);
+  expect(() => loadConfig({ ...base, TANOOR_URL: 'ftp://x' })).toThrow(/TANOOR_URL/);
+  expect(loadConfig({ ...base, TANOOR_URL: 'https://recipes.example.com' }).TANOOR_URL).toBe(
+    'https://recipes.example.com',
+  );
+});
+
+test('a blank web dir counts as unset', () => {
+  expect(loadConfig({ ...base, TANOOR_WEB_DIR: '' }).TANOOR_WEB_DIR).toBeUndefined();
+});
+
+test('a secret of spaces is refused', () => {
+  expect(() => loadConfig({ ...base, BETTER_AUTH_SECRET: ' '.repeat(32) })).toThrow(/BETTER_AUTH_SECRET/);
+});
+
+test('a blank-looking mail sender is refused', () => {
+  expect(() => loadConfig({ ...base, TANOOR_SMTP_URL: 'smtp://mail:25', TANOOR_MAIL_FROM: '   ' })).toThrow(
+    /TANOOR_MAIL_FROM/,
+  );
+});

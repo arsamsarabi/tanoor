@@ -18,3 +18,9 @@ test('the reset email says the link expires in an hour', () => {
   expect(m.text).toContain('1 hour');
   expect(m.text).toContain("If you didn't ask");
 });
+
+test('a link with & and a quote is escaped in the href', () => {
+  const m = accountEmail('verify', user, 'https://r.example.com/v?a=1&b="2"');
+  expect(m.html).toContain('a=1&amp;b=&quot;2&quot;');
+  expect(m.html).not.toContain('b="2"');
+});

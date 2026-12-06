@@ -26,8 +26,9 @@ export interface SetupGate {
 const randomCode = (): string => String((crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 10_000).padStart(4, '0');
 
 /**
- * A setup gate. `fixed` pins the code (TANOOR_SETUP_CODE, for automated tests) and never changes;
- * otherwise a random code is made and replaced after MAX_SETUP_ATTEMPTS wrong guesses.
+ * A setup gate. `fixed` pins the code (TANOOR_SETUP_CODE, for automated tests): it never changes, but it still
+ * locks after MAX_SETUP_FAILURES wrong guesses. Otherwise a random code is made and replaced after
+ * MAX_SETUP_ATTEMPTS wrong guesses.
  * `announce` is called with every new code so the operator can read it in the log.
  */
 export function createSetupGate(opts: {
@@ -38,7 +39,7 @@ export function createSetupGate(opts: {
   let code: string | undefined;
   let wrong = 0;
   let failures = 0;
-  const locked = (): boolean => !opts.fixed && failures >= MAX_SETUP_FAILURES;
+  const locked = (): boolean => failures >= MAX_SETUP_FAILURES;
   const current = (): string => {
     if (code === undefined) {
       code = opts.fixed ?? randomCode();

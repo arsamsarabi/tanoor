@@ -34,6 +34,13 @@ test('a pinned code never changes', () => {
   expect(gate.check('1234')).toBe(true);
 });
 
+test('a pinned code locks after MAX_SETUP_FAILURES wrong guesses', () => {
+  const gate = createSetupGate({ fixed: '1234', announce: () => {} });
+  for (let i = 0; i < MAX_SETUP_FAILURES; i++) gate.check('9999');
+  expect(gate.locked()).toBe(true);
+  expect(gate.check('1234')).toBe(false);
+});
+
 test('after MAX_SETUP_FAILURES wrong guesses in all, even the right code fails until a restart', () => {
   let lockedOnce = 0;
   const gate = createSetupGate({ announce: () => {}, onLock: () => (lockedOnce += 1) });

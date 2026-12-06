@@ -25,6 +25,11 @@ test('each purpose applies the documented bundle (design §7.2)', () => {
   });
 });
 
+test('the preset table is frozen', () => {
+  expect(Object.isFrozen(PRESETS.personal)).toBe(true);
+  expect(Object.isFrozen(PRESETS.personal.features)).toBe(true);
+});
+
 test('presetFor returns a copy, so a caller can never change the table', () => {
   const p = presetFor('personal');
   p.features.subscriptions = true;
