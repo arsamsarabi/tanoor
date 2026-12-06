@@ -51,12 +51,24 @@ test('reset without a token, or with an error, shows the bad-link message and a 
   }
 });
 
-test('verify-email with an error shows the bad-link message; without one shows confirmed and Continue', async () => {
+test('verify-email with an error shows the bad-link message', async () => {
   fakeApi(base);
-  const bad = renderWithProviders(<VerifyEmailPage error="invalid_token" />);
+  renderWithProviders(<VerifyEmailPage error="invalid_token" />);
   expect((await screen.findByRole('alert')).textContent).toContain('expired or has already been used');
-  bad.unmount();
+});
+
+test('verify-email says confirmed only once the session shows a confirmed email', async () => {
+  fakeApi({
+    ...base,
+    '/api/auth/get-session': () => Response.json({ user: { id: '1', name: 'Ada', emailVerified: true }, session: {} }),
+  });
   renderWithProviders(<VerifyEmailPage />);
-  expect((await screen.findByRole('status')).textContent).toContain('Email confirmed');
+  await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Email confirmed'));
   expect(screen.getByRole('link', { name: 'Continue' }).getAttribute('href')).toBe('/');
+});
+
+test('verify-email without a confirmed session uses neutral copy', async () => {
+  fakeApi(base);
+  renderWithProviders(<VerifyEmailPage />);
+  expect((await screen.findByRole('status')).textContent).toContain('Open the link from your email');
 });

@@ -35,7 +35,14 @@ export function ForgotPasswordPage(): ReactElement {
       <form onSubmit={submit} className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">{t('recovery.forgot.intro')}</p>
         <FormError message={authErrorMessage(request.error, t)} />
-        <TextField name="email" type="email" autoComplete="email" required label={t('auth.email')} />
+        <TextField
+          name="email"
+          type="email"
+          autoComplete="email"
+          invalid={Boolean(request.error)}
+          required
+          label={t('auth.email')}
+        />
         <Button type="submit" className="h-11 w-full" disabled={request.isPending}>
           {request.isPending ? t('recovery.forgot.pending') : t('recovery.forgot.submit')}
         </Button>

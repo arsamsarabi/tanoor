@@ -18,6 +18,8 @@ test('errors keep their message and name; anything else becomes a string', () =>
 
 test('query parameters are cut from error messages and stacks', () => {
   const err = new Error('Failed query: select 1\nparams: secret-token');
-  err.stack = `${err.message}\n    at foo (bar.ts:1:1)`;
-  expect(JSON.stringify(errorFields(err))).not.toContain('secret-token');
+  err.stack = `Error: Failed query: select 1\nparams: secret-token\n    at foo (bar.ts:1:1)`;
+  const out = JSON.stringify(errorFields(err));
+  expect(out).not.toContain('secret-token');
+  expect(out).toContain('at foo (bar.ts:1:1)');
 });

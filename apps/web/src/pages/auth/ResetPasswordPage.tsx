@@ -54,6 +54,7 @@ export function ResetPasswordPage({ token, error }: ResetPasswordPageProps): Rea
           name="password"
           type="password"
           autoComplete="new-password"
+          invalid={Boolean(reset.error)}
           minLength={10}
           maxLength={128}
           required

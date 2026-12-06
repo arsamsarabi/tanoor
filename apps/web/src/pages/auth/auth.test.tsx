@@ -113,3 +113,76 @@ test('signing out clears the cached session and goes home', async () => {
   await waitFor(() => expect(router.state.location.pathname).toBe('/'));
   expect(queryClient.getQueryData(['session'])).toBeNull();
 });
+
+test('sign-up stays pending until the session has been fetched', async () => {
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((r) => {
+    release = r;
+  });
+  fakeApi({
+    ...base(),
+    '/api/auth/get-session': async () => {
+      if (signedUp) await gate;
+      return signedUp ? Response.json({ user: { id: '1', name: 'Bob' }, session: {} }) : signedOut();
+    },
+    '/api/auth/sign-up/email': () => {
+      signedUp = true;
+      return Response.json({ token: 't', user: { id: '1' } });
+    },
+  });
+  let signedUp = false;
+  const { router } = renderWithProviders(<SignUpPage />, { route: '/sign-up' });
+  await userEvent.type(await screen.findByLabelText('Your name'), 'Bob');
+  await userEvent.type(screen.getByLabelText('Email'), 'bob@example.com');
+  await userEvent.type(screen.getByLabelText('Password'), 'correct horse battery');
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+  const pending = await screen.findByRole('button', { name: 'Creating account…' });
+  await new Promise((r) => setTimeout(r, 50));
+  expect((pending as HTMLButtonElement).disabled).toBe(true);
+  expect(router.state.location.pathname).toBe('/sign-up');
+  release();
+  await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+});
+
+test('sign-in and sign-up show a loading line, then an error with Try again when the instance fails', async () => {
+  for (const Page of [SignInPage, SignUpPage]) {
+    let fail = true;
+    fakeApi({
+      '/api/instance': () => (fail ? Response.json({}, { status: 500 }) : Response.json(instanceBody())),
+      '/api/auth/get-session': signedOut,
+    });
+    const { unmount } = renderWithProviders(<Page />);
+    expect(await screen.findByRole('status')).toBeTruthy();
+    expect((await screen.findByRole('alert')).textContent).toContain("Couldn't reach this Tanoor");
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByLabelText('Email')).toBeTruthy();
+    unmount();
+  }
+});
+
+test('inputs are marked invalid after a failed submit', async () => {
+  fakeApi({ ...base(), '/api/auth/sign-in/email': () => jsonError(401, 'Invalid email or password') });
+  renderWithProviders(<SignInPage />);
+  const email = await screen.findByLabelText('Email');
+  expect(email.getAttribute('aria-invalid')).toBeNull();
+  await userEvent.type(email, 'ada@example.com');
+  await userEvent.type(screen.getByLabelText('Password'), 'wrong password!');
+  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+  await screen.findByRole('alert');
+  expect(email.getAttribute('aria-invalid')).toBe('true');
+  expect(screen.getByLabelText('Password').getAttribute('aria-invalid')).toBe('true');
+});
+
+test('a failed sign-out shows an error and keeps the button enabled', async () => {
+  fakeApi({
+    ...base(),
+    '/api/auth/get-session': () => Response.json({ user: { id: '1', name: 'Ada' }, session: {} }),
+    '/api/auth/sign-out': () => jsonError(500, 'boom'),
+  });
+  renderWithProviders(<AppHeader />);
+  await screen.findByText('Ada');
+  await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+  expect((await screen.findByRole('alert')).textContent).toContain("Couldn't sign you out");
+  expect((screen.getByRole('button', { name: 'Sign out' }) as HTMLButtonElement).disabled).toBe(false);
+});

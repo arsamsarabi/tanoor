@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { useStashedSearchParam } from '@/hooks';
 import { ResetPasswordPage } from '@/pages';
 
 interface RecoverySearch {
@@ -10,7 +11,8 @@ const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : und
 
 function ResetPasswordRoute(): ReturnType<typeof ResetPasswordPage> {
   const { token, error } = Route.useSearch();
-  return <ResetPasswordPage token={token} error={error} />;
+  const kept = useStashedSearchParam('token', token);
+  return <ResetPasswordPage token={kept} error={error} />;
 }
 
 export const Route = createFileRoute('/reset-password')({

@@ -7,16 +7,24 @@ interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
   readonly label: string;
   /** Help text, tied to the input with aria-describedby. */
   readonly hint?: string;
+  /** Marks the input invalid for assistive tech, after a failed submit. */
+  readonly invalid?: boolean;
 }
 
 /** A labelled input with optional hint text; 44px tall so it is easy to tap. */
-export function TextField({ label, hint, className, ...props }: TextFieldProps): ReactElement {
+export function TextField({ label, hint, invalid, className, ...props }: TextFieldProps): ReactElement {
   const id = useId();
   const hintId = `${id}-hint`;
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} className={cn('h-11', className)} aria-describedby={hint ? hintId : undefined} {...props} />
+      <Input
+        id={id}
+        className={cn('h-11', className)}
+        aria-describedby={hint ? hintId : undefined}
+        aria-invalid={invalid || undefined}
+        {...props}
+      />
       {hint ? (
         <p id={hintId} className="text-sm text-muted-foreground">
           {hint}

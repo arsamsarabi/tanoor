@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { isAdmin, useInstance, useSession, useSignOut } from '@/hooks';
+import { FormError } from './form-error';
 
 export function AppHeader(): ReactElement {
   const { t } = useTranslation();
@@ -10,7 +11,7 @@ export function AppHeader(): ReactElement {
   const session = useSession().data;
   const signOut = useSignOut();
   return (
-    <header className="flex items-center justify-between gap-2 border-b px-4 py-2">
+    <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
       <Link
         to="/"
         className="font-heading inline-flex h-11 items-center rounded-lg px-1 text-lg font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring"
@@ -42,6 +43,11 @@ export function AppHeader(): ReactElement {
           </Button>
         )}
       </nav>
+      {signOut.isError ? (
+        <div className="w-full">
+          <FormError message={t('auth.errors.signOut')} />
+        </div>
+      ) : null}
     </header>
   );
 }

@@ -2,7 +2,7 @@
 // instead of throwing; these hooks turn that into thrown `AuthError`s so mutations see failures.
 import { type UseMutationResult, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { authClient } from '@/api';
 import { sessionQuery } from './session';
 
@@ -56,6 +56,7 @@ export interface SignUpInput extends Credentials {
 
 /** Resolves with Better Auth's sign-up body; `token` is null while the email still needs confirming. */
 export function useSignUp(): UseMutationResult<{ token: string | null }, AuthError, SignUpInput> {
+  const enterApp = useEnterApp();
   return useMutation({
     mutationFn: async ({
       name,
@@ -69,6 +70,8 @@ export function useSignUp(): UseMutationResult<{ token: string | null }, AuthErr
       if (setupCode) headers['x-tanoor-setup-code'] = setupCode;
       return unwrap(await authClient.signUp.email({ name, email, password }, { headers }));
     },
+    // Returned, so the mutation stays pending until the session is fetched; a failure there becomes its error.
+    onSuccess: (data: { token: string | null }): Promise<void> | undefined => (data.token ? enterApp() : undefined),
   });
 }
 
@@ -105,4 +108,23 @@ export function useRefreshSessionOnMount(enabled: boolean): void {
   useEffect(() => {
     if (enabled) void qc.invalidateQueries({ queryKey: ['session'] });
   }, [enabled, qc]);
+}
+
+/**
+ * Keeps a one-time secret from the URL (`?token=`, `?invite=`) in state and removes it from the address
+ * bar and history, so it isn't left behind in a screenshot or a shared link.
+ */
+export function useStashedSearchParam(name: string, value: string | undefined): string | undefined {
+  const navigate = useNavigate();
+  const [stashed, setStashed] = useState(value);
+  useEffect(() => {
+    if (!value) return;
+    setStashed(value);
+    void navigate({
+      to: '.',
+      search: ((prev: Record<string, unknown>) => ({ ...prev, [name]: undefined })) as never,
+      replace: true,
+    });
+  }, [name, value, navigate]);
+  return value ?? stashed;
 }

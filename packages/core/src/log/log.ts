@@ -5,7 +5,8 @@ type Level = 'info' | 'warn' | 'error';
 export type LogFields = Record<string, unknown>;
 
 // Drizzle appends "params: ..." (bound values: tokens, emails) to its messages; never log them.
-const stripParams = (text: string): string => text.replace(/\nparams:[\s\S]*$/, '');
+// In a stack the params sit before the frames, so cut up to the first frame and keep the frames.
+const stripParams = (text: string): string => text.replace(/\nparams:[\s\S]*?(?=\n {4}at |$)/, '');
 
 /** An error as plain fields, so JSON.stringify keeps its message and stack. */
 export const errorFields = (err: unknown): LogFields =>
