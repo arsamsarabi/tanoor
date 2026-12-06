@@ -65,7 +65,8 @@
   "nav": {
     "home": "Tanoor",
     "admin": "Instance settings",
-    "label": "Main"
+    "label": "Main",
+    "recipes": "My recipes"
   },
   "setup": {
     "title": "Set up Tanoor",
@@ -147,5 +148,17 @@
     "loadError": "Couldn't load the invite links.",
     "createError": "Couldn't create an invite link. Try again.",
     "revokeError": "Couldn't revoke the invite link. Try again."
+  },
+  "recipes": {
+    "library": {
+      "title": "My recipes",
+      "empty": "No recipes yet. Create your first, or adapt one someone has shared with you.",
+      "loadError": "Couldn't load your recipes."
+    },
+    "visibility": {
+      "private": "Private",
+      "unlisted": "Unlisted",
+      "public": "Public"
+    }
   }
 }

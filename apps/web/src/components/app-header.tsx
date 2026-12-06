@@ -30,6 +30,9 @@ export function AppHeader(): ReactElement {
         {session ? (
           <>
             <span className="hidden text-sm text-muted-foreground sm:inline">{session.user.name}</span>
+            <Button asChild variant="ghost" className="h-11 px-3">
+              <Link to="/recipes">{t('nav.recipes')}</Link>
+            </Button>
             {isAdmin(session) ? (
               <Button asChild variant="ghost" className="h-11 px-3">
                 <Link to="/admin/instance">{t('nav.admin')}</Link>

@@ -1,0 +1,43 @@
+import { expect, test } from 'bun:test';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { fakeApi, renderWithProviders } from '@/testing';
+import { LibraryPage } from './LibraryPage';
+
+const summary = (name: string, visibility: string): Record<string, unknown> => ({
+  id: crypto.randomUUID(),
+  name,
+  image: null,
+  visibility,
+  totalTime: null,
+  suitableForDiet: [],
+  allergens: [],
+  dateModified: '2026-12-06T10:00:00.000Z',
+});
+
+test('lists my recipes with their visibility', async () => {
+  fakeApi({ '/api/recipes': () => Response.json([summary('Pilau', 'private'), summary('Dal', 'public')]) });
+  renderWithProviders(<LibraryPage />, { route: '/recipes' });
+  const items = await screen.findAllByRole('listitem');
+  expect(items.map((li: HTMLElement) => li.textContent)).toEqual(['PilauPrivate', 'DalPublic']);
+  expect(within(items[0] as HTMLElement).getByText('Private')).toBeTruthy();
+});
+
+test('an empty library says how to start', async () => {
+  fakeApi({ '/api/recipes': () => Response.json([]) });
+  renderWithProviders(<LibraryPage />, { route: '/recipes' });
+  expect(await screen.findByText(/No recipes yet\. Create your first/)).toBeTruthy();
+});
+
+test('a load failure shows an alert with Try again', async () => {
+  let fail = true;
+  fakeApi({
+    '/api/recipes': () =>
+      fail ? Response.json({ error: 'down' }, { status: 500 }) : Response.json([summary('Dal', 'unlisted')]),
+  });
+  renderWithProviders(<LibraryPage />, { route: '/recipes' });
+  expect((await screen.findByRole('alert')).textContent).toContain("Couldn't load your recipes.");
+  fail = false;
+  await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByText('Unlisted')).toBeTruthy();
+});
