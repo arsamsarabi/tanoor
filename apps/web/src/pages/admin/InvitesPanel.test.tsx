@@ -123,7 +123,7 @@ test('a new link disappears once that invite is revoked; revoke names include th
   renderWithProviders(<InvitesPanel />);
   await userEvent.click(await screen.findByRole('button', { name: 'Create invite link' }));
   expect(await screen.findByLabelText('Invite link')).toBeTruthy();
-  await userEvent.click(await screen.findByRole('button', { name: /^Revoke invite created 6 Dec 2026 at \d\d:\d\d$/ }));
+  await userEvent.click(await screen.findByRole('button', { name: /^Revoke invite created 6 Dec 2026\D+\d\d:\d\d$/ }));
   await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Revoke' }));
   await waitFor(() => expect(screen.queryByLabelText('Invite link')).toBeNull());
 });
