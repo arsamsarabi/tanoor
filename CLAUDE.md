@@ -1,3 +1,4 @@
+- [AGENTS.md](./AGENTS.md) repo-wide rules (schema.org vocabulary). Follow it for every change.
 - [architecture.md](./docs/product/architecture.md) the stack and overall architecture (mirror of `tanoor-infra/docs/architecture/ARCHITECTURE.md`, which is canonical).
 - [apps/web/AGENTS.md](./apps/web/AGENTS.md) the web app's engineering playbook. Follow it for every change in `apps/web`.
 - [apps/server/AGENTS.md](./apps/server/AGENTS.md) the API's, worker's and packages' engineering playbook. Follow it for every change in `apps/server`, `apps/worker` and `packages/`.
