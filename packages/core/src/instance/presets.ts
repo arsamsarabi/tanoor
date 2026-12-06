@@ -24,29 +24,34 @@ export interface InstancePolicy {
   features: Features;
 }
 
-export const PRESETS: Readonly<Record<Purpose, Readonly<InstancePolicy>>> = {
-  personal: {
+/** A preset, frozen all the way down. */
+export type Preset = Readonly<Omit<InstancePolicy, 'features'>> & { readonly features: Readonly<Features> };
+
+const preset = (p: InstancePolicy): Preset => Object.freeze({ ...p, features: Object.freeze(p.features) });
+
+export const PRESETS: Readonly<Record<Purpose, Preset>> = Object.freeze({
+  personal: preset({
     registration: 'single_user',
     exploreSignedOut: false,
     defaultVisibility: 'private',
     reportButton: false,
     features: { subscriptions: false },
-  },
-  private_community: {
+  }),
+  private_community: preset({
     registration: 'invite_only',
     exploreSignedOut: false,
     defaultVisibility: 'private',
     reportButton: true,
     features: { subscriptions: false },
-  },
-  public_community: {
+  }),
+  public_community: preset({
     registration: 'open',
     exploreSignedOut: true,
     defaultVisibility: 'private',
     reportButton: true,
     features: { subscriptions: false },
-  },
-};
+  }),
+});
 
 /** The purpose's settings, as a fresh object the caller may change. */
 export function presetFor(purpose: Purpose): InstancePolicy {

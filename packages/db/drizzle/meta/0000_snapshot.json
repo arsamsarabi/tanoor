@@ -1,5 +1,5 @@
 {
-  "id": "02771188-ecae-495e-85a6-b97ec39b7858",
+  "id": "805dafe4-004a-4207-a7e3-70765833f792",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -530,6 +530,21 @@
           "columns": [
             {
               "expression": "created_by",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "invites_used_by_idx": {
+          "name": "invites_used_by_idx",
+          "columns": [
+            {
+              "expression": "used_by",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

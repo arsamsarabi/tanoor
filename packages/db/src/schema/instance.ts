@@ -42,5 +42,5 @@ export const invites = pgTable(
     usedBy: text('used_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index('invites_created_by_idx').on(t.createdBy)],
+  (t) => [index('invites_created_by_idx').on(t.createdBy), index('invites_used_by_idx').on(t.usedBy)],
 );

@@ -12,7 +12,7 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
   test('a fresh database is migrated and answers', async () => {
     await ping(t.db);
     const { rows } = await t.pool.query('select count(*)::int as n from drizzle.__drizzle_migrations');
-    expect(rows[0].n).toBeGreaterThanOrEqual(0);
+    expect(rows[0].n).toBe(1);
   });
 
   test('the migration creates the settings row as the Personal preset, not yet onboarded', async () => {
@@ -28,6 +28,8 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
       report_button: false,
       features: { subscriptions: false },
     });
-    await expect(t.pool.query('insert into instance_settings (id) values (2)')).rejects.toThrow();
+    await expect(t.pool.query('insert into instance_settings (id) values (2)')).rejects.toThrow(
+      /instance_settings_single_row/,
+    );
   });
 });
