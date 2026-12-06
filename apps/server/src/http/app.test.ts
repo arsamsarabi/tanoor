@@ -1,0 +1,63 @@
+import { afterAll, expect, test } from 'bun:test';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createApp } from './app';
+import { readyApi } from './ready';
+
+const answers = (): Promise<void> => Promise.resolve();
+
+test('GET /api/health answers ok with the version', async () => {
+  const res = await createApp({ ping: answers }).request('/api/health');
+  expect(res.status).toBe(200);
+  expect(await res.json()).toEqual({ status: 'ok', version: '0.0.0' });
+});
+
+test('GET /api/ready is 200 when the database answers', async () => {
+  const res = await createApp({ ping: answers }).request('/api/ready');
+  expect(res.status).toBe(200);
+  expect(await res.json()).toEqual({ status: 'ready' });
+});
+
+test('GET /api/ready is 503 with the reason when the database fails', async () => {
+  const res = await createApp({ ping: () => Promise.reject(new Error('ECONNREFUSED')) }).request('/api/ready');
+  expect(res.status).toBe(503);
+  expect(await res.json()).toEqual({ status: 'not-ready', reason: 'the database could not be reached' });
+});
+
+test('readiness is 503 when the database does not answer in time', async () => {
+  const res = await readyApi(() => new Promise(() => {}), 10).request('/ready');
+  expect(res.status).toBe(503);
+  expect(await res.json()).toEqual({ status: 'not-ready', reason: 'the database did not answer within 10 ms' });
+});
+
+test('unknown /api paths answer a JSON 404', async () => {
+  const res = await createApp({ ping: answers }).request('/api/nope');
+  expect(res.status).toBe(404);
+  expect(await res.json()).toEqual({ error: 'Not found' });
+});
+
+test('the OpenAPI document is served', async () => {
+  const res = await createApp({ ping: answers }).request('/api/openapi.json');
+  expect(res.status).toBe(200);
+  expect(await res.json()).toMatchObject({ openapi: '3.1.0', info: { title: 'Tanoor API' } });
+});
+
+// serveStatic reads paths relative to the working directory (apps/server when these tests run).
+const webDir = mkdtempSync('.web-test-');
+mkdirSync(join(webDir, 'assets'));
+writeFileSync(join(webDir, 'index.html'), '<h1>Tanoor</h1>');
+writeFileSync(join(webDir, 'assets', 'app-abc123.js'), 'export {};');
+afterAll(() => rmSync(webDir, { recursive: true, force: true }));
+
+test('with a web dir, fingerprinted assets are cached for good', async () => {
+  const res = await createApp({ ping: answers, webDir }).request('/assets/app-abc123.js');
+  expect(res.status).toBe(200);
+  expect(res.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable');
+});
+
+test('with a web dir, app routes fall back to index.html', async () => {
+  const res = await createApp({ ping: answers, webDir }).request('/recipes/42');
+  expect(res.status).toBe(200);
+  expect(await res.text()).toBe('<h1>Tanoor</h1>');
+  expect(res.headers.get('Cache-Control')).toBe('no-cache');
+});
