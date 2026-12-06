@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { isAdmin, useInstance, useSession, useSignOut } from '@/hooks';
+import { BrandLockup } from './brand-lockup';
 import { FormError } from './form-error';
 
 export function AppHeader(): ReactElement {
@@ -14,9 +15,13 @@ export function AppHeader(): ReactElement {
     <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
       <Link
         to="/"
-        className="font-heading inline-flex h-11 items-center rounded-lg px-1 text-lg font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        className="inline-flex h-11 items-center gap-3 rounded-lg px-1 text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
       >
-        {instance?.name ?? t('nav.home')}
+        <BrandLockup title={t('nav.home')} className="h-8 w-auto" />
+        {/* An instance renamed at setup shows its own name beside the Tanoor mark. */}
+        {instance && instance.name !== t('nav.home') ? (
+          <span className="font-heading text-lg font-semibold">{instance.name}</span>
+        ) : null}
       </Link>
       <nav aria-label={t('nav.label')} className="flex items-center gap-2">
         {session ? (
