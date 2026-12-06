@@ -1,6 +1,6 @@
-// Draft → the document the API takes. Blank lines and empty groups are dropped and blank text becomes
-// null; anything that can't be read becomes a field error with an i18n key, because the server answers
-// a bad document with only a plain 400.
+// Draft → the document the API takes. Blank lines and unnamed empty groups are dropped (a named one
+// is kept, so a stored one round-trips) and blank text becomes null. Anything that can't be read becomes
+// a field error with an i18n key, because the server answers a bad document with only a plain 400.
 import type { Schemas } from '@tanoor/api-client';
 import { type DocumentProblem, documentProblems, minutesDuration, parseQuantity } from '@tanoor/core/recipes';
 import type { AlternativeDraft, RecipeDraft, StepDraft, Typed } from './draft';
@@ -85,14 +85,14 @@ export function draftToDocument(draft: RecipeDraft): ConvertResult {
           }),
         ),
     }))
-    .filter((s) => s.items.length);
+    .filter((s) => s.name !== null || s.items.length);
 
   const recipeInstructions = draft.steps
     .map((s) => ({
       name: text(s.name),
       itemListElement: s.items.flatMap((x: StepDraft) => (text(x.text) ? [{ id: x.id, text: x.text.trim() }] : [])),
     }))
-    .filter((s) => s.itemListElement.length);
+    .filter((s) => s.name !== null || s.itemListElement.length);
 
   const additionalProperty = draft.additionalProperty.flatMap((p, n) => {
     const [pName, value] = [text(p.name), text(p.value)];

@@ -1,0 +1,100 @@
+import { useNavigate } from '@tanstack/react-router';
+import { type ReactElement, type ReactNode, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ApiError } from '@/api';
+import { FormError } from '@/components';
+import { Button } from '@/components/ui/button';
+import { type Recipe, type RecipeInput, useCreateRecipe, useEditRecipe, useRecipe } from '@/hooks';
+import { newRecipeDraft, recipeDraftOf } from '@/services';
+import { RecipeEditor } from './RecipeEditor';
+
+function Page({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
+  return (
+    <main className="mx-auto w-full max-w-2xl px-4 pb-12 pt-8">
+      <h1 className="mb-6 font-heading text-2xl font-semibold tracking-tight">{title}</h1>
+      {children}
+    </main>
+  );
+}
+
+export function NewRecipePage(): ReactElement {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const create = useCreateRecipe();
+  const [initial] = useState(newRecipeDraft);
+  return (
+    <Page title={t('recipes.editor.newTitle')}>
+      <RecipeEditor
+        initial={initial}
+        saving={create.isPending}
+        saveError={create.isError ? <FormError message={t('recipes.editor.saveError')} /> : null}
+        onSave={(doc: RecipeInput): void =>
+          create.mutate(doc, { onSuccess: (): void => void navigate({ to: '/recipes' }) })
+        }
+      />
+    </Page>
+  );
+}
+
+/** Editing sends the version the draft started from; a 409 offers Reload, which starts again from the latest. */
+function EditForm({ recipe, onReload }: { readonly recipe: Recipe; readonly onReload: () => void }): ReactElement {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const edit = useEditRecipe(recipe.id);
+  const [initial] = useState(() => recipeDraftOf(recipe));
+  const stale = edit.error instanceof ApiError && edit.error.status === 409;
+  return (
+    <RecipeEditor
+      initial={initial}
+      saving={edit.isPending}
+      saveError={
+        stale ? (
+          <div className="flex flex-col gap-3">
+            <FormError message={edit.error?.message || t('recipes.editor.staleError')} />
+            <div>
+              <Button type="button" className="h-11 px-6" onClick={onReload}>
+                {t('recipes.editor.reload')}
+              </Button>
+            </div>
+          </div>
+        ) : edit.isError ? (
+          <FormError message={t('recipes.editor.saveError')} />
+        ) : null
+      }
+      onSave={(doc: RecipeInput): void =>
+        edit.mutate({ ...doc, version: recipe.version }, { onSuccess: () => void navigate({ to: '/recipes' }) })
+      }
+    />
+  );
+}
+
+export function EditRecipePage({ recipeId }: { readonly recipeId: string }): ReactElement {
+  const { t } = useTranslation();
+  const recipe = useRecipe(recipeId);
+  // Bumped by Reload, so the form starts over from the refetched recipe even at the same version.
+  const [generation, setGeneration] = useState(0);
+  const reload = (): void => {
+    void recipe.refetch().then(() => setGeneration((g: number) => g + 1));
+  };
+  const notFound = (recipe.error instanceof ApiError && recipe.error.status === 404) || recipe.data?.isOwner === false;
+  return (
+    <Page title={t('recipes.editor.editTitle')}>
+      {notFound ? (
+        <FormError message={t('recipes.notFound')} />
+      ) : recipe.data ? (
+        <EditForm key={`${recipe.data.version}-${generation}`} recipe={recipe.data} onReload={reload} />
+      ) : recipe.isError ? (
+        <div className="flex flex-col gap-4">
+          <FormError message={t('recipes.loadError')} />
+          <div>
+            <Button className="h-11 px-6" onClick={() => void recipe.refetch()}>
+              {t('auth.errors.retry')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <p role="status">{t('auth.loading')}</p>
+      )}
+    </Page>
+  );
+}

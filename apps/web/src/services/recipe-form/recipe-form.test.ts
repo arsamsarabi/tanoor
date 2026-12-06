@@ -123,14 +123,22 @@ test('alternatives stop at five', () => {
   expect(item.alternatives).toHaveLength(5);
 });
 
-test('blank lines and empty groups are dropped, and blank text becomes null', () => {
+test('a stored group with a name and no items round-trips', () => {
+  const withEmpty = {
+    ...stored,
+    recipeInstructions: [...stored.recipeInstructions, { name: 'Serving', itemListElement: [] }],
+  };
+  expect(ok(recipeDraftOf(withEmpty))).toEqual(withEmpty);
+});
+
+test('blank lines and unnamed empty groups are dropped, and blank text becomes null', () => {
   const d = newRecipeDraft();
   const doc = ok({
     ...d,
     name: '  Toast ',
     description: '   ',
     ingredients: [...d.ingredients, newSection(newIngredient())],
-    steps: [{ ...newSection(newStep()), name: 'Method' }, newSection({ id: id(), text: ' Toast it. ' })],
+    steps: [{ ...newSection(newStep()), name: '  ' }, newSection({ id: id(), text: ' Toast it. ' })],
   });
   expect(doc.name).toBe('Toast');
   expect(doc.description).toBeNull();

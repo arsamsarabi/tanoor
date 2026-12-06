@@ -26,7 +26,8 @@ test('lists my recipes with their visibility', async () => {
 test('an empty library says how to start', async () => {
   fakeApi({ '/api/recipes': () => Response.json([]) });
   renderWithProviders(<LibraryPage />, { route: '/recipes' });
-  expect(await screen.findByText(/No recipes yet\. Create your first/)).toBeTruthy();
+  expect(await screen.findByText(/No recipes yet\. Choose New recipe/)).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'New recipe' }).getAttribute('href')).toBe('/recipes/new');
 });
 
 test('a load failure shows an alert with Try again', async () => {

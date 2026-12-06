@@ -152,8 +152,9 @@
   "recipes": {
     "library": {
       "title": "My recipes",
-      "empty": "No recipes yet. Create your first, or adapt one someone has shared with you.",
-      "loadError": "Couldn't load your recipes."
+      "empty": "No recipes yet. Choose New recipe to add your first, or adapt one someone has shared with you.",
+      "loadError": "Couldn't load your recipes.",
+      "new": "New recipe"
     },
     "visibility": {
       "private": "Private",
@@ -161,6 +162,67 @@
       "public": "Public"
     },
     "editor": {
+      "newTitle": "New recipe",
+      "editTitle": "Edit recipe",
+      "sections": {
+        "about": "About",
+        "amounts": "Amounts and times",
+        "ingredients": "Ingredients",
+        "steps": "Method",
+        "labels": "Diets and allergens",
+        "more": "Notes and source"
+      },
+      "name": "Recipe name",
+      "description": "Description",
+      "cuisine": "Cuisine",
+      "difficulty": "Difficulty",
+      "yieldValue": "Makes",
+      "yieldUnit": "Of what",
+      "yieldUnitHint": "Such as servings, loaves or biscuits.",
+      "prepTime": "Prep time (minutes)",
+      "cookTime": "Cook time (minutes)",
+      "totalTime": "Total time (minutes, optional)",
+      "totalTimeHint": "Leave blank to show prep plus cook time.",
+      "group": {
+        "name": "Group {{n}} name (optional)",
+        "hint": "Name groups such as \"For the sauce\" when a recipe has parts.",
+        "add": "Add a group",
+        "remove": "Remove group {{n}}"
+      },
+      "ingredients": {
+        "item": "Ingredient {{n}}",
+        "add": "Add ingredient",
+        "moveUp": "Move ingredient {{n}} up",
+        "moveDown": "Move ingredient {{n}} down",
+        "remove": "Remove ingredient {{n}}",
+        "amount": "Amount",
+        "amountHint": "Such as 2, 1 1/2, ½ or 2-3.",
+        "unit": "Unit",
+        "name": "Ingredient",
+        "preparation": "Preparation",
+        "optional": "Optional",
+        "alternative": "Ingredient {{n}}, alternative {{m}}",
+        "addAlternative": "Add an alternative",
+        "removeAlternative": "Remove alternative {{m}} of ingredient {{n}}"
+      },
+      "steps": {
+        "item": "Step {{n}}",
+        "text": "Step {{n}}",
+        "add": "Add step",
+        "moveUp": "Move step {{n}} up",
+        "moveDown": "Move step {{n}} down",
+        "remove": "Remove step {{n}}"
+      },
+      "diets": "Suitable for",
+      "allergens": "Contains",
+      "notes": "Notes",
+      "citation": "Source",
+      "citationHint": "Where the recipe comes from, if not from you.",
+      "save": "Save recipe",
+      "saving": "Saving…",
+      "saveError": "Couldn't save the recipe. Try again.",
+      "staleError": "This recipe changed since you opened it. Reload to see the latest version.",
+      "reload": "Reload",
       "errors": {
         "nameRequired": "Give the recipe a name.",
         "ingredientName": "Name the ingredient.",
@@ -172,6 +234,42 @@
         "duplicateLabel": "Two entries here have the same name. Give each a different name.",
         "duplicateId": "Something went wrong with this list. Reload the page and try again."
       }
+    },
+    "notFound": "This recipe doesn't exist, or it isn't shared with you.",
+    "loadError": "Couldn't load this recipe.",
+    "labels": {
+      "disclaimer": "Diet and allergen labels come from the recipe's author. They are not a guarantee: check every ingredient yourself."
+    },
+    "diets": {
+      "GlutenFreeDiet": "Gluten-free",
+      "HalalDiet": "Halal",
+      "HinduDiet": "Hindu",
+      "KosherDiet": "Kosher",
+      "LowLactoseDiet": "Low lactose",
+      "VeganDiet": "Vegan",
+      "VegetarianDiet": "Vegetarian"
+    },
+    "allergens": {
+      "celery": "Celery",
+      "cereals_containing_gluten": "Cereals containing gluten",
+      "crustaceans": "Crustaceans",
+      "eggs": "Eggs",
+      "fish": "Fish",
+      "lupin": "Lupin",
+      "milk": "Milk",
+      "molluscs": "Molluscs",
+      "mustard": "Mustard",
+      "tree_nuts": "Tree nuts",
+      "peanuts": "Peanuts",
+      "sesame": "Sesame",
+      "soya": "Soya",
+      "sulphites": "Sulphur dioxide and sulphites"
+    },
+    "difficulty": {
+      "none": "Not set",
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
     }
   }
 }
