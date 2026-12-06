@@ -1,4 +1,4 @@
-// REST routes for recipes: the library, create, read, edit, delete, visibility and history.
+// REST routes for recipes: the library, create, read, edit, delete, visibility, history and adaptations.
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Db } from '@tanoor/db';
 import type { Context } from 'hono';
@@ -115,6 +115,15 @@ const r = {
     request: { params: VersionParams },
     responses: { 200: jsonContent(RecipeVersion, 'The version'), 400: errors[400], ...signedIn, 404: errors[404] },
   }),
+  adapt: createRoute({
+    method: 'post',
+    path: '/recipes/{id}/adaptations',
+    operationId: 'adaptRecipe',
+    tags,
+    summary: 'Copy a recipe you can read into a new Private recipe of yours that credits the original',
+    request: { params: RecipeId },
+    responses: { 201: jsonContent(Recipe, 'The adaptation'), 400: errors[400], ...signedIn, 404: errors[404] },
+  }),
 };
 
 const all = <T>(v: T | T[] | undefined): T[] => (v === undefined ? [] : ([v].flat() as T[]));
@@ -182,5 +191,9 @@ export function recipesApi(deps?: {
     .openapi(r.getVersion, async (c) => {
       const { id, version } = c.req.valid('param');
       return c.json(versionView(await recipes.getVersion(db(), id, c.var.userId, version)), 200);
+    })
+    .openapi(r.adapt, async (c) => {
+      const row = await recipes.adaptRecipe(db(), c.req.valid('param').id, c.var.userId);
+      return c.json(await recipes.present(db(), row, c.var.userId), 201);
     });
 }

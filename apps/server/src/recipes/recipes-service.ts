@@ -6,6 +6,7 @@ import type { z } from '@hono/zod-openapi';
 import { ConflictError, NotFoundError, ValidationError } from '@tanoor/core/errors';
 import type { Visibility } from '@tanoor/core/instance';
 import {
+  adaptationOf,
   assertCoverFor,
   canLinkOriginal,
   canRead,
@@ -174,4 +175,18 @@ async function getOwn(db: Executor, id: string, userId: string): Promise<Row> {
   const row = await repo.findRecipe(db, id);
   if (!row || row.ownerUserId !== userId) throw notFound();
   return row;
+}
+
+/** A Private copy, owned by the adapter, of any recipe they can read; it records the original and its version. */
+export async function adaptRecipe(db: Db, id: string, userId: string): Promise<Row> {
+  return db.transaction(async (tx) => {
+    const parent = await getRecipe(tx, id, userId);
+    const from = await repo.findVersion(tx, id, parent.version);
+    if (!from) throw new Error(`recipe ${id} has no version ${parent.version}`);
+    const copy = adaptationOf({ id, versionId: from.id, document: documentOf(parent) });
+    return insertNew(tx, userId, copy.document, {
+      parentRecipeId: copy.parentRecipeId,
+      adaptedFromVersionId: copy.adaptedFromVersionId,
+    });
+  });
 }
