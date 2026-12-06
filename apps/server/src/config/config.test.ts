@@ -2,27 +2,59 @@ import { expect, test } from 'bun:test';
 import { loadConfig } from './config';
 
 const DATABASE_URL = 'postgres://tanoor:tanoor@localhost:5432/tanoor';
+const base = {
+  DATABASE_URL,
+  BETTER_AUTH_SECRET: 'x'.repeat(32),
+  TANOOR_URL: 'http://localhost:3000',
+};
 
 test('defaults fill in the optional settings', () => {
-  expect(loadConfig({ DATABASE_URL })).toMatchObject({ DATABASE_URL, PORT: 3000 });
-  expect(loadConfig({ DATABASE_URL }).TANOOR_WEB_DIR).toBeUndefined();
+  expect(loadConfig(base)).toMatchObject({ DATABASE_URL, PORT: 3000 });
+  expect(loadConfig(base).TANOOR_WEB_DIR).toBeUndefined();
 });
 
 test('the port and web dir are read from the environment', () => {
-  expect(loadConfig({ DATABASE_URL, PORT: '3100', TANOOR_WEB_DIR: 'apps/web/dist' })).toMatchObject({
+  expect(loadConfig({ ...base, PORT: '3100', TANOOR_WEB_DIR: 'apps/web/dist' })).toMatchObject({
     PORT: 3100,
     TANOOR_WEB_DIR: 'apps/web/dist',
   });
 });
 
 test('every problem is listed at once', () => {
-  expect(() => loadConfig({ DATABASE_URL: 'not a url', PORT: '-1' })).toThrow(/DATABASE_URL[\s\S]*PORT/);
+  expect(() => loadConfig({ ...base, DATABASE_URL: 'not a url', PORT: '-1' })).toThrow(/DATABASE_URL[\s\S]*PORT/);
 });
 
 test('an empty PORT counts as unset', () => {
-  expect(loadConfig({ DATABASE_URL, PORT: '' }).PORT).toBe(3000);
+  expect(loadConfig({ ...base, PORT: '' }).PORT).toBe(3000);
 });
 
 test('PORT above 65535 is rejected', () => {
-  expect(() => loadConfig({ DATABASE_URL, PORT: '70000' })).toThrow(/PORT/);
+  expect(() => loadConfig({ ...base, PORT: '70000' })).toThrow(/PORT/);
+});
+
+test('auth needs a 32-character secret and the public URL', () => {
+  expect(() => loadConfig({ DATABASE_URL })).toThrow(/BETTER_AUTH_SECRET[\s\S]*TANOOR_URL/);
+  expect(() => loadConfig({ ...base, BETTER_AUTH_SECRET: 'short' })).toThrow(/BETTER_AUTH_SECRET/);
+});
+
+test('without SMTP there is no email and no confirmation requirement', () => {
+  const c = loadConfig(base);
+  expect(c.smtp).toBeNull();
+  expect(c.requireEmailVerification).toBe(false);
+  expect(c.trustedProxy).toBe(false);
+});
+
+test('SMTP needs both the URL and the sender, and turns confirmation on by default', () => {
+  expect(() => loadConfig({ ...base, TANOOR_SMTP_URL: 'smtp://mail:25' })).toThrow(/TANOOR_MAIL_FROM/);
+  const c = loadConfig({ ...base, TANOOR_SMTP_URL: 'smtp://mail:25', TANOOR_MAIL_FROM: 'Tanoor <t@example.com>' });
+  expect(c.smtp).toEqual({ url: 'smtp://mail:25', from: 'Tanoor <t@example.com>' });
+  expect(c.requireEmailVerification).toBe(true);
+});
+
+test('requiring confirmation without SMTP is refused', () => {
+  expect(() => loadConfig({ ...base, TANOOR_REQUIRE_EMAIL_VERIFICATION: 'true' })).toThrow(/needs email/);
+});
+
+test('an SMTP URL must be smtp:// or smtps://', () => {
+  expect(() => loadConfig({ ...base, TANOOR_SMTP_URL: 'http://mail', TANOOR_MAIL_FROM: 'x' })).toThrow(/smtp/);
 });

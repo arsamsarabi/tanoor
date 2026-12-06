@@ -37,6 +37,8 @@ services:
       DATABASE_URL: postgres://tanoor:tanoor@postgres:5432/tanoor
       PORT: "3100"
       TANOOR_API_ORIGIN: http://127.0.0.1:3100
+      BETTER_AUTH_SECRET: dev-only-secret-not-for-production-000
+      TANOOR_URL: http://localhost:5190
       # Docker Desktop file watching
       CHOKIDAR_USEPOLLING: "true"
     volumes:

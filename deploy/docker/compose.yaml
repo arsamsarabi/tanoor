@@ -11,7 +11,7 @@ x-tanoor: &tanoor
     args:
       TANOOR_VERSION: "${TANOOR_VERSION:-0.0.0}"
   restart: unless-stopped
-  environment:
+  environment: &tanoor-env
     DATABASE_URL: postgres://tanoor:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/docker/.env}@postgres:5432/tanoor
   depends_on:
     postgres:
@@ -20,6 +20,15 @@ x-tanoor: &tanoor
 services:
   api:
     <<: *tanoor
+    environment:
+      <<: *tanoor-env
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET (openssl rand -hex 32)}
+      TANOOR_URL: ${TANOOR_URL:-http://localhost:${TANOOR_PORT:-3000}}
+      TANOOR_SMTP_URL: ${TANOOR_SMTP_URL:-}
+      TANOOR_MAIL_FROM: ${TANOOR_MAIL_FROM:-}
+      TANOOR_REQUIRE_EMAIL_VERIFICATION: ${TANOOR_REQUIRE_EMAIL_VERIFICATION:-}
+      TANOOR_TRUSTED_PROXY: ${TANOOR_TRUSTED_PROXY:-}
+      TANOOR_SETUP_CODE: ${TANOOR_SETUP_CODE:-}
     ports:
       - "${TANOOR_PORT:-3000}:3000"
     # Healthy once /api/ready says the database answers.
