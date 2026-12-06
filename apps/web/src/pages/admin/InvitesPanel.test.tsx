@@ -33,6 +33,10 @@ function api(initial: Record<string, unknown>[]): ReturnType<typeof fakeApi> {
       list = list.filter((i) => i.id !== 'a');
       return new Response(null, { status: 204 });
     },
+    '/api/admin/invites/new': () => {
+      list = list.filter((i) => i.id !== 'new');
+      return new Response(null, { status: 204 });
+    },
   });
 }
 
@@ -84,7 +88,7 @@ test('creating shows the link once in a read-only field; Copy announces it', asy
   expect(screen.getAllByText('Not used yet').length).toBe(1);
 
   await userEvent.click(screen.getByRole('button', { name: 'Copy link' }));
-  await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Link copied.'));
+  await waitFor(() => expect(screen.getByText('Link copied.').getAttribute('role')).toBe('status'));
   expect(copied).toBe(SECRET);
 });
 
@@ -97,7 +101,7 @@ test('a clipboard failure says so and selects the link', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Create invite link' }));
   await userEvent.click(await screen.findByRole('button', { name: 'Copy link' }));
   expect((await screen.findByRole('alert')).textContent).toContain("Couldn't copy automatically");
-  expect(screen.getByRole('status').textContent).toBe('');
+  expect(screen.queryByText('Link copied.')).toBeNull();
 });
 
 test('revoke asks first, then sends DELETE and removes the row', async () => {
@@ -109,6 +113,19 @@ test('revoke asks first, then sends DELETE and removes the row', async () => {
   await userEvent.click(within(dialog).getByRole('button', { name: 'Revoke' }));
   await waitFor(() => expect(screen.getByText('No invite links yet.')).toBeTruthy());
   expect(fake.requests.some((r) => r.method === 'DELETE' && r.url.endsWith('/api/admin/invites/a'))).toBe(true);
+  // the row (and the focus on it) is gone: focus goes to the panel heading and the result is announced
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Invite links' }));
+  expect(screen.getByText('Invite link revoked.').getAttribute('role')).toBe('status');
+});
+
+test('a new link disappears once that invite is revoked; revoke names include the time', async () => {
+  api([]);
+  renderWithProviders(<InvitesPanel />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Create invite link' }));
+  expect(await screen.findByLabelText('Invite link')).toBeTruthy();
+  await userEvent.click(await screen.findByRole('button', { name: /^Revoke invite created 6 Dec 2026 at \d\d:\d\d$/ }));
+  await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Revoke' }));
+  await waitFor(() => expect(screen.queryByLabelText('Invite link')).toBeNull());
 });
 
 test('cancelling the confirmation keeps the invite', async () => {

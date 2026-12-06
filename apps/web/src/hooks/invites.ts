@@ -20,6 +20,8 @@ export const useInvites = (): UseQueryResult<Invite[]> => useQuery(invitesQuery)
 export function useCreateInvite() {
   const qc = useQueryClient();
   return useMutation({
+    // The link is a one-time secret: don't keep it in the MutationCache once nothing observes the mutation.
+    gcTime: 0,
     mutationFn: async (): Promise<CreatedInvite> => {
       const { data, error } = await api.POST('/admin/invites');
       if (error || !data) throw new Error(error?.error ?? 'Could not create the invite link');

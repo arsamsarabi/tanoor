@@ -19,6 +19,9 @@ import { type Invite, useCreateInvite, useInvites, useRevokeInvite } from '@/hoo
 
 const formatDate = (iso: string): string =>
   new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(iso));
+// Two invites made on one day need different accessible names.
+const formatDateTime = (iso: string): string =>
+  new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
 /** The link exists only in this component's state, from creation until the admin leaves the page. */
 function NewLink({ id, url }: { readonly id: string; readonly url: string }): ReactElement {
@@ -58,9 +61,14 @@ function NewLink({ id, url }: { readonly id: string; readonly url: string }): Re
   );
 }
 
-function InviteRow({ invite }: { readonly invite: Invite }): ReactElement {
+function InviteRow({
+  invite,
+  onRevoke,
+}: {
+  readonly invite: Invite;
+  readonly onRevoke: (id: string) => void;
+}): ReactElement {
   const { t } = useTranslation();
-  const revoke = useRevokeInvite();
   const expired = !invite.usedAt && new Date(invite.expiresAt).getTime() < Date.now();
   const status = invite.usedAt
     ? invite.usedBy
@@ -85,7 +93,7 @@ function InviteRow({ invite }: { readonly invite: Invite }): ReactElement {
               type="button"
               variant="destructive"
               className="h-11 px-4"
-              aria-label={t('invites.revokeLabel', { date: formatDate(invite.createdAt) })}
+              aria-label={t('invites.revokeLabel', { date: formatDateTime(invite.createdAt) })}
             >
               {t('invites.revoke')}
             </Button>
@@ -97,14 +105,13 @@ function InviteRow({ invite }: { readonly invite: Invite }): ReactElement {
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel className="h-11 px-4">{t('invites.cancel')}</AlertDialogCancel>
-              <AlertDialogAction variant="destructive" className="h-11 px-4" onClick={() => revoke.mutate(invite.id)}>
+              <AlertDialogAction variant="destructive" className="h-11 px-4" onClick={() => onRevoke(invite.id)}>
                 {t('invites.revoke')}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
       )}
-      {revoke.isError ? <FormError message={t('invites.revokeError')} /> : null}
     </li>
   );
 }
@@ -114,10 +121,29 @@ export function InvitesPanel(): ReactElement {
   const { t } = useTranslation();
   const { data, isError, refetch } = useInvites();
   const { mutate, isPending, isError: createFailed, data: created } = useCreateInvite();
+  const revoke = useRevokeInvite();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [revoked, setRevoked] = useState(false);
+  const onRevoke = (id: string): void => {
+    setRevoked(false);
+    revoke.mutate(id, {
+      onSuccess: (): void => {
+        // The revoked row is gone and took the focus with it: send it to the panel heading.
+        setRevoked(true);
+        heading.current?.focus();
+      },
+    });
+  };
   return (
     <Card>
       <CardHeader>
-        <h2 className="font-heading text-lg font-semibold">{t('invites.title')}</h2>
+        <h2
+          ref={heading}
+          tabIndex={-1}
+          className="font-heading text-lg font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          {t('invites.title')}
+        </h2>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div>
@@ -126,12 +152,18 @@ export function InvitesPanel(): ReactElement {
           </Button>
         </div>
         {createFailed ? <FormError message={t('invites.createError')} /> : null}
-        {created ? <NewLink key={created.invite.id} id={created.invite.id} url={created.url} /> : null}
+        {revoke.isError ? <FormError message={t('invites.revokeError')} /> : null}
+        <p role="status" className="text-sm text-muted-foreground">
+          {revoked ? t('invites.revoked') : null}
+        </p>
+        {created && data?.some((i: Invite) => i.id === created.invite.id) ? (
+          <NewLink key={created.invite.id} id={created.invite.id} url={created.url} />
+        ) : null}
         {data ? (
           data.length ? (
             <ul>
               {data.map((i: Invite) => (
-                <InviteRow key={i.id} invite={i} />
+                <InviteRow key={i.id} invite={i} onRevoke={onRevoke} />
               ))}
             </ul>
           ) : (
