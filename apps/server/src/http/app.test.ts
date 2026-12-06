@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ConflictError, NotFoundError, ValidationError } from '@tanoor/core/errors';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import type { Auth } from '@/auth';
@@ -91,6 +92,24 @@ test('an unexpected error answers JSON 500 without leaking the cause; HTTPExcept
   const teapot = await app.request('/teapot');
   expect(teapot.status).toBe(418);
   expect(await teapot.json()).toEqual({ error: 'short and stout' });
+});
+
+test('domain errors answer 404, 400 and 409 with their message', async () => {
+  const app = new Hono();
+  app.onError(handleError);
+  const errors = [new NotFoundError('gone'), new ValidationError('bad'), new ConflictError('stale')];
+  errors.forEach((e, i) => {
+    app.get(`/e${i}`, () => {
+      throw e;
+    });
+  });
+  const res = await Promise.all(errors.map((_, i) => app.request(`/e${i}`)));
+  expect(res.map((r) => r.status)).toEqual([404, 400, 409]);
+  expect(await Promise.all(res.map((r) => r.json()))).toEqual([
+    { error: 'gone' },
+    { error: 'bad' },
+    { error: 'stale' },
+  ]);
 });
 
 test('createApp turns a throwing handler into the JSON 500', async () => {

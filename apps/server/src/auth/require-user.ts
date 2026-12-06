@@ -1,12 +1,16 @@
 // Middleware for routes that need a signed-in user (c.var.userId) or the instance admin.
 // While email confirmation is required, an unconfirmed account counts as not allowed (403), which
-// covers sessions made before the setting was switched on. Recipe APIs from P1-E02 use requireUser.
+// covers sessions made before the setting was switched on. Recipe APIs use requireUser, or optionalUser for reads open to signed-out visitors.
 import type { MiddlewareHandler } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import type { Auth } from './auth';
 
 export interface UserVars {
   Variables: { userId: string };
+}
+
+export interface ViewerVars {
+  Variables: { viewerId: string | null };
 }
 
 export const NOT_SIGNED_IN = 'Not signed in';
@@ -26,6 +30,22 @@ export function requireUser(
     if (!session) return c.json({ error: NOT_SIGNED_IN }, 401);
     if (opts.requireVerified && !session.user.emailVerified) return c.json({ error: CONFIRM_EMAIL_FIRST }, 403);
     c.set('userId', session.user.id);
+    await next();
+  });
+}
+
+/**
+ * For reads open to signed-out visitors: sets viewerId, or null when signed out or, while confirmation
+ * is required, unconfirmed. Never refuses; the route decides with canRead.
+ */
+export function optionalUser(
+  auth: Auth | undefined,
+  opts: { requireVerified?: boolean } = {},
+): MiddlewareHandler<ViewerVars> {
+  return createMiddleware<ViewerVars>(async (c, next) => {
+    const session = auth && (await auth.api.getSession({ headers: c.req.raw.headers }));
+    const allowed = session && (!opts.requireVerified || session.user.emailVerified);
+    c.set('viewerId', allowed ? session.user.id : null);
     await next();
   });
 }

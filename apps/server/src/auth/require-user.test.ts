@@ -3,7 +3,7 @@ import { repo } from '@tanoor/db';
 import { type FreshDb, freshDb, testDatabaseUrl } from '@tanoor/db/testing';
 import { Hono } from 'hono';
 import { testAuth } from '@/testing';
-import { CONFIRM_EMAIL_FIRST, requireUser } from './require-user';
+import { CONFIRM_EMAIL_FIRST, optionalUser, requireUser } from './require-user';
 
 const origin = 'http://localhost:3000';
 const password = 'correct horse battery';
@@ -21,6 +21,9 @@ describe.skipIf(!testDatabaseUrl)('requireUser with requireVerified', () => {
     return res.headers.get('set-cookie')?.split(';')[0] ?? '';
   };
   const get = async (cookie: string): Promise<Response> => app.request('/guarded', { headers: { cookie } });
+  const viewer = async (cookie: string): Promise<unknown> =>
+    (await app.request('/viewer', { headers: { cookie } })).json();
+  let adaCookie = '';
 
   beforeAll(async () => {
     t = await freshDb();
@@ -28,8 +31,9 @@ describe.skipIf(!testDatabaseUrl)('requireUser with requireVerified', () => {
     app = new Hono();
     app.on(['GET', 'POST'], '/api/auth/*', (c) => auth.handler(c.req.raw));
     app.get('/guarded', requireUser(auth, { requireVerified: true }), (c) => c.json({ ok: true }));
+    app.get('/viewer', optionalUser(auth, { requireVerified: true }), (c) => c.json({ viewer: c.var.viewerId }));
     // The first account is a confirmed admin; the instance opens for the next ones.
-    await signUp('ada@example.com');
+    adaCookie = await signUp('ada@example.com');
     await repo.updateInstanceSettings(t.db, { registration: 'open' });
   });
   afterAll(() => t.drop());
@@ -47,5 +51,11 @@ describe.skipIf(!testDatabaseUrl)('requireUser with requireVerified', () => {
       body: JSON.stringify({ email: 'ada@example.com', password }),
     });
     expect((await get(res.headers.get('set-cookie')?.split(';')[0] ?? '')).status).toBe(200);
+  });
+
+  test('optionalUser sets the confirmed viewer, and null when signed out or unconfirmed', async () => {
+    expect(await viewer(adaCookie)).toEqual({ viewer: expect.any(String) });
+    expect(await viewer('')).toEqual({ viewer: null });
+    expect(await viewer(await signUp('cy@example.com'))).toEqual({ viewer: null });
   });
 });
