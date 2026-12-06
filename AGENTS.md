@@ -5,6 +5,10 @@ Rules for every change in this repository. The area playbooks add to these:
 - [apps/web/AGENTS.md](./apps/web/AGENTS.md): the web app.
 - [apps/server/AGENTS.md](./apps/server/AGENTS.md): the API, the worker and `packages/`.
 
+## 0. Work the ponytail way
+
+Load the `/ponytail:ponytail` skill at the start of every session in this repository and keep it on. Without the plugin, follow its rules: make the smallest change that fully solves the task, reuse what the repo already has, add no option, abstraction or dependency nobody asked for, and leave one test for new non-trivial logic.
+
 ## 1. Domain vocabulary follows schema.org
 
 Tanoor's domain objects follow [schema.org](https://schema.org) types and properties, starting with [Recipe](https://schema.org/Recipe). This holds for the domain model in `packages/core`, API schemas, recipe version snapshots, exports, and what public pages publish.
