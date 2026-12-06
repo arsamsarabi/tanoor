@@ -3,7 +3,11 @@ import '@/lib/i18n';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { initPalette } from '@/lib/palette';
 import { routeTree } from './routeTree.gen';
+
+// Before the first render, so the page never paints in the wrong palette.
+initPalette();
 
 const router = createRouter({ routeTree });
 

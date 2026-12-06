@@ -1,0 +1,63 @@
+import { afterEach, expect, test } from 'bun:test';
+import { applyPalette, initPalette, setPalettePreference } from './palette';
+
+const realMatchMedia = window.matchMedia;
+let listeners: (() => void)[] = [];
+
+/** Fakes the system's light/dark setting. */
+function systemIs(scheme: 'light' | 'dark'): void {
+  window.matchMedia = ((query: string) => ({
+    matches: scheme === 'dark' && query === '(prefers-color-scheme: dark)',
+    addEventListener: (_: string, listener: () => void) => listeners.push(listener),
+  })) as unknown as typeof window.matchMedia;
+}
+
+const root = document.documentElement;
+
+afterEach(() => {
+  window.matchMedia = realMatchMedia;
+  listeners = [];
+  localStorage.clear();
+  root.removeAttribute('data-palette');
+  root.classList.remove('dark');
+});
+
+test('with no saved choice, the palette follows the system scheme', () => {
+  systemIs('light');
+  applyPalette();
+  expect(root.dataset.palette).toBe('plum-light');
+  expect(root.classList.contains('dark')).toBe(false);
+
+  systemIs('dark');
+  applyPalette();
+  expect(root.dataset.palette).toBe('plum-dark');
+  expect(root.classList.contains('dark')).toBe(true);
+});
+
+test('a saved choice wins over the system and survives a reload', () => {
+  systemIs('light');
+  setPalettePreference('plum-dark');
+  expect(root.dataset.palette).toBe('plum-dark');
+  root.removeAttribute('data-palette');
+  applyPalette();
+  expect(root.dataset.palette).toBe('plum-dark');
+
+  setPalettePreference('system');
+  expect(root.dataset.palette).toBe('plum-light');
+  expect(localStorage.getItem('tanoor-palette')).toBeNull();
+});
+
+test('a stale saved palette falls back to the system choice', () => {
+  systemIs('dark');
+  localStorage.setItem('tanoor-palette', 'retired-palette');
+  expect(applyPalette().id).toBe('plum-dark');
+});
+
+test('on "system", a change of system scheme switches the palette', () => {
+  systemIs('light');
+  initPalette();
+  expect(root.dataset.palette).toBe('plum-light');
+  systemIs('dark');
+  for (const listener of listeners) listener();
+  expect(root.dataset.palette).toBe('plum-dark');
+});

@@ -1,0 +1,36 @@
+/* Plum light: the default light palette. Built from #190019 #2B124C #522B5B #854F6C #DFB6B2 #FBE4D8.
+   Every text pair meets WCAG AA (lowest: muted text on muted, 6.0:1). */
+[data-palette="plum-light"] {
+  color-scheme: light;
+  --background: #fef5f0;
+  --foreground: #190019;
+  --card: #fffcf9;
+  --card-foreground: #190019;
+  --popover: #fffcf9;
+  --popover-foreground: #190019;
+  --primary: #522b5b;
+  --primary-foreground: #fbe4d8;
+  --secondary: #fbe4d8;
+  --secondary-foreground: #2b124c;
+  --muted: #fae9e1;
+  --muted-foreground: #794869;
+  --accent: #f8d9d4;
+  --accent-foreground: #2b124c;
+  --destructive: #c2272d;
+  --border: #ebccc9;
+  --input: #ebccc9;
+  --ring: #854f6c;
+  --chart-1: #522b5b;
+  --chart-2: #854f6c;
+  --chart-3: #dfb6b2;
+  --chart-4: #2b124c;
+  --chart-5: #b37b9a;
+  --sidebar: #fffcf9;
+  --sidebar-foreground: #190019;
+  --sidebar-primary: #522b5b;
+  --sidebar-primary-foreground: #fbe4d8;
+  --sidebar-accent: #f8d9d4;
+  --sidebar-accent-foreground: #2b124c;
+  --sidebar-border: #ebccc9;
+  --sidebar-ring: #854f6c;
+}
