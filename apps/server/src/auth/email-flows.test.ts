@@ -61,6 +61,12 @@ describe.skipIf(!testDatabaseUrl)('with a database and SMTP', () => {
   });
 
   test('password reset sends a link, sets the new password and signs out everywhere', async () => {
+    const old = await app.request('/api/auth/sign-in/email', {
+      method: 'POST',
+      headers: json,
+      body: JSON.stringify({ email: 'bob@example.com', password: 'correct horse battery' }),
+    });
+    const oldCookie = old.headers.get('set-cookie')?.split(';')[0] ?? '';
     const before = smtp.mails.length;
     const ask = await app.request('/api/auth/request-password-reset', {
       method: 'POST',
@@ -77,6 +83,8 @@ describe.skipIf(!testDatabaseUrl)('with a database and SMTP', () => {
       body: JSON.stringify({ token, newPassword: 'a brand new passphrase' }),
     });
     expect(reset.status).toBe(200);
+    const session = await app.request('/api/auth/get-session', { headers: { cookie: oldCookie } });
+    expect(await session.json()).toBeNull();
     const signIn = await app.request('/api/auth/sign-in/email', {
       method: 'POST',
       headers: json,

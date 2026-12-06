@@ -1,5 +1,5 @@
 // Single-use invite links for invite-only registration. Only the token's SHA-256 is stored.
-import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { Executor } from '../client';
 import { invites } from '../schema';
 
@@ -46,5 +46,8 @@ export async function claimInvite(db: Executor, tokenHash: string): Promise<bool
 
 /** Records who used a claimed invite, once their account exists. */
 export async function recordInviteUser(db: Executor, tokenHash: string, userId: string): Promise<void> {
-  await db.update(invites).set({ usedBy: userId }).where(eq(invites.tokenHash, tokenHash));
+  await db
+    .update(invites)
+    .set({ usedBy: userId })
+    .where(and(eq(invites.tokenHash, tokenHash), isNull(invites.usedBy), isNotNull(invites.usedAt)));
 }

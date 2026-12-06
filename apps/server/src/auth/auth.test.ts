@@ -2,10 +2,17 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { repo, schema } from '@tanoor/db';
 import { type FreshDb, freshDb, testDatabaseUrl } from '@tanoor/db/testing';
 import { createApp } from '@/http';
-import { createInviteLink, INVITE_HEADER } from '@/instance/invites';
+import { createInviteLink, hashInviteToken, INVITE_HEADER } from '@/instance/invites';
 import { createSetupGate } from '@/instance/setup-code';
 import { testAuth } from '@/testing';
-import { INVITE_REQUIRED, NAME_TOO_LONG, SETUP_LOCKED, SIGN_UPS_CLOSED, WRONG_SETUP_CODE } from './auth';
+import {
+  INVITE_INVALID,
+  INVITE_REQUIRED,
+  NAME_TOO_LONG,
+  SETUP_LOCKED,
+  SIGN_UPS_CLOSED,
+  WRONG_SETUP_CODE,
+} from './auth';
 
 const origin = 'http://localhost:3000';
 const password = 'correct horse battery';
@@ -63,7 +70,9 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
     const { url } = await createInviteLink(t.db, admin?.id ?? '', origin);
     const token = new URL(url).searchParams.get('invite') ?? '';
     expect((await signUp('bob@example.com', { [INVITE_HEADER]: token })).status).toBe(200);
-    expect((await signUp('cy@example.com', { [INVITE_HEADER]: token })).status).toBe(400);
+    const reused = await signUp('cy@example.com', { [INVITE_HEADER]: token });
+    expect(reused.status).toBe(400);
+    expect(((await reused.json()) as { message: string }).message).toBe(INVITE_INVALID);
 
     const [invite] = await repo.listInvites(t.db);
     const bob = (await t.db.select().from(schema.users)).find((u) => u.email === 'bob@example.com');
@@ -74,6 +83,37 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
   test('open lets anyone sign up as a user', async () => {
     await repo.updateInstanceSettings(t.db, { registration: 'open' });
     expect((await signUp('dee@example.com')).status).toBe(200);
+  });
+
+  test('an invite header does not mark the invite used by someone in open mode, or once used', async () => {
+    const [admin] = await t.db.select().from(schema.users);
+    const { url } = await createInviteLink(t.db, admin?.id ?? '', origin);
+    const token = new URL(url).searchParams.get('invite') ?? '';
+    expect((await signUp('eve@example.com', { [INVITE_HEADER]: token })).status).toBe(200);
+    const unused = (await repo.listInvites(t.db)).find((i) => i.usedAt === null);
+    expect(unused?.usedBy).toBeNull();
+
+    // A used invite's owner is never overwritten.
+    const [used] = (await repo.listInvites(t.db)).filter((i) => i.usedBy !== null);
+    const eve = (await t.db.select().from(schema.users)).find((u) => u.email === 'eve@example.com');
+    await repo.recordInviteUser(t.db, await hashInviteToken(token), eve?.id ?? '');
+    expect((await repo.listInvites(t.db)).find((i) => i.id === used?.id)?.usedBy).toBe(used?.usedBy);
+  });
+
+  test('a name over 100 characters is refused on update too', async () => {
+    const login = await app.request('/api/auth/sign-in/email', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin },
+      body: JSON.stringify({ email: 'dee@example.com', password }),
+    });
+    const cookie = login.headers.get('set-cookie')?.split(';')[0] ?? '';
+    const res = await app.request('/api/auth/update-user', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin, cookie },
+      body: JSON.stringify({ name: 'n'.repeat(101) }),
+    });
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { message: string }).message).toBe(NAME_TOO_LONG);
   });
 
   test('sign-in returns a session cookie that get-session accepts', async () => {

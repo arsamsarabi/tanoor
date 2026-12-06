@@ -48,6 +48,9 @@ interface EmailData {
   url: string;
 }
 
+const errorField = (err: unknown, key: string): unknown =>
+  typeof err === 'object' && err !== null ? (err as Record<string, unknown>)[key] : undefined;
+
 function emailSender(sendMail: SendMail, kind: AccountEmailKind): (data: EmailData) => Promise<void> {
   return async ({ user, url }: EmailData): Promise<void> => {
     // Better Auth asks on every sign-up; the admin is already confirmed.
@@ -60,7 +63,9 @@ function emailSender(sendMail: SendMail, kind: AccountEmailKind): (data: EmailDa
       log.warn('account email failed', {
         kind,
         userId: user.id,
-        error: err instanceof Error ? err.message : 'unknown',
+        // Not the message: nodemailer's include recipient addresses.
+        code: errorField(err, 'code'),
+        responseCode: errorField(err, 'responseCode'),
       }),
     );
   };
@@ -69,6 +74,8 @@ function emailSender(sendMail: SendMail, kind: AccountEmailKind): (data: EmailDa
 // biome-ignore lint/nursery/useExplicitType: the inferred options type carries the plugin types Auth is built from.
 function authConfig(db: Db, opts: AuthOptions) {
   const { sendMail } = opts;
+  // Invites claimed in create.before, by the request context Better Auth also passes to create.after.
+  const claimedInvites = new WeakMap<object, string>();
   return {
     secret: opts.secret,
     baseURL: opts.baseURL,
@@ -114,8 +121,10 @@ function authConfig(db: Db, opts: AuthOptions) {
             // "check your email" reply, and the message would be lost.
             let hasInvite = false;
             if (inviteToken && users > 0 && settings.registration === 'invite_only') {
-              hasInvite = await repo.claimInvite(db, await hashInviteToken(inviteToken));
+              const hash = await hashInviteToken(inviteToken);
+              hasInvite = await repo.claimInvite(db, hash);
               if (!hasInvite) throw new APIError('BAD_REQUEST', { message: INVITE_INVALID });
+              if (ctx) claimedInvites.set(ctx, hash);
             }
             const admission = admitSignUp({ users, registration: settings.registration, selfSignUp, hasInvite });
             if (!admission.ok)
@@ -130,13 +139,20 @@ function authConfig(db: Db, opts: AuthOptions) {
               }
               return { data: { ...user, role: 'admin', emailVerified: true } };
             }
+            // One admin per instance in Phase 1: admin-created accounts are plain users too.
             return { data: { ...user, role: 'user' } };
           },
           after: async (user: { id: string }, ctx: { path: string; headers?: Headers } | null): Promise<void> => {
-            const inviteToken = ctx?.headers?.get(INVITE_HEADER);
-            if (inviteToken) await repo.recordInviteUser(db, await hashInviteToken(inviteToken), user.id);
+            const claimed = ctx && claimedInvites.get(ctx);
+            if (claimed) await repo.recordInviteUser(db, claimed, user.id);
             if ((await repo.findUserRole(db, user.id)) === 'admin' && (await repo.demoteIfAdminTaken(db, user.id)))
               log.warn('a second first sign-up became a user', { userId: user.id });
+          },
+        },
+        update: {
+          before: async (data: { name?: unknown }): Promise<void> => {
+            if (typeof data.name === 'string' && data.name.length > 100)
+              throw new APIError('BAD_REQUEST', { message: NAME_TOO_LONG });
           },
         },
       },

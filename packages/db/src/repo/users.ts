@@ -1,5 +1,5 @@
 // What the server needs to know about accounts outside Better Auth.
-import { and, asc, eq, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, ne } from 'drizzle-orm';
 import type { Executor } from '../client';
 import { users } from '../schema';
 
@@ -25,7 +25,7 @@ export async function demoteIfAdminTaken(db: Executor, userId: string): Promise<
   const demoted = await db
     .update(users)
     .set({ role: 'user' })
-    .where(and(eq(users.id, userId), ne(users.id, first.id), sql`${users.role} = 'admin'`))
+    .where(and(eq(users.id, userId), ne(users.id, first.id), eq(users.role, 'admin')))
     .returning({ id: users.id });
   return demoted.length > 0;
 }
