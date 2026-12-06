@@ -122,6 +122,8 @@ Planned, not built yet:
 - Image handling for recipe photos
 - Multiple users on one instance
 
+The pinned [Roadmap and feedback](https://github.com/arsamsarabi/tanoor/discussions/9) discussion has more detail. Share what you'd use Tanoor for there.
+
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING](.github/CONTRIBUTING.md) first, and follow the [code of conduct](.github/CODE_OF_CONDUCT.md). Questions go to [Discussions](https://github.com/arsamsarabi/tanoor/discussions).
