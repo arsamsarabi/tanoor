@@ -1,0 +1,31 @@
+import { expect, test } from 'bun:test';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { ApiError } from '@/api';
+import { fakeApi } from '@/testing';
+import { type RecipeEdit, useEditRecipe, useRecipe } from './recipes';
+
+const ID = '7b0c9a52-3f1e-4c55-9d8e-2f7a1b6c4d10';
+const STALE = 'This recipe changed since you opened it. Reload to see the latest version.';
+
+function wrapper({ children }: { children: ReactNode }): ReactNode {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
+}
+
+test('a recipe the server will not show fails with ApiError 404', async () => {
+  fakeApi({ [`/api/recipes/${ID}`]: () => Response.json({ error: 'Not found' }, { status: 404 }) });
+  const { result } = renderHook(() => useRecipe(ID), { wrapper });
+  await waitFor(() => expect(result.current.isError).toBe(true));
+  expect(result.current.error).toBeInstanceOf(ApiError);
+  expect(result.current.error).toMatchObject({ status: 404 });
+});
+
+test('a stale edit surfaces 409 with the server message', async () => {
+  fakeApi({ [`/api/recipes/${ID}`]: () => Response.json({ error: STALE }, { status: 409 }) });
+  const { result } = renderHook(() => useEditRecipe(ID), { wrapper });
+  result.current.mutate({ version: 1 } as RecipeEdit);
+  await waitFor(() => expect(result.current.isError).toBe(true));
+  expect(result.current.error).toMatchObject({ status: 409, message: STALE });
+});

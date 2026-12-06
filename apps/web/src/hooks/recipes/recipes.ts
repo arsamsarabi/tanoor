@@ -1,0 +1,110 @@
+// Recipe server state. Every call goes through unwrap, so failures arrive as ApiError with the status
+// (404 for a recipe you can't see, 409 for a stale edit) and the server's message.
+import type { Schemas } from '@tanoor/api-client';
+import {
+  type Query,
+  type QueryClient,
+  queryOptions,
+  type UseQueryResult,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { type ApiError, api, unwrap } from '@/api';
+
+export type Recipe = Schemas['Recipe'];
+export type RecipeSummary = Schemas['RecipeSummary'];
+export type RecipeInput = Schemas['RecipeInput'];
+export type RecipeEdit = Schemas['RecipeEdit'];
+export type RecipeVersionSummary = Schemas['RecipeVersionSummary'];
+export type RecipeVersion = Schemas['RecipeVersion'];
+export type Visibility = Recipe['visibility'];
+
+export const recipesQuery = queryOptions({
+  queryKey: ['recipes', 'library'],
+  queryFn: async (): Promise<RecipeSummary[]> => unwrap(await api.GET('/recipes')),
+});
+export const useRecipes = (): UseQueryResult<RecipeSummary[]> => useQuery(recipesQuery);
+
+export const recipeKey = (id: string): string[] => ['recipes', id];
+export const useRecipe = (id: string): UseQueryResult<Recipe> =>
+  useQuery({
+    queryKey: recipeKey(id),
+    queryFn: async (): Promise<Recipe> => unwrap(await api.GET('/recipes/{id}', { params: { path: { id } } })),
+  });
+
+export const useRecipeVersions = (id: string): UseQueryResult<RecipeVersionSummary[]> =>
+  useQuery({
+    queryKey: ['recipes', id, 'versions'],
+    queryFn: async (): Promise<RecipeVersionSummary[]> =>
+      unwrap(await api.GET('/recipes/{id}/versions', { params: { path: { id } } })),
+  });
+
+export const useRecipeVersion = (id: string, version: number): UseQueryResult<RecipeVersion> =>
+  useQuery({
+    queryKey: ['recipes', id, 'versions', version],
+    queryFn: async (): Promise<RecipeVersion> =>
+      unwrap(await api.GET('/recipes/{id}/versions/{version}', { params: { path: { id, version } } })),
+  });
+
+/** A recipe changed: drop every cached list and view of it, and keep the fresh copy we got back. */
+const saved = (qc: QueryClient, recipe: Recipe): Promise<void> => {
+  qc.setQueryData(recipeKey(recipe.id), recipe);
+  return qc.invalidateQueries({
+    queryKey: ['recipes'],
+    predicate: (q: Query): boolean => q.queryKey[1] !== recipe.id || q.queryKey.length > 2,
+  });
+};
+
+// biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
+export function useCreateRecipe() {
+  const qc = useQueryClient();
+  return useMutation<Recipe, ApiError, RecipeInput>({
+    mutationFn: async (body: RecipeInput): Promise<Recipe> => unwrap(await api.POST('/recipes', { body })),
+    onSuccess: (recipe: Recipe) => saved(qc, recipe),
+  });
+}
+
+// biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
+export function useEditRecipe(id: string) {
+  const qc = useQueryClient();
+  return useMutation<Recipe, ApiError, RecipeEdit>({
+    mutationFn: async (body: RecipeEdit): Promise<Recipe> =>
+      unwrap(await api.PUT('/recipes/{id}', { params: { path: { id } }, body })),
+    onSuccess: (recipe: Recipe) => saved(qc, recipe),
+  });
+}
+
+// biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
+export function useSetRecipeVisibility(id: string) {
+  const qc = useQueryClient();
+  return useMutation<Recipe, ApiError, Visibility>({
+    mutationFn: async (visibility: Visibility): Promise<Recipe> =>
+      unwrap(await api.PUT('/recipes/{id}/visibility', { params: { path: { id } }, body: { visibility } })),
+    onSuccess: (recipe: Recipe) => saved(qc, recipe),
+  });
+}
+
+// biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
+export function useAdaptRecipe(id: string) {
+  const qc = useQueryClient();
+  return useMutation<Recipe, ApiError, void>({
+    mutationFn: async (): Promise<Recipe> =>
+      unwrap(await api.POST('/recipes/{id}/adaptations', { params: { path: { id } } })),
+    onSuccess: (recipe: Recipe) => saved(qc, recipe),
+  });
+}
+
+// biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
+export function useDeleteRecipe(id: string) {
+  const qc = useQueryClient();
+  return useMutation<void, ApiError, void>({
+    mutationFn: async (): Promise<void> => {
+      unwrap(await api.DELETE('/recipes/{id}', { params: { path: { id } } }));
+    },
+    onSuccess: () => {
+      qc.removeQueries({ queryKey: ['recipes', id] });
+      return qc.invalidateQueries({ queryKey: ['recipes'] });
+    },
+  });
+}
