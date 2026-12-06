@@ -5,5 +5,25 @@
   "workspaces": [
     "apps/*",
     "packages/*"
-  ]
+  ],
+  "scripts": {
+    "dev": "docker compose -f deploy/docker/compose.dev.yaml up",
+    "dev:deps": "docker compose -f deploy/docker/compose.dev.yaml up -d postgres",
+    "dev:app": "bun --env-file=.env.local --filter '@tanoor/*' dev",
+    "typecheck": "bun --filter '*' typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "bun --filter '*' test",
+    "build": "bun --filter @tanoor/web build",
+    "e2e": "playwright test",
+    "e2e:smoke": "playwright test --grep @smoke",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@playwright/test": "1.65.1",
+    "@types/bun": "1.4.5",
+    "husky": "9.1.7",
+    "typescript": "6.0.3"
+  }
 }
