@@ -87,7 +87,7 @@ flowchart LR
 
 | Process | Role |
 | ------- | ---- |
-| `apps/web` | Static/SSR-as-needed SPA + PWA assets (Vite build served by nginx or API static, matching Homa practice) |
+| `apps/web` | Vite build served by the API container (no separate web container) |
 | `apps/server` | HTTP API, auth, authorisation, enqueue jobs, optional sync fast-path for tiny images |
 | `apps/worker` | pg-boss consumers: image variants; later URL import / AI assist |
 | Postgres | Primary data store + job queue |
@@ -274,7 +274,7 @@ Documented build order (implementation is a separate plan):
 
 Resolve during scaffolding or first vertical slices; do not block architecture approval:
 
-1. Exact static asset serving pattern (API vs nginx) matching Homa deploy.
+1. ~~Exact static asset serving pattern~~ — **Resolved (P1-E00):** the API serves the built web app (`TANOOR_WEB_DIR`) with an SPA fallback, as Homa does; one image runs the API, and the worker with another command. No nginx.
 2. Image library on Bun (e.g. sharp) and CPU limits in container.
 3. Media URL strategy (signed URLs vs auth-gated streaming).
 4. PWA toolkit (Vite PWA plugin vs custom SW).
