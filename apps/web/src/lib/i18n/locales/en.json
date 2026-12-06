@@ -2,5 +2,64 @@
   "home": {
     "title": "Tanoor",
     "tagline": "Your recipes, ready to cook."
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "name": "Your name",
+    "passwordHint": "At least 10 characters.",
+    "signIn": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "pending": "Signing in…",
+      "forgot": "Forgot password?",
+      "noAccount": "New here?",
+      "createAccount": "Create an account"
+    },
+    "signUp": {
+      "title": "Create your account",
+      "submit": "Create account",
+      "pending": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "inviteOnly": "This Tanoor is invite-only. Open the invite link you were sent.",
+      "closed": "Sign-ups are closed on this Tanoor.",
+      "checkEmail": "Check your email. We sent a link to {{email}} to confirm your address."
+    },
+    "signOut": "Sign out",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "unverified": "Confirm your email first. We've sent you a new link."
+    }
+  },
+  "recovery": {
+    "forgot": {
+      "title": "Reset your password",
+      "intro": "Enter your account's email and we'll send you a link to choose a new password.",
+      "submit": "Send link",
+      "pending": "Sending…",
+      "sent": "If {{email}} has an account here, a link is on its way. It works for 1 hour.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "newPassword": "New password",
+      "submit": "Save password",
+      "pending": "Saving…",
+      "done": "Password changed. You've been signed out everywhere, so sign in again.",
+      "badLink": "This link has expired or has already been used. Ask for a new one.",
+      "askAgain": "Ask for a new link"
+    },
+    "verify": {
+      "title": "Confirm your email",
+      "ok": "Email confirmed. You're signed in.",
+      "bad": "This link has expired or has already been used. Sign in to get a new one.",
+      "continue": "Continue",
+      "signIn": "Sign in"
+    }
+  },
+  "nav": {
+    "home": "Tanoor",
+    "admin": "Instance settings",
+    "label": "Main"
   }
 }

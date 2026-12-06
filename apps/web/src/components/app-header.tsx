@@ -1,0 +1,47 @@
+import { Link } from '@tanstack/react-router';
+import type { ReactElement } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { isAdmin, useInstance, useSession, useSignOut } from '@/hooks';
+
+export function AppHeader(): ReactElement {
+  const { t } = useTranslation();
+  const instance = useInstance().data;
+  const session = useSession().data;
+  const signOut = useSignOut();
+  return (
+    <header className="flex items-center justify-between gap-2 border-b px-4 py-2">
+      <Link
+        to="/"
+        className="font-heading inline-flex h-11 items-center rounded-lg px-1 text-lg font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring"
+      >
+        {instance?.name ?? t('nav.home')}
+      </Link>
+      <nav aria-label={t('nav.label')} className="flex items-center gap-2">
+        {session ? (
+          <>
+            <span className="hidden text-sm text-muted-foreground sm:inline">{session.user.name}</span>
+            {isAdmin(session) ? (
+              <Button asChild variant="ghost" className="h-11 px-3">
+                {/* shortcut: a plain anchor until the admin route exists (Task 15 makes it a typed Link). */}
+                <a href="/admin/instance">{t('nav.admin')}</a>
+              </Button>
+            ) : null}
+            <Button
+              variant="outline"
+              className="h-11 px-3"
+              disabled={signOut.isPending}
+              onClick={() => signOut.mutate()}
+            >
+              {t('auth.signOut')}
+            </Button>
+          </>
+        ) : (
+          <Button asChild variant="ghost" className="h-11 px-3">
+            <Link to="/sign-in">{t('auth.signIn.title')}</Link>
+          </Button>
+        )}
+      </nav>
+    </header>
+  );
+}
