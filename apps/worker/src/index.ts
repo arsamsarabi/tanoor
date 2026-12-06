@@ -10,7 +10,12 @@ if (!url) {
 
 const boss = new PgBoss(url);
 boss.on('error', (err) => log.error('pg-boss error', errorFields(err)));
-await boss.start();
+try {
+  await boss.start();
+} catch (err) {
+  log.error('worker failed to start', errorFields(err));
+  process.exit(1);
+}
 log.info('worker started');
 
 async function stop(): Promise<void> {

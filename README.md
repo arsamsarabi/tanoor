@@ -52,7 +52,8 @@ A pre-commit hook formats and lints staged files.
 ## Self-host
 
 ```bash
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > deploy/docker/.env   # one-time setup
 docker compose -f deploy/docker/compose.yaml up -d --build
 ```
 
-Starts Postgres, the API (serving the web app) and the worker. Open http://localhost:3000 (`TANOOR_PORT` changes the port). Set `POSTGRES_PASSWORD` in `deploy/docker/.env` before the first start.
+Starts Postgres, the API (serving the web app) and the worker. Open http://localhost:3000 (`TANOOR_PORT` changes the port). `POSTGRES_PASSWORD` is required and must be URL-safe (it goes into `DATABASE_URL`), hence the hex value above.

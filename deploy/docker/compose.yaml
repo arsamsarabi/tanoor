@@ -1,5 +1,5 @@
 # Self-host Tanoor: docker compose -f deploy/docker/compose.yaml up -d
-# Then open http://localhost:${TANOOR_PORT:-3000}. Set POSTGRES_PASSWORD in a .env file next to this one.
+# Then open http://localhost:${TANOOR_PORT:-3000}. POSTGRES_PASSWORD is required (URL-safe, e.g. openssl rand -hex 24): set it in a .env file next to this one.
 # Builds the image from this repository until releases are published to a registry.
 name: tanoor
 
@@ -8,9 +8,11 @@ x-tanoor: &tanoor
   build:
     context: ../..
     dockerfile: deploy/docker/Dockerfile
+    args:
+      TANOOR_VERSION: "${TANOOR_VERSION:-0.0.0}"
   restart: unless-stopped
   environment:
-    DATABASE_URL: postgres://tanoor:${POSTGRES_PASSWORD:-tanoor}@postgres:5432/tanoor
+    DATABASE_URL: postgres://tanoor:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/docker/.env}@postgres:5432/tanoor
   depends_on:
     postgres:
       condition: service_healthy
@@ -43,7 +45,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: tanoor
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tanoor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/docker/.env}
       POSTGRES_DB: tanoor
     volumes:
       - postgres:/var/lib/postgresql

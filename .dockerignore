@@ -2,9 +2,9 @@
 **/dist
 .git
 .github
-.env
-.env.*
-!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 docs
 **/*.test.ts
 **/*.test.tsx
