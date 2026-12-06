@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { type Recipe, useAdaptRecipe, useDeleteRecipe, useSession } from '@/hooks';
+import { ShareSheet } from './ShareSheet';
 
 function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
@@ -27,6 +28,7 @@ function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
           {t('recipes.view.edit')}
         </Link>
       </Button>
+      <ShareSheet recipe={recipe} />
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button type="button" variant="destructive" className="h-11 px-4">

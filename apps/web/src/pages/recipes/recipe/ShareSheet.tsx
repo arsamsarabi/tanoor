@@ -1,0 +1,114 @@
+import { type FocusEvent, type ReactElement, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormError } from '@/components';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { type Recipe, useSetRecipeVisibility, type Visibility } from '@/hooks';
+
+const VISIBILITIES: readonly Visibility[] = ['private', 'unlisted', 'public'];
+const isVisibility = (v: string): v is Visibility => (VISIBILITIES as readonly string[]).includes(v);
+
+/** Owner only. Choosing a visibility saves it at once; Unlisted and Public need a cover (Decision 6). */
+export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElement {
+  const { t } = useTranslation();
+  const save = useSetRecipeVisibility(recipe.id);
+  // One message at a time in the one live region.
+  const [status, setStatus] = useState<'saved' | 'copied' | null>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const url = `${window.location.origin}/recipes/${recipe.id}`;
+  const noCover = recipe.image === null;
+
+  const choose = (v: string): void => {
+    if (!isVisibility(v) || v === recipe.visibility) return;
+    setStatus(null);
+    save.mutate(v, { onSuccess: (): void => setStatus('saved') });
+  };
+  const copy = async (): Promise<void> => {
+    setStatus(null);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopyFailed(false);
+      setStatus('copied');
+    } catch {
+      setCopyFailed(true);
+    }
+  };
+
+  return (
+    <Sheet onOpenChange={(): void => setStatus(null)}>
+      <SheetTrigger asChild>
+        <Button type="button" variant="outline" className="h-11 px-4">
+          {t('recipes.share.open')}
+        </Button>
+      </SheetTrigger>
+      <SheetContent closeLabel={t('recipes.share.close')} className="overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle className="font-heading text-lg">{t('recipes.share.title', { name: recipe.name })}</SheetTitle>
+          <SheetDescription>{t('recipes.share.intro')}</SheetDescription>
+        </SheetHeader>
+        <div className="flex flex-col gap-4 px-4 pb-6">
+          {save.isError ? <FormError message={save.error.message || t('recipes.share.saveError')} /> : null}
+          <RadioGroup
+            aria-label={t('recipes.share.who')}
+            value={recipe.visibility}
+            disabled={save.isPending}
+            onValueChange={choose}
+            className="gap-3"
+          >
+            {VISIBILITIES.map((v: Visibility) => {
+              const locked = v !== 'private' && noCover;
+              return (
+                <div key={v} className="flex items-start gap-3 rounded-lg border border-border p-3">
+                  <RadioGroupItem
+                    id={`share-${v}`}
+                    value={v}
+                    disabled={locked}
+                    aria-describedby={locked ? `share-${v}-body share-no-cover` : `share-${v}-body`}
+                    className="mt-1"
+                  />
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor={`share-${v}`} className="min-h-6 text-base">
+                      {t(`recipes.visibility.${v}`)}
+                    </Label>
+                    <p id={`share-${v}-body`} className="text-sm text-muted-foreground">
+                      {t(`recipes.share.about.${v}`)}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </RadioGroup>
+          {noCover ? (
+            <p id="share-no-cover" className="text-sm">
+              {t('recipes.share.needsCover')}
+            </p>
+          ) : null}
+          {recipe.visibility === 'private' ? null : (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="share-link">{t('recipes.share.link')}</Label>
+              <div className="flex flex-wrap gap-2">
+                <Input
+                  id="share-link"
+                  readOnly
+                  value={url}
+                  onFocus={(e: FocusEvent<HTMLInputElement>): void => e.currentTarget.select()}
+                  className="h-11 min-w-0 flex-1"
+                />
+                <Button type="button" variant="outline" className="h-11 px-4" onClick={() => void copy()}>
+                  {t('recipes.share.copy')}
+                </Button>
+              </div>
+              {copyFailed ? <FormError message={t('recipes.share.copyError')} /> : null}
+            </div>
+          )}
+          <p role="status" className="text-sm text-muted-foreground">
+            {status ? t(`recipes.share.${status}`) : null}
+          </p>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

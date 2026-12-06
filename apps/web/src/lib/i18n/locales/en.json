@@ -306,6 +306,25 @@
       "adapting": "Adapting…",
       "adaptError": "Couldn't adapt this recipe. Try again.",
       "signInToAdapt": "Sign in to adapt"
+    },
+    "share": {
+      "open": "Share",
+      "close": "Close",
+      "title": "Share {{name}}",
+      "intro": "Choose who can open this recipe. Changing this does not create a new version.",
+      "who": "Who can see this recipe",
+      "about": {
+        "private": "Only you.",
+        "unlisted": "Anyone with the link. It is not listed or searchable.",
+        "public": "Anyone. It can appear in Explore and search."
+      },
+      "needsCover": "Add a cover photo to share this recipe as Unlisted or Public.",
+      "link": "Link to this recipe",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "saved": "Saved.",
+      "copyError": "Couldn't copy automatically. Select the link and copy it yourself.",
+      "saveError": "Couldn't change who can see this recipe. Try again."
     }
   }
 }
