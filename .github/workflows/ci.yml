@@ -35,6 +35,8 @@ jobs:
           bun-version: 1.4.3
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
+      - name: Generated API client is up to date
+        run: bun run api:generate && git diff --exit-code packages/api-client
       - run: bun run lint
       - run: bun run test
         timeout-minutes: 10
