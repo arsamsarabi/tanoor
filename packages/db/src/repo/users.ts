@@ -29,3 +29,9 @@ export async function demoteIfAdminTaken(db: Executor, userId: string): Promise<
     .returning({ id: users.id });
   return demoted.length > 0;
 }
+
+/** The account's display name, for schema.org author; undefined when there is no such account. */
+export async function findUserName(db: Executor, userId: string): Promise<string | undefined> {
+  const [row] = await db.select({ name: users.name }).from(users).where(eq(users.id, userId));
+  return row?.name;
+}

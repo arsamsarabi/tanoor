@@ -125,6 +125,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your recipes, most recently changed first (up to 50) */
+        get: operations["listRecipes"];
+        put?: never;
+        /** Create a Private recipe (version 1) */
+        post: operations["createRecipe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recipes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A recipe you own, or one shared as Unlisted or Public (signed out too) */
+        get: operations["getRecipe"];
+        /** Save your recipe; writes a new version when anything changed */
+        put: operations["editRecipe"];
+        post?: never;
+        /** Delete your recipe and its history */
+        delete: operations["deleteRecipe"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -202,6 +239,110 @@ export interface components {
             invite: components["schemas"]["Invite"];
             /** Format: uri */
             url: string;
+        };
+        RecipeSummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            image: string | null;
+            /** @enum {string} */
+            visibility: "private" | "unlisted" | "public";
+            totalTime: string | null;
+            suitableForDiet: components["schemas"]["RestrictedDiet"][];
+            allergens: components["schemas"]["Allergen"][];
+            /** Format: date-time */
+            dateModified: string;
+        };
+        /** @enum {string} */
+        RestrictedDiet: "GlutenFreeDiet" | "HalalDiet" | "HinduDiet" | "KosherDiet" | "LowLactoseDiet" | "VeganDiet" | "VegetarianDiet";
+        /** @enum {string} */
+        Allergen: "celery" | "cereals_containing_gluten" | "crustaceans" | "eggs" | "fish" | "lupin" | "milk" | "molluscs" | "mustard" | "tree_nuts" | "peanuts" | "sesame" | "soya" | "sulphites";
+        Recipe: components["schemas"]["RecipeInput"] & {
+            /** Format: uuid */
+            id: string;
+            image: string | null;
+            author: components["schemas"]["Person"];
+            /** @enum {string} */
+            visibility: "private" | "unlisted" | "public";
+            version: number;
+            isOwner: boolean;
+            isBasedOn: {
+                recipe: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    author: components["schemas"]["Person"];
+                } | null;
+            } | null;
+            /** Format: date-time */
+            dateCreated: string;
+            /** Format: date-time */
+            dateModified: string;
+            /** Format: date-time */
+            datePublished: string | null;
+        };
+        IngredientSection: {
+            name: string | null;
+            items: components["schemas"]["IngredientItem"][];
+        };
+        IngredientItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            quantity: components["schemas"]["Quantity"];
+            unitText: string | null;
+            preparation: string | null;
+            optional: boolean;
+            alternatives: components["schemas"]["IngredientAlternative"][];
+        };
+        Quantity: {
+            value: number;
+            maxValue?: number;
+        } | null;
+        IngredientAlternative: {
+            name: string;
+            quantity: components["schemas"]["Quantity"];
+            unitText: string | null;
+            preparation: string | null;
+        };
+        HowToSection: {
+            name: string | null;
+            itemListElement: components["schemas"]["HowToStep"][];
+        };
+        HowToStep: {
+            /** Format: uuid */
+            id: string;
+            text: string;
+        };
+        Person: {
+            name: string;
+        };
+        RecipeInput: {
+            name: string;
+            description: string | null;
+            recipeIngredient: components["schemas"]["IngredientSection"][];
+            recipeInstructions: components["schemas"]["HowToSection"][];
+            recipeYield: {
+                value: number;
+                unitText: string;
+            } | null;
+            prepTime: string | null;
+            cookTime: string | null;
+            totalTime: string | null;
+            recipeCuisine: string | null;
+            suitableForDiet: components["schemas"]["RestrictedDiet"][];
+            allergens: components["schemas"]["Allergen"][];
+            /** @enum {string|null} */
+            difficulty: "easy" | "medium" | "hard" | null;
+            notes: string | null;
+            citation: string | null;
+            additionalProperty: {
+                name: string;
+                value: string;
+            }[];
+        };
+        RecipeEdit: components["schemas"]["RecipeInput"] & {
+            version: number;
         };
     };
     responses: never;
@@ -523,6 +664,292 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listRecipes: {
+        parameters: {
+            query?: {
+                diet?: components["schemas"]["RestrictedDiet"] | components["schemas"]["RestrictedDiet"][];
+                allergenFree?: components["schemas"]["Allergen"] | components["schemas"]["Allergen"][];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Your recipes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeSummary"][];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeInput"];
+            };
+        };
+        responses: {
+            /** @description The new recipe */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recipe"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The body is over 256 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recipe */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recipe"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    editRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeEdit"];
+            };
+        };
+        responses: {
+            /** @description The recipe after the save */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recipe"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflicts with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The body is over 256 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
             };
             /** @description Not signed in */
             401: {

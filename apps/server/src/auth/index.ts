@@ -3,7 +3,9 @@ export {
   ADMIN_ONLY,
   CONFIRM_EMAIL_FIRST,
   NOT_SIGNED_IN,
+  optionalUser,
   requireAdmin,
   requireUser,
   type UserVars,
+  type ViewerVars,
 } from './require-user';

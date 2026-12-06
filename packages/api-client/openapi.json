@@ -278,6 +278,532 @@
           "invite",
           "url"
         ]
+      },
+      "RecipeSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "unlisted",
+              "public"
+            ]
+          },
+          "totalTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "suitableForDiet": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestrictedDiet"
+            }
+          },
+          "allergens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Allergen"
+            }
+          },
+          "dateModified": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "image",
+          "visibility",
+          "totalTime",
+          "suitableForDiet",
+          "allergens",
+          "dateModified"
+        ]
+      },
+      "RestrictedDiet": {
+        "type": "string",
+        "enum": [
+          "GlutenFreeDiet",
+          "HalalDiet",
+          "HinduDiet",
+          "KosherDiet",
+          "LowLactoseDiet",
+          "VeganDiet",
+          "VegetarianDiet"
+        ]
+      },
+      "Allergen": {
+        "type": "string",
+        "enum": [
+          "celery",
+          "cereals_containing_gluten",
+          "crustaceans",
+          "eggs",
+          "fish",
+          "lupin",
+          "milk",
+          "molluscs",
+          "mustard",
+          "tree_nuts",
+          "peanuts",
+          "sesame",
+          "soya",
+          "sulphites"
+        ]
+      },
+      "Recipe": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RecipeInput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "image": {
+                "type": "string",
+                "nullable": true
+              },
+              "author": {
+                "$ref": "#/components/schemas/Person"
+              },
+              "visibility": {
+                "type": "string",
+                "enum": [
+                  "private",
+                  "unlisted",
+                  "public"
+                ]
+              },
+              "version": {
+                "type": "integer"
+              },
+              "isOwner": {
+                "type": "boolean"
+              },
+              "isBasedOn": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "recipe": {
+                    "type": "object",
+                    "nullable": true,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "author": {
+                        "$ref": "#/components/schemas/Person"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "author"
+                    ]
+                  }
+                },
+                "required": [
+                  "recipe"
+                ]
+              },
+              "dateCreated": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "dateModified": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "datePublished": {
+                "type": "string",
+                "nullable": true,
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "image",
+              "author",
+              "visibility",
+              "version",
+              "isOwner",
+              "isBasedOn",
+              "dateCreated",
+              "dateModified",
+              "datePublished"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "IngredientSection": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngredientItem"
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "name",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "IngredientItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "unitText": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "preparation": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngredientAlternative"
+            },
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "quantity",
+          "unitText",
+          "preparation",
+          "optional",
+          "alternatives"
+        ],
+        "additionalProperties": false
+      },
+      "Quantity": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "maxValue": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "IngredientAlternative": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "unitText": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "preparation": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "name",
+          "quantity",
+          "unitText",
+          "preparation"
+        ],
+        "additionalProperties": false
+      },
+      "HowToSection": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "itemListElement": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HowToStep"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "name",
+          "itemListElement"
+        ],
+        "additionalProperties": false
+      },
+      "HowToStep": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "Person": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "RecipeInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "recipeIngredient": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngredientSection"
+            },
+            "maxItems": 20
+          },
+          "recipeInstructions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HowToSection"
+            },
+            "maxItems": 20
+          },
+          "recipeYield": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "unitText": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "value",
+              "unitText"
+            ],
+            "additionalProperties": false
+          },
+          "prepTime": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 32
+          },
+          "cookTime": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 32
+          },
+          "totalTime": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 32
+          },
+          "recipeCuisine": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "suitableForDiet": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestrictedDiet"
+            },
+            "maxItems": 7
+          },
+          "allergens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Allergen"
+            },
+            "maxItems": 14
+          },
+          "difficulty": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "easy",
+              "medium",
+              "hard",
+              null
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "citation": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "additionalProperty": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "name",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "recipeIngredient",
+          "recipeInstructions",
+          "recipeYield",
+          "prepTime",
+          "cookTime",
+          "totalTime",
+          "recipeCuisine",
+          "suitableForDiet",
+          "allergens",
+          "difficulty",
+          "notes",
+          "citation",
+          "additionalProperty"
+        ],
+        "additionalProperties": false
+      },
+      "RecipeEdit": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RecipeInput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              }
+            },
+            "required": [
+              "version"
+            ],
+            "additionalProperties": false
+          }
+        ]
       }
     },
     "parameters": {}
@@ -630,6 +1156,382 @@
         "responses": {
           "204": {
             "description": "Revoked"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recipes": {
+      "get": {
+        "operationId": "listRecipes",
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "Your recipes, most recently changed first (up to 50)",
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RestrictedDiet"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RestrictedDiet"
+                  }
+                }
+              ]
+            },
+            "required": false,
+            "name": "diet",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Allergen"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Allergen"
+                  }
+                }
+              ]
+            },
+            "required": false,
+            "name": "allergenFree",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Your recipes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecipeSummary"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createRecipe",
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "Create a Private recipe (version 1)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new recipe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 256 KB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recipes/{id}": {
+      "get": {
+        "operationId": "getRecipe",
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "A recipe you own, or one shared as Unlisted or Public (signed out too)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The recipe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "editRecipe",
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "Save your recipe; writes a new version when anything changed",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The recipe after the save",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 256 KB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteRecipe",
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "Delete your recipe and its history",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "401": {
             "description": "Not signed in",
