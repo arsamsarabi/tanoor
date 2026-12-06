@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { redirect } from '@tanstack/react-router';
 import { instanceQuery, isAdmin, sessionQuery } from '@/hooks';
-import { setupRedirect } from '@/services/setup-redirect';
+import { setupRedirect } from '@/services';
 
 /**
  * Root `beforeLoad`: sends visitors to or from /setup. Reads the queries with `fetchQuery`, which

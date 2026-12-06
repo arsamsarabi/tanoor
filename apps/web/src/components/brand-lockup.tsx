@@ -1,5 +1,6 @@
 // The Tanoor lockup (mushroom symbol and Chillax wordmark), from src/assets/brand/logo-lockup.svg.
 // Inline so the wordmark takes the palette's text colour (currentColor); the symbol keeps the brand colours.
+// The hex fills below are the fixed brand-mark colours: the one exception to the tokens-only rule.
 import type { JSX, SVGProps } from 'react';
 
 export function BrandLockup({ title, ...props }: SVGProps<SVGSVGElement> & { title: string }): JSX.Element {

@@ -2,14 +2,16 @@ import type { FormEvent, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError, TextField } from '@/components';
 import { Button } from '@/components/ui/button';
-import { useCreateAdmin } from '@/hooks';
+import { AuthError, useCreateAdmin } from '@/hooks';
 import { authErrorMessage, field } from '@/pages/auth';
 
 /** Step 1. On success the session appears and SetupPage moves on to the purpose step. */
 export function AdminAccountStep(): ReactElement {
   const { t } = useTranslation();
   const create = useCreateAdmin();
-  const invalid = Boolean(create.error);
+  // A wrong or locked setup code marks only the code field; any other failure marks the other fields.
+  const codeError = create.error instanceof AuthError && /setup code/i.test(create.error.message);
+  const invalid = Boolean(create.error) && !codeError;
   const submit = (e: FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
     const f = e.currentTarget;
@@ -42,7 +44,7 @@ export function AdminAccountStep(): ReactElement {
         pattern="\d{4}"
         autoComplete="one-time-code"
         required
-        invalid={invalid}
+        invalid={codeError}
         label={t('setup.code')}
         hint={t('setup.codeHint')}
       />

@@ -1,4 +1,6 @@
-import type { PublicInstance } from '@/hooks';
+import type { Schemas } from '@tanoor/api-client';
+
+type PublicInstance = Schemas['PublicInstance'];
 
 export interface SetupRedirectInput {
   readonly path: string;

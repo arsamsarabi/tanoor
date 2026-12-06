@@ -2,7 +2,7 @@
 // instead of throwing; these hooks turn that into thrown `AuthError`s so mutations see failures.
 import { type UseMutationResult, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { authClient } from '@/api';
 import { sessionQuery } from './session';
 
@@ -110,25 +110,6 @@ export function useRefreshSessionOnMount(enabled: boolean): void {
   }, [enabled, qc]);
 }
 
-/**
- * Keeps a one-time secret from the URL (`?token=`, `?invite=`) in state and removes it from the address
- * bar and history, so it isn't left behind in a screenshot or a shared link.
- */
-export function useStashedSearchParam(name: string, value: string | undefined): string | undefined {
-  const navigate = useNavigate();
-  const [stashed, setStashed] = useState(value);
-  useEffect(() => {
-    if (!value) return;
-    setStashed(value);
-    void navigate({
-      to: '.',
-      search: ((prev: Record<string, unknown>) => ({ ...prev, [name]: undefined })) as never,
-      replace: true,
-    });
-  }, [name, value, navigate]);
-  return value ?? stashed;
-}
-
 export interface AdminInput extends Credentials {
   readonly name: string;
   readonly setupCode: string;
@@ -140,11 +121,18 @@ export interface AdminInput extends Credentials {
  */
 export function useCreateAdmin(): UseMutationResult<unknown, AuthError, AdminInput> {
   const qc = useQueryClient();
+  // Set once sign-up succeeds, so a retry after a failed sign-in doesn't sign up (and hit the setup code) again.
+  const accountCreated = useRef(false);
   return useMutation({
     mutationFn: async ({ name, email, password, setupCode }: AdminInput): Promise<unknown> => {
-      unwrap(
-        await authClient.signUp.email({ name, email, password }, { headers: { 'x-tanoor-setup-code': setupCode } }),
-      );
+      if (!accountCreated.current) {
+        const created = unwrap(
+          await authClient.signUp.email({ name, email, password }, { headers: { 'x-tanoor-setup-code': setupCode } }),
+        );
+        accountCreated.current = true;
+        // A token means sign-up already made a session; signing in again would make a duplicate.
+        if (created?.token) return created;
+      }
       return unwrap(await authClient.signIn.email({ email, password }));
     },
     onSuccess: async (): Promise<void> => {

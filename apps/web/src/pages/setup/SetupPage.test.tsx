@@ -58,9 +58,8 @@ test('a signed-in admin resumes at step 2 and posts name and purpose to onboard'
   expect((finish as HTMLButtonElement).disabled).toBe(true);
   expect(screen.getByRole('listitem', { current: 'step' }).textContent).toContain("What's this Tanoor for?");
   await userEvent.click(screen.getByRole('radio', { name: 'Family and friends' }));
-  expect(screen.getByRole('radio', { name: 'Family and friends' }).parentElement?.className).toContain(
-    'border-primary',
-  );
+  expect(screen.getByRole('radio', { name: 'Family and friends' }).parentElement?.className).toContain('border-ring');
+  expect(screen.getByRole('radiogroup', { name: "What's this Tanoor for?" })).toBeTruthy();
   const name = screen.getByLabelText('Name this Tanoor');
   await userEvent.clear(name);
   await userEvent.type(name, 'Our kitchen');
@@ -95,4 +94,36 @@ test('the setup page shows an error with Try again when the session fails to loa
   renderWithProviders(<SetupPage />);
   expect((await screen.findByRole('alert')).textContent).toContain("Couldn't reach this Tanoor");
   expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+});
+
+test('focus moves to the step title when the step changes, not on first mount', async () => {
+  let signedIn = false;
+  fakeApi({
+    '/api/instance': () => Response.json(instanceBody({ needsSetup: true, onboarded: false })),
+    '/api/auth/get-session': () => (signedIn ? Response.json(admin) : signedOut()),
+    '/api/auth/sign-up/email': () => Response.json({ token: null, user: { id: '1' } }),
+    '/api/auth/sign-in/email': () => {
+      signedIn = true;
+      return Response.json({ token: 't', user: { id: '1' } });
+    },
+  });
+  renderWithProviders(<SetupPage />);
+  await screen.findByLabelText('Your name');
+  expect(document.activeElement).toBe(document.body);
+  await fillAccount();
+  const title = await screen.findByRole('heading', { level: 2, name: "What's this Tanoor for?" });
+  await waitFor(() => expect(document.activeElement).toBe(title));
+});
+
+test('only the code field is invalid after a wrong code', async () => {
+  fakeApi({
+    '/api/instance': () => Response.json(instanceBody({ needsSetup: true, onboarded: false })),
+    '/api/auth/get-session': signedOut,
+    '/api/auth/sign-up/email': () => jsonError(400, "That setup code isn't right. Check the server log."),
+  });
+  renderWithProviders(<SetupPage />);
+  await fillAccount();
+  await screen.findByRole('alert');
+  expect(screen.getByLabelText('Email').getAttribute('aria-invalid')).toBeNull();
+  expect(screen.getByLabelText('Setup code').getAttribute('aria-invalid')).toBe('true');
 });

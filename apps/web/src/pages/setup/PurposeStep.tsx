@@ -40,7 +40,7 @@ export function PurposeStep({ defaultName }: { readonly defaultName: string }): 
       <FormError message={error ? error : undefined} />
       <TextField name="name" defaultValue={defaultName} maxLength={80} required label={t('setup.instanceName')} />
       <RadioGroup
-        aria-label={t('setup.purposeLabel')}
+        aria-labelledby="setup-step-title"
         value={purpose ?? ''}
         onValueChange={(v: string): void => {
           if (isPurpose(v)) setPurpose(v);
@@ -50,8 +50,8 @@ export function PurposeStep({ defaultName }: { readonly defaultName: string }): 
           <div
             key={p}
             className={cn(
-              'relative flex min-h-11 items-start gap-3 rounded-lg border bg-card p-4 transition-colors',
-              purpose === p ? 'border-primary' : 'border-input',
+              'relative flex min-h-11 items-start gap-3 rounded-lg border bg-card p-4 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring',
+              purpose === p ? 'border-2 border-ring' : 'border-input',
             )}
           >
             <RadioGroupItem

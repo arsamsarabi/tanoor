@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { renderWithProviders } from '@/testing';
-import { useStashedSearchParam } from './auth';
+import { useStashedSearchParam } from './use-stashed-search-param';
 
 function Probe({ value }: { readonly value?: string | undefined }): ReactElement {
   return <p>{useStashedSearchParam('token', value) ?? 'none'}</p>;

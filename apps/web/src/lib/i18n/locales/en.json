@@ -77,7 +77,6 @@
     "code": "Setup code",
     "codeHint": "The 4-digit code in the server log. Run: docker compose logs app | grep \"setup code\"",
     "instanceName": "Name this Tanoor",
-    "purposeLabel": "Purpose",
     "purpose": {
       "personal": {
         "title": "Just me",
