@@ -57,6 +57,11 @@ test('changedFields names each top-level field that differs, deep in lists too',
   expect(changedFields(a, b).sort()).toEqual(['allergens', 'name', 'recipeIngredient']);
 });
 
+test('changedFields ignores keys that are not document fields', () => {
+  const row = (version: number): RecipeDocument => ({ ...doc(), version }) as RecipeDocument;
+  expect(changedFields(row(1), row(2))).toEqual([]);
+});
+
 test('an absent optional key equals undefined', () => {
   const a = doc({ recipeIngredient: [{ name: null, items: [item('i1', { quantity: { value: 1 } })] }] });
   const b = doc({

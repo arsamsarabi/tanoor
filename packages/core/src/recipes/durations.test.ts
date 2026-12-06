@@ -13,4 +13,5 @@ test('totalTime is the given one, else prep plus cook, else none', () => {
   expect(totalTime({ prepTime: null, cookTime: 'P1D', totalTime: null })).toBe('P1D');
   expect(totalTime({ prepTime: 'PT15M', cookTime: null, totalTime: null })).toBe('PT15M');
   expect(totalTime({ prepTime: null, cookTime: null, totalTime: null })).toBeNull();
+  expect(totalTime({ prepTime: 'PT0M', cookTime: null, totalTime: null })).toBe('PT0M');
 });

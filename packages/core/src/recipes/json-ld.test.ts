@@ -89,7 +89,7 @@ test('every key is a schema.org Recipe property, and extensions stay out', () =>
   expect(ld.suitableForDiet).toEqual(['https://schema.org/VeganDiet']);
   expect(ld.totalTime).toBe('PT1H');
   expect(ld.recipeIngredient).toEqual(['500 g flour', 'salt (optional)']);
-  expect(ld.recipeYield).toEqual({ '@type': 'QuantitativeValue', value: 8, unitText: 'slices' });
+  expect(ld.recipeYield).toBe('8 slices');
   expect(ld.datePublished).toBe('2026-03-01T00:00:00.000Z');
 });
 

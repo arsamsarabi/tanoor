@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { ValidationError } from '../errors';
 import type { Visibility } from '../instance';
-import { assertCoverFor, canRead, isListedOn, publishedAt } from './visibility';
+import { assertCoverFor, canLinkOriginal, canRead, isListedOn, publishedAt } from './visibility';
 
 const recipe = (visibility: Visibility): { ownerUserId: string; visibility: Visibility } => ({
   ownerUserId: 'owner',
@@ -47,4 +47,13 @@ test('publishedAt is set on becoming Public and kept otherwise', () => {
   expect(publishedAt(was, 'public', 'public', now)).toBe(was);
   expect(publishedAt(was, 'public', 'private', now)).toBe(was);
   expect(publishedAt(null, 'private', 'unlisted', now)).toBeNull();
+});
+
+test('canLinkOriginal: only a Public original, or its owner, so an Unlisted link never leaks', () => {
+  expect([
+    canLinkOriginal(recipe('public'), null),
+    canLinkOriginal(recipe('unlisted'), 'other'),
+    canLinkOriginal(recipe('unlisted'), 'owner'),
+    canLinkOriginal(recipe('private'), 'other'),
+  ]).toEqual([true, false, true, false]);
 });

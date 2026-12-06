@@ -54,6 +54,27 @@ export interface RecipeDocument {
   additionalProperty: { name: string; value: string }[];
 }
 
+// Every document field once; the Record type makes a new RecipeDocument field fail to compile until listed.
+const FIELD_SET: Record<keyof RecipeDocument, true> = {
+  name: true,
+  description: true,
+  image: true,
+  recipeIngredient: true,
+  recipeInstructions: true,
+  recipeYield: true,
+  prepTime: true,
+  cookTime: true,
+  totalTime: true,
+  recipeCuisine: true,
+  suitableForDiet: true,
+  allergens: true,
+  difficulty: true,
+  notes: true,
+  citation: true,
+  additionalProperty: true,
+};
+export const DOCUMENT_FIELDS: readonly (keyof RecipeDocument)[] = Object.keys(FIELD_SET) as (keyof RecipeDocument)[];
+
 /** What a version row stores. Extension: schema.org has no version history. */
 export interface RecipeSnapshot {
   schemaVersion: 1;
@@ -77,10 +98,9 @@ function same(a: unknown, b: unknown): boolean {
   return a === b;
 }
 
-/** The top-level fields that differ, in the order they first appear. */
+/** The document fields that differ, in DOCUMENT_FIELDS order. Other keys (row columns) are ignored. */
 export function changedFields(before: RecipeDocument, after: RecipeDocument): (keyof RecipeDocument)[] {
-  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])] as (keyof RecipeDocument)[];
-  return keys.filter((k) => !same(before[k], after[k]));
+  return DOCUMENT_FIELDS.filter((k) => !same(before[k], after[k]));
 }
 
 function amount(p: IngredientAlternative): string {

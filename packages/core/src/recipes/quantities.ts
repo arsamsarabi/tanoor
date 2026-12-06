@@ -14,12 +14,18 @@ const GLYPHS: Readonly<Record<string, number>> = {
   '⅜': 3 / 8,
   '⅝': 5 / 8,
   '⅞': 7 / 8,
+  '⅕': 1 / 5,
+  '⅖': 2 / 5,
+  '⅗': 3 / 5,
+  '⅘': 4 / 5,
+  '⅙': 1 / 6,
+  '⅚': 5 / 6,
 };
 
 function parseOne(text: string): number | null {
-  const s = text.trim();
+  const s = text.trim().replace('⁄', '/');
   if (/^\d+(\.\d+)?$/.test(s)) return Number(s);
-  const frac = /^(?:(\d+)\s*)?(\d+)\/(\d+)$/.exec(s);
+  const frac = /^(?:(\d+)\s+)?(\d+)\/(\d+)$/.exec(s);
   if (frac) return Number(frac[3]) === 0 ? null : Number(frac[1] ?? 0) + Number(frac[2]) / Number(frac[3]);
   const glyph = /^(?:(\d+)\s*)?(\D)$/.exec(s);
   const g = glyph?.[2] === undefined ? undefined : GLYPHS[glyph[2]];
@@ -41,6 +47,7 @@ function formatOne(v: number): string {
   const rest = v - whole;
   if (rest < 1e-9) return String(whole);
   const glyph = Object.entries(GLYPHS).find(([, f]) => Math.abs(f - rest) < 1e-9)?.[0];
+  // Rounded text may not parse back to the stored value; the editor keeps stored values (Decision 3).
   return glyph ? `${whole || ''}${glyph}` : String(Math.round(v * 1e4) / 1e4);
 }
 

@@ -10,6 +10,11 @@ test('parses whole numbers, decimals, fractions, mixed numbers and ranges', () =
   expect(parseQuantity('1½')).toEqual({ value: 1.5 });
   expect(parseQuantity('2-3')).toEqual({ value: 2, maxValue: 3 });
   expect(parseQuantity('1/2 – 1')).toEqual({ value: 0.5, maxValue: 1 });
+  expect(parseQuantity('1⁄2')).toEqual({ value: 0.5 });
+  expect(parseQuantity('⅙')).toEqual({ value: 1 / 6 });
+  // No space means a plain fraction, not a mixed number.
+  expect(parseQuantity('11/2')).toEqual({ value: 5.5 });
+  expect(parseQuantity('12/4')).toEqual({ value: 3 });
 });
 
 test('refuses non-positive, falling, empty and nonsense input', () => {

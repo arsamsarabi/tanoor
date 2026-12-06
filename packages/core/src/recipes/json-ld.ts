@@ -8,16 +8,14 @@ export interface JsonLdInput {
   /** Absolute URL of the cover; null until P1-E03. */
   imageUrl: string | null;
   author: string | null;
-  /** Absolute URL of the original recipe, when this is an adaptation. */
+  /** Absolute URL of the original recipe, only when canLinkOriginal allows it. */
   isBasedOn: string | null;
   dateCreated: Date;
   dateModified: Date;
   datePublished: Date | null;
 }
 
-export type SchemaOrgRecipe = Record<string, unknown>;
-
-export function toSchemaOrgRecipe(i: JsonLdInput): SchemaOrgRecipe {
+export function toSchemaOrgRecipe(i: JsonLdInput): Record<string, unknown> {
   const d = i.document;
   const entries: [string, unknown][] = [
     ['@context', 'https://schema.org'],
@@ -34,7 +32,8 @@ export function toSchemaOrgRecipe(i: JsonLdInput): SchemaOrgRecipe {
         return s.name ? [{ '@type': 'HowToSection', name: s.name, itemListElement: steps }] : steps;
       }),
     ],
-    ['recipeYield', d.recipeYield && { '@type': 'QuantitativeValue', ...d.recipeYield }],
+    // Text, not QuantitativeValue: Google's recipe rich results read recipeYield as Text or a number.
+    ['recipeYield', d.recipeYield && `${d.recipeYield.value} ${d.recipeYield.unitText}`],
     ['prepTime', d.prepTime],
     ['cookTime', d.cookTime],
     ['totalTime', totalTime(d)],

@@ -18,6 +18,7 @@ function fromMinutes(total: number): string {
   const h = Math.floor((total % 1440) / 60);
   const m = total % 60;
   const time = `${h ? `${h}H` : ''}${m ? `${m}M` : ''}`;
+  if (total === 0) return 'PT0M';
   return `P${d ? `${d}D` : ''}${time ? `T${time}` : ''}`;
 }
 

@@ -16,6 +16,14 @@ export function isListedOn(recipe: Shared, surface: 'library' | 'explore', viewe
   return surface === 'library' ? recipe.ownerUserId === viewerUserId : recipe.visibility === 'public';
 }
 
+/**
+ * Whether an adaptation may name or link its original. Unlisted is readable by anyone with the link, so
+ * canRead would leak an Unlisted original's secret URL through a Public adaptation: only Public, or its owner.
+ */
+export function canLinkOriginal(original: Shared, viewerUserId: string | null): boolean {
+  return original.visibility === 'public' || original.ownerUserId === viewerUserId;
+}
+
 export function assertCoverFor(visibility: Visibility, image: string | null): void {
   if (visibility !== 'private' && image === null) {
     throw new ValidationError('Add a cover photo before sharing this recipe.');
