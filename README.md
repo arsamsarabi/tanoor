@@ -1,44 +1,71 @@
 # Tanoor
 
-A self-hostable recipe book and cooking companion. Licensed under the [GNU AGPL-3.0](./LICENSE).
+[![License: AGPL-3.0](https://img.shields.io/github/license/arsamsarabi/tanoor)](LICENSE)
+[![CI](https://github.com/arsamsarabi/tanoor/actions/workflows/ci.yml/badge.svg)](https://github.com/arsamsarabi/tanoor/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/arsamsarabi/tanoor/badge)](https://scorecard.dev/viewer/?uri=github.com/arsamsarabi/tanoor)
 
-> Early development: Phase 1 (MVP) is being built. Product and architecture docs live in the `tanoor-infra` repository.
+<p>
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#development">Development</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#docs">Docs</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#licence">Licence</a>
+</p>
 
-## Layout
+## Overview
 
-| Path | What it is |
-| ---- | ---------- |
-| `apps/web` | React + Vite web app (shadcn/ui, Tailwind CSS, TanStack Router, i18next) |
-| `apps/server` | Hono API; in production it also serves the built web app |
-| `apps/worker` | pg-boss job worker |
-| `packages/core` | Domain logic and shared logging |
-| `packages/db` | Postgres access (Drizzle) |
-| `packages/api-client` | Typed API client (from P1-E01) |
-| `packages/media` | Media storage and image pipeline (from P1-E03) |
-| `deploy/docker` | Dockerfile and Compose files |
+Tanoor is a self-hostable recipe book and cooking companion: one Docker Compose stack with the web app and API, a background worker and Postgres.
 
-## Develop
+It is at the very start. Only a landing page and health endpoints exist so far, and the database and API can still change between versions. See [Roadmap](#roadmap) for what is planned.
+
+## Features
+
+Built and on `main` today:
+
+| Area | What you get |
+| --- | --- |
+| **Web app** | A landing page, built with React, Vite, Tailwind CSS and shadcn/ui |
+| **Themes** | Light and dark colour palettes that follow the system setting |
+| **Health** | `/api/health` reports the server and its version; `/api/ready` succeeds once the database answers |
+| **Self-hosting** | One Docker Compose stack: Postgres, the API (which also serves the web app) and the worker |
+
+## Quick start
+
+You need Docker with the Compose plugin. There is no published image yet, so Compose builds it from this repository.
+
+```sh
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > deploy/docker/.env   # one-time setup
+docker compose -f deploy/docker/compose.yaml up -d --build
+```
+
+Open <http://localhost:3000>. `POSTGRES_PASSWORD` is required and must be URL-safe (it goes into `DATABASE_URL`), hence the hex value. Set `TANOOR_PORT` to change the port. The full guide is in [Quick start](docs/self-hosting/quick-start.md).
+
+## Configuration
+
+Settings come from environment variables. Only `POSTGRES_PASSWORD` is required for the Compose stack; `TANOOR_PORT` picks the host port. Every variable, its default and whether it is required is in [Environment variables](docs/self-hosting/environment.md).
+
+## Development
 
 Needs [Bun](https://bun.sh) 1.4.3 and Docker.
 
-```bash
+```sh
 bun install
 bun run dev            # Postgres + API + worker + Vite in Docker; open http://localhost:5190
 ```
 
 Or run the apps on your machine with only Postgres in Docker:
 
-```bash
+```sh
 cp .env.example .env.local
 bun run dev:deps       # Postgres on 127.0.0.1:55435
 bun run dev:app        # API on :3100, Vite on :5190, worker
 ```
 
-Engineering rules live in `apps/web/AGENTS.md` (web) and `apps/server/AGENTS.md` (API, worker, packages).
+Checks:
 
-## Check
-
-```bash
+```sh
 bun run format         # Biome: format and fix
 bun run lint           # Biome: check
 bun run typecheck
@@ -47,13 +74,58 @@ bun run build          # web app
 bun run e2e:smoke      # Playwright, against a running stack (BASE_URL, default http://localhost:3000)
 ```
 
-A pre-commit hook formats and lints staged files.
+A pre-commit hook formats and lints staged files. Engineering rules live in [`apps/web/AGENTS.md`](apps/web/AGENTS.md) (web) and [`apps/server/AGENTS.md`](apps/server/AGENTS.md) (API, worker, packages).
 
-## Self-host
+## Architecture
 
-```bash
-echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > deploy/docker/.env   # one-time setup
-docker compose -f deploy/docker/compose.yaml up -d --build
-```
+A Bun monorepo:
 
-Starts Postgres, the API (serving the web app) and the worker. Open http://localhost:3000 (`TANOOR_PORT` changes the port). `POSTGRES_PASSWORD` is required and must be URL-safe (it goes into `DATABASE_URL`), hence the hex value above.
+| Path | What it is |
+| ---- | ---------- |
+| `apps/web` | React + Vite web app (shadcn/ui, Tailwind CSS, TanStack Router, i18next) |
+| `apps/server` | Hono API; in production it also serves the built web app |
+| `apps/worker` | pg-boss job worker |
+| `packages/core` | Domain logic and shared logging |
+| `packages/db` | Postgres access (Drizzle) |
+| `packages/api-client` | Typed API client |
+| `packages/media` | Media storage and image pipeline |
+| `deploy/docker` | Dockerfile and Compose files |
+
+See [Architecture](docs/product/architecture.md) for the stack and the main designs.
+
+## Security notes
+
+- Keep `POSTGRES_PASSWORD` secret and strong, and don't publish the Postgres port.
+- Put a reverse proxy with HTTPS in front of the API if you expose it beyond your own machine.
+- Report vulnerabilities privately through GitHub, following the [security policy](.github/SECURITY.md). Please don't open a public issue.
+
+## Docs
+
+The [docs index](docs/README.md) lists everything:
+
+- [Quick start](docs/self-hosting/quick-start.md)
+- [Environment variables](docs/self-hosting/environment.md)
+- [Architecture](docs/product/architecture.md)
+- [Changelog](docs/CHANGELOG.md)
+
+## Screenshots
+
+None yet.
+
+## Roadmap
+
+Planned, not built yet:
+
+- A personal recipe book: add, edit, search and organise recipes
+- A cooking mode for following a recipe step by step
+- An installable app (PWA)
+- Image handling for recipe photos
+- Multiple users on one instance
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING](.github/CONTRIBUTING.md) first, and follow the [code of conduct](.github/CODE_OF_CONDUCT.md). Questions go to [Discussions](https://github.com/arsamsarabi/tanoor/discussions).
+
+## Licence
+
+Tanoor is licensed under the [GNU AGPL-3.0](LICENSE).
