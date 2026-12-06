@@ -6,15 +6,15 @@ const stylesDir = new URL('../../styles/', import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, stylesDir), 'utf8');
 
 test('"system" follows the system scheme; a chosen palette ignores it', () => {
-  expect(resolvePalette('system', 'light').id).toBe('plum-light');
-  expect(resolvePalette('system', 'dark').id).toBe('plum-dark');
-  expect(resolvePalette('plum-dark', 'light').id).toBe('plum-dark');
+  expect(resolvePalette('system', 'light').id).toBe('sky-light');
+  expect(resolvePalette('system', 'dark').id).toBe('sky-dark');
+  expect(resolvePalette('sky-dark', 'light').id).toBe('sky-dark');
 });
 
 test('a missing or unknown stored preference falls back to "system"', () => {
   expect(parsePalettePreference(null)).toBe('system');
   expect(parsePalettePreference('neon')).toBe('system');
-  expect(parsePalettePreference('plum-light')).toBe('plum-light');
+  expect(parsePalettePreference('sky-light')).toBe('sky-light');
 });
 
 test('palette ids are unique and the system defaults match their scheme', () => {

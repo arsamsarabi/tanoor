@@ -3,8 +3,8 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 /* Colour palettes: one file per palette, registered in src/services/palettes. */
-@import "./palettes/plum-light.css";
-@import "./palettes/plum-dark.css";
+@import "./palettes/sky-light.css";
+@import "./palettes/sky-dark.css";
 
 @custom-variant dark (&:is(.dark *));
 

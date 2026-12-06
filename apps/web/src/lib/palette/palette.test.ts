@@ -25,39 +25,39 @@ afterEach(() => {
 test('with no saved choice, the palette follows the system scheme', () => {
   systemIs('light');
   applyPalette();
-  expect(root.dataset.palette).toBe('plum-light');
+  expect(root.dataset.palette).toBe('sky-light');
   expect(root.classList.contains('dark')).toBe(false);
 
   systemIs('dark');
   applyPalette();
-  expect(root.dataset.palette).toBe('plum-dark');
+  expect(root.dataset.palette).toBe('sky-dark');
   expect(root.classList.contains('dark')).toBe(true);
 });
 
 test('a saved choice wins over the system and survives a reload', () => {
   systemIs('light');
-  setPalettePreference('plum-dark');
-  expect(root.dataset.palette).toBe('plum-dark');
+  setPalettePreference('sky-dark');
+  expect(root.dataset.palette).toBe('sky-dark');
   root.removeAttribute('data-palette');
   applyPalette();
-  expect(root.dataset.palette).toBe('plum-dark');
+  expect(root.dataset.palette).toBe('sky-dark');
 
   setPalettePreference('system');
-  expect(root.dataset.palette).toBe('plum-light');
+  expect(root.dataset.palette).toBe('sky-light');
   expect(localStorage.getItem('tanoor-palette')).toBeNull();
 });
 
 test('a stale saved palette falls back to the system choice', () => {
   systemIs('dark');
   localStorage.setItem('tanoor-palette', 'retired-palette');
-  expect(applyPalette().id).toBe('plum-dark');
+  expect(applyPalette().id).toBe('sky-dark');
 });
 
 test('on "system", a change of system scheme switches the palette', () => {
   systemIs('light');
   initPalette();
-  expect(root.dataset.palette).toBe('plum-light');
+  expect(root.dataset.palette).toBe('sky-light');
   systemIs('dark');
   for (const listener of listeners) listener();
-  expect(root.dataset.palette).toBe('plum-dark');
+  expect(root.dataset.palette).toBe('sky-dark');
 });
