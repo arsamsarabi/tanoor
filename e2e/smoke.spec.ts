@@ -6,6 +6,7 @@ test('the API is ready and the web app loads in English @smoke', async ({ page, 
 
   await page.goto('/');
   await expect(page).toHaveTitle('Tanoor');
-  await expect(page.getByRole('heading', { level: 1, name: 'Tanoor' })).toBeVisible();
-  await expect(page.getByText('Your recipes, ready to cook.')).toBeVisible();
+  // A fresh instance has no admin yet, so the app sends every visitor to first-run setup.
+  await expect(page).toHaveURL(/\/setup$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Set up Tanoor' })).toBeVisible();
 });
