@@ -33,6 +33,8 @@ export const instanceSettingsQuery = queryOptions({
   },
 });
 
+export const useInstanceSettings = (): UseQueryResult<InstanceSettings> => useQuery(instanceSettingsQuery);
+
 /** After any settings change, refresh both the admin and the public view. */
 const refresh = (qc: QueryClient): Promise<unknown> =>
   Promise.all([

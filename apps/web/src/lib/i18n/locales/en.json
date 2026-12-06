@@ -95,5 +95,35 @@
     "next": "Continue",
     "pending": "Setting up…",
     "finish": "Finish setup"
+  },
+  "admin": {
+    "title": "Instance settings",
+    "sections": {
+      "general": "General",
+      "registration": "Registration",
+      "community": "Recipes and community"
+    },
+    "name": "Name",
+    "registration": {
+      "label": "Who can create an account",
+      "single_user": "Only me",
+      "invite_only": "People I invite",
+      "open": "Anyone"
+    },
+    "exploreSignedOut": "Signed-out visitors can open Explore",
+    "defaultVisibility": {
+      "label": "New recipes start as",
+      "private": "Private",
+      "unlisted": "Unlisted",
+      "public": "Public"
+    },
+    "reportButton": "Show the Report button on recipes",
+    "subscriptions": "Subscriptions (not available yet)",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "saveError": "Couldn't save the settings. Try again.",
+    "loadError": "Couldn't load the settings.",
+    "openWarning": "Anyone on the internet can create an account. Make sure you can moderate, or choose People I invite."
   }
 }

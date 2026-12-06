@@ -1,0 +1,30 @@
+import type { Schemas } from '@tanoor/api-client';
+
+type Settings = Schemas['InstanceSettings'];
+type Patch = Schemas['InstanceSettingsPatch'];
+
+/** The fields the settings form edits. The subscriptions flag is shown but not editable yet. */
+export type SettingsDraft = Pick<
+  Settings,
+  'name' | 'registration' | 'exploreSignedOut' | 'defaultVisibility' | 'reportButton'
+>;
+
+export const draftOf = (s: Settings): SettingsDraft => ({
+  name: s.name,
+  registration: s.registration,
+  exploreSignedOut: s.exploreSignedOut,
+  defaultVisibility: s.defaultVisibility,
+  reportButton: s.reportButton,
+});
+
+/** Only the fields whose draft value differs from the saved settings; the name is trimmed. */
+export function settingsPatch(saved: Settings, draft: SettingsDraft): Patch {
+  const patch: Patch = {};
+  const name = draft.name.trim();
+  if (name && name !== saved.name) patch.name = name;
+  if (draft.registration !== saved.registration) patch.registration = draft.registration;
+  if (draft.exploreSignedOut !== saved.exploreSignedOut) patch.exploreSignedOut = draft.exploreSignedOut;
+  if (draft.defaultVisibility !== saved.defaultVisibility) patch.defaultVisibility = draft.defaultVisibility;
+  if (draft.reportButton !== saved.reportButton) patch.reportButton = draft.reportButton;
+  return patch;
+}

@@ -29,8 +29,7 @@ export function AppHeader(): ReactElement {
             <span className="hidden text-sm text-muted-foreground sm:inline">{session.user.name}</span>
             {isAdmin(session) ? (
               <Button asChild variant="ghost" className="h-11 px-3">
-                {/* shortcut: a plain anchor until the admin route exists (Task 15 makes it a typed Link). */}
-                <a href="/admin/instance">{t('nav.admin')}</a>
+                <Link to="/admin/instance">{t('nav.admin')}</Link>
               </Button>
             ) : null}
             <Button

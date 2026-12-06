@@ -1,0 +1,77 @@
+import { expect, test } from 'bun:test';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { fakeApi, jsonError, renderWithProviders } from '@/testing';
+import { InstanceSettingsPage } from './InstanceSettingsPage';
+
+const settings = {
+  name: 'Tanoor',
+  purpose: 'private_community',
+  registration: 'invite_only',
+  exploreSignedOut: false,
+  defaultVisibility: 'private',
+  reportButton: true,
+  features: { subscriptions: true },
+};
+
+function api(patch?: (req: Request) => Response): ReturnType<typeof fakeApi> {
+  let current = { ...settings };
+  return fakeApi({
+    '/api/admin/instance': async (req) => {
+      if (req.method === 'PATCH') {
+        if (patch) return patch(req);
+        current = { ...current, ...(await req.json()) };
+      }
+      return Response.json(current);
+    },
+  });
+}
+
+test('Save is disabled until something changes; saving "Anyone" sends only that field and announces it', async () => {
+  const fake = api();
+  renderWithProviders(<InstanceSettingsPage />);
+  const save = (await screen.findByRole('button', { name: 'Save changes' })) as HTMLButtonElement;
+  expect(save.disabled).toBe(true);
+  expect(screen.queryByText(/Anyone on the internet/)).toBeNull();
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Who can create an account' }));
+  await userEvent.click(await screen.findByRole('option', { name: 'Anyone' }));
+  expect(screen.getByText(/Anyone on the internet can create an account/)).toBeTruthy();
+  expect(save.disabled).toBe(false);
+  await userEvent.click(save);
+
+  await waitFor(() => expect(screen.getByRole('status', { name: '' }).textContent).toBe('Saved.'));
+  const sent = fake.requests.find((r) => r.method === 'PATCH');
+  expect(await sent?.json()).toEqual({ registration: 'open' });
+  await waitFor(() => expect(save.disabled).toBe(true));
+});
+
+test('the subscriptions switch is shown disabled and reflects the stored flag', async () => {
+  api();
+  renderWithProviders(<InstanceSettingsPage />);
+  const sw = await screen.findByRole('switch', { name: 'Subscriptions (not available yet)' });
+  expect((sw as HTMLButtonElement).disabled).toBe(true);
+  expect(sw.getAttribute('aria-checked')).toBe('true');
+  expect(screen.getByRole('switch', { name: 'Show the Report button on recipes' }).getAttribute('aria-checked')).toBe(
+    'true',
+  );
+});
+
+test('a failed save shows an alert and keeps the draft', async () => {
+  api(() => jsonError(500, 'boom'));
+  renderWithProviders(<InstanceSettingsPage />);
+  const name = await screen.findByLabelText('Name');
+  await userEvent.clear(name);
+  await userEvent.type(name, 'Our kitchen');
+  await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+  expect((await screen.findByRole('alert')).textContent).toContain("Couldn't save");
+  expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Our kitchen');
+});
+
+test('a failed load shows an error with Try again', async () => {
+  fakeApi({ '/api/admin/instance': () => jsonError(500, 'down') });
+  renderWithProviders(<InstanceSettingsPage />);
+  const alert = await screen.findByRole('alert');
+  expect(within(alert).getByText("Couldn't load the settings.")).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+});
