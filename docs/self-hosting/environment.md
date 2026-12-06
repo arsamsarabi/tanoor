@@ -1,6 +1,6 @@
 # Environment variables
 
-Every variable Tanoor reads today. The Compose file takes the first four from `deploy/docker/.env` (or your shell); the rest are set for you in the image or in the development setup.
+Every variable Tanoor reads today. The Compose file reads the four below, plus `TANOOR_URL`, `TANOOR_SMTP_URL`, `TANOOR_MAIL_FROM`, `TANOOR_REQUIRE_EMAIL_VERIFICATION`, `TANOOR_TRUSTED_PROXY` and `TANOOR_SETUP_CODE`, from `deploy/docker/.env` (or your shell); the rest are set for you in the image or in the development setup.
 
 ## Compose (`deploy/docker/compose.yaml`)
 

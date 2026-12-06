@@ -72,6 +72,7 @@ bun run typecheck
 bun run test           # unit tests in every package
 bun run build          # web app
 bun run e2e:smoke      # Playwright, against a running stack (BASE_URL, default http://localhost:3000)
+bun run e2e:onboarding # Playwright first-run flow; needs a fresh stack started with TANOOR_SETUP_CODE=4242
 ```
 
 A pre-commit hook formats and lints staged files. Engineering rules live in [`apps/web/AGENTS.md`](apps/web/AGENTS.md) (web) and [`apps/server/AGENTS.md`](apps/server/AGENTS.md) (API, worker, packages).
@@ -97,7 +98,7 @@ See [Architecture](docs/product/architecture.md) for the stack and the main desi
 
 - Keep `POSTGRES_PASSWORD` secret and strong, and don't publish the Postgres port.
 - Put a reverse proxy with HTTPS in front of the API if you expose it beyond your own machine.
-- The web app loads its fonts (Chillax and Synonym) from Fontshare's servers (`api.fontshare.com`, `cdn.fontshare.com`), because their licence doesn't allow bundling them. Browsers using Tanoor therefore contact Fontshare, and fall back to system fonts if it's blocked or offline.
+- The web app loads its fonts (Chillax and Synonym) from Fontshare's servers (`api.fontshare.com`, `cdn.fontshare.com`), because their licence doesn't allow bundling them. Browsers using Tanoor therefore contact Fontshare, and fall back to system fonts if it's blocked or offline. A reverse-proxy Content-Security-Policy must allow `https://api.fontshare.com` in `style-src` and `https://cdn.fontshare.com` in `font-src`.
 - Report vulnerabilities privately through GitHub, following the [security policy](.github/SECURITY.md). Please don't open a public issue.
 
 ## Docs

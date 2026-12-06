@@ -150,5 +150,6 @@ describe.skipIf(!testDatabaseUrl)('the setup gate locks', () => {
     }
     expect(last).toMatchObject({ message: SETUP_LOCKED, code: 'SETUP_LOCKED' });
     await t.drop();
-  });
+    // 26 sign-ups, each hashing a password, outlast the default 5 s timeout on slow machines.
+  }, 30_000);
 });

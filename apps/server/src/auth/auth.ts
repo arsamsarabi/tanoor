@@ -116,6 +116,7 @@ function authConfig(db: Db, opts: AuthOptions) {
             const selfSignUp = ctx !== null && ctx.path !== '/admin/create-user';
             const inviteToken = selfSignUp ? ctx.headers?.get(INVITE_HEADER) : null;
             const [users, settings] = await Promise.all([repo.countUsers(db), repo.findInstanceSettings(db)]);
+            // If the user insert fails after the claim, the invite is spent; accepted, the admin issues a new one.
             // Claimed before admitting, in one UPDATE, so two sign-ups can't share an invite.
             // Not FORBIDDEN: with confirmation on, Better Auth turns a 403 from here into its
             // "check your email" reply, and the message would be lost.

@@ -26,6 +26,9 @@ async function expectNoAxeViolations(page: Page, name: string): Promise<void> {
   await page.emulateMedia({ colorScheme: 'light' });
 }
 
+// Onboarding can only run once per database, so a retry would hide the real failure.
+test.describe.configure({ retries: 0 });
+
 test.describe
   .serial('@onboarding', () => {
     test('@onboarding first run: setup code, admin, purpose, sign out, sign in', async ({ page }) => {
@@ -54,6 +57,7 @@ test.describe
       await expectNoAxeViolations(page, 'instance settings and invites');
 
       await page.getByRole('button', { name: 'Sign out' }).click();
+      await expect(page.getByRole('button', { name: 'Sign out' })).toBeHidden();
       await page.goto('/sign-in');
       await expectNoAxeViolations(page, 'sign in');
       await page.getByLabel('Email').fill(admin.email);
