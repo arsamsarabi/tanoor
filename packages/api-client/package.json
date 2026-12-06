@@ -6,6 +6,14 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p ."
+    "generate": "bun ../../apps/server/src/http/openapi-dump.ts > openapi.json && openapi-typescript openapi.json -o src/schema.d.ts",
+    "typecheck": "tsc -p .",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0"
   }
 }
