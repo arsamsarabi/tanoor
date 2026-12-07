@@ -6,16 +6,16 @@
   color-scheme: dark;
   --background: #03051a;
   --foreground: #fcf9ec;
-  --card: #0e1440;
+  --card: #131a4c;
   --card-foreground: #fcf9ec;
-  --popover: #0e1440;
+  --popover: #131a4c;
   --popover-foreground: #fcf9ec;
   --primary: #c9b5e0;
   --primary-foreground: #00105b;
   --primary-hover: #d8c9e9;
   --secondary: #6061b6;
   --secondary-foreground: #fcf9ec;
-  --muted: #141b4a;
+  --muted: #1b2358; /* a step above the card, so tiles and chips on it stay distinct */
   --muted-foreground: #bcb8d6;
   --accent: #232a66;
   --accent-foreground: #fcf9ec;
@@ -35,7 +35,7 @@
   /* A dock tile under the pointer or keyboard focus: a lavender pill with navy icons. */
   --dock-hover: #c9b5e0;
   --dock-hover-foreground: #00105b;
-  --sidebar: #0e1440;
+  --sidebar: #131a4c;
   --sidebar-foreground: #fcf9ec;
   --sidebar-primary: #c9b5e0;
   --sidebar-primary-foreground: #00105b;

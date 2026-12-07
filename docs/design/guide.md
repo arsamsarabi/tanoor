@@ -23,14 +23,14 @@ Built from #00105B (navy), #6061B6 (indigo), #C9B5E0 (lavender) and #FCF9EC (cre
 | Token | Use it for | Light | Dark |
 | --- | --- | --- | --- |
 | `background` | the page | cream | near-black navy #03051A |
-| `card` | raised surfaces: cards, the title card, sheets | #FFFDF6 | #0E1440 |
+| `card` | raised surfaces: cards, the title card, sheets | #FFFDF6 | #131A4C |
 | `foreground` | text | navy | cream |
 | `muted-foreground` | secondary text: metadata, ingredient names, notes | #4A4F7A | #BCB8D6 |
 | `primary` | the one main action per view, links, focus ring | indigo | lavender |
 | `primary-hover` | primary on hover (solid, never translucent) | #4F50A3 | #D8C9E9 |
 | `secondary` | a second, softer action | lavender | indigo |
 | `accent` | selected and hovered rows, menu items in focus | pale lavender | #232A66 |
-| `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #141B4A |
+| `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #1B2358 |
 | `destructive` | delete and irreversible actions only | | |
 | `dock`, `dock-foreground`, `dock-border` | the floating dock: its surface, icons and edge | navy, cream, navy | #232A66, cream, #7378AD hairline |
 | `dock-hover`, `dock-hover-foreground` | a dock tile under the pointer or keyboard focus: the pill and its icon | lavender, navy | lavender, navy |
