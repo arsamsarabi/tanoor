@@ -1,15 +1,24 @@
-import { DIFFICULTIES, type Difficulty, RECIPE_LIMITS } from '@tanoor/core/recipes';
-import type { ChangeEvent, FormEvent, ReactElement, ReactNode } from 'react';
-import { useId } from 'react';
+import { RECIPE_LIMITS } from '@tanoor/core/recipes';
+import type { ChangeEvent, FormEvent, MouseEvent, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LabelFields, TextField } from '@/components';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { RecipeInput } from '@/hooks';
 import { cn } from '@/lib/utils';
 import { type IngredientDraft, newIngredient, newStep, type RecipeDraft, type StepDraft, updateItem } from '@/services';
+import { EditorBasics } from './EditorBasics';
 import { EditorPreview } from './EditorPreview';
 import { ListError, TextAreaField } from './fields';
 import { IngredientFields } from './IngredientFields';
@@ -45,7 +54,8 @@ function Panel({
       value={value}
       forceMount
       hidden={value !== tab}
-      className={cn('flex flex-col gap-6 text-base', value !== 'preview' && 'max-w-2xl')}
+      // Preview's sticky ingredients sit below the editor's sticky bar (about 7.5rem tall at most) rather than under it.
+      className={cn('flex flex-col gap-6 text-base', value === 'preview' ? 'md:[--sticky-top:8.5rem]' : 'max-w-2xl')}
     >
       {children}
     </TabsContent>
@@ -61,27 +71,27 @@ function Group({ title, children }: { readonly title: string; readonly children:
   );
 }
 
-const NO_DIFFICULTY = 'none';
 const LONG: number = RECIPE_LIMITS.longText;
-const SHORT: number = RECIPE_LIMITS.name;
 
 /** The full-page recipe form (Decision 10), in tabs under a sticky action bar. Nothing is sent while a field has an error. */
 export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: Props): ReactElement {
   const { t } = useTranslation();
-  const difficultyId = useId();
   const { draft, update, errorFor, tab, setTab, formRef, submit } = useRecipeEditor(initial);
   const err = (field: string): string | undefined => {
     const key = errorFor(field);
     return key ? t(key) : undefined;
   };
   const text =
-    (field: 'name' | 'description' | 'recipeCuisine' | 'notes' | 'citation' | 'yieldValue' | 'yieldUnit') =>
+    (field: 'notes' | 'citation') =>
     (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void =>
       update({ [field]: e.currentTarget.value });
-  const time =
-    (field: 'prepTime' | 'cookTime' | 'totalTime') =>
-    (e: ChangeEvent<HTMLInputElement>): void =>
-      update({ [field]: { ...draft[field], text: e.currentTarget.value } });
+  // A clean draft leaves at once; unsaved changes ask first, since leaving throws them away.
+  const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
+  const cancel = (e: MouseEvent): void => {
+    if (dirty) return;
+    e.preventDefault();
+    onCancel();
+  };
   const onSubmit = (e: FormEvent): void => {
     e.preventDefault();
     const document = submit();
@@ -106,9 +116,25 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
               ))}
             </TabsList>
             <div className="flex justify-end gap-2 sm:ms-auto">
-              <Button type="button" variant="outline" className="h-11 px-4" onClick={onCancel}>
-                {t('recipes.editor.cancel')}
-              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button type="button" variant="outline" className="h-11 px-4" onClick={cancel}>
+                    {t('recipes.editor.cancel')}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{t('recipes.editor.discard.title')}</AlertDialogTitle>
+                    <AlertDialogDescription>{t('recipes.editor.discard.body')}</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel className="h-11 px-4">{t('recipes.editor.discard.keep')}</AlertDialogCancel>
+                    <AlertDialogAction variant="destructive" className="h-11 px-4" onClick={onCancel}>
+                      {t('recipes.editor.discard.confirm')}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
               <Button type="submit" className="h-11 px-6" disabled={saving}>
                 {saving ? t('recipes.editor.saving') : t('recipes.editor.save')}
               </Button>
@@ -118,89 +144,7 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
         </div>
 
         <Panel value="basics" tab={tab}>
-          <TextField
-            label={t('recipes.editor.name')}
-            value={draft.name}
-            maxLength={SHORT}
-            required
-            error={err('name')}
-            onChange={text('name')}
-          />
-          <TextAreaField
-            label={t('recipes.editor.description')}
-            value={draft.description}
-            maxLength={LONG}
-            onChange={text('description')}
-          />
-          <TextField
-            label={t('recipes.editor.cuisine')}
-            value={draft.recipeCuisine}
-            maxLength={SHORT}
-            onChange={text('recipeCuisine')}
-          />
-          <div className="flex flex-col gap-2">
-            <Label htmlFor={difficultyId}>{t('recipes.editor.difficulty')}</Label>
-            <Select
-              value={draft.difficulty ?? NO_DIFFICULTY}
-              onValueChange={(v: string): void =>
-                update({ difficulty: (DIFFICULTIES as readonly string[]).includes(v) ? (v as Difficulty) : null })
-              }
-            >
-              <SelectTrigger id={difficultyId} className="w-full data-[size=default]:h-11">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent position="popper">
-                <SelectItem value={NO_DIFFICULTY}>{t('recipes.difficulty.none')}</SelectItem>
-                {DIFFICULTIES.map((d: Difficulty) => (
-                  <SelectItem key={d} value={d}>
-                    {t(`recipes.difficulty.${d}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField
-              label={t('recipes.editor.yieldValue')}
-              inputMode="decimal"
-              value={draft.yieldValue}
-              maxLength={20}
-              error={err('recipeYield')}
-              onChange={text('yieldValue')}
-            />
-            <TextField
-              label={t('recipes.editor.yieldUnit')}
-              hint={t('recipes.editor.yieldUnitHint')}
-              value={draft.yieldUnit}
-              maxLength={SHORT}
-              onChange={text('yieldUnit')}
-            />
-            <TextField
-              label={t('recipes.editor.prepTime')}
-              inputMode="numeric"
-              value={draft.prepTime.text}
-              maxLength={6}
-              error={err('prepTime')}
-              onChange={time('prepTime')}
-            />
-            <TextField
-              label={t('recipes.editor.cookTime')}
-              inputMode="numeric"
-              value={draft.cookTime.text}
-              maxLength={6}
-              error={err('cookTime')}
-              onChange={time('cookTime')}
-            />
-            <TextField
-              label={t('recipes.editor.totalTime')}
-              hint={t('recipes.editor.totalTimeHint')}
-              inputMode="numeric"
-              value={draft.totalTime.text}
-              maxLength={6}
-              error={err('totalTime')}
-              onChange={time('totalTime')}
-            />
-          </div>
+          <EditorBasics draft={draft} update={update} err={err} />
         </Panel>
 
         <Panel value="ingredients" tab={tab}>

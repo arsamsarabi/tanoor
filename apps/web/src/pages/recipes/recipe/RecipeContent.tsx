@@ -132,7 +132,7 @@ export function RecipeContent({
           aria-labelledby="ingredients"
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard.
           tabIndex={0}
-          className="flex flex-col gap-4 rounded-xl bg-muted p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring md:sticky md:top-6 md:max-h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] md:overflow-y-auto"
+          className="flex flex-col gap-4 rounded-xl bg-muted p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring md:sticky md:top-[var(--sticky-top,1.5rem)] md:max-h-[calc(100dvh-var(--sticky-top,1.5rem)-6.5rem-env(safe-area-inset-bottom))] md:overflow-y-auto"
         >
           <h2 id="ingredients" className={SECTION}>
             {t('recipes.view.ingredients')}

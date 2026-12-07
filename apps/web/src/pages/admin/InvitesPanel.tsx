@@ -47,7 +47,7 @@ function NewLink({ id, url }: { readonly id: string; readonly url: string }): Re
           aria-label={t('invites.link')}
           value={url}
           onFocus={(e: FocusEvent<HTMLInputElement>): void => e.currentTarget.select()}
-          className="h-11 min-w-0 flex-1"
+          className="min-w-0 flex-1"
         />
         <Button type="button" variant="outline" className="h-11 px-4" onClick={() => void copy()}>
           {t('invites.copy')}

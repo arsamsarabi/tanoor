@@ -237,3 +237,30 @@ test("a draft that can't be saved says so in Preview, and Show what to fix opens
   expect(screen.getByRole('tab', { name: 'Basics' }).getAttribute('aria-selected')).toBe('true');
   expect(document.activeElement).toBe(box('Recipe name'));
 });
+
+test('Cancel on an unchanged draft leaves at once', async () => {
+  fakeApi({});
+  const { router } = renderWithProviders(<NewRecipePage />, { route: '/recipes/new' });
+  await screen.findByRole('textbox', { name: 'Recipe name' });
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(router.state.location.pathname).toBe('/recipes'));
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+});
+
+test('Cancel with unsaved changes asks first; Keep editing stays, Discard changes leaves', async () => {
+  fakeApi({});
+  const { router } = renderWithProviders(<NewRecipePage />, { route: '/recipes/new' });
+  await userEvent.type(await screen.findByRole('textbox', { name: 'Recipe name' }), 'Bread');
+  const cancel = screen.getByRole('button', { name: 'Cancel' });
+  await userEvent.click(cancel);
+  const dialog = await screen.findByRole('alertdialog', { name: 'Discard your changes?' });
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Keep editing' }));
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+  expect(router.state.location.pathname).toBe('/recipes/new');
+  expect((box('Recipe name') as HTMLInputElement).value).toBe('Bread');
+  await userEvent.click(cancel);
+  await userEvent.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Discard changes' }),
+  );
+  await waitFor(() => expect(router.state.location.pathname).toBe('/recipes'));
+});
