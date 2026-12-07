@@ -69,6 +69,7 @@ const TEXT_PAIRS = [
   ['destructive', 'background'],
   ['destructive', 'card'],
   ['dock-foreground', 'dock'],
+  ['dock-hover-foreground', 'dock-hover'],
   ['sidebar-foreground', 'sidebar'],
   ['sidebar-primary-foreground', 'sidebar-primary'],
   ['sidebar-accent-foreground', 'sidebar-accent'],
@@ -81,6 +82,8 @@ const NON_TEXT_PAIRS = [
   // The dock floats over the page, so its edge must show, and focus rings sit on it.
   ['dock-border', 'background'],
   ['ring', 'dock'],
+  // The hover pill must stand out from the dock it sits on.
+  ['dock-hover', 'dock'],
 ] as const;
 
 test.each(PALETTES.map((p) => [p.id]))('palette %s meets WCAG contrast', (id) => {

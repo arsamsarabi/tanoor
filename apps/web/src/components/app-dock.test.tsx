@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/testing';
 import { AppDock } from './app-dock';
@@ -51,5 +51,28 @@ test('keyboard focus shows the tile name; a tap focus does not, so it cannot sti
     expect(screen.queryByText('New')).toBeNull();
   } finally {
     Element.prototype.matches = realMatches;
+  }
+});
+
+test('hovering a tile with a real pointer shows its name; the current page stays marked', async () => {
+  // happy-dom answers no to every media query; a mouse answers yes to (hover: hover) and (pointer: fine).
+  const realMatchMedia = window.matchMedia;
+  window.matchMedia = ((media: string) => ({
+    matches: true,
+    media,
+    addEventListener: (): void => undefined,
+    removeEventListener: (): void => undefined,
+  })) as unknown as typeof window.matchMedia;
+  try {
+    renderWithProviders(<AppDock />, { route: '/recipes' });
+    const create = await screen.findByRole('link', { name: 'New' });
+    await userEvent.hover(create);
+    expect((await screen.findByText('New')).getAttribute('aria-hidden')).toBe('true');
+    await userEvent.unhover(create);
+    await waitFor(() => expect(screen.queryByText('New')).toBeNull());
+    expect(screen.getByRole('link', { name: 'Library' }).getAttribute('aria-current')).toBe('page');
+    expect(create.getAttribute('aria-current')).toBeNull();
+  } finally {
+    window.matchMedia = realMatchMedia;
   }
 });

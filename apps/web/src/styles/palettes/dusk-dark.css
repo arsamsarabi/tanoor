@@ -32,6 +32,9 @@
   --dock: #232a66;
   --dock-foreground: #fcf9ec;
   --dock-border: #7378ad;
+  /* A dock tile under the pointer or keyboard focus: a lavender pill with navy icons. */
+  --dock-hover: #c9b5e0;
+  --dock-hover-foreground: #00105b;
   --sidebar: #0e1440;
   --sidebar-foreground: #fcf9ec;
   --sidebar-primary: #c9b5e0;

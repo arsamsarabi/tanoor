@@ -312,10 +312,13 @@ export function ComponentStates(): ReactElement {
 
       <Demo name="Dock">
         {/* The app's dock floats; this one sits in the flow. Library points here to show the current page. */}
+        <p className="text-small text-muted-foreground">
+          Hover or Tab to New: it lifts onto the lavender pill and shows its name. Library is the current page.
+        </p>
         <Suspense fallback={null}>
           <Dock
             label="Sample dock"
-            className="self-center"
+            className="mt-8 self-center"
             items={[
               { id: 'library', label: 'Library', icon: <IconBook2 aria-hidden />, to: '/styleguide' },
               { id: 'new', label: 'New', icon: <IconPlus aria-hidden />, to: '/recipes/new', primary: true },

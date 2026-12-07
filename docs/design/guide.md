@@ -33,6 +33,7 @@ Built from #00105B (navy), #6061B6 (indigo), #C9B5E0 (lavender) and #FCF9EC (cre
 | `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #141B4A |
 | `destructive` | delete and irreversible actions only | | |
 | `dock`, `dock-foreground`, `dock-border` | the floating dock: its surface, icons and edge | navy, cream, navy | #232A66, cream, #7378AD hairline |
+| `dock-hover`, `dock-hover-foreground` | a dock tile under the pointer or keyboard focus: the pill and its icon | lavender, navy | lavender, navy |
 
 Rules:
 - Use one `primary` button per view. Use `secondary` or outline for the rest.
@@ -77,9 +78,9 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
 - **Do:**
   - cards lift 4 px on hover, and the photo zooms to 1.05
   - buttons nudge down 1 px when pressed (shadcn's `active:translate-y-px`); only the dock's tiles scale, to 0.97
+  - dock tiles lift 4 px on hover and keyboard focus
   - lists stagger in
   - numbers roll when they change (servings)
-  - the dock springs
   - skeletons stand in for loading content
 - **Don't:**
   - loop anything
@@ -91,7 +92,7 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
 ## Layout
 
 - **Header:** logo on the start side, on the page gutter (16 px, 32 px from `md`). On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Admin (admins only), Appearance (System, Light or Dark) and Sign out. No navigation lives in the header.
-- **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is navy in the light palette; in the dark palette a navy bar would vanish, so it is a lighter indigo with a hairline edge. Icon tiles show their name on hover and focus; the current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
+- **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is navy in the light palette; in the dark palette a navy bar would vanish, so it is a lighter indigo with a hairline edge. On hover and keyboard focus a tile lifts 4 px (spring-soft) onto a lavender `dock-hover` pill with a soft glow, and its name slides in above it (ease-out, 150 ms). Tiles never change size and neighbours never move. Pressing scales the tile to 0.97. With Reduce Motion there is no lift or slide; the pill still shows. Touch screens get no hover state, so nothing stays lit after a tap. The current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
 - **Page:** signed-in pages use the `Page` shell (`components/page.tsx`): the gutter, 32 px above the H1, and 24 px between the H1 and each block below it. Its widths are reading (`max-w-2xl`, forms and lists), recipe (`max-w-5xl`, the recipe page, its preview and snapshots) and grid (1200 px).
 - **Width:** reading content is at most 72ch. Grids are at most 1200 px.
 - **Breakpoints:** Tailwind defaults (`sm` 640, `md` 768, `lg` 1024). Design at 375 px, check at 768 and 1280.
