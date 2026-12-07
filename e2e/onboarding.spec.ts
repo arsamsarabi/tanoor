@@ -27,23 +27,28 @@ test.describe
       await expectNoAxeViolations(page, 'setup step 2');
       await page.getByRole('radio', { name: 'Family and friends' }).check();
       await page.getByRole('button', { name: 'Finish setup' }).click();
-      await expect(page).toHaveURL(/\/$/);
+      // Signed in, home is the library.
+      await expect(page).toHaveURL(/\/recipes$/);
 
-      await page.getByRole('link', { name: 'Instance settings' }).click();
+      await page.getByRole('button', { name: 'Your account' }).click();
+      await page.getByRole('menuitem', { name: 'Admin' }).click();
       // Not getByText: the hidden native <select> also holds this text.
       await expect(page.getByRole('combobox', { name: 'Who can create an account' })).toHaveText('People I invite');
       await page.getByRole('button', { name: 'Create invite link' }).click();
       await expect(page.getByLabel('Invite link')).toBeVisible();
       await expectNoAxeViolations(page, 'instance settings and invites');
 
-      await page.getByRole('button', { name: 'Sign out' }).click();
-      await expect(page.getByRole('button', { name: 'Sign out' })).toBeHidden();
+      await page.getByRole('button', { name: 'Your account' }).click();
+      await page.getByRole('menuitem', { name: 'Sign out' }).click();
+      await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Your account' })).toBeHidden();
       await page.goto('/sign-in');
       await expectNoAxeViolations(page, 'sign in');
       await page.getByLabel('Email').fill(admin.email);
       await page.getByLabel('Password').fill(admin.password);
       await page.getByRole('button', { name: 'Sign in' }).click();
-      await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+      await expect(page).toHaveURL(/\/recipes$/);
+      await expect(page.getByRole('button', { name: 'Your account' })).toBeVisible();
     });
 
     test('@onboarding sign-up without an invite is explained, not offered', async ({ page }) => {

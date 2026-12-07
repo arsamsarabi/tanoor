@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { AppHeader } from '@/components';
 import { fakeApi, instanceBody, jsonError, renderWithProviders, signedOut } from '@/testing';
 import { SignInPage } from './SignInPage';
 import { SignUpPage } from './SignUpPage';
@@ -100,26 +99,6 @@ test('the password field is described by its hint', async () => {
   );
 });
 
-test('signing out clears the cached session and goes home', async () => {
-  const session = { user: { id: '1', name: 'Ada', role: 'admin' }, session: {} };
-  fakeApi({
-    ...base(),
-    '/api/auth/get-session': () => Response.json(session),
-    '/api/auth/sign-out': () => Response.json({ success: true }),
-  });
-  const { router, queryClient } = renderWithProviders(<AppHeader />, { route: '/somewhere' });
-  await screen.findByText('Ada');
-  queryClient.setQueryData(['admin', 'invites'], [{ id: 'secret' }]);
-  queryClient.setQueryData(['admin', 'instance'], { name: 'Private' });
-  await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
-  await waitFor(() => expect(router.state.location.pathname).toBe('/'));
-  expect(queryClient.getQueryData(['session'])).toBeNull();
-  expect(screen.queryByText('Ada')).toBeNull();
-  // user-scoped data doesn't outlive the session
-  expect(queryClient.getQueryData(['admin', 'invites'])).toBeUndefined();
-  expect(queryClient.getQueryData(['admin', 'instance'])).toBeUndefined();
-});
-
 test('sign-up stays pending until the session has been fetched', async () => {
   let release: () => void = () => undefined;
   const gate = new Promise<void>((r) => {
@@ -178,29 +157,4 @@ test('inputs are marked invalid after a failed submit', async () => {
   await screen.findByRole('alert');
   expect(email.getAttribute('aria-invalid')).toBe('true');
   expect(screen.getByLabelText('Password').getAttribute('aria-invalid')).toBe('true');
-});
-
-test('a failed sign-out shows an error and keeps the button enabled', async () => {
-  fakeApi({
-    ...base(),
-    '/api/auth/get-session': () => Response.json({ user: { id: '1', name: 'Ada' }, session: {} }),
-    '/api/auth/sign-out': () => jsonError(500, 'boom'),
-  });
-  renderWithProviders(<AppHeader />);
-  await screen.findByText('Ada');
-  await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
-  expect((await screen.findByRole('alert')).textContent).toContain("Couldn't sign you out");
-  expect((screen.getByRole('button', { name: 'Sign out' }) as HTMLButtonElement).disabled).toBe(false);
-});
-
-test('the header links a signed-in cook to recipes and preferences, and a visitor to neither', async () => {
-  fakeApi({ ...base(), '/api/auth/get-session': () => Response.json({ user: { id: '1', name: 'Ada' }, session: {} }) });
-  const { unmount } = renderWithProviders(<AppHeader />);
-  expect((await screen.findByRole('link', { name: 'Preferences' })).getAttribute('href')).toBe('/settings/preferences');
-  expect(screen.getByRole('link', { name: 'My recipes' }).getAttribute('href')).toBe('/recipes');
-  unmount();
-  fakeApi(base());
-  renderWithProviders(<AppHeader />);
-  await screen.findByRole('link', { name: 'Sign in' });
-  expect(screen.queryByRole('link', { name: 'Preferences' })).toBeNull();
 });

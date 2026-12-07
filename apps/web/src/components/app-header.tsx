@@ -2,8 +2,9 @@ import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { isAdmin, useInstance, useSession, useSignOut } from '@/hooks';
+import { useInstance, useSession, useSignOut } from '@/hooks';
 import { FormError } from './form-error';
+import { UserMenu } from './user-menu';
 
 export function AppHeader(): ReactElement {
   const { t } = useTranslation();
@@ -26,36 +27,13 @@ export function AppHeader(): ReactElement {
           <span className="font-heading text-lg font-semibold">{instance.name}</span>
         ) : null}
       </Link>
-      <nav aria-label={t('nav.label')} className="flex items-center gap-2">
-        {session ? (
-          <>
-            <span className="hidden text-sm text-muted-foreground sm:inline">{session.user.name}</span>
-            <Button asChild variant="ghost" className="h-11 px-3">
-              <Link to="/recipes">{t('nav.recipes')}</Link>
-            </Button>
-            <Button asChild variant="ghost" className="h-11 px-3">
-              <Link to="/settings/preferences">{t('nav.preferences')}</Link>
-            </Button>
-            {isAdmin(session) ? (
-              <Button asChild variant="ghost" className="h-11 px-3">
-                <Link to="/admin/instance">{t('nav.admin')}</Link>
-              </Button>
-            ) : null}
-            <Button
-              variant="outline"
-              className="h-11 px-3"
-              disabled={signOut.isPending}
-              onClick={() => signOut.mutate()}
-            >
-              {t('auth.signOut')}
-            </Button>
-          </>
-        ) : (
-          <Button asChild variant="ghost" className="h-11 px-3">
-            <Link to="/sign-in">{t('auth.signIn.title')}</Link>
-          </Button>
-        )}
-      </nav>
+      {session ? (
+        <UserMenu session={session} onSignOut={() => signOut.mutate()} signingOut={signOut.isPending} />
+      ) : (
+        <Button asChild variant="ghost" className="h-11 px-3">
+          <Link to="/sign-in">{t('auth.signIn.title')}</Link>
+        </Button>
+      )}
       {signOut.isError ? (
         <div className="w-full">
           <FormError message={t('auth.errors.signOut')} />

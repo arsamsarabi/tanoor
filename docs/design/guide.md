@@ -31,9 +31,10 @@ Built from #00105B (navy), #6061B6 (indigo), #C9B5E0 (lavender) and #FCF9EC (cre
 | `primary` | the one main action per view, links, focus ring | indigo | lavender |
 | `primary-hover` | primary on hover (solid, never translucent) | #4F50A3 | #D8C9E9 |
 | `secondary` | a second, softer action | lavender | indigo |
-| `accent` | selected and hovered rows, the active dock item | pale lavender | #232A66 |
+| `accent` | selected and hovered rows, menu items in focus | pale lavender | #232A66 |
 | `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #141B4A |
 | `destructive` | delete and irreversible actions only | | |
+| `dock`, `dock-foreground`, `dock-border` | the floating dock: its surface, icons and edge | navy, cream, navy | #232A66, cream, #7378AD hairline |
 
 Rules:
 - Use one `primary` button per view. Use `secondary` or outline for the rest.
@@ -91,8 +92,8 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
 
 ## Layout
 
-- **Header:** logo on the start side. On the end side, the user menu: the avatar opens a dropdown with Settings, Preferences, Admin (admins only) and Sign out. No navigation lives in the header.
-- **Dock:** a floating navy bar centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item.
+- **Header:** logo on the start side. On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Admin (admins only), Appearance (System, Light or Dark) and Sign out. No navigation lives in the header.
+- **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is navy in the light palette; in the dark palette a navy bar would vanish, so it is a lighter indigo with a hairline edge. Icon tiles show their name on hover and focus; the current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item.
 - **Width:** reading content is at most 72ch. Grids are at most 1200 px.
 - **Breakpoints:** Tailwind defaults (`sm` 640, `md` 768, `lg` 1024). Design at 375 px, check at 768 and 1280.
 - **Right to left:** use logical utilities (`ms-`, `pe-`, `start-`), never `ml-` or `left-`. Directional icons flip.

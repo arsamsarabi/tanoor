@@ -28,6 +28,10 @@
   --chart-3: #fcf9ec;
   --chart-4: #6061b6;
   --chart-5: #e2b77f;
+  /* The floating dock: a navy dock vanishes on this background: a lighter indigo surface with a 3:1 hairline. */
+  --dock: #232a66;
+  --dock-foreground: #fcf9ec;
+  --dock-border: #7378ad;
   --sidebar: #0e1440;
   --sidebar-foreground: #fcf9ec;
   --sidebar-primary: #c9b5e0;

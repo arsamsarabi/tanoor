@@ -27,6 +27,10 @@
   --chart-3: #00105b;
   --chart-4: #9a8fcf;
   --chart-5: #d9a86c;
+  /* The floating dock: the navy dock from the guide; its border matches it. */
+  --dock: #00105b;
+  --dock-foreground: #fcf9ec;
+  --dock-border: #00105b;
   --sidebar: #fffdf6;
   --sidebar-foreground: #00105b;
   --sidebar-primary: #6061b6;

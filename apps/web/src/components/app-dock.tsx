@@ -1,0 +1,18 @@
+import { BookOpen, Plus } from 'lucide-react';
+import type { ReactElement } from 'react';
+import { useTranslation } from 'react-i18next';
+import Dock, { type DockItem } from '@/components/smoothui/dock';
+
+/** The signed-in app's navigation: a dock floating at the bottom centre, above the safe-area inset. */
+export function AppDock(): ReactElement {
+  const { t } = useTranslation();
+  const items: DockItem[] = [
+    { id: 'library', label: t('nav.library'), icon: <BookOpen aria-hidden />, to: '/recipes' },
+    { id: 'new', label: t('nav.new'), icon: <Plus aria-hidden />, to: '/recipes/new', primary: true },
+  ];
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center">
+      <Dock items={items} label={t('nav.dock')} />
+    </div>
+  );
+}

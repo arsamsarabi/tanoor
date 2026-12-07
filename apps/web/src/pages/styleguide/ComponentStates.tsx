@@ -1,5 +1,7 @@
+import { BookOpen, Plus } from 'lucide-react';
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import Dock from '@/components/smoothui/dock';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   AlertDialog,
@@ -12,9 +14,20 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -231,6 +244,39 @@ export function ComponentStates(): ReactElement {
             </AlertDialogContent>
           </AlertDialog>
         </div>
+      </Demo>
+
+      <Demo name="Dropdown menu, Avatar">
+        <DropdownMenu>
+          <DropdownMenuTrigger className="inline-flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring">
+            <Avatar>
+              <AvatarFallback className="bg-secondary font-medium text-secondary-foreground">AL</AvatarFallback>
+            </Avatar>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-56">
+            <DropdownMenuLabel className="text-small text-foreground">Ada Lovelace</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>Preferences</DropdownMenuItem>
+            <DropdownMenuItem disabled>{t('styleguide.disabled')}</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuRadioGroup value="system">
+              <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </Demo>
+
+      <Demo name="Dock">
+        {/* The app's dock floats; this one sits in the flow. Library points here to show the current page. */}
+        <Dock
+          label="Sample dock"
+          className="self-center"
+          items={[
+            { id: 'library', label: 'Library', icon: <BookOpen aria-hidden />, to: '/styleguide' },
+            { id: 'new', label: 'New', icon: <Plus aria-hidden />, to: '/recipes/new', primary: true },
+          ]}
+        />
       </Demo>
     </div>
   );

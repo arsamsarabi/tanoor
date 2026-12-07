@@ -68,6 +68,7 @@ const TEXT_PAIRS = [
   ['accent-foreground', 'accent'],
   ['destructive', 'background'],
   ['destructive', 'card'],
+  ['dock-foreground', 'dock'],
   ['sidebar-foreground', 'sidebar'],
   ['sidebar-primary-foreground', 'sidebar-primary'],
   ['sidebar-accent-foreground', 'sidebar-accent'],
@@ -77,6 +78,9 @@ const NON_TEXT_PAIRS = [
   ['ring', 'card'],
   ['input', 'background'],
   ['input', 'card'],
+  // The dock floats over the page, so its edge must show, and focus rings sit on it.
+  ['dock-border', 'background'],
+  ['ring', 'dock'],
 ] as const;
 
 test.each(PALETTES.map((p) => [p.id]))('palette %s meets WCAG contrast', (id) => {

@@ -64,10 +64,18 @@
   },
   "nav": {
     "home": "Tanoor",
-    "admin": "Instance settings",
-    "label": "Main",
-    "recipes": "My recipes",
-    "preferences": "Preferences"
+    "dock": "Main",
+    "library": "Library",
+    "new": "New",
+    "account": "Your account",
+    "preferences": "Preferences",
+    "admin": "Admin",
+    "appearance": "Appearance",
+    "palette": {
+      "system": "System",
+      "dusk-light": "Light",
+      "dusk-dark": "Dark"
+    }
   },
   "setup": {
     "title": "Set up Tanoor",

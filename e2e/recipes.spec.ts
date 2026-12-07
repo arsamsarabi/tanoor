@@ -10,7 +10,7 @@ async function signIn(page: Page): Promise<void> {
   await page.getByLabel('Email').fill(admin.email);
   await page.getByLabel('Password').fill(admin.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Your account' })).toBeVisible();
 }
 
 test('@recipes create, edit, history, share, adapt and preferences', async ({ page, request }) => {
@@ -18,14 +18,16 @@ test('@recipes create, edit, history, share, adapt and preferences', async ({ pa
   const renamed = `Red ${name}`;
   await signIn(page);
 
+  const dock = page.getByRole('navigation', { name: 'Main' });
   await test.step('library', async () => {
-    await page.getByRole('link', { name: 'My recipes' }).click();
+    // Signing in lands on the library; the dock marks it as the current page.
+    await expect(dock.getByRole('link', { name: 'Library' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { level: 1, name: 'My recipes' })).toBeVisible();
     await expectNoAxeViolations(page, 'library');
   });
 
   const recipeId = await test.step('create', async () => {
-    await page.getByRole('link', { name: 'New recipe' }).click();
+    await dock.getByRole('link', { name: 'New' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'New recipe' })).toBeVisible();
     await page.getByLabel('Recipe name').fill(name);
     await page.getByLabel('Makes').fill('4');
@@ -101,12 +103,13 @@ test('@recipes create, edit, history, share, adapt and preferences', async ({ pa
     await page.getByRole('link', { name: renamed }).click();
     await expect(page).toHaveURL(new RegExp(`/recipes/${recipeId}$`));
 
-    await page.getByRole('link', { name: 'My recipes' }).click();
+    await dock.getByRole('link', { name: 'Library' }).click();
     await expect(page.getByRole('link', { name: renamed })).toHaveCount(2);
   });
 
   await test.step('preferences', async () => {
-    await page.getByRole('link', { name: 'Preferences' }).click();
+    await page.getByRole('button', { name: 'Your account' }).click();
+    await page.getByRole('menuitem', { name: 'Preferences' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Dietary preferences' })).toBeVisible();
     await page.getByRole('checkbox', { name: 'Vegetarian' }).check();
     await page.getByRole('checkbox', { name: 'Peanuts' }).check();
