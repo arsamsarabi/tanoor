@@ -28,11 +28,21 @@ test('lists my recipes with their visibility', async () => {
   ).toMatch(/^\/recipes\/[0-9a-f-]{36}$/);
 });
 
-test('an empty library says how to start', async () => {
+test('an empty library shows the empty state with a New recipe action', async () => {
   fakeApi({ '/api/recipes': () => Response.json([]) });
   renderWithProviders(<LibraryPage />, { route: '/recipes' });
-  expect(await screen.findByText(/No recipes yet\. Choose New recipe/)).toBeTruthy();
-  expect(screen.getByRole('link', { name: 'New recipe' }).getAttribute('href')).toBe('/recipes/new');
+  const empty = (await screen.findByText('No recipes yet. Add your first one.')).parentElement as HTMLElement;
+  expect(within(empty).getByRole('link', { name: 'New recipe' }).getAttribute('href')).toBe('/recipes/new');
+});
+
+test('loading shows a skeleton, not Loading… text', async () => {
+  fakeApi({ '/api/recipes': () => new Promise<Response>(() => undefined) });
+  renderWithProviders(<LibraryPage />, { route: '/recipes' });
+  const status = await screen.findByRole('status');
+  // The words are for screen readers only; sighted cooks see placeholder rows shaped like the list.
+  expect(status.className).toContain('sr-only');
+  expect(status.parentElement?.getAttribute('aria-busy')).toBe('true');
+  expect(document.querySelector('[data-slot="content-skeleton"]')?.getAttribute('aria-hidden')).toBe('true');
 });
 
 test('a load failure shows an alert with Try again', async () => {

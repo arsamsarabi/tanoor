@@ -7,6 +7,7 @@ import { FormError, LoadError } from '@/components';
 import { type Recipe, useRecipe } from '@/hooks';
 import { RecipeActions } from './RecipeActions';
 import { RecipeContent } from './RecipeContent';
+import { RecipeSkeleton } from './RecipeSkeleton';
 
 /** schema.org JSON-LD, only for shared recipes. `<` is escaped so a recipe's text can't end the script. */
 function JsonLd({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
@@ -79,7 +80,7 @@ export function RecipePage({ recipeId }: { readonly recipeId: string }): ReactEl
       ) : recipe.isError ? (
         <LoadError message={t('recipes.loadError')} onRetry={() => void recipe.refetch()} />
       ) : (
-        <p role="status">{t('auth.loading')}</p>
+        <RecipeSkeleton />
       )}
     </main>
   );

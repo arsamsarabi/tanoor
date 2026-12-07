@@ -3,8 +3,9 @@ import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
 import { FormError, LoadError } from '@/components';
+import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { type RecipeVersionSummary, useRecipeVersion, useRecipeVersions } from '@/hooks';
-import { RecipeContent } from '@/pages/recipes/recipe';
+import { RecipeContent, RecipeSkeleton } from '@/pages/recipes/recipe';
 
 const when = (iso: string, language: string): string =>
   new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
@@ -32,13 +33,35 @@ function Page({
   );
 }
 
-/** Loading; a 404 (not yours, or gone) or 400 (no such version number) without retry; else Try again. */
-function Status({ query }: { readonly query: { error: Error | null; refetch: () => unknown } }): ReactElement {
+/** Rows shaped like the version list: the version, who and when, what changed. */
+function HistorySkeleton(): ReactElement {
+  const { t } = useTranslation();
+  return (
+    <ContentSkeleton label={t('auth.loading')}>
+      {['h-4 w-1/2', 'h-4 w-2/5', 'h-4 w-3/5'].map((changes: string) => (
+        <div key={changes} className="flex flex-col gap-2">
+          <SkeletonBlock className="h-5 w-24" />
+          <SkeletonBlock className="h-4 w-1/3" />
+          <SkeletonBlock className={changes} />
+        </div>
+      ))}
+    </ContentSkeleton>
+  );
+}
+
+/** Loading (`skeleton`); a 404 (not yours, or gone) or 400 (no such version number) without retry; else Try again. */
+function Status({
+  query,
+  skeleton,
+}: {
+  readonly query: { error: Error | null; refetch: () => unknown };
+  readonly skeleton: ReactElement;
+}): ReactElement {
   const { t } = useTranslation();
   if (query.error instanceof ApiError && (query.error.status === 404 || query.error.status === 400))
     return <FormError message={t('recipes.notFound')} />;
   if (query.error) return <LoadError message={t('recipes.history.loadError')} onRetry={() => void query.refetch()} />;
-  return <p role="status">{t('auth.loading')}</p>;
+  return skeleton;
 }
 
 /** Who saved a version, when, and what changed. */
@@ -83,7 +106,7 @@ export function HistoryPage({ recipeId }: { readonly recipeId: string }): ReactE
           ))}
         </ol>
       ) : (
-        <Status query={versions} />
+        <Status query={versions} skeleton={<HistorySkeleton />} />
       )}
     </Page>
   );
@@ -119,7 +142,7 @@ export function VersionPage({
           </article>
         </>
       ) : (
-        <Status query={snapshot} />
+        <Status query={snapshot} skeleton={<RecipeSkeleton actions={false} />} />
       )}
     </Page>
   );

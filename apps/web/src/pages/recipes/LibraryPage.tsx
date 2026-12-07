@@ -1,9 +1,25 @@
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LoadError } from '@/components';
+import { EmptyState, LoadError } from '@/components';
+import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type RecipeSummary, useRecipes } from '@/hooks';
+
+/** Rows shaped like the library list: a name and a visibility chip. */
+function LibrarySkeleton(): ReactElement {
+  const { t } = useTranslation();
+  return (
+    <ContentSkeleton label={t('auth.loading')}>
+      {['h-5 w-1/2', 'h-5 w-2/5', 'h-5 w-3/5', 'h-5 w-1/3'].map((name: string) => (
+        <div key={name} className="flex items-center justify-between gap-2">
+          <SkeletonBlock className={name} />
+          <SkeletonBlock className="h-6 w-16 rounded-full" />
+        </div>
+      ))}
+    </ContentSkeleton>
+  );
+}
 
 /** The signed-in cook's own recipes, newest change first (the server sends the first 50). */
 export function LibraryPage(): ReactElement {
@@ -39,12 +55,19 @@ export function LibraryPage(): ReactElement {
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground">{t('recipes.library.empty')}</p>
+          <EmptyState
+            message={t('recipes.library.empty')}
+            action={
+              <Button asChild className="h-11 px-6">
+                <Link to="/recipes/new">{t('recipes.library.new')}</Link>
+              </Button>
+            }
+          />
         )
       ) : recipes.isError ? (
         <LoadError message={t('recipes.library.loadError')} onRetry={() => void recipes.refetch()} />
       ) : (
-        <p role="status">{t('auth.loading')}</p>
+        <LibrarySkeleton />
       )}
     </main>
   );

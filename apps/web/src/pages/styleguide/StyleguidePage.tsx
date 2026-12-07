@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ComponentStates } from './ComponentStates';
+import { StatesKit } from './StatesKit';
 
 // The colour tokens from docs/design/guide.md, plus the pairs and borders components rely on.
 const COLOUR_TOKENS = [
@@ -92,6 +93,10 @@ export function StyleguidePage(): ReactElement {
 
       <Section title={t('styleguide.components')}>
         <ComponentStates />
+      </Section>
+
+      <Section title={t('styleguide.states')}>
+        <StatesKit />
       </Section>
     </main>
   );

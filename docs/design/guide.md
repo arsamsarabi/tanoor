@@ -142,10 +142,10 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 ### States
 
-- **Loading:** a Content Skeleton with the same shape as the content. No spinners for content.
+- **Loading:** a Content Skeleton with the same shape as the content. No spinners for content. The skeleton fades in once and never pulses; it is hidden from screen readers, which hear a busy container and a "Loading…" status instead.
 - **Empty:** one sentence saying what goes here, plus the one action that fills it. "No recipes yet. Add your first one." → **New recipe**.
 - **Error:** what happened and what to do, with a Retry where it helps. Never show raw server text.
-- **Toasts:** for confirmations that need no action. Errors that need action go inline.
+- **Toasts:** for confirmations that need no action, such as "Saved Red lentil dal." Errors that need action go inline. Sonner shows them at the bottom centre, above the dock.
 - **Confirm:** an AlertDialog only for deleting or irreversible actions, naming the thing: "Delete 'Red lentil dal'?"
 
 ## Voice

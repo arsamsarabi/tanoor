@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Toaster } from '@/components/ui/sonner';
 import { fakeApi, renderWithProviders } from '@/testing';
 import { EditRecipePage, NewRecipePage } from './EditorPages';
 
@@ -36,9 +37,15 @@ const recipe = (version: number, name: string): Record<string, unknown> => ({
   datePublished: null,
 });
 
-test('labelled fields send a structured ingredient, then open the recipe', async () => {
+test('labelled fields send a structured ingredient, then announce the save and open the recipe', async () => {
   const fake = fakeApi({ '/api/recipes': () => Response.json(recipe(1, 'Bread'), { status: 201 }) });
-  const { router } = renderWithProviders(<NewRecipePage />, { route: '/recipes/new' });
+  const { router } = renderWithProviders(
+    <>
+      <NewRecipePage />
+      <Toaster />
+    </>,
+    { route: '/recipes/new' },
+  );
   await userEvent.type(await screen.findByRole('textbox', { name: 'Recipe name' }), 'Bread');
   await userEvent.type(box('Amount, ingredient 1'), '1 1/2');
   await userEvent.type(box('Unit, ingredient 1'), 'cups');
@@ -49,6 +56,7 @@ test('labelled fields send a structured ingredient, then open the recipe', async
   await userEvent.type(box('Step 1'), 'Mix.');
   await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }));
   await waitFor(() => expect(router.state.location.pathname).toBe(`/recipes/${ID}`));
+  expect((await screen.findByText('Saved Bread.')).closest('[aria-live="polite"]')).toBeTruthy();
   const body = await fake.requests.find((r) => r.method === 'POST')?.json();
   expect(body.recipeIngredient).toEqual([
     {
@@ -121,6 +129,20 @@ test('an edit sends its start version; a 409 says the recipe changed and Reload 
   await userEvent.click(screen.getByRole('button', { name: 'Reload' }));
   await waitFor(() => expect((box('Recipe name') as HTMLInputElement).value).toBe('Better soup'));
   expect(screen.queryByRole('alert')).toBeNull();
+});
+
+test('an edit announces the save, then opens the recipe', async () => {
+  fakeApi({ [`/api/recipes/${ID}`]: () => Response.json(recipe(3, 'Soup')) });
+  const { router } = renderWithProviders(
+    <>
+      <EditRecipePage recipeId={ID} />
+      <Toaster />
+    </>,
+    { route: `/recipes/${ID}/edit` },
+  );
+  await userEvent.click(await screen.findByRole('button', { name: 'Save recipe' }));
+  await waitFor(() => expect(router.state.location.pathname).toBe(`/recipes/${ID}`));
+  expect((await screen.findByText('Saved Soup.')).closest('[aria-live="polite"]')).toBeTruthy();
 });
 
 test('a recipe you cannot see says so', async () => {

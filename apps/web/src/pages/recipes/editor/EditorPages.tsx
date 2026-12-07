@@ -3,8 +3,10 @@ import { type ReactElement, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
 import { FormError, LoadError } from '@/components';
+import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type Recipe, type RecipeInput, useCreateRecipe, useEditRecipe, useRecipe } from '@/hooks';
+import { toastSuccess } from '@/lib';
 import { newRecipeDraft, recipeDraftOf } from '@/services';
 import { RecipeEditor } from './RecipeEditor';
 
@@ -30,7 +32,10 @@ export function NewRecipePage(): ReactElement {
         saveError={create.isError ? <FormError message={t('recipes.editor.saveError')} /> : null}
         onSave={(doc: RecipeInput): void =>
           create.mutate(doc, {
-            onSuccess: (r: Recipe): void => void navigate({ to: '/recipes/$recipeId', params: { recipeId: r.id } }),
+            onSuccess: (r: Recipe): void => {
+              toastSuccess(t('recipes.editor.saved', { name: r.name }));
+              void navigate({ to: '/recipes/$recipeId', params: { recipeId: r.id } });
+            },
           })
         }
       />
@@ -66,10 +71,31 @@ function EditForm({ recipe, onReload }: { readonly recipe: Recipe; readonly onRe
       onSave={(doc: RecipeInput): void =>
         edit.mutate(
           { ...doc, version: recipe.version },
-          { onSuccess: () => void navigate({ to: '/recipes/$recipeId', params: { recipeId: recipe.id } }) },
+          {
+            onSuccess: (r: Recipe): void => {
+              toastSuccess(t('recipes.editor.saved', { name: r.name }));
+              void navigate({ to: '/recipes/$recipeId', params: { recipeId: recipe.id } });
+            },
+          },
         )
       }
     />
+  );
+}
+
+/** Shaped like the editor: labelled fields, then Save. */
+function EditorSkeleton(): ReactElement {
+  const { t } = useTranslation();
+  return (
+    <ContentSkeleton label={t('auth.loading')}>
+      {['name', 'description', 'cuisine'].map((field: string) => (
+        <div key={field} className="flex flex-col gap-2">
+          <SkeletonBlock className="h-4 w-28" />
+          <SkeletonBlock className={field === 'description' ? 'h-24' : 'h-11'} />
+        </div>
+      ))}
+      <SkeletonBlock className="h-11 w-28" />
+    </ContentSkeleton>
   );
 }
 
@@ -98,7 +124,7 @@ export function EditRecipePage({ recipeId }: { readonly recipeId: string }): Rea
       ) : recipe.isError ? (
         <LoadError message={t('recipes.loadError')} onRetry={() => void recipe.refetch()} />
       ) : (
-        <p role="status">{t('auth.loading')}</p>
+        <EditorSkeleton />
       )}
     </Page>
   );

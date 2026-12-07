@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { type Recipe, useAdaptRecipe, useDeleteRecipe, useSession } from '@/hooks';
+import { toastSuccess } from '@/lib';
 import { ShareSheet } from './ShareSheet';
 
 function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
@@ -50,7 +51,14 @@ function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
             <AlertDialogAction
               variant="destructive"
               className="h-11 px-4"
-              onClick={() => remove.mutate(undefined, { onSuccess: () => void navigate({ to: '/recipes' }) })}
+              onClick={() =>
+                remove.mutate(undefined, {
+                  onSuccess: (): void => {
+                    toastSuccess(t('recipes.view.deleted', { name: recipe.name }));
+                    void navigate({ to: '/recipes' });
+                  },
+                })
+              }
             >
               {t('recipes.view.delete')}
             </AlertDialogAction>

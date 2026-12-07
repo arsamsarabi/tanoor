@@ -31,6 +31,7 @@
       "generic": "Something went wrong. Try again.",
       "instance": "Couldn't reach this Tanoor. Check your connection and try again.",
       "retry": "Try again",
+      "loadHint": "Check your connection, then try again.",
       "signOut": "Couldn't sign you out. Try again.",
       "unverified": "Confirm your email first. We've sent you a new link."
     }
@@ -161,7 +162,7 @@
   "recipes": {
     "library": {
       "title": "My recipes",
-      "empty": "No recipes yet. Choose New recipe to add your first, or adapt one someone has shared with you.",
+      "empty": "No recipes yet. Add your first one.",
       "loadError": "Couldn't load your recipes.",
       "new": "New recipe"
     },
@@ -173,6 +174,7 @@
     "editor": {
       "newTitle": "New recipe",
       "editTitle": "Edit recipe",
+      "saved": "Saved {{name}}.",
       "sections": {
         "about": "About",
         "amounts": "Amounts and times",
@@ -308,6 +310,7 @@
       "source": "Source: {{source}}",
       "edit": "Edit",
       "delete": "Delete",
+      "deleted": "Deleted {{name}}.",
       "keep": "Keep it",
       "deleteTitle": "Delete {{name}}?",
       "deleteBody": "This deletes the recipe and its history. Adaptations of it stay, but can no longer link to it. This can't be undone.",
@@ -384,6 +387,7 @@
     "type": "Type",
     "shape": "Shape and depth",
     "components": "Components",
+    "states": "States",
     "disabled": "Disabled",
     "invalid": "Invalid",
     "close": "Close"

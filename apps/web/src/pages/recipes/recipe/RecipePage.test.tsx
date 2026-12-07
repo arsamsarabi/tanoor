@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Toaster } from '@/components/ui/sonner';
 import { fakeApi, renderWithProviders, signedOut } from '@/testing';
 import { RecipePage } from './RecipePage';
 
@@ -98,9 +99,15 @@ test('ingredients in order with amounts, optional and alternatives; numbered ste
   expect(labels.textContent).toContain('They are not a guarantee');
 });
 
-test('the owner gets Edit and Delete; Delete confirms, then goes to the library', async () => {
+test('the owner gets Edit and Delete; Delete confirms, announces it, then goes to the library', async () => {
   const fake = show({ isOwner: true });
-  const { router } = renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  const { router } = renderWithProviders(
+    <>
+      <RecipePage recipeId={ID} />
+      <Toaster />
+    </>,
+    { route: `/recipes/${ID}` },
+  );
   expect((await screen.findByRole('link', { name: 'Edit' })).getAttribute('href')).toBe(`/recipes/${ID}/edit`);
   expect(screen.getByRole('link', { name: 'History' }).getAttribute('href')).toBe(`/recipes/${ID}/history`);
   expect(screen.queryByRole('button', { name: 'Adapt' })).toBeNull();
@@ -110,6 +117,7 @@ test('the owner gets Edit and Delete; Delete confirms, then goes to the library'
   await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/recipes'));
   expect(fake.requests.some((r) => r.method === 'DELETE')).toBe(true);
+  expect((await screen.findByText('Deleted Pancakes.')).closest('[aria-live="polite"]')).toBeTruthy();
 });
 
 test('others get Adapt, which opens the copy; signed out it is a sign-in link', async () => {
@@ -163,6 +171,13 @@ test('JSON-LD only for Unlisted and Public; Unlisted also noindex', async () => 
   await screen.findByRole('heading', { name: 'Pancakes' });
   expect(JSON.parse(jsonLd()?.textContent ?? '{}').isBasedOn).toBeUndefined();
   expect(noindex()).toBeNull();
+});
+
+test('loading shows a recipe-shaped skeleton, not Loading… text', async () => {
+  fakeApi({ [`/api/recipes/${ID}`]: () => new Promise<Response>(() => undefined) });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  expect((await screen.findByRole('status')).className).toContain('sr-only');
+  expect(document.querySelector('[aria-busy="true"] [data-slot="content-skeleton"]')).not.toBeNull();
 });
 
 test('an unreadable recipe says so, without a retry', async () => {

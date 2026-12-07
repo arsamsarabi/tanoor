@@ -1,6 +1,7 @@
 import { type FormEvent, type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError, LabelFields, LoadError } from '@/components';
+import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type Preferences, usePreferences, useSavePreferences } from '@/hooks';
 
@@ -42,6 +43,27 @@ function PreferencesForm({ saved }: { readonly saved: Preferences }): ReactEleme
   );
 }
 
+/** Shaped like the form: the intro, two groups of checkboxes, and Save. */
+function PreferencesSkeleton(): ReactElement {
+  const { t } = useTranslation();
+  return (
+    <ContentSkeleton label={t('auth.loading')}>
+      <SkeletonBlock className="h-5 w-4/5" />
+      {['diets', 'allergens'].map((group: string) => (
+        <div key={group} className="flex flex-col gap-3">
+          <SkeletonBlock className="h-5 w-28" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((n: number) => (
+              <SkeletonBlock key={n} className="h-6" />
+            ))}
+          </div>
+        </div>
+      ))}
+      <SkeletonBlock className="h-11 w-24" />
+    </ContentSkeleton>
+  );
+}
+
 /** The signed-in cook's diets and allergens. */
 export function PreferencesPage(): ReactElement {
   const { t } = useTranslation();
@@ -54,7 +76,7 @@ export function PreferencesPage(): ReactElement {
       ) : prefs.isError ? (
         <LoadError message={t('preferences.loadError')} onRetry={() => void prefs.refetch()} />
       ) : (
-        <p role="status">{t('auth.loading')}</p>
+        <PreferencesSkeleton />
       )}
     </main>
   );

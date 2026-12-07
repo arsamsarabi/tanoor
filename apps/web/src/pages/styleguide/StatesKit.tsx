@@ -1,0 +1,49 @@
+import type { ReactElement, ReactNode } from 'react';
+import { EmptyState, LoadError } from '@/components';
+import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
+import { Button } from '@/components/ui/button';
+import { toastSuccess } from '@/lib';
+
+function Demo({ name, children }: { readonly name: string; readonly children: ReactNode }): ReactElement {
+  return (
+    <div className="flex flex-col gap-4 rounded-xl border p-4">
+      <h3 className="text-group">{name}</h3>
+      {children}
+    </div>
+  );
+}
+
+/** The states kit from the guide's Patterns → States: loading, empty, error and a toast. Demo copy is literal. */
+export function StatesKit(): ReactElement {
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <Demo name="Content skeleton">
+        <ContentSkeleton label="Loading the sample">
+          <SkeletonBlock className="h-9 w-2/3" />
+          <SkeletonBlock className="h-4 w-full" />
+          <SkeletonBlock className="h-4 w-4/5" />
+          <SkeletonBlock className="h-11 w-24" />
+        </ContentSkeleton>
+      </Demo>
+
+      <Demo name="Empty state">
+        <EmptyState
+          message="No recipes yet. Add your first one."
+          action={<Button className="h-11 px-6">New recipe</Button>}
+        />
+      </Demo>
+
+      <Demo name="Load error">
+        <LoadError message="Couldn't load your recipes." onRetry={() => undefined} />
+      </Demo>
+
+      <Demo name="Toast">
+        <div>
+          <Button variant="outline" className="h-11 px-6" onClick={() => toastSuccess('Saved Red lentil dal.')}>
+            Show a toast
+          </Button>
+        </div>
+      </Demo>
+    </div>
+  );
+}

@@ -8,6 +8,7 @@ import { setupGuard } from '@/lib';
 
 // Kept out of the first bundle: the dock and its animation code are for signed-in cooks only.
 const AppDock = lazy(() => import('@/components/app-dock').then((module) => ({ default: module.AppDock })));
+const Toaster = lazy(() => import('@/components/ui/sonner').then((module) => ({ default: module.Toaster })));
 const loadMotionFeatures = (): Promise<FeatureBundle> =>
   import('@/lib/motion-features').then((module) => module.default);
 
@@ -28,6 +29,9 @@ function Root(): ReactElement {
             <AppDock />
           </Suspense>
         ) : null}
+        <Suspense fallback={null}>
+          <Toaster />
+        </Suspense>
       </MotionConfig>
     </LazyMotion>
   );
