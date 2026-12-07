@@ -1,4 +1,4 @@
-// One dock tile: a router link that lifts 4 px onto a lavender pill on hover and keyboard focus, with its name above.
+// One dock tile: a router link that lifts 4 px onto the dock-hover pill on hover and keyboard focus, with its name above.
 import { Link, type LinkProps } from '@tanstack/react-router';
 import { AnimatePresence, m } from 'motion/react';
 import type { ReactElement, FocusEvent as ReactFocusEvent, ReactNode } from 'react';
@@ -70,7 +70,7 @@ export const DockIcon = ({
         item.primary
           ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
           : 'text-dock-foreground aria-[current=page]:bg-dock-foreground aria-[current=page]:text-dock',
-        // The glow: a lavender pill with a soft halo. The current page keeps its own fill.
+        // The glow: the dock-hover pill with a soft halo. The current page keeps its own fill.
         active &&
           !item.primary &&
           'not-aria-[current=page]:bg-dock-hover not-aria-[current=page]:text-dock-hover-foreground',

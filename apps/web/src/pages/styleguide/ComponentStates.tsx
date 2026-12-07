@@ -313,7 +313,7 @@ export function ComponentStates(): ReactElement {
       <Demo name="Dock">
         {/* The app's dock floats; this one sits in the flow. Library points here to show the current page. */}
         <p className="text-small text-muted-foreground">
-          Hover or Tab to New: it lifts onto the lavender pill and shows its name. Library is the current page.
+          Hover or Tab to a tile: it lifts, glows and shows its name. Library is the current page.
         </p>
         <Suspense fallback={null}>
           <Dock
