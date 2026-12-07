@@ -45,7 +45,7 @@ test('keyboard focus shows the tile name; a tap focus does not, so it cannot sti
   const realMatches = Element.prototype.matches;
   Element.prototype.matches = function (this: Element, selector: string): boolean {
     return selector === ':focus-visible' ? false : realMatches.call(this, selector);
-  };
+  } as typeof realMatches;
   try {
     act(() => screen.getByRole('link', { name: 'New' }).focus());
     expect(screen.queryByText('New')).toBeNull();
