@@ -74,6 +74,8 @@ function Group({ title, children }: { readonly title: string; readonly children:
 }
 
 const LONG: number = RECIPE_LIMITS.longText;
+// Stable, so the blocker registers again only when `disabled` flips, not on every keystroke.
+const BLOCK = (): boolean => true;
 
 /** The full-page recipe form (Decision 10), in tabs under a sticky action bar. Nothing is sent while a field has an error. */
 export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: Props): ReactElement {
@@ -90,7 +92,7 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
   // Any way out with unsaved changes (Cancel, the dock, the logo, a tab close) asks first, since leaving throws them away.
   // A successful save navigates with ignoreBlocker.
   const blocker = useBlocker({
-    shouldBlockFn: (): boolean => true,
+    shouldBlockFn: BLOCK,
     disabled: saving || JSON.stringify(draft) === JSON.stringify(initial),
     withResolver: true,
   });

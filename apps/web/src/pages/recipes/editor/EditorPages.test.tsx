@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { AppHeader } from '@/components';
 import { Toaster } from '@/components/ui/sonner';
-import { fakeApi, renderWithProviders } from '@/testing';
+import { fakeApi, instanceBody, renderWithProviders } from '@/testing';
 import { EditRecipePage, NewRecipePage } from './EditorPages';
 
 const ID = '7b0c9a52-3f1e-4c55-9d8e-2f7a1b6c4d10';
@@ -290,5 +291,26 @@ test('a saved draft leaves for the recipe without asking', async () => {
   await userEvent.type(box('Step 1'), 'Mix.');
   await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }));
   await waitFor(() => expect(router.state.location.pathname).toBe(`/recipes/${ID}`));
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+});
+
+test('signing out from an editor with unsaved changes leaves without asking', async () => {
+  fakeApi({
+    '/api/instance': () => Response.json(instanceBody()),
+    '/api/auth/get-session': () =>
+      Response.json({ user: { id: '1', name: 'Ada Lovelace', role: 'user' }, session: {} }),
+    '/api/auth/sign-out': () => Response.json({ success: true }),
+  });
+  const { router } = renderWithProviders(
+    <>
+      <AppHeader />
+      <NewRecipePage />
+    </>,
+    { route: '/recipes/new' },
+  );
+  await userEvent.type(await screen.findByRole('textbox', { name: 'Recipe name' }), 'Bread');
+  await userEvent.click(await screen.findByRole('button', { name: 'Your account' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
+  await waitFor(() => expect(router.state.location.pathname).toBe('/'));
   expect(screen.queryByRole('alertdialog')).toBeNull();
 });

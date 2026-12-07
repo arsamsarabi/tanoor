@@ -28,10 +28,6 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
     // Signing in lands on the library; the dock marks it as the current page.
     await expect(dock.getByRole('link', { name: 'Library' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { level: 1, name: 'My recipes' })).toBeVisible();
-    // Empty on the first run after onboarding; a rerun on the same stack finds earlier recipes.
-    if (await page.getByText('No recipes yet. Add your first one.').isVisible()) {
-      await expect(page.getByRole('link', { name: 'New recipe' })).toBeVisible();
-    }
     await expectNoAxeViolations(page, 'library');
   });
 

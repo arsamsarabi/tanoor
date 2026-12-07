@@ -87,7 +87,8 @@ export function useSignOut(): UseMutationResult<unknown, Error, void> {
       // Clear first, so nothing user-scoped (invites, settings) lingers on a shared device; then the session is known to be gone.
       qc.clear();
       qc.setQueryData(sessionQuery.queryKey, null);
-      await navigate({ to: '/' });
+      // Signing out is an explicit leave: an editor's unsaved-changes blocker must not hold the signed-out user there.
+      await navigate({ to: '/', ignoreBlocker: true });
     },
   });
 }
