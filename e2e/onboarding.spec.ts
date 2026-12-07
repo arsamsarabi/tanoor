@@ -56,4 +56,19 @@ test.describe
       await expect(page.getByText('This Tanoor is invite-only. Open the invite link you were sent.')).toBeVisible();
       await expectNoAxeViolations(page, 'sign up');
     });
+
+    test('@onboarding the signed-out pages pass axe', async ({ page }) => {
+      // Signed out on an onboarded instance: before setup, every one of these redirects to /setup.
+      for (const [path, heading] of [
+        ['/', 'Tanoor'],
+        ['/forgot-password', 'Reset your password'],
+        // No token in the link: the page says the link is bad and offers a new one.
+        ['/reset-password', 'Choose a new password'],
+        ['/verify-email', 'Confirm your email'],
+      ] as const) {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+        await expectNoAxeViolations(page, path);
+      }
+    });
   });

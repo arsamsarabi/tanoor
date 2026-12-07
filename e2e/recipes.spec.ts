@@ -13,7 +13,7 @@ async function signIn(page: Page): Promise<void> {
   await expect(page.getByRole('button', { name: 'Your account' })).toBeVisible();
 }
 
-test('@recipes create, edit, history, share, adapt, preferences, then a phone and right to left', async ({
+test('@recipes a phone journey from the library to a saved recipe, then edit, history, share, adapt, preferences, a phone and right to left', async ({
   page,
   request,
 }) => {
@@ -23,9 +23,15 @@ test('@recipes create, edit, history, share, adapt, preferences, then a phone an
 
   const dock = page.getByRole('navigation', { name: 'Main' });
   await test.step('library', async () => {
+    // The first-recipe journey runs on a phone: library, the dock's New, the editor, Preview, Save.
+    await page.setViewportSize({ width: 375, height: 812 });
     // Signing in lands on the library; the dock marks it as the current page.
     await expect(dock.getByRole('link', { name: 'Library' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { level: 1, name: 'My recipes' })).toBeVisible();
+    // Empty on the first run after onboarding; a rerun on the same stack finds earlier recipes.
+    if (await page.getByText('No recipes yet. Add your first one.').isVisible()) {
+      await expect(page.getByRole('link', { name: 'New recipe' })).toBeVisible();
+    }
     await expectNoAxeViolations(page, 'library');
   });
 
@@ -59,6 +65,13 @@ test('@recipes create, edit, history, share, adapt, preferences, then a phone an
 
     await expect(page).toHaveURL(/\/recipes\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+    // The toast sits above the dock, not under it.
+    const toast = page.getByText(`Saved ${name}.`);
+    await expect(toast).toBeVisible();
+    const toastBox = await toast.boundingBox();
+    const dockBox = await dock.boundingBox();
+    expect((toastBox?.y ?? 0) + (toastBox?.height ?? 0), 'toast above the dock').toBeLessThanOrEqual(dockBox?.y ?? 0);
+    await page.setViewportSize({ width: 1280, height: 720 });
     await expect(page.getByText('1½ cups red lentils')).toBeVisible();
     await expectNoAxeViolations(page, 'recipe page');
     return page.url().split('/').pop() ?? '';
@@ -74,6 +87,13 @@ test('@recipes create, edit, history, share, adapt, preferences, then a phone an
     await page.getByRole('link', { name: 'Edit' }).click();
     await expect(page.getByLabel('Recipe name')).toHaveValue(name);
     await page.getByLabel('Recipe name').fill(renamed);
+    // Leaving by the dock with unsaved changes asks first; Keep editing stays with the edit.
+    await dock.getByRole('link', { name: 'Library' }).click();
+    const discard = page.getByRole('alertdialog', { name: 'Discard your changes?' });
+    await expect(discard).toBeVisible();
+    await discard.getByRole('button', { name: 'Keep editing' }).click();
+    await expect(discard).toBeHidden();
+    await expect(page.getByLabel('Recipe name')).toHaveValue(renamed);
     await page.getByRole('button', { name: 'Save recipe' }).click();
     await expect(page.getByRole('heading', { level: 1, name: renamed })).toBeVisible();
   });
@@ -100,6 +120,7 @@ test('@recipes create, edit, history, share, adapt, preferences, then a phone an
     await expect(sheet.getByRole('radio', { name: 'Unlisted' })).toBeDisabled();
     await expect(sheet.getByRole('radio', { name: 'Public' })).toBeDisabled();
     await expect(sheet.getByText('Add a cover photo to share this recipe as Unlisted or Public.')).toBeVisible();
+    await expectNoAxeViolations(page, 'share sheet');
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
   });
@@ -124,6 +145,8 @@ test('@recipes create, edit, history, share, adapt, preferences, then a phone an
 
   await test.step('preferences', async () => {
     await page.getByRole('button', { name: 'Your account' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Preferences' })).toBeVisible();
+    await expectNoAxeViolations(page, 'user menu');
     await page.getByRole('menuitem', { name: 'Preferences' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Dietary preferences' })).toBeVisible();
     await page.getByRole('checkbox', { name: 'Vegetarian' }).check();
@@ -165,11 +188,12 @@ test('@recipes create, edit, history, share, adapt, preferences, then a phone an
     await visit('/styleguide', 'Styleguide');
   });
 
-  await test.step('right to left: library and recipe page still fit and pass axe', async () => {
+  await test.step('right to left: library, recipe page and editor still fit and pass axe', async () => {
     // No RTL language ships yet; flipping <html dir> is what one would do, and the app follows it.
     for (const [path, heading] of [
       ['/recipes', 'My recipes'],
       [`/recipes/${recipeId}`, renamed],
+      [`/recipes/${recipeId}/edit`, 'Edit recipe'],
     ] as const) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
