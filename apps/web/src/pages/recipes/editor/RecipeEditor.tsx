@@ -1,6 +1,7 @@
-import { IconCheck, IconX } from '@tabler/icons-react';
+import { IconCheck, IconTrash, IconX } from '@tabler/icons-react';
 import { RECIPE_LIMITS } from '@tanoor/core/recipes';
-import type { ChangeEvent, FormEvent, MouseEvent, ReactElement, ReactNode } from 'react';
+import { useBlocker } from '@tanstack/react-router';
+import type { ChangeEvent, FormEvent, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LabelFields, TextField } from '@/components';
 import {
@@ -12,7 +13,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -87,12 +87,13 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
     (field: 'notes' | 'citation') =>
     (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void =>
       update({ [field]: e.currentTarget.value });
-  // A clean draft leaves at once; unsaved changes ask first, since leaving throws them away.
-  const cancel = (e: MouseEvent): void => {
-    if (JSON.stringify(draft) !== JSON.stringify(initial)) return;
-    e.preventDefault();
-    onCancel();
-  };
+  // Any way out with unsaved changes (Cancel, the dock, the logo, a tab close) asks first, since leaving throws them away.
+  // A successful save navigates with ignoreBlocker.
+  const blocker = useBlocker({
+    shouldBlockFn: (): boolean => true,
+    disabled: saving || JSON.stringify(draft) === JSON.stringify(initial),
+    withResolver: true,
+  });
   const onSubmit = (e: FormEvent): void => {
     e.preventDefault();
     const document = submit();
@@ -117,26 +118,10 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
               ))}
             </TabsList>
             <div className="flex justify-end gap-2 sm:ms-auto">
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button type="button" variant="outline" className="h-11 px-4" onClick={cancel}>
-                    <IconX aria-hidden />
-                    {t('recipes.editor.cancel')}
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>{t('recipes.editor.discard.title')}</AlertDialogTitle>
-                    <AlertDialogDescription>{t('recipes.editor.discard.body')}</AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel className="h-11 px-4">{t('recipes.editor.discard.keep')}</AlertDialogCancel>
-                    <AlertDialogAction variant="destructive" className="h-11 px-4" onClick={onCancel}>
-                      {t('recipes.editor.discard.confirm')}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+              <Button type="button" variant="outline" className="h-11 px-4" onClick={onCancel}>
+                <IconX aria-hidden />
+                {t('recipes.editor.cancel')}
+              </Button>
               <Button type="submit" className="h-11 px-6" disabled={saving}>
                 <IconCheck aria-hidden />
                 {saving ? t('recipes.editor.saving') : t('recipes.editor.save')}
@@ -145,6 +130,24 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
           </div>
           {saveError}
         </div>
+        <AlertDialog
+          open={blocker.status === 'blocked'}
+          onOpenChange={(open: boolean): void => void (open || blocker.reset?.())}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t('recipes.editor.discard.title')}</AlertDialogTitle>
+              <AlertDialogDescription>{t('recipes.editor.discard.body')}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="h-11 px-4">{t('recipes.editor.discard.keep')}</AlertDialogCancel>
+              <AlertDialogAction variant="destructive" className="h-11 px-4" onClick={(): void => blocker.proceed?.()}>
+                <IconTrash aria-hidden />
+                {t('recipes.editor.discard.confirm')}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         <Panel value="basics" tab={tab}>
           <EditorBasics draft={draft} update={update} err={err} />

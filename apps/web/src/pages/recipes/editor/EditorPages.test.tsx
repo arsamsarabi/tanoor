@@ -264,3 +264,31 @@ test('Cancel with unsaved changes asks first; Keep editing stays, Discard change
   );
   await waitFor(() => expect(router.state.location.pathname).toBe('/recipes'));
 });
+
+test('leaving with unsaved changes by any route (the dock, the logo) asks with the same dialog', async () => {
+  fakeApi({});
+  const { router } = renderWithProviders(<NewRecipePage />, { route: '/recipes/new' });
+  await userEvent.type(await screen.findByRole('textbox', { name: 'Recipe name' }), 'Bread');
+  void router.navigate({ to: '/recipes' });
+  const dialog = await screen.findByRole('alertdialog', { name: 'Discard your changes?' });
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Keep editing' }));
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+  expect(router.state.location.pathname).toBe('/recipes/new');
+  expect((box('Recipe name') as HTMLInputElement).value).toBe('Bread');
+  void router.navigate({ to: '/' });
+  await userEvent.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Discard changes' }),
+  );
+  await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+});
+
+test('a saved draft leaves for the recipe without asking', async () => {
+  fakeApi({ '/api/recipes': () => Response.json(recipe(1, 'Bread'), { status: 201 }) });
+  const { router } = renderWithProviders(<NewRecipePage />, { route: '/recipes/new' });
+  await userEvent.type(await screen.findByRole('textbox', { name: 'Recipe name' }), 'Bread');
+  await openTab('Method');
+  await userEvent.type(box('Step 1'), 'Mix.');
+  await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }));
+  await waitFor(() => expect(router.state.location.pathname).toBe(`/recipes/${ID}`));
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+});

@@ -37,7 +37,7 @@ export function NewRecipePage(): ReactElement {
           create.mutate(doc, {
             onSuccess: (r: Recipe): void => {
               toastSuccess(t('recipes.editor.saved', { name: r.name }));
-              void navigate({ to: '/recipes/$recipeId', params: { recipeId: r.id } });
+              void navigate({ to: '/recipes/$recipeId', params: { recipeId: r.id }, ignoreBlocker: true });
             },
           })
         }
@@ -79,7 +79,7 @@ function EditForm({ recipe, onReload }: { readonly recipe: Recipe; readonly onRe
           {
             onSuccess: (r: Recipe): void => {
               toastSuccess(t('recipes.editor.saved', { name: r.name }));
-              void navigate({ to: '/recipes/$recipeId', params: { recipeId: recipe.id } });
+              void navigate({ to: '/recipes/$recipeId', params: { recipeId: recipe.id }, ignoreBlocker: true });
             },
           },
         )
