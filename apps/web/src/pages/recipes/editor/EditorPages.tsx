@@ -90,7 +90,11 @@ export function EditRecipePage({ recipeId }: { readonly recipeId: string }): Rea
       {notFound ? (
         <FormError message={t('recipes.notFound')} />
       ) : recipe.data ? (
-        <EditForm key={`${recipe.data.version}-${generation}`} recipe={recipe.data} onReload={reload} />
+        <>
+          {/* A failed Reload: the draft stays as it was. */}
+          {recipe.isRefetchError ? <FormError message={t('recipes.loadError')} /> : null}
+          <EditForm key={`${recipe.data.version}-${generation}`} recipe={recipe.data} onReload={reload} />
+        </>
       ) : recipe.isError ? (
         <LoadError message={t('recipes.loadError')} onRetry={() => void recipe.refetch()} />
       ) : (

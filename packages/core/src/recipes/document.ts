@@ -108,13 +108,15 @@ export function amountText(p: IngredientAlternative): string {
   return [p.quantity && formatQuantity(p.quantity), p.unitText, p.name].filter(Boolean).join(' ');
 }
 
+/** A line with its preparation, such as "1½ tbsp butter, melted". */
+export function lineText(p: IngredientAlternative): string {
+  return p.preparation ? `${amountText(p)}, ${p.preparation}` : amountText(p);
+}
+
 /** One schema.org recipeIngredient line, e.g. "1½ tbsp butter, melted or 2 tbsp oil (optional)". */
 export function ingredientText(item: IngredientItem): string {
-  const main = item.preparation ? `${amountText(item)}, ${item.preparation}` : amountText(item);
-  const alternatives = item.alternatives.map(
-    (a) => ` or ${a.preparation ? `${amountText(a)}, ${a.preparation}` : amountText(a)}`,
-  );
-  return `${main}${alternatives.join('')}${item.optional ? ' (optional)' : ''}`;
+  const alternatives = item.alternatives.map((a) => ` or ${lineText(a)}`);
+  return `${lineText(item)}${alternatives.join('')}${item.optional ? ' (optional)' : ''}`;
 }
 
 export interface DocumentProblem {

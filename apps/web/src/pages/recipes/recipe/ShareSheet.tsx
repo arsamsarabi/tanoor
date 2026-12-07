@@ -22,8 +22,9 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
   const noCover = recipe.image === null;
 
   const choose = (v: string): void => {
-    if (!isVisibility(v) || v === recipe.visibility) return;
+    if (save.isPending || !isVisibility(v) || v === recipe.visibility) return;
     setStatus(null);
+    setCopyFailed(false);
     save.mutate(v, { onSuccess: (): void => setStatus('saved') });
   };
   const copy = async (): Promise<void> => {
@@ -38,7 +39,13 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
   };
 
   return (
-    <Sheet onOpenChange={(): void => setStatus(null)}>
+    <Sheet
+      onOpenChange={(): void => {
+        setStatus(null);
+        setCopyFailed(false);
+        save.reset();
+      }}
+    >
       <SheetTrigger asChild>
         <Button type="button" variant="outline" className="h-11 px-4">
           {t('recipes.share.open')}
@@ -50,11 +57,15 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
           <SheetDescription>{t('recipes.share.intro')}</SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-4 px-4 pb-6">
-          {save.isError ? <FormError message={save.error.message || t('recipes.share.saveError')} /> : null}
+          {save.isError ? <FormError message={t('recipes.share.saveError')} /> : null}
+          {noCover ? (
+            <p id="share-no-cover" className="text-sm">
+              {t('recipes.share.needsCover')}
+            </p>
+          ) : null}
           <RadioGroup
             aria-label={t('recipes.share.who')}
             value={recipe.visibility}
-            disabled={save.isPending}
             onValueChange={choose}
             className="gap-3"
           >
@@ -81,11 +92,6 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
               );
             })}
           </RadioGroup>
-          {noCover ? (
-            <p id="share-no-cover" className="text-sm">
-              {t('recipes.share.needsCover')}
-            </p>
-          ) : null}
           {recipe.visibility === 'private' ? null : (
             <div className="flex flex-col gap-2">
               <Label htmlFor="share-link">{t('recipes.share.link')}</Label>

@@ -105,7 +105,7 @@ test('an edit sends its start version; a 409 says the recipe changed and Reload 
   const fake = fakeApi({
     [`/api/recipes/${ID}`]: (req: Request) =>
       req.method === 'PUT'
-        ? Response.json({ error: STALE }, { status: 409 })
+        ? Response.json({ error: 'Conflict' }, { status: 409 })
         : Response.json(recipe(version, version === 3 ? 'Soup' : 'Better soup')),
   });
   renderWithProviders(<EditRecipePage recipeId={ID} />, { route: `/recipes/${ID}/edit` });
@@ -141,4 +141,26 @@ test('line labels carry their number, the amount hint shows once, and Remove mov
   expect(document.activeElement?.textContent).toBe('Ingredient 1');
   await userEvent.click(screen.getByRole('button', { name: 'Remove ingredient 1' }));
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add ingredient' }));
+});
+
+test('a failed Reload says so and keeps the draft', async () => {
+  let down = false;
+  fakeApi({
+    [`/api/recipes/${ID}`]: (req: Request) =>
+      req.method === 'PUT'
+        ? Response.json({ error: 'Conflict' }, { status: 409 })
+        : down
+          ? Response.json({ error: 'down' }, { status: 500 })
+          : Response.json(recipe(3, 'Soup')),
+  });
+  renderWithProviders(<EditRecipePage recipeId={ID} />, { route: `/recipes/${ID}/edit` });
+  await userEvent.type(await screen.findByRole('textbox', { name: 'Recipe name' }), ' du jour');
+  await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }));
+  await screen.findByRole('button', { name: 'Reload' });
+  down = true;
+  await userEvent.click(screen.getByRole('button', { name: 'Reload' }));
+  await waitFor(() =>
+    expect(screen.getAllByRole('alert').map((a: HTMLElement) => a.textContent)).toContain("Couldn't load this recipe."),
+  );
+  expect((box('Recipe name') as HTMLInputElement).value).toBe('Soup du jour');
 });

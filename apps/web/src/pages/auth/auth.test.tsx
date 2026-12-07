@@ -192,3 +192,15 @@ test('a failed sign-out shows an error and keeps the button enabled', async () =
   expect((await screen.findByRole('alert')).textContent).toContain("Couldn't sign you out");
   expect((screen.getByRole('button', { name: 'Sign out' }) as HTMLButtonElement).disabled).toBe(false);
 });
+
+test('the header links a signed-in cook to recipes and preferences, and a visitor to neither', async () => {
+  fakeApi({ ...base(), '/api/auth/get-session': () => Response.json({ user: { id: '1', name: 'Ada' }, session: {} }) });
+  const { unmount } = renderWithProviders(<AppHeader />);
+  expect((await screen.findByRole('link', { name: 'Preferences' })).getAttribute('href')).toBe('/settings/preferences');
+  expect(screen.getByRole('link', { name: 'My recipes' }).getAttribute('href')).toBe('/recipes');
+  unmount();
+  fakeApi(base());
+  renderWithProviders(<AppHeader />);
+  await screen.findByRole('link', { name: 'Sign in' });
+  expect(screen.queryByRole('link', { name: 'Preferences' })).toBeNull();
+});

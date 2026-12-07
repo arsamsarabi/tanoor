@@ -1,5 +1,5 @@
 import type { Schemas } from '@tanoor/api-client';
-import { amountText, durationMinutes, totalTime } from '@tanoor/core/recipes';
+import { durationMinutes, lineText, totalTime } from '@tanoor/core/recipes';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RecipeInput } from '@/hooks';
@@ -17,8 +17,6 @@ function duration(iso: string, t: TFn): string {
     .filter(Boolean)
     .join(' ');
 }
-
-const lineText = (l: Line): string => amountText(l) + (l.preparation ? `, ${l.preparation}` : '');
 
 function IngredientLine({ item }: { readonly item: Ingredient }): ReactElement {
   const { t } = useTranslation();

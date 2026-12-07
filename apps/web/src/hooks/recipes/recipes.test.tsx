@@ -4,7 +4,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { ApiError } from '@/api';
 import { fakeApi } from '@/testing';
-import { type RecipeEdit, useEditRecipe, useRecipe } from './recipes';
+import { type RecipeEdit, useEditRecipe, useRecipe, useRecipes, useSetRecipeVisibility } from './recipes';
 
 const ID = '7b0c9a52-3f1e-4c55-9d8e-2f7a1b6c4d10';
 const STALE = 'This recipe changed since you opened it. Reload to see the latest version.';
@@ -28,4 +28,25 @@ test('a stale edit surfaces 409 with the server message', async () => {
   result.current.mutate({ version: 1 } as RecipeEdit);
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(result.current.error).toMatchObject({ status: 409, message: STALE });
+});
+
+test('a visibility change refreshes the library', async () => {
+  let library = 0;
+  fakeApi({
+    '/api/recipes': () => {
+      library++;
+      return Response.json([]);
+    },
+    [`/api/recipes/${ID}/visibility`]: () => Response.json({ id: ID, visibility: 'unlisted' }),
+  });
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const shared = ({ children }: { children: ReactNode }): ReactNode => (
+    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+  );
+  const { result } = renderHook(() => ({ list: useRecipes(), share: useSetRecipeVisibility(ID) }), {
+    wrapper: shared,
+  });
+  await waitFor(() => expect(result.current.list.isSuccess).toBe(true));
+  result.current.share.mutate('unlisted');
+  await waitFor(() => expect(library).toBe(2));
 });

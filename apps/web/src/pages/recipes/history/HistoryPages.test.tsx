@@ -54,7 +54,12 @@ test('a snapshot is read-only, with no edit controls', async () => {
       }),
   });
   renderWithProviders(<VersionPage recipeId={ID} version={1} />);
-  expect(await screen.findByRole('heading', { name: 'Old soup' })).toBeTruthy();
+  expect(await screen.findByText('Old soup')).toBeTruthy();
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h: HTMLElement) => h.textContent)).toEqual([
+    'Ingredients',
+    'Method',
+    'Diets and allergens',
+  ]);
   expect(screen.getByText('Boil.')).toBeTruthy();
   expect(screen.queryAllByRole('button')).toHaveLength(0);
   expect(screen.queryByRole('textbox')).toBeNull();
@@ -64,6 +69,13 @@ test('a snapshot is read-only, with no edit controls', async () => {
 test("someone else's history says it can't be found, without a retry", async () => {
   fakeApi({ [`/api/recipes/${ID}/versions`]: () => Response.json({ error: 'Not found' }, { status: 404 }) });
   renderWithProviders(<HistoryPage recipeId={ID} />);
+  expect((await screen.findByRole('alert')).textContent).toContain("This recipe doesn't exist");
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+});
+
+test('a version number that does not exist says so, without a retry', async () => {
+  fakeApi({ [`/api/recipes/${ID}/versions/99`]: () => Response.json({ error: 'Bad version' }, { status: 400 }) });
+  renderWithProviders(<VersionPage recipeId={ID} version={99} />);
   expect((await screen.findByRole('alert')).textContent).toContain("This recipe doesn't exist");
   expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
 });

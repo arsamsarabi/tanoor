@@ -98,6 +98,8 @@ test('a server refusal is shown as an alert', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Share' }));
   const dialog = await screen.findByRole('dialog', { name: 'Share Soup' });
   await userEvent.click(within(dialog).getByRole('radio', { name: 'Public' }));
-  expect((await within(dialog).findByRole('alert')).textContent).toBe('Add a cover before sharing this recipe.');
+  expect((await within(dialog).findByRole('alert')).textContent).toBe(
+    "Couldn't change who can see this recipe. Try again.",
+  );
   expect(within(dialog).getByRole('status').textContent).toBe('');
 });
