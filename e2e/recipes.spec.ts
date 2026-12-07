@@ -13,7 +13,10 @@ async function signIn(page: Page): Promise<void> {
   await expect(page.getByRole('button', { name: 'Your account' })).toBeVisible();
 }
 
-test('@recipes create, edit, history, share, adapt and preferences', async ({ page, request }) => {
+test('@recipes create, edit, history, share, adapt, preferences, then a phone and right to left', async ({
+  page,
+  request,
+}) => {
   const name = `Lentil soup ${Date.now()}`;
   const renamed = `Red ${name}`;
   await signIn(page);
@@ -131,5 +134,49 @@ test('@recipes create, edit, history, share, adapt and preferences', async ({ pa
     await page.reload();
     await expect(page.getByRole('checkbox', { name: 'Vegetarian' })).toBeChecked();
     await expect(page.getByRole('checkbox', { name: 'Peanuts' })).toBeChecked();
+  });
+
+  // Same session, so no second sign-in against the rate limit.
+  await test.step('375 px: no screen scrolls sideways', async () => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    const fits = async (name: string): Promise<void> =>
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBeLessThanOrEqual(375);
+    const visit = async (path: string, heading: string | RegExp): Promise<void> => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await fits(path);
+    };
+    await visit('/recipes', 'My recipes');
+    await visit(`/recipes/${recipeId}`, renamed);
+    await page.getByRole('button', { name: 'Share' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await fits('share sheet');
+    await page.keyboard.press('Escape');
+    await visit(`/recipes/${recipeId}/edit`, 'Edit recipe');
+    for (const tab of ['Ingredients', 'Method', 'Details', 'Preview']) {
+      await page.getByRole('tab', { name: tab }).click();
+      await fits(`editor ${tab}`);
+    }
+    await visit(`/recipes/${recipeId}/history`, 'Version history');
+    await visit('/settings/preferences', 'Dietary preferences');
+    await visit('/admin/instance', 'Instance settings');
+    await visit('/styleguide', 'Styleguide');
+  });
+
+  await test.step('right to left: library and recipe page still fit and pass axe', async () => {
+    // No RTL language ships yet; flipping <html dir> is what one would do, and the app follows it.
+    for (const [path, heading] of [
+      ['/recipes', 'My recipes'],
+      [`/recipes/${recipeId}`, renamed],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await page.evaluate(() => {
+        document.documentElement.dir = 'rtl';
+      });
+      await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(375);
+      await expectNoAxeViolations(page, `${path} right to left`);
+    }
   });
 });

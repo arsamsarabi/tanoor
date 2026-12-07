@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import '@/lib/i18n';
 import { fakeApi, instanceBody } from '@/testing';
 import { routeTree } from './routeTree.gen';
@@ -41,4 +41,25 @@ test('the dock shows on the signed-in app', async () => {
   fakeApi({ '/api/instance': () => Response.json(instanceBody()), '/api/auth/get-session': admin });
   renderApp('/settings/preferences');
   expect(await screen.findByRole('navigation', { name: 'Main' })).toBeTruthy();
+});
+
+test('Radix follows <html dir>: a radio group turns RTL when the document does', async () => {
+  fakeApi({
+    '/api/instance': () => Response.json(instanceBody({ onboarded: false })),
+    '/api/auth/get-session': admin,
+  });
+  renderApp('/setup');
+  const group = await screen.findByRole('radiogroup');
+  expect(group.getAttribute('dir')).toBe('ltr');
+  try {
+    // The MutationObserver reports after a microtask, so act awaits it.
+    await act(async () => {
+      document.documentElement.dir = 'rtl';
+    });
+    await waitFor(() => expect(group.getAttribute('dir')).toBe('rtl'));
+  } finally {
+    await act(async () => {
+      document.documentElement.dir = 'ltr';
+    });
+  }
 });

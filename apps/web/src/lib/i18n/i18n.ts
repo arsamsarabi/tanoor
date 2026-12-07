@@ -1,8 +1,13 @@
-// i18next setup. English only in the MVP; every user-facing string still goes through t(). A second
-// language also needs <html lang dir> kept in step with i18n.language (use i18n.dir()).
+// i18next setup. English only in the MVP; every user-facing string still goes through t().
 import i18n, { type i18n as I18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
+
+// <html lang dir> follow the language; Radix and the dock read the direction from there (useDocumentDirection).
+i18n.on('languageChanged', (lng: string): void => {
+  document.documentElement.lang = lng;
+  document.documentElement.dir = i18n.dir(lng);
+});
 
 void i18n.use(initReactI18next).init({
   resources: { en: { translation: en } },

@@ -44,7 +44,7 @@ const BUTTON_VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructiv
 
 function Demo({ name, children }: { readonly name: string; readonly children: ReactNode }): ReactElement {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border p-4">
+    <div className="flex min-w-0 flex-col gap-4 rounded-xl border p-4">
       <h3 className="text-group">{name}</h3>
       {children}
     </div>

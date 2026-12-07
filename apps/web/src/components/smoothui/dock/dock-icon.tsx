@@ -26,11 +26,12 @@ export interface DockIconProps {
   onFocusItem: (event: ReactFocusEvent<HTMLAnchorElement>) => void;
   onPointerEnter: () => void;
   pointer: MotionValue<number>;
+  /** Tiles run from the inline-start edge: right to left in RTL. */
+  rtl: boolean;
   shouldReduceMotion: boolean;
   showTooltip: boolean;
 }
 
-// shortcut: tiles sit left to right in RTL too (the layout maths is physical); mirror the offsets when an RTL locale ships.
 export const DockIcon = ({
   fieldRef,
   index,
@@ -40,12 +41,14 @@ export const DockIcon = ({
   onFocusItem,
   onPointerEnter,
   pointer,
+  rtl,
   shouldReduceMotion,
   showTooltip,
 }: DockIconProps): ReactElement => {
   const offset = useTransform([pointer, influence], (latest: number[]) => {
     const field: DockField = { ...fieldRef.current, influence: latest[1] ?? 0, pointer: latest[0] ?? 0 };
-    return centreAt(index, field) - BASE_SIZE / 2;
+    const along = centreAt(index, field) - BASE_SIZE / 2;
+    return rtl ? -along : along;
   });
 
   const scale = useTransform([pointer, influence], (latest: number[]) =>
@@ -57,7 +60,7 @@ export const DockIcon = ({
 
   return (
     <m.div
-      className="absolute bottom-0 left-0"
+      className="absolute start-0 bottom-0"
       onPointerEnter={onPointerEnter}
       style={{ height: BASE_SIZE, width: BASE_SIZE, x: offset }}
     >

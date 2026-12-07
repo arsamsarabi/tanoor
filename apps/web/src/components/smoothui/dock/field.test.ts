@@ -5,6 +5,8 @@ import {
   centreShift,
   DISTANCE,
   type DockField,
+  pointerAlong,
+  restingCenter,
   restingLength,
   scaleAt,
   solvePointer,
@@ -33,4 +35,12 @@ test.each([2, 4])('with %i tiles, solvePointer undoes the rendered shift within 
     const rendered = pointer - 0.3 * centreShift(field);
     expect(Math.abs(solvePointer(rendered, field) - pointer)).toBeLessThan(0.5);
   }
+});
+
+test('the pointer is measured from the inline-start edge, so RTL mirrors the row', () => {
+  const frame = { left: 100, right: 100 + restingLength(2) };
+  // Over the first tile's centre: at the left in LTR, at the right in RTL.
+  expect(pointerAlong(100 + restingCenter(0), frame, false)).toBe(restingCenter(0));
+  expect(pointerAlong(frame.right - restingCenter(0), frame, true)).toBe(restingCenter(0));
+  expect(pointerAlong(100 + restingCenter(1), frame, true)).toBe(restingCenter(0));
 });

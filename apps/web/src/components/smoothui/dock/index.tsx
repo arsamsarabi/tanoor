@@ -2,6 +2,7 @@
 // router links with aria-current instead of plain anchors, every item a Tab stop (links in a nav, not a
 // toolbar), horizontal only, our colour tokens and motion tokens, and no launch bounce.
 import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import { Direction } from 'radix-ui';
 import {
   type ReactElement,
   type FocusEvent as ReactFocusEvent,
@@ -19,6 +20,7 @@ import {
   DISTANCE,
   type DockField,
   MAGNIFICATION,
+  pointerAlong,
   restingCenter,
   restingLength,
   rowLength,
@@ -38,6 +40,7 @@ export default function Dock({ className, items, label }: DockProps): ReactEleme
   const shouldReduceMotion = Boolean(useReducedMotion());
   const isHoverCapable = useHoverCapable();
   const isMagnetic = isHoverCapable && !shouldReduceMotion;
+  const rtl = Direction.useDirection() === 'rtl';
 
   const count = items.length;
   const field: DockField = { count, influence: 0, magnification: isMagnetic ? MAGNIFICATION : 1, pointer: 0 };
@@ -77,7 +80,7 @@ export default function Dock({ className, items, label }: DockProps): ReactEleme
     if (!(isMagnetic && frame)) {
       return;
     }
-    const value = event.clientX - frame.getBoundingClientRect().left;
+    const value = pointerAlong(event.clientX, frame.getBoundingClientRect(), rtl);
     if (!isTrackingRef.current) {
       rawPointer.jump(value);
       smoothPointer.jump(value);
@@ -172,6 +175,7 @@ export default function Dock({ className, items, label }: DockProps): ReactEleme
                 }
                 onPointerEnter={(): void => handleItemPointerEnter(item.id)}
                 pointer={fieldPointer}
+                rtl={rtl}
                 shouldReduceMotion={shouldReduceMotion}
                 showTooltip={hoveredId === item.id}
               />

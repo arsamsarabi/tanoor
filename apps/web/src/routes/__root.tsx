@@ -1,9 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createRootRouteWithContext, Outlet, useLocation } from '@tanstack/react-router';
 import { type FeatureBundle, LazyMotion, MotionConfig } from 'motion/react';
+import { Direction } from 'radix-ui';
 import { lazy, type ReactElement, Suspense } from 'react';
 import { AppHeader } from '@/components';
-import { useSession } from '@/hooks';
+import { useDocumentDirection, useSession } from '@/hooks';
 import { setupGuard } from '@/lib';
 
 // Kept out of the first bundle: the dock and its animation code are for signed-in cooks only.
@@ -25,26 +26,30 @@ const NO_DOCK: ReadonlySet<string> = new Set([
 function Root(): ReactElement {
   const { pathname } = useLocation();
   const docked = Boolean(useSession().data) && !NO_DOCK.has(pathname);
+  const dir = useDocumentDirection();
   return (
+    // Radix menus, tabs and their arrow keys follow <html dir>, as does the dock.
     // Every animation honours the OS Reduce Motion setting: state still changes, just instantly.
     // LazyMotion with m.* components loads only the DOM animation features, after first render; strict rejects a stray motion.*.
-    <LazyMotion features={loadMotionFeatures} strict>
-      <MotionConfig reducedMotion="user">
-        <AppHeader />
-        {/* Room below the content, so the floating dock never hides the last item. */}
-        <div className={docked ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : undefined}>
-          <Outlet />
-        </div>
-        {docked ? (
+    <Direction.Provider dir={dir}>
+      <LazyMotion features={loadMotionFeatures} strict>
+        <MotionConfig reducedMotion="user">
+          <AppHeader />
+          {/* Room below the content, so the floating dock never hides the last item. */}
+          <div className={docked ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : undefined}>
+            <Outlet />
+          </div>
+          {docked ? (
+            <Suspense fallback={null}>
+              <AppDock />
+            </Suspense>
+          ) : null}
           <Suspense fallback={null}>
-            <AppDock />
+            <Toaster />
           </Suspense>
-        ) : null}
-        <Suspense fallback={null}>
-          <Toaster />
-        </Suspense>
-      </MotionConfig>
-    </LazyMotion>
+        </MotionConfig>
+      </LazyMotion>
+    </Direction.Provider>
   );
 }
 

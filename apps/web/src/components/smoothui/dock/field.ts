@@ -88,3 +88,7 @@ export const solvePointer = (rendered: number, field: DockField): number => {
   }
   return pointer;
 };
+
+/** Pointer position along the frame from its inline-start edge, so the same maths lays tiles out right to left in RTL. */
+export const pointerAlong = (clientX: number, frame: { left: number; right: number }, rtl: boolean): number =>
+  rtl ? frame.right - clientX : clientX - frame.left;
