@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/testing';
 import { AppDock } from './app-dock';
@@ -29,4 +29,27 @@ test('every dock item is reachable with Tab', async () => {
   expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Library' }));
   await userEvent.tab();
   expect(document.activeElement).toBe(screen.getByRole('link', { name: 'New' }));
+});
+
+test('keyboard focus shows the tile name; a tap focus does not, so it cannot stick', async () => {
+  renderWithProviders(<AppDock />, { route: '/recipes' });
+  await screen.findByRole('navigation', { name: 'Main' });
+  await userEvent.tab();
+  expect(screen.getByText('Library').getAttribute('aria-hidden')).toBe('true');
+
+  await userEvent.tab();
+  await userEvent.tab(); // focus leaves the dock
+  expect(screen.queryByText('New')).toBeNull();
+
+  // happy-dom treats :focus-visible like :focus, so fake the browser's answer for a tap.
+  const realMatches = Element.prototype.matches;
+  Element.prototype.matches = function (this: Element, selector: string): boolean {
+    return selector === ':focus-visible' ? false : realMatches.call(this, selector);
+  };
+  try {
+    act(() => screen.getByRole('link', { name: 'New' }).focus());
+    expect(screen.queryByText('New')).toBeNull();
+  } finally {
+    Element.prototype.matches = realMatches;
+  }
 });

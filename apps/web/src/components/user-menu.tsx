@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { type ReactElement, useState } from 'react';
+import { type ReactElement, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Session } from '@/api';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -20,7 +20,7 @@ import { type PalettePreference, parsePalettePreference } from '@/services/palet
 const PALETTE_CHOICES: readonly PalettePreference[] = ['system', 'dusk-light', 'dusk-dark'];
 
 /** Up to two initials from the cook's name: "Ada Lovelace" → "AL". */
-export function initials(name: string): string {
+function initials(name: string): string {
   return name
     .split(/\s+/)
     .filter(Boolean)
@@ -39,6 +39,7 @@ interface UserMenuProps {
 export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): ReactElement {
   const { t } = useTranslation();
   const [palette, setPalette] = useState(getPalettePreference);
+  const appearanceId = useId();
   const choosePalette = (value: string): void => {
     const preference = parsePalettePreference(value);
     setPalettePreference(preference);
@@ -69,8 +70,8 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>{t('nav.appearance')}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={palette} onValueChange={choosePalette}>
+        <DropdownMenuLabel id={appearanceId}>{t('nav.appearance')}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup aria-labelledby={appearanceId} value={palette} onValueChange={choosePalette}>
           {PALETTE_CHOICES.map((choice) => (
             <DropdownMenuRadioItem key={choice} value={choice}>
               {t(`nav.palette.${choice}`)}
