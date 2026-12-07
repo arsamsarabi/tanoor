@@ -1,5 +1,6 @@
 export { AppHeader } from './app-header';
 export { AuthCard, AuthCardFallback } from './auth-card';
+export { CopyLinkField } from './copy-link-field';
 export { EmptyState } from './empty-state';
 export { FormError } from './form-error';
 export { InstanceGate } from './instance-gate';

@@ -1,7 +1,7 @@
-import { IconCopy, IconLinkOff, IconLinkPlus } from '@tabler/icons-react';
-import { type FocusEvent, type ReactElement, useRef, useState } from 'react';
+import { IconLinkOff, IconLinkPlus } from '@tabler/icons-react';
+import { type ReactElement, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, FormError, LoadError } from '@/components';
+import { CopyLinkField, EmptyState, FormError, LoadError } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import {
   AlertDialog,
@@ -15,7 +15,6 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { type Invite, useCreateInvite, useInvites, useRevokeInvite } from '@/hooks';
 
 const formatDate = (iso: string): string =>
@@ -27,38 +26,10 @@ const formatDateTime = (iso: string): string =>
 /** The link exists only in this component's state, from creation until the admin leaves the page. */
 function NewLink({ id, url }: { readonly id: string; readonly url: string }): ReactElement {
   const { t } = useTranslation();
-  const input = useRef<HTMLInputElement>(null);
-  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const copy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setStatus('copied');
-    } catch {
-      setStatus('failed');
-      input.current?.select();
-    }
-  };
   return (
     <div className="flex flex-col gap-2 rounded-lg bg-muted p-3" data-invite={id}>
       <p className="text-sm">{t('invites.once')}</p>
-      <div className="flex flex-wrap gap-2">
-        <Input
-          ref={input}
-          readOnly
-          aria-label={t('invites.link')}
-          value={url}
-          onFocus={(e: FocusEvent<HTMLInputElement>): void => e.currentTarget.select()}
-          className="min-w-0 flex-1"
-        />
-        <Button type="button" variant="outline" className="h-11 px-4" onClick={() => void copy()}>
-          <IconCopy aria-hidden />
-          {t('invites.copy')}
-        </Button>
-      </div>
-      <p role="status" className="text-sm text-muted-foreground">
-        {status === 'copied' ? t('invites.copied') : null}
-      </p>
-      {status === 'failed' ? <FormError message={t('invites.copyError')} /> : null}
+      <CopyLinkField url={url} label={t('invites.link')} />
     </div>
   );
 }
