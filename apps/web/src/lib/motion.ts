@@ -1,6 +1,6 @@
 import type { Transition } from 'motion/react';
 
-/** The motion tokens from docs/design/guide.md. Pass them as a `transition`, e.g. `<motion.div transition={springSoft}>`. */
+/** The motion tokens from docs/design/guide.md. Pass them as a `transition`, e.g. `<m.div transition={springSoft}>`. */
 
 /** Lift, press, the dock. */
 export const springSoft: Transition = { type: 'spring', stiffness: 260, damping: 24 };

@@ -5,7 +5,7 @@ import { Link, type LinkProps } from '@tanstack/react-router';
 import {
   AnimatePresence,
   type MotionValue,
-  motion,
+  m,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -181,7 +181,7 @@ const DockIcon = ({
   const tooltipShift = useTransform(scale, (value) => -(value - 1) * baseSize);
 
   return (
-    <motion.div
+    <m.div
       className="absolute bottom-0 left-0"
       onPointerEnter={onPointerEnter}
       style={{ height: baseSize, width: baseSize, x: offset }}
@@ -189,7 +189,7 @@ const DockIcon = ({
       <AnimatePresence>
         {showTooltip ? (
           // The link carries the name; this is the sighted hint for an icon-only tile.
-          <motion.span
+          <m.span
             aria-hidden
             animate={{ opacity: 1, scale: 1 }}
             className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2.5 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-small font-medium text-background shadow-float"
@@ -200,11 +200,11 @@ const DockIcon = ({
             transition={shouldReduceMotion || isTooltipInstant ? { duration: 0 } : easeOut}
           >
             {item.label}
-          </motion.span>
+          </m.span>
         ) : null}
       </AnimatePresence>
 
-      <motion.div className="size-full" style={{ scale, transformOrigin: 'bottom center' }}>
+      <m.div className="size-full" style={{ scale, transformOrigin: 'bottom center' }}>
         <Link
           to={item.to}
           activeOptions={{ exact: true }}
@@ -224,8 +224,8 @@ const DockIcon = ({
             className="absolute -bottom-1.5 left-1/2 hidden size-1 -translate-x-1/2 rounded-full bg-dock-foreground group-aria-[current=page]:block"
           />
         </Link>
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 };
 
@@ -364,7 +364,7 @@ export default function Dock({
       {/* Fixed resting-size frame — the stable coordinate space the cursor is
           measured against, so no layout in here can ever jump. */}
       <div className="pointer-events-auto relative" ref={frameRef} style={{ height: baseSize, width: restingLength }}>
-        <motion.div
+        <m.div
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 left-1/2 rounded-full border border-dock-border bg-dock shadow-float"
           style={{ height: baseSize + CHROME_PADDING * 2, width: barLength, x: '-50%', y: '-50%' }}

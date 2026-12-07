@@ -1,7 +1,6 @@
 import { BookOpen, Plus } from 'lucide-react';
-import type { ReactElement, ReactNode } from 'react';
+import { lazy, type ReactElement, type ReactNode, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import Dock from '@/components/smoothui/dock';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   AlertDialog,
@@ -36,6 +35,9 @@ import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+
+// Lazy, like the app's dock, so its animation code stays out of the first bundle.
+const Dock = lazy(() => import('@/components/smoothui/dock'));
 
 const BUTTON_VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const;
 
@@ -269,14 +271,16 @@ export function ComponentStates(): ReactElement {
 
       <Demo name="Dock">
         {/* The app's dock floats; this one sits in the flow. Library points here to show the current page. */}
-        <Dock
-          label="Sample dock"
-          className="self-center"
-          items={[
-            { id: 'library', label: 'Library', icon: <BookOpen aria-hidden />, to: '/styleguide' },
-            { id: 'new', label: 'New', icon: <Plus aria-hidden />, to: '/recipes/new', primary: true },
-          ]}
-        />
+        <Suspense fallback={null}>
+          <Dock
+            label="Sample dock"
+            className="self-center"
+            items={[
+              { id: 'library', label: 'Library', icon: <BookOpen aria-hidden />, to: '/styleguide' },
+              { id: 'new', label: 'New', icon: <Plus aria-hidden />, to: '/recipes/new', primary: true },
+            ]}
+          />
+        </Suspense>
       </Demo>
     </div>
   );

@@ -67,7 +67,7 @@ Rules:
 
 ### Motion
 
-Motion comes from the `motion` package (Motion for React), through SmoothUI components or `motion.*` elements.
+Motion comes from the `motion` package (Motion for React), through SmoothUI components or `m.*` elements. The root wraps the app in `LazyMotion` (strict), so use `m.div`, never `motion.div`; components that animate load lazily to keep Motion out of the first bundle.
 
 | Token | Value | Use |
 | --- | --- | --- |
