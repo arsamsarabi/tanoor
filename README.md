@@ -115,6 +115,12 @@ The [docs index](docs/README.md) lists everything:
 
 None yet.
 
+The sign-in page in light and dark mode:
+
+| Light | Dark |
+| --- | --- |
+| ![Tanoor sign-in page in light mode](docs/images/sign-in-light.png) | ![Tanoor sign-in page in dark mode](docs/images/sign-in-dark.png) |
+
 ## Roadmap
 
 Planned, not built yet:
