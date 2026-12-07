@@ -1,6 +1,8 @@
-import type { ReactElement, ReactNode } from 'react';
+import { type ReactElement, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GRID, RecipeCard } from '@/components';
+import { AnimatedListItem } from '@/components/smoothui/animated-list';
+import { Button } from '@/components/ui/button';
 import type { RecipeSummary } from '@/hooks';
 import { ComponentStates } from './ComponentStates';
 import { StatesKit } from './StatesKit';
@@ -76,6 +78,32 @@ function Section({ title, children }: { readonly title: string; readonly childre
 }
 
 /** Every design token and `components/ui` component in the current palette. Unlinked, static, noindex. */
+const SAMPLE_STEPS = [
+  'Rinse the lentils.',
+  'Simmer with the turmeric for 20 minutes.',
+  'Fry the cumin and garlic in ghee.',
+  'Pour the tarka over the dal.',
+] as const;
+
+/** Steps staggering in, as on the recipe page; Replay remounts the list. */
+function AnimatedListDemo(): ReactElement {
+  const [run, setRun] = useState(0);
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <ol key={run} className="flex list-decimal flex-col gap-3 ps-8 text-step marker:text-muted-foreground/50">
+        {SAMPLE_STEPS.map((step: string, i: number) => (
+          <AnimatedListItem key={step} index={i}>
+            {step}
+          </AnimatedListItem>
+        ))}
+      </ol>
+      <Button variant="outline" className="h-11 px-6" onClick={() => setRun((n: number) => n + 1)}>
+        Replay
+      </Button>
+    </div>
+  );
+}
+
 export function StyleguidePage(): ReactElement {
   const { t } = useTranslation();
   return (
@@ -134,6 +162,10 @@ export function StyleguidePage(): ReactElement {
             </li>
           ))}
         </ul>
+      </Section>
+
+      <Section title={t('styleguide.animatedList')}>
+        <AnimatedListDemo />
       </Section>
     </main>
   );

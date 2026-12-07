@@ -1,7 +1,8 @@
 import type { Schemas } from '@tanoor/api-client';
-import { lineText, totalTime } from '@tanoor/core/recipes';
-import type { ReactElement } from 'react';
+import { formatQuantity, lineText, totalTime } from '@tanoor/core/recipes';
+import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AnimatedListItem } from '@/components/smoothui/animated-list';
 import type { RecipeInput } from '@/hooks';
 import { duration } from '@/lib/duration';
 import { firstNumbers } from '@/services';
@@ -9,115 +10,186 @@ import { firstNumbers } from '@/services';
 type Line = Schemas['IngredientAlternative'];
 type Ingredient = Schemas['IngredientItem'];
 
-function IngredientLine({ item }: { readonly item: Ingredient }): ReactElement {
+const SECTION = 'font-heading text-section';
+const GROUP = 'text-group';
+
+/** Amount and unit bold, the name muted, the preparation italic and muted (docs/design/guide.md, Type). */
+function IngredientLine({ item, index }: { readonly item: Ingredient; readonly index: number }): ReactElement {
   const { t } = useTranslation();
+  const amount = [item.quantity && formatQuantity(item.quantity), item.unitText].filter(Boolean).join(' ');
   return (
-    <li>
-      {lineText(item)}
+    <AnimatedListItem index={index} className="py-2.5">
+      {amount ? <span className="font-semibold text-foreground tabular-nums">{amount} </span> : null}
+      <span className="text-muted-foreground">{item.name}</span>
+      {item.preparation ? <span className="text-muted-foreground italic">, {item.preparation}</span> : null}
       {item.alternatives.map((a: Line, i: number) => (
         // Alternatives have no id; their order is their identity.
-        <span key={i}> {t('recipes.view.or', { line: lineText(a) })}</span>
+        <span key={i} className="text-muted-foreground">
+          {' '}
+          {t('recipes.view.or', { line: lineText(a) })}
+        </span>
       ))}
-      {item.optional ? <span className="text-muted-foreground"> {t('recipes.view.optional')}</span> : null}
-    </li>
+      {item.optional ? <span className="text-muted-foreground italic"> {t('recipes.view.optional')}</span> : null}
+    </AnimatedListItem>
   );
 }
 
-/** Times, amounts, ingredients, method, labels and notes of a recipe. */
-export function RecipeContent({ recipe }: { readonly recipe: RecipeInput }): ReactElement {
+/** The info row: each value over its label-caps caption, with hairlines between; two by two on phones. */
+function InfoRow({ facts }: { readonly facts: readonly (readonly [string, string])[] }): ReactElement {
+  return (
+    <dl className="grid grid-cols-2 gap-y-4 border-t pt-5 sm:flex">
+      {facts.map(([term, value]: readonly [string, string]) => (
+        <div
+          key={term}
+          className="flex flex-col-reverse gap-1 px-4 max-sm:odd:ps-0 max-sm:even:border-s sm:border-s sm:px-6 sm:first:border-s-0 sm:first:ps-0"
+        >
+          <dt className="text-label text-muted-foreground uppercase">{term}</dt>
+          <dd className="text-body font-semibold tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export interface RecipeContentProps {
+  readonly recipe: RecipeInput;
+  /** `p` where the page already has its own h1, such as a history snapshot. */
+  readonly titleAs?: 'h1' | 'p';
+  /** Byline and credits, shown in the title card under the description. */
+  readonly byline?: ReactNode;
+  /** Shown under the title card; read-only views leave it out. */
+  readonly actions?: ReactNode;
+}
+
+/** A whole recipe, read-only: the band and title card, then ingredients, method, labels and notes. */
+export function RecipeContent({ recipe, titleAs: Title = 'h1', byline, actions }: RecipeContentProps): ReactElement {
   const { t } = useTranslation();
   const total = totalTime(recipe);
   const facts = (
     [
-      [t('recipes.view.makes'), recipe.recipeYield && `${recipe.recipeYield.value} ${recipe.recipeYield.unitText}`],
+      [recipe.recipeYield?.unitText || t('recipes.view.makes'), recipe.recipeYield && String(recipe.recipeYield.value)],
       [t('recipes.view.prepTime'), recipe.prepTime && duration(recipe.prepTime, t)],
       [t('recipes.view.cookTime'), recipe.cookTime && duration(recipe.cookTime, t)],
       [t('recipes.view.totalTime'), total && duration(total, t)],
-      [t('recipes.view.cuisine'), recipe.recipeCuisine],
-      [t('recipes.view.difficulty'), recipe.difficulty && t(`recipes.difficulty.${recipe.difficulty}`)],
     ] as const
   ).filter((f): f is readonly [string, string] => Boolean(f[1]));
+  const kind = [recipe.recipeCuisine, recipe.difficulty && t(`recipes.difficulty.${recipe.difficulty}`)]
+    .filter(Boolean)
+    .join(' · ');
+  const ingredientStarts = firstNumbers(recipe.recipeIngredient.map((s) => s.items.length));
   const stepStarts = firstNumbers(recipe.recipeInstructions.map((s) => s.itemListElement.length));
   const labelled = recipe.suitableForDiet.length > 0 || recipe.allergens.length > 0;
 
   return (
-    <div className="flex flex-col gap-8">
-      {facts.length ? (
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {facts.map(([term, value]: readonly [string, string]) => (
-            <div key={term}>
-              <dt className="text-sm text-muted-foreground">{term}</dt>
-              <dd className="font-medium">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-
-      <section aria-labelledby="ingredients" className="flex flex-col gap-3">
-        <h2 id="ingredients" className="font-heading text-xl font-semibold">
-          {t('recipes.view.ingredients')}
-        </h2>
-        {recipe.recipeIngredient.map((s, i: number) => (
-          // Sections have no id; their order is their identity.
-          <div key={i} className="flex flex-col gap-2">
-            {s.name ? <h3 className="font-heading font-semibold">{s.name}</h3> : null}
-            <ul className="flex list-disc flex-col gap-1 ps-6">
-              {s.items.map((item: Ingredient) => (
-                <IngredientLine key={item.id} item={item} />
+    <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-6">
+        {/* The hero band. E03 puts the cover photo here; without one it stays a modest muted band. */}
+        <div className="-mx-4 h-28 bg-muted md:mx-0 md:h-40 md:rounded-xl" />
+        <div className="relative -mt-18 flex flex-col gap-4 rounded-xl bg-card p-5 shadow-float md:mx-6 md:p-8">
+          {recipe.suitableForDiet.length ? (
+            <ul className="flex flex-wrap gap-2">
+              {recipe.suitableForDiet.map((d) => (
+                <li key={d} className="rounded-full bg-muted px-3 py-1 text-small">
+                  {t(`recipes.diets.${d}`)}
+                </li>
               ))}
             </ul>
-          </div>
-        ))}
-      </section>
+          ) : null}
+          <Title className="font-heading text-display break-words md:text-display-md">{recipe.name}</Title>
+          {recipe.description ? <p className="max-w-[72ch] whitespace-pre-line">{recipe.description}</p> : null}
+          {kind || byline ? (
+            <div className="flex flex-col gap-1 text-small text-muted-foreground">
+              {kind ? <p>{kind}</p> : null}
+              {byline}
+            </div>
+          ) : null}
+          {facts.length ? <InfoRow facts={facts} /> : null}
+        </div>
+        {actions}
+      </div>
 
-      <section aria-labelledby="method" className="flex flex-col gap-3">
-        <h2 id="method" className="font-heading text-xl font-semibold">
-          {t('recipes.view.method')}
-        </h2>
-        {recipe.recipeInstructions.map((s, i: number) => (
-          // Sections have no id; their order is their identity.
-          <div key={i} className="flex flex-col gap-2">
-            {s.name ? <h3 className="font-heading font-semibold">{s.name}</h3> : null}
-            <ol start={stepStarts[i]} className="flex list-decimal flex-col gap-2 ps-6">
-              {s.itemListElement.map((step) => (
-                <li key={step.id}>{step.text}</li>
-              ))}
-            </ol>
-          </div>
-        ))}
-      </section>
-
-      <section aria-labelledby="labels" className="flex flex-col gap-2">
-        <h2 id="labels" className="font-heading text-xl font-semibold">
-          {t('recipes.view.labels')}
-        </h2>
-        {recipe.suitableForDiet.length ? (
-          <p>
-            {t('recipes.view.suitableFor', {
-              list: recipe.suitableForDiet.map((d) => t(`recipes.diets.${d}`)).join(', '),
-            })}
-          </p>
-        ) : null}
-        {recipe.allergens.length ? (
-          <p>
-            {t('recipes.view.contains', { list: recipe.allergens.map((a) => t(`recipes.allergens.${a}`)).join(', ') })}
-          </p>
-        ) : null}
-        {labelled ? null : <p>{t('recipes.view.noLabels')}</p>}
-        <p className="text-sm text-muted-foreground">{t('recipes.labels.disclaimer')}</p>
-      </section>
-
-      {recipe.notes ? (
-        <section aria-labelledby="notes" className="flex flex-col gap-2">
-          <h2 id="notes" className="font-heading text-xl font-semibold">
-            {t('recipes.view.notes')}
+      <div className="grid items-start gap-12 md:grid-cols-[1fr_1.6fr] md:gap-10">
+        {/* Sticky beside the method, and scrollable (so keyboard-focusable) when longer than the screen less the dock. */}
+        <section
+          aria-labelledby="ingredients"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard.
+          tabIndex={0}
+          className="flex flex-col gap-4 rounded-xl bg-muted p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring md:sticky md:top-6 md:max-h-[calc(100dvh-8rem)] md:overflow-y-auto"
+        >
+          <h2 id="ingredients" className={SECTION}>
+            {t('recipes.view.ingredients')}
           </h2>
-          <p className="whitespace-pre-line">{recipe.notes}</p>
+          {recipe.recipeIngredient.map((s, i: number) => (
+            // Sections have no id; their order is their identity.
+            <div key={i} className="flex flex-col gap-1">
+              {s.name ? <h3 className={GROUP}>{s.name}</h3> : null}
+              <ul className="flex flex-col divide-y">
+                {s.items.map((item: Ingredient, j: number) => (
+                  <IngredientLine key={item.id} item={item} index={(ingredientStarts[i] ?? 1) - 1 + j} />
+                ))}
+              </ul>
+            </div>
+          ))}
         </section>
-      ) : null}
-      {recipe.citation ? (
-        <p className="text-sm text-muted-foreground">{t('recipes.view.source', { source: recipe.citation })}</p>
-      ) : null}
+
+        <section aria-labelledby="method" className="flex max-w-[72ch] flex-col gap-4">
+          <h2 id="method" className={SECTION}>
+            {t('recipes.view.method')}
+          </h2>
+          {recipe.recipeInstructions.map((s, i: number) => (
+            // Sections have no id; their order is their identity.
+            <div key={i} className="flex flex-col gap-3">
+              {s.name ? <h3 className={GROUP}>{s.name}</h3> : null}
+              <ol
+                start={stepStarts[i]}
+                className="flex list-decimal flex-col gap-4 ps-8 text-step marker:text-muted-foreground/50 marker:tabular-nums"
+              >
+                {s.itemListElement.map((step, j: number) => (
+                  <AnimatedListItem key={step.id} index={(stepStarts[i] ?? 1) - 1 + j} className="ps-1">
+                    {step.text}
+                  </AnimatedListItem>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </section>
+      </div>
+
+      <div className="flex max-w-[72ch] flex-col gap-12">
+        <section aria-labelledby="labels" className="flex flex-col gap-2">
+          <h2 id="labels" className={SECTION}>
+            {t('recipes.view.labels')}
+          </h2>
+          {recipe.suitableForDiet.length ? (
+            <p>
+              {t('recipes.view.suitableFor', {
+                list: recipe.suitableForDiet.map((d) => t(`recipes.diets.${d}`)).join(', '),
+              })}
+            </p>
+          ) : null}
+          {recipe.allergens.length ? (
+            <p>
+              {t('recipes.view.contains', {
+                list: recipe.allergens.map((a) => t(`recipes.allergens.${a}`)).join(', '),
+              })}
+            </p>
+          ) : null}
+          {labelled ? null : <p>{t('recipes.view.noLabels')}</p>}
+          <p className="text-small text-muted-foreground">{t('recipes.labels.disclaimer')}</p>
+        </section>
+
+        {recipe.notes ? (
+          <section aria-labelledby="notes" className="flex flex-col gap-2">
+            <h2 id="notes" className={SECTION}>
+              {t('recipes.view.notes')}
+            </h2>
+            <p className="whitespace-pre-line">{recipe.notes}</p>
+          </section>
+        ) : null}
+        {recipe.citation ? (
+          <p className="text-small text-muted-foreground">{t('recipes.view.source', { source: recipe.citation })}</p>
+        ) : null}
+      </div>
     </div>
   );
 }

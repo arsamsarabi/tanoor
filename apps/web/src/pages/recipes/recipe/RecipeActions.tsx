@@ -24,20 +24,20 @@ function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const remove = useDeleteRecipe(recipe.id);
   return (
     <>
-      <Button asChild variant="outline" className="h-11 px-4">
+      <Button asChild className="h-11 px-4">
         <Link to="/recipes/$recipeId/edit" params={{ recipeId: recipe.id }}>
           {t('recipes.view.edit')}
         </Link>
       </Button>
+      <ShareSheet recipe={recipe} />
       <Button asChild variant="outline" className="h-11 px-4">
         <Link to="/recipes/$recipeId/history" params={{ recipeId: recipe.id }}>
           {t('recipes.view.history')}
         </Link>
       </Button>
-      <ShareSheet recipe={recipe} />
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button type="button" variant="destructive" className="h-11 px-4">
+          <Button type="button" variant="ghost" className="h-11 px-4">
             {t('recipes.view.delete')}
           </Button>
         </AlertDialogTrigger>
@@ -101,12 +101,12 @@ function AdaptAction({ recipe }: { readonly recipe: Recipe }): ReactElement {
   );
 }
 
-/** The owner edits or deletes; anyone else signed in adapts; a visitor is offered sign-in to adapt. */
+/** No Cook until E05. The owner edits (primary), shares, sees history or deletes; anyone else signed in adapts; a visitor is offered sign-in to adapt. */
 export function RecipeActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
   const session = useSession();
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2 md:px-6">
       {recipe.isOwner ? (
         <OwnerActions recipe={recipe} />
       ) : session.data ? (

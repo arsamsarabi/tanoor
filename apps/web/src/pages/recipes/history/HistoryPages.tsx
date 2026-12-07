@@ -131,13 +131,9 @@ export function VersionPage({
               {t('recipes.history.all')}
             </Link>
           </div>
-          <article className="flex flex-col gap-6">
-            {/* Not a heading: the content's own h2s (Ingredients, Method) sit at this level. */}
-            <p className="font-heading text-3xl font-semibold tracking-tight">{snapshot.data.document.name}</p>
-            {snapshot.data.document.description ? (
-              <p className="whitespace-pre-line">{snapshot.data.document.description}</p>
-            ) : null}
-            <RecipeContent recipe={snapshot.data.document} />
+          <article>
+            {/* The page's h1 is the version, so the recipe title is not a heading here. */}
+            <RecipeContent recipe={snapshot.data.document} titleAs="p" />
           </article>
         </>
       ) : (
