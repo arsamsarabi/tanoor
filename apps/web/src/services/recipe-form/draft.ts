@@ -188,3 +188,7 @@ export const addAlternative = (item: IngredientDraft): IngredientDraft =>
   item.alternatives.length >= RECIPE_LIMITS.alternatives
     ? item
     : { ...item, alternatives: [...item.alternatives, newAlternative()] };
+
+/** The number of each group's first line when lines are numbered across groups, such as [1, 4, 6]. */
+export const firstNumbers = (lengths: readonly number[]): number[] =>
+  lengths.map((_: number, i: number): number => lengths.slice(0, i).reduce((sum: number, n: number) => sum + n, 1));

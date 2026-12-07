@@ -1,8 +1,9 @@
 import type { Schemas } from '@tanoor/api-client';
-import { durationMinutes, formatQuantity, totalTime } from '@tanoor/core/recipes';
+import { amountText, durationMinutes, totalTime } from '@tanoor/core/recipes';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RecipeInput } from '@/hooks';
+import { firstNumbers } from '@/services';
 
 type Line = Schemas['IngredientAlternative'];
 type Ingredient = Schemas['IngredientItem'];
@@ -17,9 +18,7 @@ function duration(iso: string, t: TFn): string {
     .join(' ');
 }
 
-const lineText = (l: Line): string =>
-  [l.quantity && formatQuantity(l.quantity), l.unitText, l.name].filter(Boolean).join(' ') +
-  (l.preparation ? `, ${l.preparation}` : '');
+const lineText = (l: Line): string => amountText(l) + (l.preparation ? `, ${l.preparation}` : '');
 
 function IngredientLine({ item }: { readonly item: Ingredient }): ReactElement {
   const { t } = useTranslation();
@@ -49,9 +48,7 @@ export function RecipeContent({ recipe }: { readonly recipe: RecipeInput }): Rea
       [t('recipes.view.difficulty'), recipe.difficulty && t(`recipes.difficulty.${recipe.difficulty}`)],
     ] as const
   ).filter((f): f is readonly [string, string] => Boolean(f[1]));
-  const stepStarts = recipe.recipeInstructions.map((_, i: number): number =>
-    recipe.recipeInstructions.slice(0, i).reduce((n: number, s) => n + s.itemListElement.length, 1),
-  );
+  const stepStarts = firstNumbers(recipe.recipeInstructions.map((s) => s.itemListElement.length));
   const labelled = recipe.suitableForDiet.length > 0 || recipe.allergens.length > 0;
 
   return (

@@ -3,4 +3,5 @@ export { AuthCard } from './auth-card';
 export { FormError } from './form-error';
 export { InstanceGate } from './instance-gate';
 export { LabelFields } from './label-fields';
+export { LoadError } from './load-error';
 export { TextField } from './text-field';

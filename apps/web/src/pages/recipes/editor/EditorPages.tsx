@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { type ReactElement, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
-import { FormError } from '@/components';
+import { FormError, LoadError } from '@/components';
 import { Button } from '@/components/ui/button';
 import { type Recipe, type RecipeInput, useCreateRecipe, useEditRecipe, useRecipe } from '@/hooks';
 import { newRecipeDraft, recipeDraftOf } from '@/services';
@@ -52,7 +52,7 @@ function EditForm({ recipe, onReload }: { readonly recipe: Recipe; readonly onRe
       saveError={
         stale ? (
           <div className="flex flex-col gap-3">
-            <FormError message={edit.error?.message || t('recipes.editor.staleError')} />
+            <FormError message={t('recipes.editor.staleError')} />
             <div>
               <Button type="button" className="h-11 px-6" onClick={onReload}>
                 {t('recipes.editor.reload')}
@@ -79,7 +79,10 @@ export function EditRecipePage({ recipeId }: { readonly recipeId: string }): Rea
   // Bumped by Reload, so the form starts over from the refetched recipe even at the same version.
   const [generation, setGeneration] = useState(0);
   const reload = (): void => {
-    void recipe.refetch().then(() => setGeneration((g: number) => g + 1));
+    void recipe.refetch().then((r: { isSuccess: boolean }): void => {
+      // A failed refetch keeps the draft, so the author's edits aren't thrown away.
+      if (r.isSuccess) setGeneration((g: number) => g + 1);
+    });
   };
   const notFound = (recipe.error instanceof ApiError && recipe.error.status === 404) || recipe.data?.isOwner === false;
   return (
@@ -89,14 +92,7 @@ export function EditRecipePage({ recipeId }: { readonly recipeId: string }): Rea
       ) : recipe.data ? (
         <EditForm key={`${recipe.data.version}-${generation}`} recipe={recipe.data} onReload={reload} />
       ) : recipe.isError ? (
-        <div className="flex flex-col gap-4">
-          <FormError message={t('recipes.loadError')} />
-          <div>
-            <Button className="h-11 px-6" onClick={() => void recipe.refetch()}>
-              {t('auth.errors.retry')}
-            </Button>
-          </div>
-        </div>
+        <LoadError message={t('recipes.loadError')} onRetry={() => void recipe.refetch()} />
       ) : (
         <p role="status">{t('auth.loading')}</p>
       )}

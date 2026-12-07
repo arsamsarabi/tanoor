@@ -162,14 +162,12 @@ test('problems come back as field errors with i18n keys', () => {
     steps: tooMany,
     prepTime: { text: '1h' },
     yieldValue: '4',
-    additionalProperty: [{ name: 'Pot', value: '' }],
   });
   expect(found).toEqual([
     { field: 'name', key: 'recipes.editor.errors.nameRequired' },
     { field: 'recipeYield', key: 'recipes.editor.errors.yield' },
     { field: 'prepTime', key: 'recipes.editor.errors.duration' },
     { field: `recipeIngredient.${item.id}.quantity`, key: 'recipes.editor.errors.quantity' },
-    { field: 'additionalProperty.0', key: 'recipes.editor.errors.property' },
     { field: 'recipeInstructions', key: 'recipes.editor.errors.tooMany' },
   ]);
   const named = { ...newSection(newIngredient()), name: 'Sauce' };

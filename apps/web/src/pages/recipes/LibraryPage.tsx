@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError } from '@/components';
+import { LoadError } from '@/components';
 import { Button } from '@/components/ui/button';
 import { type RecipeSummary, useRecipes } from '@/hooks';
 
@@ -42,14 +42,7 @@ export function LibraryPage(): ReactElement {
           <p className="text-muted-foreground">{t('recipes.library.empty')}</p>
         )
       ) : recipes.isError ? (
-        <div className="flex flex-col gap-4">
-          <FormError message={t('recipes.library.loadError')} />
-          <div>
-            <Button className="h-11 px-6" onClick={() => void recipes.refetch()}>
-              {t('auth.errors.retry')}
-            </Button>
-          </div>
-        </div>
+        <LoadError message={t('recipes.library.loadError')} onRetry={() => void recipes.refetch()} />
       ) : (
         <p role="status">{t('auth.loading')}</p>
       )}

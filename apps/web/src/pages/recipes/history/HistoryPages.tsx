@@ -2,8 +2,7 @@ import { Link } from '@tanstack/react-router';
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
-import { FormError } from '@/components';
-import { Button } from '@/components/ui/button';
+import { FormError, LoadError } from '@/components';
 import { type RecipeVersionSummary, useRecipeVersion, useRecipeVersions } from '@/hooks';
 import { RecipeContent } from '@/pages/recipes/recipe';
 
@@ -38,17 +37,7 @@ function Status({ query }: { readonly query: { error: Error | null; refetch: () 
   const { t } = useTranslation();
   if (query.error instanceof ApiError && query.error.status === 404)
     return <FormError message={t('recipes.notFound')} />;
-  if (query.error)
-    return (
-      <div className="flex flex-col gap-4">
-        <FormError message={t('recipes.history.loadError')} />
-        <div>
-          <Button className="h-11 px-6" onClick={() => void query.refetch()}>
-            {t('auth.errors.retry')}
-          </Button>
-        </div>
-      </div>
-    );
+  if (query.error) return <LoadError message={t('recipes.history.loadError')} onRetry={() => void query.refetch()} />;
   return <p role="status">{t('auth.loading')}</p>;
 }
 

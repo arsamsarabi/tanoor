@@ -40,11 +40,11 @@ test('labelled fields send a structured ingredient, then open the recipe', async
   const fake = fakeApi({ '/api/recipes': () => Response.json(recipe(1, 'Bread'), { status: 201 }) });
   const { router } = renderWithProviders(<NewRecipePage />, { route: '/recipes/new' });
   await userEvent.type(await screen.findByRole('textbox', { name: 'Recipe name' }), 'Bread');
-  await userEvent.type(box('Amount'), '1 1/2');
-  await userEvent.type(box('Unit'), 'cups');
-  await userEvent.type(box('Ingredient'), 'flour');
-  await userEvent.type(box('Preparation'), 'sifted');
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Optional' }));
+  await userEvent.type(box('Amount, ingredient 1'), '1 1/2');
+  await userEvent.type(box('Unit, ingredient 1'), 'cups');
+  await userEvent.type(box('Name, ingredient 1'), 'flour');
+  await userEvent.type(box('Preparation, ingredient 1'), 'sifted');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Optional, ingredient 1' }));
   await userEvent.type(box('Prep time (minutes)'), '90');
   await userEvent.type(box('Step 1'), 'Mix.');
   await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }));
@@ -81,12 +81,12 @@ test('a bad amount shows on its field and takes focus; nothing is sent', async (
   const fake = fakeApi({});
   renderWithProviders(<NewRecipePage />, { route: '/recipes/new' });
   await userEvent.type(await screen.findByRole('textbox', { name: 'Recipe name' }), 'Bread');
-  await userEvent.type(box('Ingredient'), 'flour');
-  await userEvent.type(box('Amount'), 'lots');
+  await userEvent.type(box('Name, ingredient 1'), 'flour');
+  await userEvent.type(box('Amount, ingredient 1'), 'lots');
   await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }));
   expect(screen.getByText('Enter an amount such as 2, 1 1/2, ½ or 2-3.')).toBeTruthy();
-  expect(document.activeElement).toBe(box('Amount'));
-  expect(box('Amount').getAttribute('aria-invalid')).toBe('true');
+  expect(document.activeElement).toBe(box('Amount, ingredient 1'));
+  expect(box('Amount, ingredient 1').getAttribute('aria-invalid')).toBe('true');
   expect(fake.requests.filter((r) => r.method === 'POST')).toHaveLength(0);
 });
 
@@ -128,4 +128,17 @@ test('a recipe you cannot see says so', async () => {
   renderWithProviders(<EditRecipePage recipeId={ID} />, { route: `/recipes/${ID}/edit` });
   expect((await screen.findByRole('alert')).textContent).toContain("This recipe doesn't exist");
   expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+});
+
+test('line labels carry their number, the amount hint shows once, and Remove moves focus on', async () => {
+  renderWithProviders(<NewRecipePage />, { route: '/recipes/new' });
+  await userEvent.click(await screen.findByRole('button', { name: 'Add ingredient' }));
+  await userEvent.click(screen.getAllByRole('button', { name: 'Add an alternative' })[0] as HTMLElement);
+  expect(box('Amount, ingredient 2')).toBeTruthy();
+  expect(box('Amount, ingredient 1, alternative 1')).toBeTruthy();
+  expect(screen.getAllByText('Such as 2, 1 1/2, ½ or 2-3.')).toHaveLength(1);
+  await userEvent.click(screen.getByRole('button', { name: 'Remove ingredient 1' }));
+  expect(document.activeElement?.textContent).toBe('Ingredient 1');
+  await userEvent.click(screen.getByRole('button', { name: 'Remove ingredient 1' }));
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add ingredient' }));
 });

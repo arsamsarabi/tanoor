@@ -18,11 +18,17 @@ interface Props {
 function LineFields({
   line,
   path,
+  of,
+  hint,
   onChange,
   errorFor,
 }: {
   readonly line: AlternativeDraft;
   readonly path: string;
+  /** Which line, for the labels: "ingredient 3" or "ingredient 3, alternative 1". */
+  readonly of: string;
+  /** Shown on the first line only. */
+  readonly hint: boolean;
   readonly onChange: (patch: Partial<AlternativeDraft>) => void;
   readonly errorFor: (field: string) => string | undefined;
 }): ReactElement {
@@ -34,8 +40,8 @@ function LineFields({
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <TextField
-        label={t('recipes.editor.ingredients.amount')}
-        hint={t('recipes.editor.ingredients.amountHint')}
+        label={t('recipes.editor.ingredients.amount', { of })}
+        hint={hint ? t('recipes.editor.ingredients.amountHint') : undefined}
         value={line.quantity.text}
         maxLength={40}
         error={err('quantity')}
@@ -44,20 +50,20 @@ function LineFields({
         }
       />
       <TextField
-        label={t('recipes.editor.ingredients.unit')}
+        label={t('recipes.editor.ingredients.unit', { of })}
         value={line.unitText}
         maxLength={RECIPE_LIMITS.name}
         onChange={(e: ChangeEvent<HTMLInputElement>): void => onChange({ unitText: e.currentTarget.value })}
       />
       <TextField
-        label={t('recipes.editor.ingredients.name')}
+        label={t('recipes.editor.ingredients.name', { of })}
         value={line.name}
         maxLength={RECIPE_LIMITS.name}
         error={err('name')}
         onChange={(e: ChangeEvent<HTMLInputElement>): void => onChange({ name: e.currentTarget.value })}
       />
       <TextField
-        label={t('recipes.editor.ingredients.preparation')}
+        label={t('recipes.editor.ingredients.preparation', { of })}
         value={line.preparation}
         maxLength={RECIPE_LIMITS.name}
         onChange={(e: ChangeEvent<HTMLInputElement>): void => onChange({ preparation: e.currentTarget.value })}
@@ -77,6 +83,8 @@ export function IngredientFields({ item, n, onChange, errorFor }: Props): ReactE
       <LineFields
         line={item}
         path={path}
+        of={t('recipes.editor.ingredients.of', { n })}
+        hint={n === 1}
         errorFor={errorFor}
         onChange={(patch: Partial<AlternativeDraft>): void => onChange({ ...item, ...patch })}
       />
@@ -86,7 +94,9 @@ export function IngredientFields({ item, n, onChange, errorFor }: Props): ReactE
           checked={item.optional}
           onCheckedChange={(v: boolean | 'indeterminate'): void => onChange({ ...item, optional: v === true })}
         />
-        <Label htmlFor={`${item.id}-optional`}>{t('recipes.editor.ingredients.optional')}</Label>
+        <Label htmlFor={`${item.id}-optional`}>
+          {t('recipes.editor.ingredients.optional', { of: t('recipes.editor.ingredients.of', { n }) })}
+        </Label>
       </div>
       {item.alternatives.map((a: AlternativeDraft, i: number) => (
         // Alternatives have no id in the document; their order is their identity.
@@ -96,6 +106,8 @@ export function IngredientFields({ item, n, onChange, errorFor }: Props): ReactE
           </legend>
           <LineFields
             line={a}
+            of={t('recipes.editor.ingredients.ofAlternative', { n, m: i + 1 })}
+            hint={false}
             path={`${path}.alternatives.${i}`}
             errorFor={errorFor}
             onChange={(patch: Partial<AlternativeDraft>): void => setAlternative(i, patch)}

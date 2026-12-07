@@ -171,3 +171,13 @@ test('an unreadable recipe says so, without a retry', async () => {
   expect((await screen.findByRole('alert')).textContent).toContain("This recipe doesn't exist");
   expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
 });
+
+test('JSON-LD stays one script even when the name tries to close it', async () => {
+  const name = '</script><script>x</script>';
+  show({ visibility: 'public', name });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  await screen.findByRole('heading', { name });
+  const scripts = document.querySelectorAll('script[type="application/ld+json"]');
+  expect(scripts).toHaveLength(1);
+  expect(JSON.parse(scripts[0]?.textContent ?? '{}').name).toBe(name);
+});

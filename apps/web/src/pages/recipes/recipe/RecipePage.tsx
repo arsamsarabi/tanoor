@@ -3,8 +3,7 @@ import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
-import { FormError } from '@/components';
-import { Button } from '@/components/ui/button';
+import { FormError, LoadError } from '@/components';
 import { type Recipe, useRecipe } from '@/hooks';
 import { RecipeActions } from './RecipeActions';
 import { RecipeContent } from './RecipeContent';
@@ -78,14 +77,7 @@ export function RecipePage({ recipeId }: { readonly recipeId: string }): ReactEl
       ) : recipe.error instanceof ApiError && recipe.error.status === 404 ? (
         <FormError message={t('recipes.notFound')} />
       ) : recipe.isError ? (
-        <div className="flex flex-col gap-4">
-          <FormError message={t('recipes.loadError')} />
-          <div>
-            <Button className="h-11 px-6" onClick={() => void recipe.refetch()}>
-              {t('auth.errors.retry')}
-            </Button>
-          </div>
-        </div>
+        <LoadError message={t('recipes.loadError')} onRetry={() => void recipe.refetch()} />
       ) : (
         <p role="status">{t('auth.loading')}</p>
       )}

@@ -103,15 +103,16 @@ export function changedFields(before: RecipeDocument, after: RecipeDocument): (k
   return DOCUMENT_FIELDS.filter((k) => !same(before[k], after[k]));
 }
 
-function amount(p: IngredientAlternative): string {
+/** The amount, unit and name of a line, such as "1½ tbsp butter". */
+export function amountText(p: IngredientAlternative): string {
   return [p.quantity && formatQuantity(p.quantity), p.unitText, p.name].filter(Boolean).join(' ');
 }
 
 /** One schema.org recipeIngredient line, e.g. "1½ tbsp butter, melted or 2 tbsp oil (optional)". */
 export function ingredientText(item: IngredientItem): string {
-  const main = item.preparation ? `${amount(item)}, ${item.preparation}` : amount(item);
+  const main = item.preparation ? `${amountText(item)}, ${item.preparation}` : amountText(item);
   const alternatives = item.alternatives.map(
-    (a) => ` or ${a.preparation ? `${amount(a)}, ${a.preparation}` : amount(a)}`,
+    (a) => ` or ${a.preparation ? `${amountText(a)}, ${a.preparation}` : amountText(a)}`,
   );
   return `${main}${alternatives.join('')}${item.optional ? ' (optional)' : ''}`;
 }

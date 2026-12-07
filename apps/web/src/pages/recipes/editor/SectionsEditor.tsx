@@ -1,10 +1,11 @@
 import { RECIPE_LIMITS } from '@tanoor/core/recipes';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import type { ChangeEvent, ReactElement, ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { TextField } from '@/components';
 import { Button } from '@/components/ui/button';
-import { addItem, moveItem, newSection, removeItem, type SectionDraft } from '@/services';
+import { addItem, firstNumbers, moveItem, newSection, removeItem, type SectionDraft } from '@/services';
 
 type Sections<T> = readonly SectionDraft<T>[];
 
@@ -26,9 +27,13 @@ export function SectionsEditor<T extends { id: string }>({
   renderItem,
 }: Props<T>): ReactElement {
   const { t } = useTranslation();
-  const starts = sections.map((_: SectionDraft<T>, i: number): number =>
-    sections.slice(0, i).reduce((sum: number, s: SectionDraft<T>): number => sum + s.items.length, 0),
-  );
+  const starts = firstNumbers(sections.map((s: SectionDraft<T>) => s.items.length));
+  // The removed line took focus with it: give it to the next line's legend, else to the group's Add button.
+  const remove = (section: SectionDraft<T>, index: number): void => {
+    const next = section.items[index + 1];
+    flushSync((): void => onChange(removeItem(sections, section.items[index]?.id ?? '')));
+    document.getElementById(next ? `${next.id}-legend` : `${section.key}-add`)?.focus();
+  };
   const rename = (key: string, name: string): void =>
     onChange(sections.map((s: SectionDraft<T>) => (s.key === key ? { ...s, name } : s)));
   return (
@@ -44,11 +49,17 @@ export function SectionsEditor<T extends { id: string }>({
           />
           <ol className="flex flex-col gap-4">
             {section.items.map((item: T, ii: number) => {
-              const n = (starts[si] ?? 0) + ii + 1;
+              const n = (starts[si] ?? 1) + ii;
               return (
                 <li key={item.id}>
                   <fieldset className="flex flex-col gap-3 rounded-lg border border-border p-3">
-                    <legend className="px-1 text-sm font-medium">{t(`${copy}.item`, { n })}</legend>
+                    <legend
+                      id={`${item.id}-legend`}
+                      tabIndex={-1}
+                      className="rounded-sm px-1 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                    >
+                      {t(`${copy}.item`, { n })}
+                    </legend>
                     {renderItem(item, n)}
                     <div className="flex flex-wrap gap-2">
                       <Button
@@ -74,7 +85,7 @@ export function SectionsEditor<T extends { id: string }>({
                         variant="outline"
                         className="size-11"
                         aria-label={t(`${copy}.remove`, { n })}
-                        onClick={() => onChange(removeItem(sections, item.id))}
+                        onClick={() => remove(section, ii)}
                       >
                         <Trash2 aria-hidden="true" />
                       </Button>
@@ -89,6 +100,7 @@ export function SectionsEditor<T extends { id: string }>({
               type="button"
               variant="outline"
               className="h-11 px-4"
+              id={`${section.key}-add`}
               onClick={() => onChange(addItem(sections, section.key, newItem()))}
             >
               {t(`${copy}.add`)}

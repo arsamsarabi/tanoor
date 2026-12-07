@@ -94,13 +94,6 @@ export function draftToDocument(draft: RecipeDraft): ConvertResult {
     }))
     .filter((s) => s.name !== null || s.itemListElement.length);
 
-  const additionalProperty = draft.additionalProperty.flatMap((p, n) => {
-    const [pName, value] = [text(p.name), text(p.value)];
-    if (pName === null && value === null) return [];
-    if (pName === null || value === null) return fail(`additionalProperty.${n}`, 'property') ?? [];
-    return [{ name: pName, value }];
-  });
-
   const document: RecipeInput = {
     name,
     description: text(draft.description),
@@ -116,7 +109,8 @@ export function draftToDocument(draft: RecipeDraft): ConvertResult {
     difficulty: draft.difficulty,
     notes: text(draft.notes),
     citation: text(draft.citation),
-    additionalProperty,
+    // Not editable in E02 (API only): passed through as stored.
+    additionalProperty: [...draft.additionalProperty],
   };
   for (const p of documentProblems({ ...document, image: null }))
     errors.push({ field: p.field, key: PROBLEM_KEYS[p.code] });

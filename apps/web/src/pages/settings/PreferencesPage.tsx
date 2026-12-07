@@ -1,6 +1,6 @@
 import { type FormEvent, type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError, LabelFields } from '@/components';
+import { FormError, LabelFields, LoadError } from '@/components';
 import { Button } from '@/components/ui/button';
 import { type Preferences, usePreferences, useSavePreferences } from '@/hooks';
 
@@ -52,14 +52,7 @@ export function PreferencesPage(): ReactElement {
       {prefs.data ? (
         <PreferencesForm saved={prefs.data} />
       ) : prefs.isError ? (
-        <div className="flex flex-col gap-4">
-          <FormError message={t('preferences.loadError')} />
-          <div>
-            <Button className="h-11 px-6" onClick={() => void prefs.refetch()}>
-              {t('auth.errors.retry')}
-            </Button>
-          </div>
-        </div>
+        <LoadError message={t('preferences.loadError')} onRetry={() => void prefs.refetch()} />
       ) : (
         <p role="status">{t('auth.loading')}</p>
       )}
