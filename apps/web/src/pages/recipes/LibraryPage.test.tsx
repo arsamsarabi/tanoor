@@ -15,17 +15,16 @@ const summary = (name: string, visibility: string): Record<string, unknown> => (
   dateModified: '2026-12-06T10:00:00.000Z',
 });
 
-test('lists my recipes with their visibility', async () => {
+test('shows my recipes as a grid of card links, with no page-level New recipe button', async () => {
   fakeApi({ '/api/recipes': () => Response.json([summary('Pilau', 'private'), summary('Dal', 'public')]) });
   renderWithProviders(<LibraryPage />, { route: '/recipes' });
   const items = await screen.findAllByRole('listitem');
-  expect(items.map((li: HTMLElement) => li.textContent)).toEqual(['PilauPrivate', 'DalPublic']);
-  expect(within(items[0] as HTMLElement).getByText('Private')).toBeTruthy();
-  expect(
-    within(items[0] as HTMLElement)
-      .getByRole('link', { name: 'Pilau' })
-      .getAttribute('href'),
-  ).toMatch(/^\/recipes\/[0-9a-f-]{36}$/);
+  expect(items.map((li: HTMLElement) => within(li).getByRole('link').textContent)).toEqual([
+    'PPrivatePilau',
+    'DPublicDal',
+  ]);
+  expect(screen.queryByRole('link', { name: 'New recipe' })).toBeNull();
+  expect(screen.getByRole('heading', { level: 1, name: 'My recipes' })).toBeTruthy();
 });
 
 test('an empty library shows the empty state with a New recipe action', async () => {

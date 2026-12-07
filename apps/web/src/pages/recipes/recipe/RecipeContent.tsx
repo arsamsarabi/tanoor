@@ -1,22 +1,13 @@
 import type { Schemas } from '@tanoor/api-client';
-import { durationMinutes, lineText, totalTime } from '@tanoor/core/recipes';
+import { lineText, totalTime } from '@tanoor/core/recipes';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RecipeInput } from '@/hooks';
+import { duration } from '@/pages/recipes/duration';
 import { firstNumbers } from '@/services';
 
 type Line = Schemas['IngredientAlternative'];
 type Ingredient = Schemas['IngredientItem'];
-type TFn = ReturnType<typeof useTranslation>['t'];
-
-/** "1 h 30 min" from an ISO 8601 duration; days count as hours. */
-function duration(iso: string, t: TFn): string {
-  const total = durationMinutes(iso) ?? 0;
-  const [h, m] = [Math.floor(total / 60), total % 60];
-  return [h ? t('recipes.time.hours', { count: h }) : '', m || !h ? t('recipes.time.minutes', { count: m }) : '']
-    .filter(Boolean)
-    .join(' ');
-}
 
 function IngredientLine({ item }: { readonly item: Ingredient }): ReactElement {
   const { t } = useTranslation();

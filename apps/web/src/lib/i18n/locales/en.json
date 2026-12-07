@@ -388,6 +388,7 @@
     "shape": "Shape and depth",
     "components": "Components",
     "states": "States",
+    "recipeCard": "Recipe card",
     "disabled": "Disabled",
     "invalid": "Invalid",
     "close": "Close"

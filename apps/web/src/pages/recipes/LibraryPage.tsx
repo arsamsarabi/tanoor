@@ -5,17 +5,25 @@ import { EmptyState, LoadError } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type RecipeSummary, useRecipes } from '@/hooks';
+import { RecipeCard } from './RecipeCard';
 
-/** Rows shaped like the library list: a name and a visibility chip. */
+const GRID = 'grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4';
+
+/** Cards shaped like the library grid: the tile, a title and a metadata line. */
 function LibrarySkeleton(): ReactElement {
   return (
     <ContentSkeleton>
-      {['h-5 w-1/2', 'h-5 w-2/5', 'h-5 w-3/5', 'h-5 w-1/3'].map((name: string) => (
-        <div key={name} className="flex items-center justify-between gap-2">
-          <SkeletonBlock className={name} />
-          <SkeletonBlock className="h-6 w-16 rounded-full" />
-        </div>
-      ))}
+      <div className={GRID}>
+        {['w-3/4', 'w-1/2', 'w-2/3', 'w-3/5'].map((title: string) => (
+          <div key={title} className="flex flex-col overflow-hidden rounded-xl border">
+            <SkeletonBlock className="aspect-[4/3] rounded-none" />
+            <div className="flex flex-col gap-2 p-4">
+              <SkeletonBlock className={`h-5 ${title}`} />
+              <SkeletonBlock className="h-4 w-1/3" />
+            </div>
+          </div>
+        ))}
+      </div>
     </ContentSkeleton>
   );
 }
@@ -25,31 +33,14 @@ export function LibraryPage(): ReactElement {
   const { t } = useTranslation();
   const recipes = useRecipes();
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 pb-12 pt-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">{t('recipes.library.title')}</h1>
-        <Button asChild className="h-11 px-6">
-          <Link to="/recipes/new">{t('recipes.library.new')}</Link>
-        </Button>
-      </div>
+    <main className="mx-auto w-full max-w-[1200px] px-4 pb-12 pt-8 md:px-8">
+      <h1 className="mb-6 font-heading text-title">{t('recipes.library.title')}</h1>
       {recipes.data ? (
         recipes.data.length ? (
-          <ul className="flex flex-col">
+          <ul className={GRID}>
             {recipes.data.map((r: RecipeSummary) => (
-              <li
-                key={r.id}
-                className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-border py-3 first:border-t-0"
-              >
-                <Link
-                  to="/recipes/$recipeId"
-                  params={{ recipeId: r.id }}
-                  className="inline-flex min-h-11 items-center rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
-                >
-                  {r.name}
-                </Link>
-                <span className="rounded-full border border-border px-2 py-0.5 text-sm text-muted-foreground">
-                  {t(`recipes.visibility.${r.visibility}`)}
-                </span>
+              <li key={r.id}>
+                <RecipeCard recipe={r} />
               </li>
             ))}
           </ul>

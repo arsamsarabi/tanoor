@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { RecipeSummary } from '@/hooks';
+import { RecipeCard } from '@/pages/recipes/RecipeCard';
 import { ComponentStates } from './ComponentStates';
 import { StatesKit } from './StatesKit';
 
@@ -38,6 +40,30 @@ const TYPE_SCALE = [
   { role: 'Small · Inter 13/18', className: 'text-small text-muted-foreground', sample: 'Serves 4 · 40 min' },
   { role: 'Label caps · Inter 11/14', className: 'text-label uppercase', sample: 'Prep' },
 ] as const;
+
+const sample = (id: string, over: Partial<RecipeSummary>): RecipeSummary => ({
+  id,
+  name: 'Red lentil dal',
+  image: null,
+  visibility: 'private',
+  totalTime: null,
+  suitableForDiet: [],
+  allergens: [],
+  dateModified: '2026-12-06T10:00:00.000Z',
+  ...over,
+});
+
+// Sample cards: full metadata, a long title, and one with neither time nor diet.
+const SAMPLE_RECIPES = [
+  sample('00000000-0000-4000-8000-000000000001', { totalTime: 'PT40M', suitableForDiet: ['VeganDiet'] }),
+  sample('00000000-0000-4000-8000-000000000002', {
+    name: "Grandma's slow-roasted lamb shoulder with saffron rice, barberries and a very generous herb salad",
+    visibility: 'public',
+    totalTime: 'PT4H15M',
+    suitableForDiet: ['HalalDiet', 'GlutenFreeDiet'],
+  }),
+  sample('00000000-0000-4000-8000-000000000003', { name: 'pilau', visibility: 'unlisted' }),
+];
 
 function Section({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
   return (
@@ -97,6 +123,16 @@ export function StyleguidePage(): ReactElement {
 
       <Section title={t('styleguide.states')}>
         <StatesKit />
+      </Section>
+
+      <Section title={t('styleguide.recipeCard')}>
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+          {SAMPLE_RECIPES.map((r: RecipeSummary) => (
+            <li key={r.id}>
+              <RecipeCard recipe={r} />
+            </li>
+          ))}
+        </ul>
       </Section>
     </main>
   );
