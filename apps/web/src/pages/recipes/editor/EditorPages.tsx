@@ -1,9 +1,9 @@
 import { IconRefresh } from '@tabler/icons-react';
 import { useNavigate } from '@tanstack/react-router';
-import { type ReactElement, type ReactNode, useState } from 'react';
+import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
-import { FormError, LoadError } from '@/components';
+import { FormError, LoadError, Page } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type Recipe, type RecipeInput, useCreateRecipe, useEditRecipe, useRecipe } from '@/hooks';
@@ -11,23 +11,14 @@ import { toastSuccess } from '@/lib';
 import { newRecipeDraft, recipeDraftOf } from '@/services';
 import { RecipeEditor } from './RecipeEditor';
 
-function Page({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
-  return (
-    // As wide as the recipe page, so Preview matches it; the form tabs keep to a reading width.
-    <main className="mx-auto w-full max-w-5xl px-4 pb-12 pt-8 md:px-8">
-      <h1 className="mb-4 font-heading text-title">{title}</h1>
-      {children}
-    </main>
-  );
-}
-
 export function NewRecipePage(): ReactElement {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const create = useCreateRecipe();
   const [initial] = useState(newRecipeDraft);
   return (
-    <Page title={t('recipes.editor.newTitle')}>
+    // As wide as the recipe page, so Preview matches it; the form tabs keep to a reading width.
+    <Page title={t('recipes.editor.newTitle')} width="recipe">
       <RecipeEditor
         initial={initial}
         saving={create.isPending}
@@ -116,7 +107,7 @@ export function EditRecipePage({ recipeId }: { readonly recipeId: string }): Rea
   };
   const notFound = (recipe.error instanceof ApiError && recipe.error.status === 404) || recipe.data?.isOwner === false;
   return (
-    <Page title={t('recipes.editor.editTitle')}>
+    <Page title={t('recipes.editor.editTitle')} width="recipe">
       {notFound ? (
         <FormError message={t('recipes.notFound')} />
       ) : recipe.data ? (

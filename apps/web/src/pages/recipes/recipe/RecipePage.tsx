@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
-import { FormError, LoadError } from '@/components';
+import { FormError, LoadError, Page } from '@/components';
 import { type Recipe, useRecipe } from '@/hooks';
 import { RecipeActions } from './RecipeActions';
 import { RecipeContent } from './RecipeContent';
@@ -74,7 +74,7 @@ export function RecipePage({ recipeId }: { readonly recipeId: string }): ReactEl
   const { t } = useTranslation();
   const recipe = useRecipe(recipeId);
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-12 md:px-8 md:pt-8">
+    <Page width="recipe">
       {recipe.data ? (
         <RecipeView recipe={recipe.data} />
       ) : recipe.error instanceof ApiError && recipe.error.status === 404 ? (
@@ -84,6 +84,6 @@ export function RecipePage({ recipeId }: { readonly recipeId: string }): ReactEl
       ) : (
         <RecipeSkeleton />
       )}
-    </main>
+    </Page>
   );
 }

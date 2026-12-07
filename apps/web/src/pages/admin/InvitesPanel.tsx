@@ -28,7 +28,7 @@ function NewLink({ id, url }: { readonly id: string; readonly url: string }): Re
   const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-2 rounded-lg bg-muted p-3" data-invite={id}>
-      <p className="text-sm">{t('invites.once')}</p>
+      <p className="text-small">{t('invites.once')}</p>
       <CopyLinkField url={url} label={t('invites.link')} />
     </div>
   );
@@ -52,7 +52,7 @@ function InviteRow({
       : t('invites.unused');
   return (
     <li className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-border py-2 first:border-t-0">
-      <div className="text-sm">
+      <div className="text-small">
         <p className="font-medium">{status}</p>
         <p className="text-muted-foreground">
           {t('invites.created', { date: formatDate(invite.createdAt) })}
@@ -110,8 +110,8 @@ export function InvitesPanel(): ReactElement {
     });
   };
   return (
-    // One more settings section, after the form's Save, so the gap marks it as separate.
-    <section className="mt-12 flex flex-col gap-4 border-t pt-6">
+    // One more settings section, after the form's Save: with the page's 24 px gap, 48 px marks it as separate.
+    <section className="mt-6 flex flex-col gap-4 border-t pt-6">
       <h2
         ref={heading}
         tabIndex={-1}
@@ -127,7 +127,7 @@ export function InvitesPanel(): ReactElement {
       </div>
       {createFailed ? <FormError message={t('invites.createError')} /> : null}
       {revoke.isError ? <FormError message={t('invites.revokeError')} /> : null}
-      <p role="status" className="text-sm text-muted-foreground">
+      <p role="status" className="text-small text-muted-foreground">
         {revoked ? t('invites.revoked') : null}
       </p>
       {created && data?.some((i: Invite) => i.id === created.invite.id) ? (

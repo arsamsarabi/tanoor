@@ -4,6 +4,7 @@ import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-sk
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { cn } from '@/lib';
 import { LoadError } from './load-error';
+import { Logo } from './logo';
 
 interface AuthCardProps {
   readonly title: string;
@@ -25,7 +26,7 @@ export function AuthCard({ title, children, footer, className }: AuthCardProps):
       >
         <CardHeader className="justify-items-center gap-3 text-center">
           {/* Decorative: the header's logo link already names Tanoor. */}
-          <img alt="" className="size-12" src="/images/dark/logo-hat.png" />
+          <Logo alt="" className="size-12" />
           <h1 className="font-heading text-title">{title}</h1>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">{children}</CardContent>

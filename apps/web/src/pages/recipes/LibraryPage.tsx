@@ -2,7 +2,7 @@ import { IconPlus } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, GRID, LoadError, RecipeCard } from '@/components';
+import { EmptyState, GRID, LoadError, Page, RecipeCard } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type RecipeSummary, useRecipes } from '@/hooks';
@@ -31,8 +31,7 @@ export function LibraryPage(): ReactElement {
   const { t } = useTranslation();
   const recipes = useRecipes();
   return (
-    <main className="mx-auto w-full max-w-[1200px] px-4 pb-12 pt-8 md:px-8">
-      <h1 className="mb-6 font-heading text-title">{t('recipes.library.title')}</h1>
+    <Page title={t('recipes.library.title')} width="grid">
       {recipes.data ? (
         recipes.data.length ? (
           <ul className={GRID}>
@@ -60,6 +59,6 @@ export function LibraryPage(): ReactElement {
       ) : (
         <LibrarySkeleton />
       )}
-    </main>
+    </Page>
   );
 }

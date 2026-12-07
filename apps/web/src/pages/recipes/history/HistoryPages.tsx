@@ -2,10 +2,9 @@ import { Link } from '@tanstack/react-router';
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
-import { FormError, LoadError } from '@/components';
+import { FormError, LoadError, Page } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { type RecipeVersionSummary, useRecipeVersion, useRecipeVersions } from '@/hooks';
-import { cn } from '@/lib/utils';
 import { RecipeContent, RecipeSkeleton } from '@/pages/recipes/recipe';
 
 // British dates, as in the admin's invite list: day before month.
@@ -14,7 +13,7 @@ const when = (iso: string): string =>
 
 const linkClass = 'rounded-sm text-foreground underline outline-none focus-visible:ring-3 focus-visible:ring-ring';
 
-function Page({
+function HistoryShell({
   recipeId,
   title,
   wide = false,
@@ -28,13 +27,17 @@ function Page({
 }): ReactElement {
   const { t } = useTranslation();
   return (
-    <main className={cn('mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-8 pb-12 md:px-8', wide && 'max-w-5xl')}>
-      <Link to="/recipes/$recipeId" params={{ recipeId }} className={`self-start text-sm ${linkClass}`}>
-        {t('recipes.history.back')}
-      </Link>
-      <h1 className="font-heading text-title">{title}</h1>
+    <Page
+      title={title}
+      width={wide ? 'recipe' : 'reading'}
+      before={
+        <Link to="/recipes/$recipeId" params={{ recipeId }} className={`self-start text-small ${linkClass}`}>
+          {t('recipes.history.back')}
+        </Link>
+      }
+    >
       {children}
-    </main>
+    </Page>
   );
 }
 
@@ -73,11 +76,11 @@ function Changes({ version }: { readonly version: RecipeVersionSummary }): React
   const { t } = useTranslation();
   return (
     <>
-      <p className="text-sm">
+      <p className="text-small">
         {t('recipes.history.by', { name: version.editor.name })} ·{' '}
         <time dateTime={version.dateCreated}>{when(version.dateCreated)}</time>
       </p>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-small text-muted-foreground">
         {version.changedFields.length
           ? t('recipes.history.changed', {
               list: version.changedFields.map((f) => t(`recipes.fields.${f}`)).join(', '),
@@ -93,7 +96,7 @@ export function HistoryPage({ recipeId }: { readonly recipeId: string }): ReactE
   const { t } = useTranslation();
   const versions = useRecipeVersions(recipeId);
   return (
-    <Page recipeId={recipeId} title={t('recipes.history.title')}>
+    <HistoryShell recipeId={recipeId} title={t('recipes.history.title')}>
       {versions.data ? (
         <ol className="flex flex-col">
           {versions.data.map((v: RecipeVersionSummary) => (
@@ -112,7 +115,7 @@ export function HistoryPage({ recipeId }: { readonly recipeId: string }): ReactE
       ) : (
         <Status query={versions} skeleton={<HistorySkeleton />} />
       )}
-    </Page>
+    </HistoryShell>
   );
 }
 
@@ -127,12 +130,16 @@ export function VersionPage({
   const { t } = useTranslation();
   const snapshot = useRecipeVersion(recipeId, version);
   return (
-    <Page recipeId={recipeId} title={t('recipes.history.version', { n: version })} wide>
+    <HistoryShell recipeId={recipeId} title={t('recipes.history.version', { n: version })} wide>
       {snapshot.data ? (
         <>
           <div className="flex flex-col gap-1">
             <Changes version={snapshot.data} />
-            <Link to="/recipes/$recipeId/history" params={{ recipeId }} className={`self-start text-sm ${linkClass}`}>
+            <Link
+              to="/recipes/$recipeId/history"
+              params={{ recipeId }}
+              className={`self-start text-small ${linkClass}`}
+            >
               {t('recipes.history.all')}
             </Link>
           </div>
@@ -144,6 +151,6 @@ export function VersionPage({
       ) : (
         <Status query={snapshot} skeleton={<RecipeSkeleton actions={false} />} />
       )}
-    </Page>
+    </HistoryShell>
   );
 }

@@ -1,7 +1,7 @@
 import type { Schemas } from '@tanoor/api-client';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LoadError } from '@/components';
+import { LoadError, Page } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { useInstanceSettings, useUpdateInstanceSettings } from '@/hooks';
 import { InstanceSettingsForm } from './InstanceSettingsForm';
@@ -32,8 +32,7 @@ export function InstanceSettingsPage(): ReactElement {
   const registration = settings.data?.registration;
   const update = useUpdateInstanceSettings();
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 pt-8 pb-12 md:px-8">
-      <h1 className="mb-8 font-heading text-title">{t('admin.title')}</h1>
+    <Page title={t('admin.title')}>
       {settings.data ? (
         <InstanceSettingsForm
           settings={settings.data}
@@ -48,6 +47,6 @@ export function InstanceSettingsPage(): ReactElement {
         <SettingsSkeleton />
       )}
       {registration === 'invite_only' ? <InvitesPanel /> : null}
-    </main>
+    </Page>
   );
 }

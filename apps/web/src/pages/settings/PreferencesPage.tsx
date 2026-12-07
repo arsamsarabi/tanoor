@@ -1,6 +1,6 @@
 import { type FormEvent, type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError, LabelFields, LoadError } from '@/components';
+import { FormError, LabelFields, LoadError, Page } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type Preferences, usePreferences, useSavePreferences } from '@/hooks';
@@ -35,7 +35,7 @@ function PreferencesForm({ saved }: { readonly saved: Preferences }): ReactEleme
         <Button type="submit" className="h-11 px-6" disabled={save.isPending}>
           {save.isPending ? t('preferences.saving') : t('preferences.save')}
         </Button>
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-small text-muted-foreground">
           {save.isSuccess ? t('preferences.saved') : null}
         </p>
       </div>
@@ -68,8 +68,7 @@ export function PreferencesPage(): ReactElement {
   const { t } = useTranslation();
   const prefs = usePreferences();
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 pt-8 pb-12 md:px-8">
-      <h1 className="mb-8 font-heading text-title">{t('preferences.title')}</h1>
+    <Page title={t('preferences.title')}>
       {prefs.data ? (
         <PreferencesForm saved={prefs.data} />
       ) : prefs.isError ? (
@@ -77,6 +76,6 @@ export function PreferencesPage(): ReactElement {
       ) : (
         <PreferencesSkeleton />
       )}
-    </main>
+    </Page>
   );
 }
