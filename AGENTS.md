@@ -37,3 +37,7 @@ Tanoor's domain objects follow [schema.org](https://schema.org) types and proper
 - **For a new domain type,** look on schema.org first (for example `Collection`, `Comment`, `Rating`, `Person`, `Organization`, `ImageObject`, `VideoObject`), and write in the change which type you followed or why none fits.
 
 See ADR-008 in `tanoor-infra` for the decision.
+
+## 2. UI follows the design guide
+
+Every UI change follows [docs/design/guide.md](docs/design/guide.md): tokens, motion, the allowed component list and the patterns. If a change needs something the guide does not cover, update the guide in the same change. See ADR-009 in `tanoor-infra` for SmoothUI and Motion.

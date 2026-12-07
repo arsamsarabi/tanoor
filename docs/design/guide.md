@@ -1,0 +1,165 @@
+# Tanoor design guide
+
+How Tanoor looks, moves and reads. Every UI change follows this guide. If a change needs something the guide doesn't cover, update the guide in the same change.
+
+The live reference is the `/styleguide` page in development builds. It renders every token and component below in both palettes.
+
+This guide describes the target. Until the UX foundation epic lands, parts of the app (the radius, the header navigation, the editor layout) don't match it yet.
+
+## Principles
+
+- **Warm, calm, classy, refined.** Quiet surfaces and one accent, with editorial type. The food photo is the loudest thing on the page.
+- **Readable while cooking.** Large step text, high contrast, and no layout shift while someone reads at arm's length.
+- **Motion has a purpose.** It shows where something came from, confirms an action, or draws the eye to a change. It never loops for decoration.
+- **Phone first.** Design at 375 px wide, then widen.
+- **Accessible by default.** Text pairs meet WCAG AA, every control works from a keyboard, and nothing depends on motion or colour alone.
+
+## Tokens
+
+All tokens are CSS variables in `apps/web/src/styles/`. Components use the Tailwind names (`bg-primary`, `text-muted-foreground`), never raw hex.
+
+### Colour: Dusk
+
+Built from #00105B (navy), #6061B6 (indigo), #C9B5E0 (lavender) and #FCF9EC (cream). Light and dark palettes live in `styles/palettes/`. `palettes.test.ts` checks every text pair for AA contrast.
+
+| Token | Use it for | Light | Dark |
+| --- | --- | --- | --- |
+| `background` | the page | cream | deep navy #070B2A |
+| `card` | raised surfaces: cards, the title card, sheets | #FFFDF6 | #0E1440 |
+| `foreground` | text | navy | cream |
+| `muted-foreground` | secondary text: metadata, ingredient names, notes | #4A4F7A | #BCB8D6 |
+| `primary` | the one main action per view, links, focus ring | indigo | lavender |
+| `primary-hover` | primary on hover (solid, never translucent) | #4F50A3 | #D8C9E9 |
+| `secondary` | a second, softer action | lavender | indigo |
+| `accent` | selected and hovered rows, the active dock item | pale lavender | #232A66 |
+| `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #141B4A |
+| `destructive` | delete and irreversible actions only | | |
+
+Rules:
+- Use one `primary` button per view. Use `secondary` or outline for the rest.
+- Never put text on a translucent fill: the contrast tests can't see it.
+- A new palette means a new file plus one entry in `services/palettes`, and the tests cover it automatically.
+
+### Type
+
+| Role | Font | Size / line height | Weight |
+| --- | --- | --- | --- |
+| Display (recipe title) | Newsreader | 40/44 on phone, 56/60 from `md` | 600 |
+| H1 page title | Newsreader | 32/38 | 600 |
+| H2 section (Ingredients, Method) | Newsreader | 22/28 | 600 |
+| H3 group (The tarka) | Inter | 15/22 | 600 |
+| Body | Inter | 16/26 | 400 |
+| Step text | Inter | 18/30 | 400 |
+| Small, metadata | Inter | 13/18 | 400 |
+| Label caps (PREP, COOK) | Inter | 11/14, +0.08em tracking, uppercase | 500 |
+
+- Newsreader is for headings only. Inter is for everything people read in bulk or interact with.
+- Ingredient lines use **bold `foreground`** for amount and unit, `muted-foreground` for the name, and *italic muted* for the note.
+- Use tabular numbers (`tabular-nums`) for amounts, timings and anything that animates.
+- Both fonts are bundled and cover Latin only. Persian and Arabic text falls back to the system font.
+
+### Space, shape, depth
+
+- **Space:** the Tailwind 4 px scale. Page gutter is 16 px on phones and 32 px from `md`. Vertical rhythm between sections is 48 px.
+- **Radius:** `--radius` is 0.75rem. Cards and sheets use `rounded-xl`, buttons and inputs `rounded-lg`, chips `rounded-full`.
+- **Depth:** a soft navy-tinted shadow for floating things only: the dock, the title card, popovers and dialogs. Cards in a grid get a hairline `border` and lift on hover. Lists use hairline dividers, not cards.
+
+### Motion
+
+Motion comes from the `motion` package (Motion for React), through SmoothUI components or `motion.*` elements.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| spring-soft | `{ type: "spring", stiffness: 260, damping: 24 }` | lift, press, the dock |
+| spring-gentle | `{ type: "spring", stiffness: 160, damping: 22 }` | sheets, dialogs, the preview |
+| ease-out | `cubic-bezier(.22, 1, .36, 1)`, 200–400 ms | fades, photo zoom |
+| stagger | 40–60 ms per item, at most 8 items | lists entering |
+
+- **Do:**
+  - cards lift 4 px on hover, and the photo zooms to 1.05
+  - buttons scale to 0.97 when pressed
+  - lists stagger in
+  - numbers roll when they change (servings)
+  - the dock springs
+  - skeletons stand in for loading content
+- **Don't:**
+  - loop anything
+  - animate layout while someone reads a step
+  - use parallax
+  - animate more than one element on a single click
+- **Reduce Motion:** every animation goes through Motion's `useReducedMotion` or `MotionConfig reducedMotion="user"`. State changes still happen, just instantly.
+
+## Layout
+
+- **Header:** logo on the start side. On the end side, the user menu: the avatar opens a dropdown with Settings, Preferences, Admin (admins only) and Sign out. No navigation lives in the header.
+- **Dock:** a floating navy bar centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item.
+- **Width:** reading content is at most 72ch. Grids are at most 1200 px.
+- **Breakpoints:** Tailwind defaults (`sm` 640, `md` 768, `lg` 1024). Design at 375 px, check at 768 and 1280.
+- **Right to left:** use logical utilities (`ms-`, `pe-`, `start-`), never `ml-` or `left-`. Directional icons flip.
+
+## Components
+
+Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI components only from this list. They install through the shadcn registry (`@smoothui/<name>`), use our tokens, and become owned code.
+
+| Need | Component |
+| --- | --- |
+| Navigation | SmoothUI **Dock** |
+| Servings and timings that change | SmoothUI **Number Flow** |
+| Ingredients and steps entering | SmoothUI **Animated List** |
+| Loading | SmoothUI **Content Skeleton** |
+| Editor text fields | SmoothUI **Float Input**, or shadcn Input |
+| Cover upload (E03) | SmoothUI **Animated File Upload** |
+| Copy share link | SmoothUI **Button Copy** |
+| Light / dark / system | SmoothUI **Theme Toggle** |
+| Hover details, user menu | SmoothUI **Rich Popover**, or shadcn Dropdown Menu |
+| Everything else | shadcn/ui |
+
+**Not allowed:** shaders, orbs, text effects (scramble, typewriter, wave), cursor effects, 3D tilt, and anything built on GSAP. Something else needs a line in this table first.
+
+## Patterns
+
+### Recipe page
+
+1. A full-width cover photo, about 40% of the viewport height on phones.
+2. A **title card** on `card` overlapping the photo's bottom edge by 48 px. It holds diet chips, the title (Display), a description, then the info row: serves, prep, cook and total. Each has a value and a label-caps caption, separated by hairline dividers.
+3. Actions under the card: **Cook** (primary), then Edit, Share and History (outline).
+4. From `md`: **Ingredients** (1 part) and **Method** (1.6 parts) side by side, with ingredients sticky. On phones they stack, ingredients first.
+5. Steps have faint numbers (`muted-foreground` at 50%) and a group heading per section.
+6. With no cover photo, the title card sits at the top with a `muted` band behind it, not an empty photo frame.
+
+### Editor
+
+- A tabbed form: **Basics**, **Ingredients**, **Method**, **Details**. Save and Cancel are always visible.
+- **Preview** is a tab, or a button on phones. It renders the real recipe page from unsaved input, read-only.
+- Ingredient rows are amount, unit, name and note, with groups. Keep the existing labels and focus rules.
+- A stale save (409) keeps the current Reload flow.
+
+### Library
+
+- A grid of recipe cards: photo, title (Newsreader 17/22), and one metadata line (total time, then the main diet). Cards without a photo show a `muted` tile with the title's first letter in Newsreader.
+- Columns: 1 below `sm`, 2 from `sm`, 3 from `lg`, 4 from `xl`.
+
+### States
+
+- **Loading:** a Content Skeleton with the same shape as the content. No spinners for content.
+- **Empty:** one sentence saying what goes here, plus the one action that fills it. "No recipes yet. Add your first one." → **New recipe**.
+- **Error:** what happened and what to do, with a Retry where it helps. Never show raw server text.
+- **Toasts:** for confirmations that need no action. Errors that need action go inline.
+- **Confirm:** an AlertDialog only for deleting or irreversible actions, naming the thing: "Delete 'Red lentil dal'?"
+
+## Voice
+
+- British English, plain and warm. Short sentences, with verbs on buttons ("Save recipe", not "Submit").
+- Speak to the cook ("your recipes"). Never blame them ("That code didn't match", not "Invalid input").
+- All strings go through i18next. Never hard-code copy in components.
+
+## Journeys
+
+What "polished" means for the main paths. Each needs to feel finished at 375 px and 1280 px, in both palettes.
+
+1. **Sign in:** a centred card on `background`, the logo above it, the error inline under its field.
+2. **Empty library:** a welcoming empty state, with the dock's **+ New** gently highlighted.
+3. **First recipe:** the editor opens on Basics. A title alone is enough to save. Preview is one tap away.
+4. **View:** the recipe page pattern above. Cook is the main action.
+5. **Edit, then History:** edits save with a toast, and history lists versions with who changed what and when.
+6. **Share:** a sheet with the visibility options. Disabled options say why. Copying the link uses Button Copy.
