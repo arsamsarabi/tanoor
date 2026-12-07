@@ -1,13 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, LoadError } from '@/components';
+import { EmptyState, GRID, LoadError, RecipeCard } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type RecipeSummary, useRecipes } from '@/hooks';
-import { RecipeCard } from './RecipeCard';
-
-const GRID = 'grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4';
 
 /** Cards shaped like the library grid: the tile, a title and a metadata line. */
 function LibrarySkeleton(): ReactElement {

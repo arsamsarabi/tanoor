@@ -19,10 +19,9 @@ test('shows my recipes as a grid of card links, with no page-level New recipe bu
   fakeApi({ '/api/recipes': () => Response.json([summary('Pilau', 'private'), summary('Dal', 'public')]) });
   renderWithProviders(<LibraryPage />, { route: '/recipes' });
   const items = await screen.findAllByRole('listitem');
-  expect(items.map((li: HTMLElement) => within(li).getByRole('link').textContent)).toEqual([
-    'PPrivatePilau',
-    'DPublicDal',
-  ]);
+  expect(items).toHaveLength(2);
+  expect(within(items[0] as HTMLElement).getByRole('link', { name: 'Pilau', description: /Private/ })).toBeTruthy();
+  expect(within(items[1] as HTMLElement).getByRole('link', { name: 'Dal', description: /Public/ })).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'New recipe' })).toBeNull();
   expect(screen.getByRole('heading', { level: 1, name: 'My recipes' })).toBeTruthy();
 });

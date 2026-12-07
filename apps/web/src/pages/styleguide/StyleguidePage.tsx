@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { GRID, RecipeCard } from '@/components';
 import type { RecipeSummary } from '@/hooks';
-import { RecipeCard } from '@/pages/recipes/RecipeCard';
 import { ComponentStates } from './ComponentStates';
 import { StatesKit } from './StatesKit';
 
@@ -34,6 +34,7 @@ const TYPE_SCALE = [
   },
   { role: 'Page title · Newsreader 32/38', className: 'font-heading text-title', sample: 'Your recipes' },
   { role: 'Section · Newsreader 22/28', className: 'font-heading text-section', sample: 'Ingredients' },
+  { role: 'Card title · Newsreader 17/22', className: 'font-heading text-card-title', sample: 'Red lentil dal' },
   { role: 'Group · Inter 15/22', className: 'text-group', sample: 'The tarka' },
   { role: 'Body · Inter 16/26', className: 'text-body', sample: 'A weeknight dal, ready in forty minutes.' },
   { role: 'Step · Inter 18/30', className: 'text-step', sample: 'Rinse the lentils until the water runs clear.' },
@@ -126,7 +127,7 @@ export function StyleguidePage(): ReactElement {
       </Section>
 
       <Section title={t('styleguide.recipeCard')}>
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className={GRID}>
           {SAMPLE_RECIPES.map((r: RecipeSummary) => (
             <li key={r.id}>
               <RecipeCard recipe={r} />

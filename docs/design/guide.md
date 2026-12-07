@@ -48,6 +48,7 @@ Rules:
 | Display (recipe title) | Newsreader | 40/44 on phone, 56/60 from `md` | 600 |
 | H1 page title | Newsreader | 32/38 | 600 |
 | H2 section (Ingredients, Method) | Newsreader | 22/28 | 600 |
+| Card title (library cards) | Newsreader | 17/22 | 600 |
 | H3 group (The tarka) | Inter | 15/22 | 600 |
 | Body | Inter | 16/26 | 400 |
 | Step text | Inter | 18/30 | 400 |
@@ -137,7 +138,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 ### Library
 
-- A grid of recipe cards: photo, title (Newsreader 17/22), and one metadata line (total time, then the main diet). Cards without a photo show a `muted` tile with the title's first letter in Newsreader.
+- A grid of recipe cards: photo, title (Card title, Newsreader 17/22), and one metadata line (total time, then the main diet). Cards without a photo show a `muted` tile with the title's first letter in Newsreader.
 - Columns: 1 below `sm`, 2 from `sm`, 3 from `lg`, 4 from `xl`.
 - Each card is one link, named by the title. The cook's own cards show their visibility as a chip on the tile.
 - The page has no New button of its own: the dock's **+ New** is the primary. The empty state keeps its **New recipe**.

@@ -1,3 +1,4 @@
+export { duration } from './duration';
 export { i18n } from './i18n';
 export { easeOut, springGentle, springSoft, stagger } from './motion';
 export { applyPalette, getPalettePreference, initPalette, setPalettePreference } from './palette';

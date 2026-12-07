@@ -3,7 +3,7 @@ import { lineText, totalTime } from '@tanoor/core/recipes';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RecipeInput } from '@/hooks';
-import { duration } from '@/pages/recipes/duration';
+import { duration } from '@/lib/duration';
 import { firstNumbers } from '@/services';
 
 type Line = Schemas['IngredientAlternative'];
