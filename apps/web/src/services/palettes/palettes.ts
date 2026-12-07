@@ -3,7 +3,7 @@
 
 export type Scheme = 'light' | 'dark';
 
-export type PaletteId = 'sky-light' | 'sky-dark';
+export type PaletteId = 'dusk-light' | 'dusk-dark';
 
 export interface Palette {
   readonly id: PaletteId;
@@ -12,15 +12,15 @@ export interface Palette {
 }
 
 export const PALETTES: readonly Palette[] = [
-  { id: 'sky-light', scheme: 'light' },
-  { id: 'sky-dark', scheme: 'dark' },
+  { id: 'dusk-light', scheme: 'light' },
+  { id: 'dusk-dark', scheme: 'dark' },
 ];
 
 /** What the user chose: follow the system's light or dark setting, or one palette. */
 export type PalettePreference = 'system' | PaletteId;
 
 /** The palettes "system" resolves to. */
-export const SYSTEM_PALETTES: Readonly<Record<Scheme, PaletteId>> = { light: 'sky-light', dark: 'sky-dark' };
+export const SYSTEM_PALETTES: Readonly<Record<Scheme, PaletteId>> = { light: 'dusk-light', dark: 'dusk-dark' };
 
 export function isPaletteId(value: unknown): value is PaletteId {
   return PALETTES.some((palette) => palette.id === value);
@@ -33,7 +33,7 @@ export function parsePalettePreference(value: unknown): PalettePreference {
 
 /**
  * The palette to show.
- * @example resolvePalette('system', 'dark') // → sky-dark
+ * @example resolvePalette('system', 'dark') // → dusk-dark
  */
 export function resolvePalette(preference: PalettePreference, systemScheme: Scheme): Palette {
   const id = preference === 'system' ? SYSTEM_PALETTES[systemScheme] : preference;

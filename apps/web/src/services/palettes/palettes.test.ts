@@ -6,15 +6,15 @@ const stylesDir = new URL('../../styles/', import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, stylesDir), 'utf8');
 
 test('"system" follows the system scheme; a chosen palette ignores it', () => {
-  expect(resolvePalette('system', 'light').id).toBe('sky-light');
-  expect(resolvePalette('system', 'dark').id).toBe('sky-dark');
-  expect(resolvePalette('sky-dark', 'light').id).toBe('sky-dark');
+  expect(resolvePalette('system', 'light').id).toBe('dusk-light');
+  expect(resolvePalette('system', 'dark').id).toBe('dusk-dark');
+  expect(resolvePalette('dusk-dark', 'light').id).toBe('dusk-dark');
 });
 
 test('a missing or unknown stored preference falls back to "system"', () => {
   expect(parsePalettePreference(null)).toBe('system');
   expect(parsePalettePreference('neon')).toBe('system');
-  expect(parsePalettePreference('sky-light')).toBe('sky-light');
+  expect(parsePalettePreference('dusk-light')).toBe('dusk-light');
 });
 
 test('palette ids are unique and the system defaults match their scheme', () => {
@@ -60,6 +60,7 @@ const TEXT_PAIRS = [
   ['card-foreground', 'card'],
   ['popover-foreground', 'popover'],
   ['primary-foreground', 'primary'],
+  ['primary-foreground', 'primary-hover'],
   ['secondary-foreground', 'secondary'],
   ['muted-foreground', 'muted'],
   ['muted-foreground', 'background'],

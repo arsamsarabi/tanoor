@@ -1,0 +1,38 @@
+/* Dusk light: the default light palette. Built from #00105B #6061B6 #C9B5E0 #FCF9EC.
+   Cream background, deep navy text, indigo #6061B6 as the primary fill with cream text,
+   lavender #C9B5E0 as the secondary. Every text pair meets WCAG AA; checked in palettes.test.ts. */
+[data-palette="dusk-light"] {
+  color-scheme: light;
+  --background: #fcf9ec;
+  --foreground: #00105b;
+  --card: #fffdf6;
+  --card-foreground: #00105b;
+  --popover: #fffdf6;
+  --popover-foreground: #00105b;
+  --primary: #6061b6;
+  --primary-foreground: #fcf9ec;
+  --primary-hover: #4f50a3; /* darker, not translucent: cream text stays AA (a lighter indigo drops to 3.5:1) */
+  --secondary: #c9b5e0;
+  --secondary-foreground: #00105b;
+  --muted: #f2eddb;
+  --muted-foreground: #4a4f7a;
+  --accent: #ede5f6;
+  --accent-foreground: #00105b;
+  --destructive: #a82c2c; /* 4.6:1 even on the destructive button's 20% hover tint */
+  --border: #e5dfcb;
+  --input: #8b87a6;
+  --ring: #6061b6;
+  --chart-1: #6061b6;
+  --chart-2: #c9b5e0;
+  --chart-3: #00105b;
+  --chart-4: #9a8fcf;
+  --chart-5: #d9a86c;
+  --sidebar: #fffdf6;
+  --sidebar-foreground: #00105b;
+  --sidebar-primary: #6061b6;
+  --sidebar-primary-foreground: #fcf9ec;
+  --sidebar-accent: #ede5f6;
+  --sidebar-accent-foreground: #00105b;
+  --sidebar-border: #e5dfcb;
+  --sidebar-ring: #6061b6;
+}

@@ -1,0 +1,39 @@
+/* Dusk dark: the default dark palette. Built from #00105B #6061B6 #C9B5E0 #FCF9EC.
+   The background is a deeper shade of the navy #00105B, not black; text is the cream.
+   Lavender #C9B5E0 is the primary fill with navy text, indigo #6061B6 the secondary.
+   Every text pair meets WCAG AA; checked in palettes.test.ts. */
+[data-palette="dusk-dark"] {
+  color-scheme: dark;
+  --background: #070b2a;
+  --foreground: #fcf9ec;
+  --card: #0e1440;
+  --card-foreground: #fcf9ec;
+  --popover: #0e1440;
+  --popover-foreground: #fcf9ec;
+  --primary: #c9b5e0;
+  --primary-foreground: #00105b;
+  --primary-hover: #d8c9e9;
+  --secondary: #6061b6;
+  --secondary-foreground: #fcf9ec;
+  --muted: #141b4a;
+  --muted-foreground: #bcb8d6;
+  --accent: #232a66;
+  --accent-foreground: #fcf9ec;
+  --destructive: #f28b8b;
+  --border: #232a5c;
+  --input: #7378ad;
+  --ring: #c9b5e0;
+  --chart-1: #c9b5e0;
+  --chart-2: #8a8bda;
+  --chart-3: #fcf9ec;
+  --chart-4: #6061b6;
+  --chart-5: #e2b77f;
+  --sidebar: #0e1440;
+  --sidebar-foreground: #fcf9ec;
+  --sidebar-primary: #c9b5e0;
+  --sidebar-primary-foreground: #00105b;
+  --sidebar-accent: #232a66;
+  --sidebar-accent-foreground: #fcf9ec;
+  --sidebar-border: #232a5c;
+  --sidebar-ring: #c9b5e0;
+}

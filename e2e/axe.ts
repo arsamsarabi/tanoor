@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
 const palettes = [
-  { scheme: 'light', id: 'sky-light' },
-  { scheme: 'dark', id: 'sky-dark' },
+  { scheme: 'light', id: 'dusk-light' },
+  { scheme: 'dark', id: 'dusk-dark' },
 ] as const;
 
 /** Runs axe on the page as it is now, in each colour palette (the app follows the system scheme). */

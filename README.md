@@ -99,7 +99,7 @@ See [Architecture](docs/product/architecture.md) for the stack and the main desi
 
 - Keep `POSTGRES_PASSWORD` secret and strong, and don't publish the Postgres port.
 - Put a reverse proxy with HTTPS in front of the API if you expose it beyond your own machine.
-- The web app loads its fonts (Chillax and Synonym) from Fontshare's servers (`api.fontshare.com`, `cdn.fontshare.com`), because their licence doesn't allow bundling them. Browsers using Tanoor therefore contact Fontshare, and fall back to system fonts if it's blocked or offline. A reverse-proxy Content-Security-Policy must allow `https://api.fontshare.com` in `style-src` and `https://cdn.fontshare.com` in `font-src`.
+- The web app bundles its fonts (Newsreader and Inter, SIL Open Font Licence), so browsers make no requests to a font service and the fonts work offline.
 - Report vulnerabilities privately through GitHub, following the [security policy](.github/SECURITY.md). Please don't open a public issue.
 
 ## Docs

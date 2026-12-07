@@ -5,7 +5,7 @@
     { "src": "/images/dark/icons/bg/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/images/dark/icons/bg/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
-  "theme_color": "#08131D",
-  "background_color": "#08131D",
+  "theme_color": "#070B2A",
+  "background_color": "#070B2A",
   "display": "standalone"
 }

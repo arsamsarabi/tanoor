@@ -14,5 +14,3 @@ deploy/docker/.env
 .worktrees/
 .web-test-*
 
-# Fontshare fonts (ITF Free Font License): not redistributable, so never committed.
-apps/web/public/fonts/
