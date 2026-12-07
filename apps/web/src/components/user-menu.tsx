@@ -60,7 +60,8 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
   };
 
   return (
-    <DropdownMenu>
+    // Not modal: a modal menu aria-hides the page around it while its links stay focusable (axe aria-hidden-focus).
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger
         aria-label={t('nav.account')}
         className="inline-flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring"
