@@ -31,8 +31,9 @@ test('the dock stays off /setup for a signed-in admin who has not finished setup
   const router = renderApp('/setup');
   expect(await screen.findByRole('heading', { level: 2, name: "What's this Tanoor for?" })).toBeTruthy();
   expect(router.state.location.pathname).toBe('/setup');
-  // The dock is a lazy chunk: give it the time it takes to appear in the test below.
-  await new Promise((r) => setTimeout(r, 300));
+  // Once the session has loaded (the account menu shows), the shell has decided: no dock and no room left for one.
+  expect(await screen.findByRole('button', { name: 'Your account' })).toBeTruthy();
+  expect(document.querySelector('[class*="safe-area-inset-bottom"]')).toBeNull();
   expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
 });
 

@@ -114,8 +114,14 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
                   onFocus={(e: FocusEvent<HTMLInputElement>): void => e.currentTarget.select()}
                   className="min-w-0 flex-1"
                 />
-                {/* Fixed width, so the swap to Copied doesn't shift the field. The live region below announces it. */}
-                <Button type="button" variant="outline" className="h-11 min-w-32 px-4" onClick={() => void copy()}>
+                {/* Fixed width, so the swap to Copied doesn't shift the field. The name stays put; the live region below announces it. */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-label={t('recipes.share.copy')}
+                  className="h-11 min-w-32 px-4"
+                  onClick={() => void copy()}
+                >
                   {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
                   {copied ? t('recipes.share.copiedLabel') : t('recipes.share.copy')}
                 </Button>

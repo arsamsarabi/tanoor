@@ -55,6 +55,7 @@ function Panel({
       forceMount
       hidden={value !== tab}
       // Preview's sticky ingredients sit 1.5rem below the editor's sticky bar (69 px tall from md) rather than under it.
+      // shortcut: the 6rem is a constant, not measured, so a save error that grows the bar overlaps it; measure the bar if that bites.
       className={cn('flex flex-col gap-6 text-base', value === 'preview' ? 'md:[--sticky-top:6rem]' : 'max-w-2xl')}
     >
       {children}
@@ -86,9 +87,8 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
     (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void =>
       update({ [field]: e.currentTarget.value });
   // A clean draft leaves at once; unsaved changes ask first, since leaving throws them away.
-  const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
   const cancel = (e: MouseEvent): void => {
-    if (dirty) return;
+    if (JSON.stringify(draft) !== JSON.stringify(initial)) return;
     e.preventDefault();
     onCancel();
   };

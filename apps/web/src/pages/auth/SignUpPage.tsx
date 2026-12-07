@@ -14,7 +14,7 @@ export function SignUpPage({ invite }: { readonly invite?: string | undefined })
 
   const footer = (
     <>
-      <span className="text-sm text-muted-foreground">{t('auth.signUp.haveAccount')}</span>
+      <span className="text-small text-muted-foreground">{t('auth.signUp.haveAccount')}</span>
       <Button asChild variant="ghost" className="h-11 px-2 underline underline-offset-4">
         <Link to="/sign-in">{t('auth.signIn.title')}</Link>
       </Button>

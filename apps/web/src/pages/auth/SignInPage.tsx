@@ -29,7 +29,7 @@ export function SignInPage(): ReactElement {
           footer={
             instance.registration === 'single_user' ? undefined : (
               <>
-                <span className="text-sm text-muted-foreground">{t('auth.signIn.noAccount')}</span>
+                <span className="text-small text-muted-foreground">{t('auth.signIn.noAccount')}</span>
                 <Button asChild variant="ghost" className="h-11 px-2 underline underline-offset-4">
                   <Link to="/sign-up">{t('auth.signIn.createAccount')}</Link>
                 </Button>

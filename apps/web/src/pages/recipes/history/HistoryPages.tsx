@@ -8,8 +8,9 @@ import { type RecipeVersionSummary, useRecipeVersion, useRecipeVersions } from '
 import { cn } from '@/lib/utils';
 import { RecipeContent, RecipeSkeleton } from '@/pages/recipes/recipe';
 
-const when = (iso: string, language: string): string =>
-  new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+// British dates, as in the admin's invite list: day before month.
+const when = (iso: string): string =>
+  new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
 const linkClass = 'rounded-sm text-foreground underline outline-none focus-visible:ring-3 focus-visible:ring-ring';
 
@@ -69,12 +70,12 @@ function Status({
 
 /** Who saved a version, when, and what changed. */
 function Changes({ version }: { readonly version: RecipeVersionSummary }): ReactElement {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   return (
     <>
       <p className="text-sm">
         {t('recipes.history.by', { name: version.editor.name })} ·{' '}
-        <time dateTime={version.dateCreated}>{when(version.dateCreated, i18n.language)}</time>
+        <time dateTime={version.dateCreated}>{when(version.dateCreated)}</time>
       </p>
       <p className="text-sm text-muted-foreground">
         {version.changedFields.length
