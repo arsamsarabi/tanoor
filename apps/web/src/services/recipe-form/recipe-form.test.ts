@@ -16,6 +16,7 @@ import {
   removeItem,
   updateItem,
 } from './draft';
+import { tabOf } from './tabs';
 
 const id = (): string => crypto.randomUUID();
 const stored: Schemas['RecipeInput'] = {
@@ -180,4 +181,16 @@ test('problems come back as field errors with i18n keys', () => {
   expect([...found, ...dupes].every((e) => keys.includes(e.key))).toBe(true);
   expect(keys).toContain('recipes.editor.errors.duplicateId');
   expect(keys).toContain('recipes.editor.errors.ingredientName');
+});
+
+test('each field error maps to the editor tab that holds its field', () => {
+  expect(tabOf('name')).toBe('basics');
+  expect(tabOf('recipeYield')).toBe('basics');
+  expect(tabOf('totalTime')).toBe('basics');
+  expect(tabOf(`recipeIngredient.${id()}.quantity`)).toBe('ingredients');
+  expect(tabOf(`recipeIngredient.${id()}.alternatives.0.name`)).toBe('ingredients');
+  expect(tabOf('recipeIngredient')).toBe('ingredients');
+  expect(tabOf('recipeInstructions')).toBe('method');
+  expect(tabOf('additionalProperty')).toBe('details');
+  expect(tabOf('notes')).toBe('details');
 });

@@ -89,7 +89,7 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
   - animate layout while someone reads a step
   - use parallax
   - animate more than one element on a single click
-- **Reduce Motion:** every animation goes through Motion's `useReducedMotion` or `MotionConfig reducedMotion="user"`. State changes still happen, just instantly. The skeleton's fade is CSS with `motion-reduce:animate-none`, so it shows before Motion's lazy features load. List entrances (Animated List) are CSS too, so content never waits on Motion's lazy chunk.
+- **Reduce Motion:** every Motion animation goes through Motion's `useReducedMotion` or `MotionConfig reducedMotion="user"`. State changes still happen, just instantly. The skeleton's fade is CSS with `motion-reduce:animate-none`, so it shows before Motion's lazy features load. List entrances (Animated List) are CSS too, so content never waits on Motion's lazy chunk.
 
 ## Layout
 
@@ -132,7 +132,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 ### Editor
 
 - A tabbed form: **Basics**, **Ingredients**, **Method**, **Details**. Save and Cancel are always visible.
-- **Preview** is a tab, or a button on phones. It renders the real recipe page from unsaved input, read-only.
+- **Preview** is the last tab on every screen size (the tab list scrolls sideways on phones). It renders the real recipe page from unsaved input, read-only.
 - Ingredient rows are amount, unit, name and note, with groups. Keep the existing labels and focus rules.
 - A stale save (409) keeps the current Reload flow.
 

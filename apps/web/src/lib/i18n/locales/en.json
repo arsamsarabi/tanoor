@@ -175,11 +175,14 @@
       "newTitle": "New recipe",
       "editTitle": "Edit recipe",
       "saved": "Saved {{name}}.",
-      "sections": {
-        "about": "About",
-        "amounts": "Amounts and times",
+      "tabs": {
+        "basics": "Basics",
         "ingredients": "Ingredients",
-        "steps": "Method",
+        "method": "Method",
+        "details": "Details",
+        "preview": "Preview"
+      },
+      "sections": {
         "labels": "Diets and allergens",
         "more": "Notes and source"
       },
@@ -233,9 +236,14 @@
       "citationHint": "Where the recipe comes from, if not from you.",
       "save": "Save recipe",
       "saving": "Saving…",
+      "cancel": "Cancel",
       "saveError": "Couldn't save the recipe. Try again.",
       "staleError": "This recipe changed since you opened it. Reload to see the latest version.",
       "reload": "Reload",
+      "preview": {
+        "invalid": "Some fields need fixing before the preview can show your recipe.",
+        "fix": "Show what to fix"
+      },
       "errors": {
         "nameRequired": "Give the recipe a name.",
         "ingredientName": "Name the ingredient.",

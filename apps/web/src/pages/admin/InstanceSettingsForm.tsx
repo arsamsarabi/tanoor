@@ -90,7 +90,7 @@ export function InstanceSettingsForm({ settings, onSave, saving, saved, error }:
               if (isRegistration(v)) set('registration', v);
             }}
           >
-            <SelectTrigger id={regId} className="h-11 w-full">
+            <SelectTrigger id={regId} className="w-full data-[size=default]:h-11">
               <SelectValue />
             </SelectTrigger>
             <SelectContent position="popper">

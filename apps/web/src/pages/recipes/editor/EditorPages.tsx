@@ -12,8 +12,9 @@ import { RecipeEditor } from './RecipeEditor';
 
 function Page({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 pb-12 pt-8">
-      <h1 className="mb-6 font-heading text-2xl font-semibold tracking-tight">{title}</h1>
+    // As wide as the recipe page, so Preview matches it; the form tabs keep to a reading width.
+    <main className="mx-auto w-full max-w-5xl px-4 pb-12 pt-8 md:px-8">
+      <h1 className="mb-4 font-heading text-title">{title}</h1>
       {children}
     </main>
   );
@@ -29,6 +30,7 @@ export function NewRecipePage(): ReactElement {
       <RecipeEditor
         initial={initial}
         saving={create.isPending}
+        onCancel={(): void => void navigate({ to: '/recipes' })}
         saveError={create.isError ? <FormError message={t('recipes.editor.saveError')} /> : null}
         onSave={(doc: RecipeInput): void =>
           create.mutate(doc, {
@@ -54,6 +56,7 @@ function EditForm({ recipe, onReload }: { readonly recipe: Recipe; readonly onRe
     <RecipeEditor
       initial={initial}
       saving={edit.isPending}
+      onCancel={(): void => void navigate({ to: '/recipes/$recipeId', params: { recipeId: recipe.id } })}
       saveError={
         stale ? (
           <div className="flex flex-col gap-3">

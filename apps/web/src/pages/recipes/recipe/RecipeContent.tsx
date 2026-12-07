@@ -14,11 +14,19 @@ const SECTION = 'font-heading text-section';
 const GROUP = 'text-group';
 
 /** Amount and unit bold, the name muted, the preparation italic and muted (docs/design/guide.md, Type). */
-function IngredientLine({ item, index }: { readonly item: Ingredient; readonly index: number }): ReactElement {
+function IngredientLine({
+  item,
+  index,
+  animate,
+}: {
+  readonly item: Ingredient;
+  readonly index: number;
+  readonly animate: boolean;
+}): ReactElement {
   const { t } = useTranslation();
   const amount = [item.quantity && formatQuantity(item.quantity), item.unitText].filter(Boolean).join(' ');
   return (
-    <AnimatedListItem index={index} className="py-2.5">
+    <AnimatedListItem index={index} animate={animate} className="py-2.5">
       {amount ? <span className="font-semibold text-foreground tabular-nums">{amount} </span> : null}
       <span className="text-muted-foreground">{item.name}</span>
       {item.preparation ? <span className="text-muted-foreground italic">, {item.preparation}</span> : null}
@@ -59,10 +67,18 @@ export interface RecipeContentProps {
   readonly byline?: ReactNode;
   /** Shown under the title card; read-only views leave it out. */
   readonly actions?: ReactNode;
+  /** False where the recipe changes as you watch (the editor's preview), so lines don't enter again. */
+  readonly animate?: boolean;
 }
 
 /** A whole recipe, read-only: the band and title card, then ingredients, method, labels and notes. */
-export function RecipeContent({ recipe, titleAs: Title = 'h1', byline, actions }: RecipeContentProps): ReactElement {
+export function RecipeContent({
+  recipe,
+  titleAs: Title = 'h1',
+  byline,
+  actions,
+  animate = true,
+}: RecipeContentProps): ReactElement {
   const { t } = useTranslation();
   const total = totalTime(recipe);
   const facts = (
@@ -127,7 +143,12 @@ export function RecipeContent({ recipe, titleAs: Title = 'h1', byline, actions }
               {s.name ? <h3 className={GROUP}>{s.name}</h3> : null}
               <ul className="flex flex-col divide-y">
                 {s.items.map((item: Ingredient, j: number) => (
-                  <IngredientLine key={item.id} item={item} index={(ingredientStarts[i] ?? 1) - 1 + j} />
+                  <IngredientLine
+                    key={item.id}
+                    item={item}
+                    animate={animate}
+                    index={(ingredientStarts[i] ?? 1) - 1 + j}
+                  />
                 ))}
               </ul>
             </div>
@@ -147,7 +168,12 @@ export function RecipeContent({ recipe, titleAs: Title = 'h1', byline, actions }
                 className="flex list-decimal flex-col gap-4 ps-8 text-step marker:text-muted-foreground/50 marker:tabular-nums"
               >
                 {s.itemListElement.map((step, j: number) => (
-                  <AnimatedListItem key={step.id} index={(stepStarts[i] ?? 1) - 1 + j} className="ps-1">
+                  <AnimatedListItem
+                    key={step.id}
+                    index={(stepStarts[i] ?? 1) - 1 + j}
+                    animate={animate}
+                    className="ps-1"
+                  >
                     {step.text}
                   </AnimatedListItem>
                 ))}

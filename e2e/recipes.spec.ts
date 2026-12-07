@@ -34,12 +34,24 @@ test('@recipes create, edit, history, share, adapt and preferences', async ({ pa
     await page.getByLabel('Of what').fill('servings');
     await page.getByLabel('Prep time (minutes)').fill('10');
     await page.getByLabel('Cook time (minutes)').fill('30');
+    // Hidden tabs are out of axe's reach, so each tab is checked while it is open.
+    await expectNoAxeViolations(page, 'editor basics');
+    await page.getByRole('tab', { name: 'Ingredients' }).click();
     await page.getByLabel('Amount, ingredient 1').fill('1 1/2');
     await page.getByLabel('Unit, ingredient 1').fill('cups');
     await page.getByLabel('Name, ingredient 1').fill('red lentils');
+    await expectNoAxeViolations(page, 'editor ingredients');
+    await page.getByRole('tab', { name: 'Method' }).click();
     await page.getByRole('textbox', { name: 'Step 1' }).fill('Simmer the lentils until soft.');
+    await expectNoAxeViolations(page, 'editor method');
+    await page.getByRole('tab', { name: 'Details' }).click();
     await page.getByRole('checkbox', { name: 'Vegan' }).check();
-    await expectNoAxeViolations(page, 'editor');
+    await expectNoAxeViolations(page, 'editor details');
+    await page.getByRole('tab', { name: 'Preview' }).click();
+    await expect(
+      page.getByRole('tabpanel', { name: 'Preview' }).getByText('Simmer the lentils until soft.'),
+    ).toBeVisible();
+    await expectNoAxeViolations(page, 'editor preview');
     await page.getByRole('button', { name: 'Save recipe' }).click();
 
     await expect(page).toHaveURL(/\/recipes\/[0-9a-f-]{36}$/);

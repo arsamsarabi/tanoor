@@ -10,13 +10,15 @@ import { cn } from '@/lib/utils';
 export interface AnimatedListItemProps {
   /** Position in the whole list (across groups), so the stagger runs once from the top. */
   readonly index: number;
+  /** False for a live view, such as the editor's preview, whose lines shouldn't enter again. */
+  readonly animate?: boolean;
   readonly className?: string;
   readonly children: ReactNode;
 }
 
 /** An `li` that fades and rises in, staggered by `index`; past `stagger.maxItems`, or with Reduce Motion, it just appears. */
-export function AnimatedListItem({ index, className, children }: AnimatedListItemProps): ReactElement {
-  const animated = index < stagger.maxItems;
+export function AnimatedListItem({ index, animate = true, className, children }: AnimatedListItemProps): ReactElement {
+  const animated = animate && index < stagger.maxItems;
   return (
     <li
       className={cn(

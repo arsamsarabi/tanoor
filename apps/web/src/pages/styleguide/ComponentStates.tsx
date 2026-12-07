@@ -34,6 +34,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 
 // Lazy, like the app's dock, so its animation code stays out of the first bundle.
@@ -267,6 +268,24 @@ export function ComponentStates(): ReactElement {
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>
+      </Demo>
+
+      <Demo name="Tabs">
+        <Tabs defaultValue="basics">
+          <TabsList variant="line" className="w-full justify-start overflow-x-auto overflow-y-hidden p-1">
+            {['Basics', 'Ingredients', 'Method', 'Details', 'Preview'].map((name: string) => (
+              <TabsTrigger key={name} value={name.toLowerCase()} className="h-11 flex-none px-3 text-base">
+                {name}
+              </TabsTrigger>
+            ))}
+            <TabsTrigger value="disabled" disabled className="h-11 flex-none px-3 text-base">
+              Disabled
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="basics" className="text-base">
+            The active tab is underlined; the list scrolls sideways when it doesn't fit.
+          </TabsContent>
+        </Tabs>
       </Demo>
 
       <Demo name="Dock">

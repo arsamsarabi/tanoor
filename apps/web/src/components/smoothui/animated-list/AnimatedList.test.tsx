@@ -22,3 +22,16 @@ test('the first eight items enter staggered by 50 ms; later ones are not animate
   expect(items[8]?.className).not.toContain('animate-in');
   expect(items[8]?.style.animationDelay).toBe('');
 });
+
+test('animate={false} renders a plain list item, for views that change as you watch', () => {
+  render(
+    <ul>
+      <AnimatedListItem index={0} animate={false}>
+        Flour
+      </AnimatedListItem>
+    </ul>,
+  );
+  const item = screen.getByRole('listitem');
+  expect(item.className).not.toContain('animate-in');
+  expect(item.style.animationDelay).toBe('');
+});
