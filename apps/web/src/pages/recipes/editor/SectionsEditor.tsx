@@ -1,5 +1,5 @@
+import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@tabler/icons-react';
 import { RECIPE_LIMITS } from '@tanoor/core/recipes';
-import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import type { ChangeEvent, ReactElement, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -69,7 +69,7 @@ export function SectionsEditor<T extends { id: string }>({
                         aria-label={t(`${copy}.moveUp`, { n })}
                         onClick={() => onChange(moveItem(sections, item.id, -1))}
                       >
-                        <ArrowUp aria-hidden="true" />
+                        <IconArrowUp aria-hidden />
                       </Button>
                       <Button
                         type="button"
@@ -78,7 +78,7 @@ export function SectionsEditor<T extends { id: string }>({
                         aria-label={t(`${copy}.moveDown`, { n })}
                         onClick={() => onChange(moveItem(sections, item.id, 1))}
                       >
-                        <ArrowDown aria-hidden="true" />
+                        <IconArrowDown aria-hidden />
                       </Button>
                       <Button
                         type="button"
@@ -87,7 +87,7 @@ export function SectionsEditor<T extends { id: string }>({
                         aria-label={t(`${copy}.remove`, { n })}
                         onClick={() => remove(section, ii)}
                       >
-                        <Trash2 aria-hidden="true" />
+                        <IconTrash aria-hidden />
                       </Button>
                     </div>
                   </fieldset>
@@ -103,6 +103,7 @@ export function SectionsEditor<T extends { id: string }>({
               id={`${section.key}-add`}
               onClick={() => onChange(addItem(sections, section.key, newItem()))}
             >
+              <IconPlus aria-hidden />
               {t(`${copy}.add`)}
             </Button>
             {sections.length > 1 ? (
@@ -112,6 +113,7 @@ export function SectionsEditor<T extends { id: string }>({
                 className="h-11 px-4"
                 onClick={() => onChange(sections.filter((s: SectionDraft<T>) => s.key !== section.key))}
               >
+                <IconTrash aria-hidden />
                 {t('recipes.editor.group.remove', { n: si + 1 })}
               </Button>
             ) : null}
@@ -125,6 +127,7 @@ export function SectionsEditor<T extends { id: string }>({
           className="h-11 px-4"
           onClick={() => onChange([...sections, newSection(newItem())])}
         >
+          <IconPlus aria-hidden />
           {t('recipes.editor.group.add')}
         </Button>
       </div>

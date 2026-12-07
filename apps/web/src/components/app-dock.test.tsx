@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/testing';
 import { AppDock } from './app-dock';
@@ -29,4 +29,50 @@ test('every dock item is reachable with Tab', async () => {
   expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Library' }));
   await userEvent.tab();
   expect(document.activeElement).toBe(screen.getByRole('link', { name: 'New' }));
+});
+
+test('keyboard focus shows the tile name; a tap focus does not, so it cannot stick', async () => {
+  renderWithProviders(<AppDock />, { route: '/recipes' });
+  await screen.findByRole('navigation', { name: 'Main' });
+  await userEvent.tab();
+  expect(screen.getByText('Library').getAttribute('aria-hidden')).toBe('true');
+
+  await userEvent.tab();
+  await userEvent.tab(); // focus leaves the dock
+  expect(screen.queryByText('New')).toBeNull();
+
+  // happy-dom treats :focus-visible like :focus, so fake the browser's answer for a tap.
+  const realMatches = Element.prototype.matches;
+  Element.prototype.matches = function (this: Element, selector: string): boolean {
+    return selector === ':focus-visible' ? false : realMatches.call(this, selector);
+  } as typeof realMatches;
+  try {
+    act(() => screen.getByRole('link', { name: 'New' }).focus());
+    expect(screen.queryByText('New')).toBeNull();
+  } finally {
+    Element.prototype.matches = realMatches;
+  }
+});
+
+test('hovering a tile with a real pointer shows its name; the current page stays marked', async () => {
+  // happy-dom answers no to every media query; a mouse answers yes to (hover: hover) and (pointer: fine).
+  const realMatchMedia = window.matchMedia;
+  window.matchMedia = ((media: string) => ({
+    matches: true,
+    media,
+    addEventListener: (): void => undefined,
+    removeEventListener: (): void => undefined,
+  })) as unknown as typeof window.matchMedia;
+  try {
+    renderWithProviders(<AppDock />, { route: '/recipes' });
+    const create = await screen.findByRole('link', { name: 'New' });
+    await userEvent.hover(create);
+    expect((await screen.findByText('New')).getAttribute('aria-hidden')).toBe('true');
+    await userEvent.unhover(create);
+    await waitFor(() => expect(screen.queryByText('New')).toBeNull());
+    expect(screen.getByRole('link', { name: 'Library' }).getAttribute('aria-current')).toBe('page');
+    expect(create.getAttribute('aria-current')).toBeNull();
+  } finally {
+    window.matchMedia = realMatchMedia;
+  }
 });

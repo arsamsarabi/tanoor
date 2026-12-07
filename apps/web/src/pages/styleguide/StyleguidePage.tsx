@@ -1,6 +1,11 @@
-import type { ReactElement, ReactNode } from 'react';
+import { type ReactElement, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { GRID, RecipeCard } from '@/components';
+import { AnimatedListItem } from '@/components/smoothui/animated-list';
+import { Button } from '@/components/ui/button';
+import type { RecipeSummary } from '@/hooks';
 import { ComponentStates } from './ComponentStates';
+import { StatesKit } from './StatesKit';
 
 // The colour tokens from docs/design/guide.md, plus the pairs and borders components rely on.
 const COLOUR_TOKENS = [
@@ -31,6 +36,7 @@ const TYPE_SCALE = [
   },
   { role: 'Page title · Newsreader 32/38', className: 'font-heading text-title', sample: 'Your recipes' },
   { role: 'Section · Newsreader 22/28', className: 'font-heading text-section', sample: 'Ingredients' },
+  { role: 'Card title · Newsreader 17/22', className: 'font-heading text-card-title', sample: 'Red lentil dal' },
   { role: 'Group · Inter 15/22', className: 'text-group', sample: 'The tarka' },
   { role: 'Body · Inter 16/26', className: 'text-body', sample: 'A weeknight dal, ready in forty minutes.' },
   { role: 'Step · Inter 18/30', className: 'text-step', sample: 'Rinse the lentils until the water runs clear.' },
@@ -38,12 +44,62 @@ const TYPE_SCALE = [
   { role: 'Label caps · Inter 11/14', className: 'text-label uppercase', sample: 'Prep' },
 ] as const;
 
+const sample = (id: string, over: Partial<RecipeSummary>): RecipeSummary => ({
+  id,
+  name: 'Red lentil dal',
+  image: null,
+  visibility: 'private',
+  totalTime: null,
+  suitableForDiet: [],
+  allergens: [],
+  dateModified: '2026-12-06T10:00:00.000Z',
+  ...over,
+});
+
+// Sample cards: full metadata, a long title, and one with neither time nor diet.
+const SAMPLE_RECIPES = [
+  sample('00000000-0000-4000-8000-000000000001', { totalTime: 'PT40M', suitableForDiet: ['VeganDiet'] }),
+  sample('00000000-0000-4000-8000-000000000002', {
+    name: "Grandma's slow-roasted lamb shoulder with saffron rice, barberries and a very generous herb salad",
+    visibility: 'public',
+    totalTime: 'PT4H15M',
+    suitableForDiet: ['HalalDiet', 'GlutenFreeDiet'],
+  }),
+  sample('00000000-0000-4000-8000-000000000003', { name: 'pilau', visibility: 'unlisted' }),
+];
+
 function Section({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
   return (
     <section className="flex flex-col gap-6">
       <h2 className="font-heading text-section">{title}</h2>
       {children}
     </section>
+  );
+}
+
+const SAMPLE_STEPS = [
+  'Rinse the lentils.',
+  'Simmer with the turmeric for 20 minutes.',
+  'Fry the cumin and garlic in ghee.',
+  'Pour the tarka over the dal.',
+] as const;
+
+/** Steps staggering in, as on the recipe page; Replay remounts the list. */
+function AnimatedListDemo(): ReactElement {
+  const [run, setRun] = useState(0);
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <ol key={run} className="flex list-decimal flex-col gap-3 ps-8 text-step marker:text-muted-foreground/50">
+        {SAMPLE_STEPS.map((step: string, i: number) => (
+          <AnimatedListItem key={step} index={i}>
+            {step}
+          </AnimatedListItem>
+        ))}
+      </ol>
+      <Button variant="outline" className="h-11 px-6" onClick={() => setRun((n: number) => n + 1)}>
+        Replay
+      </Button>
+    </div>
   );
 }
 
@@ -92,6 +148,24 @@ export function StyleguidePage(): ReactElement {
 
       <Section title={t('styleguide.components')}>
         <ComponentStates />
+      </Section>
+
+      <Section title={t('styleguide.states')}>
+        <StatesKit />
+      </Section>
+
+      <Section title={t('styleguide.recipeCard')}>
+        <ul className={GRID}>
+          {SAMPLE_RECIPES.map((r: RecipeSummary) => (
+            <li key={r.id}>
+              <RecipeCard recipe={r} />
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title={t('styleguide.animatedList')}>
+        <AnimatedListDemo />
       </Section>
     </main>
   );

@@ -4,8 +4,6 @@ How Tanoor looks, moves and reads. Every UI change follows this guide. If a chan
 
 The live reference is the `/styleguide` page. It renders every token and component below in the current palette. It is in every build so CI can check it against the production image, but nothing links to it and it sends `noindex`.
 
-This guide describes the target. Until the UX foundation epic lands, parts of the app (the radius, the header navigation, the editor layout) don't match it yet.
-
 ## Principles
 
 - **Warm, calm, classy, refined.** Quiet surfaces and one accent, with editorial type. The food photo is the loudest thing on the page.
@@ -24,17 +22,18 @@ Built from #00105B (navy), #6061B6 (indigo), #C9B5E0 (lavender) and #FCF9EC (cre
 
 | Token | Use it for | Light | Dark |
 | --- | --- | --- | --- |
-| `background` | the page | cream | deep navy #070B2A |
-| `card` | raised surfaces: cards, the title card, sheets | #FFFDF6 | #0E1440 |
+| `background` | the page | cream | near-black navy #03051A |
+| `card` | raised surfaces: cards, the title card, sheets | #FFFDF6 | #131A4C |
 | `foreground` | text | navy | cream |
 | `muted-foreground` | secondary text: metadata, ingredient names, notes | #4A4F7A | #BCB8D6 |
 | `primary` | the one main action per view, links, focus ring | indigo | lavender |
 | `primary-hover` | primary on hover (solid, never translucent) | #4F50A3 | #D8C9E9 |
 | `secondary` | a second, softer action | lavender | indigo |
 | `accent` | selected and hovered rows, menu items in focus | pale lavender | #232A66 |
-| `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #141B4A |
+| `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #1B2358 |
 | `destructive` | delete and irreversible actions only | | |
 | `dock`, `dock-foreground`, `dock-border` | the floating dock: its surface, icons and edge | navy, cream, navy | #232A66, cream, #7378AD hairline |
+| `dock-hover`, `dock-hover-foreground` | a dock tile under the pointer or keyboard focus: the pill and its icon | lavender, navy | periwinkle #8A8BDA (lavender is New's primary here), navy |
 
 Rules:
 - Use one `primary` button per view. Use `secondary` or outline for the rest.
@@ -48,10 +47,11 @@ Rules:
 | Display (recipe title) | Newsreader | 40/44 on phone, 56/60 from `md` | 600 |
 | H1 page title | Newsreader | 32/38 | 600 |
 | H2 section (Ingredients, Method) | Newsreader | 22/28 | 600 |
+| Card title (library cards) | Newsreader | 17/22 | 600 |
 | H3 group (The tarka) | Inter | 15/22 | 600 |
 | Body | Inter | 16/26 | 400 |
 | Step text | Inter | 18/30 | 400 |
-| Small, metadata | Inter | 13/18 | 400 |
+| Small (`text-small`): hints, metadata, status lines | Inter | 13/18 | 400 |
 | Label caps (PREP, COOK) | Inter | 11/14, +0.08em tracking, uppercase | 500 |
 
 - Newsreader is for headings only. Inter is for everything people read in bulk or interact with.
@@ -67,33 +67,33 @@ Rules:
 
 ### Motion
 
-Motion comes from the `motion` package (Motion for React), through SmoothUI components or `motion.*` elements.
+Motion comes from the `motion` package (Motion for React), through SmoothUI components or `m.*` elements. The root wraps the app in `LazyMotion` (strict), so use `m.div`, never `motion.div`; components that animate load lazily to keep Motion out of the first bundle.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| spring-soft | `{ type: "spring", stiffness: 260, damping: 24 }` | lift, press, the dock |
-| spring-gentle | `{ type: "spring", stiffness: 160, damping: 22 }` | sheets, dialogs, the preview |
+| spring-soft | `{ type: "spring", stiffness: 260, damping: 24 }` | card lift, the dock |
 | ease-out | `cubic-bezier(.22, 1, .36, 1)`, 200–400 ms | fades, photo zoom |
 | stagger | 40–60 ms per item, at most 8 items | lists entering |
 
 - **Do:**
   - cards lift 4 px on hover, and the photo zooms to 1.05
-  - buttons scale to 0.97 when pressed
+  - buttons nudge down 1 px when pressed (shadcn's `active:translate-y-px`); only the dock's tiles scale, to 0.97
+  - dock tiles lift 4 px on hover and keyboard focus
   - lists stagger in
   - numbers roll when they change (servings)
-  - the dock springs
   - skeletons stand in for loading content
 - **Don't:**
   - loop anything
   - animate layout while someone reads a step
   - use parallax
   - animate more than one element on a single click
-- **Reduce Motion:** every animation goes through Motion's `useReducedMotion` or `MotionConfig reducedMotion="user"`. State changes still happen, just instantly.
+- **Reduce Motion:** every Motion animation goes through Motion's `useReducedMotion` or `MotionConfig reducedMotion="user"`. State changes still happen, just instantly. The skeleton's fade is CSS with `motion-reduce:animate-none`, so it shows before Motion's lazy features load. List entrances (Animated List) are CSS too, so content never waits on Motion's lazy chunk.
 
 ## Layout
 
-- **Header:** logo on the start side. On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Admin (admins only), Appearance (System, Light or Dark) and Sign out. No navigation lives in the header.
-- **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is navy in the light palette; in the dark palette a navy bar would vanish, so it is a lighter indigo with a hairline edge. Icon tiles show their name on hover and focus; the current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item.
+- **Header:** logo on the start side, on the page gutter (16 px, 32 px from `md`). On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Admin (admins only), Appearance (System, Light or Dark) and Sign out. No navigation lives in the header.
+- **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is navy in the light palette; in the dark palette a navy bar would vanish, so it is a lighter indigo with a hairline edge. On hover and keyboard focus a tile lifts 4 px (spring-soft) onto a `dock-hover` pill (lavender in light, periwinkle in dark) with a soft glow, and its name slides in above it (ease-out, 150 ms). Tiles never change size and neighbours never move. Pressing scales the tile to 0.97. With Reduce Motion there is no lift or slide; the pill still shows. Touch screens get no hover state, so nothing stays lit after a tap. The current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
+- **Page:** signed-in pages use the `Page` shell (`components/page.tsx`): the gutter, 32 px above the H1, and 24 px between the H1 and each block below it. Its widths are reading (`max-w-2xl`, forms and lists), recipe (`max-w-5xl`, the recipe page, its preview and snapshots) and grid (1200 px).
 - **Width:** reading content is at most 72ch. Grids are at most 1200 px.
 - **Breakpoints:** Tailwind defaults (`sm` 640, `md` 768, `lg` 1024). Design at 375 px, check at 768 and 1280.
 - **Right to left:** use logical utilities (`ms-`, `pe-`, `start-`), never `ml-` or `left-`. Directional icons flip.
@@ -110,12 +110,21 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 | Loading | SmoothUI **Content Skeleton** |
 | Editor text fields | SmoothUI **Float Input**, or shadcn Input |
 | Cover upload (E03) | SmoothUI **Animated File Upload** |
-| Copy share link | SmoothUI **Button Copy** |
-| Light / dark / system | SmoothUI **Theme Toggle** |
+| Copy a link (share sheet, invite links) | `CopyLinkField`: SmoothUI **Button Copy**'s pattern on a shadcn Button. The label turns to Copied with a tick for 2 s, the button's name stays Copy link, and a status line announces it. If the clipboard refuses, it says so and selects the link |
+| Light / dark / system | shadcn Dropdown Menu radio items (Appearance) in the user menu |
 | Hover details, user menu | SmoothUI **Rich Popover**, or shadcn Dropdown Menu |
 | Everything else | shadcn/ui |
 
 **Not allowed:** shaders, orbs, text effects (scramble, typewriter, wave), cursor effects, 3D tilt, and anything built on GSAP. Something else needs a line in this table first.
+
+## Icons
+
+- **Set:** [Tabler Icons](https://tabler.io/icons) (`@tabler/icons-react`), outline only. No other icon set; the brand mark is the one exception. `components.json` names Tabler, so shadcn adds new components with Tabler icons.
+- **Stroke:** 1.75, set once in `globals.css` on `.tabler-icon`. Don't pass `stroke` at call sites.
+- **Size:** 16 px (`size-4`) in buttons, menus and fields, which the shadcn primitives already apply to their `svg`; 20 px in the dock. Don't pass `size`.
+- **Where:** on actions only, before the label: the recipe actions (Edit, Share, History, Delete, Adapt), Save and Cancel, add, move and remove in the editor, Copy, Try again, the user menu, the dock, and the admin's invite actions. Not on headings, body text, chips or the auth pages' submit buttons. One icon per action, the same icon for the same action everywhere (Delete and Remove are a bin, Add is a plus).
+- **Names:** an icon beside a visible label gets `aria-hidden`. An icon-only button keeps its own name in `aria-label` (Move up, Move down, Remove). Tabler adds no `<title>` and no `aria-hidden` of its own, so pass `aria-hidden` every time.
+- **Right to left:** an icon that means forward or back flips. A symmetric chevron gets `rtl:rotate-180`; an asymmetric icon (arrows through a door, like sign in and sign out) gets `rtl:-scale-x-100`, a mirror, since rotating would turn it upside down. Up and down, plus, bin and the like don't flip.
 
 ## Patterns
 
@@ -131,21 +140,24 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 ### Editor
 
 - A tabbed form: **Basics**, **Ingredients**, **Method**, **Details**. Save and Cancel are always visible.
-- **Preview** is a tab, or a button on phones. It renders the real recipe page from unsaved input, read-only.
+- **Preview** is the last tab on every screen size (the tab list scrolls sideways on phones). It renders the real recipe page from unsaved input, read-only.
 - Ingredient rows are amount, unit, name and note, with groups. Keep the existing labels and focus rules.
 - A stale save (409) keeps the current Reload flow.
+- Leaving with unsaved changes, by Cancel, the dock, the logo or closing the tab, asks "Discard your changes?" first (the router's blocker). Saving leaves without asking.
 
 ### Library
 
-- A grid of recipe cards: photo, title (Newsreader 17/22), and one metadata line (total time, then the main diet). Cards without a photo show a `muted` tile with the title's first letter in Newsreader.
+- A grid of recipe cards: photo, title (Card title, Newsreader 17/22), and one metadata line (total time, then the main diet). Cards without a photo show a `muted` tile with the title's first letter in Newsreader.
 - Columns: 1 below `sm`, 2 from `sm`, 3 from `lg`, 4 from `xl`.
+- Each card is one link, named by the title. The cook's own cards show their visibility as a chip on the tile.
+- The page has no New button of its own: the dock's **+ New** is the primary. The empty state keeps its **New recipe**.
 
 ### States
 
-- **Loading:** a Content Skeleton with the same shape as the content. No spinners for content.
-- **Empty:** one sentence saying what goes here, plus the one action that fills it. "No recipes yet. Add your first one." → **New recipe**.
+- **Loading:** a Content Skeleton with the same shape as the content. No spinners for content. The skeleton fades in once and never pulses; it is hidden from screen readers, which hear a busy container and a "Loading…" status instead.
+- **Empty:** one sentence saying what goes here, plus the one action that fills it. "No recipes yet. Add your first one." → **New recipe**. When that action already sits just above the list (Create invite link), the empty state is the sentence alone.
 - **Error:** what happened and what to do, with a Retry where it helps. Never show raw server text.
-- **Toasts:** for confirmations that need no action. Errors that need action go inline.
+- **Toasts:** for confirmations that need no action, such as "Saved Red lentil dal." Errors that need action go inline. Sonner shows them at the bottom centre, above the dock.
 - **Confirm:** an AlertDialog only for deleting or irreversible actions, naming the thing: "Delete 'Red lentil dal'?"
 
 ## Voice
@@ -159,9 +171,9 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 What "polished" means for the main paths. Each needs to feel finished at 375 px and 1280 px, in both palettes.
 
-1. **Sign in:** a centred card on `background`, the logo above it, the error inline under its field.
-2. **Empty library:** a welcoming empty state, with the dock's **+ New** gently highlighted.
+1. **Sign in:** a centred card on `card` over `background`, the logo at its top, the error inline under its field.
+2. **Empty library:** a welcoming empty state with its **New recipe** button; the dock's **+ New** does the same.
 3. **First recipe:** the editor opens on Basics. A title alone is enough to save. Preview is one tap away.
 4. **View:** the recipe page pattern above. Cook is the main action.
 5. **Edit, then History:** edits save with a toast, and history lists versions with who changed what and when.
-6. **Share:** a sheet with the visibility options. Disabled options say why. Copying the link uses Button Copy.
+6. **Share:** a sheet with the visibility options. Disabled options say why. Copying the link uses `CopyLinkField`: the button reads Copied for a moment and the status line announces it.

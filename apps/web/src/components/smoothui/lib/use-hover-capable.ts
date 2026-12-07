@@ -1,23 +1,12 @@
-'use client';
-
 import { useEffect, useState } from 'react';
 
 const HOVER_CAPABLE_QUERY = '(hover: hover) and (pointer: fine)';
 
-/**
- * Reports whether the active pointer supports true hover (`hover: hover` +
- * `pointer: fine`). Pass `enabled = false` to skip listening when hover
- * motion is disabled by props.
- */
-export const useHoverCapable = (enabled = true): boolean => {
+/** Whether the active pointer supports true hover (`hover: hover` and `pointer: fine`). */
+export const useHoverCapable = (): boolean => {
   const [isHoverCapable, setIsHoverCapable] = useState(false);
 
   useEffect(() => {
-    if (!enabled || typeof window === 'undefined' || !window.matchMedia) {
-      setIsHoverCapable(false);
-      return;
-    }
-
     const mediaQuery = window.matchMedia(HOVER_CAPABLE_QUERY);
     setIsHoverCapable(mediaQuery.matches);
 
@@ -27,7 +16,7 @@ export const useHoverCapable = (enabled = true): boolean => {
 
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
-  }, [enabled]);
+  }, []);
 
   return isHoverCapable;
 };

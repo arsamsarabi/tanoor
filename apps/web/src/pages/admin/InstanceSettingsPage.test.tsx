@@ -90,3 +90,23 @@ test('a blank name shows an error and keeps Save disabled even when another fiel
   expect(screen.queryByText('Give this Tanoor a name.')).toBeNull();
   expect((screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(false);
 });
+
+test('while the settings and the invites load, each shows a skeleton with a Loading… status', async () => {
+  fakeApi({
+    '/api/admin/instance': () => new Promise<Response>(() => {}),
+  });
+  const first = renderWithProviders(<InstanceSettingsPage />);
+  const status = await screen.findByRole('status');
+  expect(status.textContent).toBe('Loading…');
+  expect(status.closest('[aria-busy="true"]')?.querySelector('[data-slot="content-skeleton"]')).toBeTruthy();
+  first.unmount();
+
+  fakeApi({
+    '/api/admin/instance': () => Response.json(settings),
+    '/api/admin/invites': () => new Promise<Response>(() => {}),
+  });
+  renderWithProviders(<InstanceSettingsPage />);
+  await screen.findByRole('heading', { name: 'Invite links' });
+  const loading = (await screen.findAllByRole('status')).find((s: HTMLElement) => s.textContent === 'Loading…');
+  expect(loading?.closest('[aria-busy="true"]')?.querySelector('[data-slot="content-skeleton"]')).toBeTruthy();
+});

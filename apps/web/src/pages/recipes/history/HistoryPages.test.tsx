@@ -23,7 +23,8 @@ test('versions newest first with editor, time and changes, each linking to its s
   expect(newest.textContent).toContain('Saved by Ada');
   expect(newest.textContent).toContain('Changed: Name, Ingredients');
   expect(newest.querySelector('time')?.getAttribute('dateTime')).toBe('2026-12-02T10:00:00.000Z');
-  expect(newest.querySelector('time')?.textContent).not.toBe('');
+  // Day before month (British), whatever the machine's own locale; 10:00 UTC is 2 Dec in every common time zone.
+  expect(newest.querySelector('time')?.textContent).toMatch(/^2 Dec 2026/);
   expect(within(first).getByRole('link', { name: 'Version 1' })).toBeTruthy();
   expect(first.textContent).toContain('First version');
 });

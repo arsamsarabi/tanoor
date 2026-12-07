@@ -1,7 +1,6 @@
 import { type ComponentProps, type ReactElement, useId } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { cn } from '@/lib';
 
 interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
   readonly label: string;
@@ -13,7 +12,7 @@ interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
   readonly error?: string | undefined;
 }
 
-/** A labelled input with optional hint text; 44px tall so it is easy to tap. */
+/** A labelled input with optional hint text. */
 export function TextField({ label, hint, invalid, error, className, ...props }: TextFieldProps): ReactElement {
   const id = useId();
   const hintId = `${id}-hint`;
@@ -24,18 +23,18 @@ export function TextField({ label, hint, invalid, error, className, ...props }: 
       <Label htmlFor={id}>{label}</Label>
       <Input
         id={id}
-        className={cn('h-11', className)}
+        className={className}
         aria-describedby={describedBy}
         aria-invalid={invalid || Boolean(error) || undefined}
         {...props}
       />
       {hint ? (
-        <p id={hintId} className="text-sm text-muted-foreground">
+        <p id={hintId} className="text-small text-muted-foreground">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="text-sm text-destructive">
+        <p id={errorId} className="text-small text-destructive">
           {error}
         </p>
       ) : null}

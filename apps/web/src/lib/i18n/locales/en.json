@@ -29,8 +29,9 @@
     "loading": "Loading…",
     "errors": {
       "generic": "Something went wrong. Try again.",
-      "instance": "Couldn't reach this Tanoor. Check your connection and try again.",
+      "instance": "Couldn't reach this Tanoor.",
       "retry": "Try again",
+      "loadHint": "Check your connection, then try again.",
       "signOut": "Couldn't sign you out. Try again.",
       "unverified": "Confirm your email first. We've sent you a new link."
     }
@@ -132,14 +133,17 @@
     "loadError": "Couldn't load the settings.",
     "openWarning": "Anyone on the internet can create an account. Make sure you can moderate, or choose People I invite."
   },
+  "copyLink": {
+    "copy": "Copy link",
+    "copiedLabel": "Copied",
+    "copied": "Link copied.",
+    "copyError": "Couldn't copy automatically. Select the link and copy it yourself."
+  },
   "invites": {
     "title": "Invite links",
     "create": "Create invite link",
     "creating": "Creating…",
     "link": "Invite link",
-    "copy": "Copy link",
-    "copied": "Link copied.",
-    "copyError": "Couldn't copy automatically. Select the link and copy it yourself.",
     "once": "Copy it now: for security, Tanoor won't show this link again. It works once and expires in 7 days.",
     "revoke": "Revoke",
     "revoked": "Invite link revoked.",
@@ -161,7 +165,7 @@
   "recipes": {
     "library": {
       "title": "My recipes",
-      "empty": "No recipes yet. Choose New recipe to add your first, or adapt one someone has shared with you.",
+      "empty": "No recipes yet. Add your first one.",
       "loadError": "Couldn't load your recipes.",
       "new": "New recipe"
     },
@@ -173,11 +177,15 @@
     "editor": {
       "newTitle": "New recipe",
       "editTitle": "Edit recipe",
-      "sections": {
-        "about": "About",
-        "amounts": "Amounts and times",
+      "saved": "Saved {{name}}.",
+      "tabs": {
+        "basics": "Basics",
         "ingredients": "Ingredients",
-        "steps": "Method",
+        "method": "Method",
+        "details": "Details",
+        "preview": "Preview"
+      },
+      "sections": {
         "labels": "Diets and allergens",
         "more": "Notes and source"
       },
@@ -231,9 +239,14 @@
       "citationHint": "Where the recipe comes from, if not from you.",
       "save": "Save recipe",
       "saving": "Saving…",
+      "cancel": "Cancel",
       "saveError": "Couldn't save the recipe. Try again.",
       "staleError": "This recipe changed since you opened it. Reload to see the latest version.",
       "reload": "Reload",
+      "preview": {
+        "invalid": "Some fields need fixing before the preview can show your recipe.",
+        "fix": "Show what to fix"
+      },
       "errors": {
         "nameRequired": "Give the recipe a name.",
         "ingredientName": "Name the ingredient.",
@@ -243,6 +256,12 @@
         "tooMany": "This list has too many entries. Remove some to save.",
         "duplicateLabel": "Two entries here have the same name. Give each a different name.",
         "duplicateId": "Something went wrong with this list. Reload the page and try again."
+      },
+      "discard": {
+        "title": "Discard your changes?",
+        "body": "You've changed this recipe since you opened it. Leaving now throws those changes away.",
+        "keep": "Keep editing",
+        "confirm": "Discard changes"
       }
     },
     "notFound": "This recipe doesn't exist, or it isn't shared with you.",
@@ -291,11 +310,9 @@
       "by": "by {{name}}",
       "adaptedUnavailable": "Adapted from a recipe that is no longer available.",
       "makes": "Makes",
-      "prepTime": "Prep time",
-      "cookTime": "Cook time",
-      "totalTime": "Total time",
-      "cuisine": "Cuisine",
-      "difficulty": "Difficulty",
+      "prepTime": "Prep",
+      "cookTime": "Cook",
+      "totalTime": "Total",
       "ingredients": "Ingredients",
       "method": "Method",
       "or": "or {{line}}",
@@ -308,6 +325,7 @@
       "source": "Source: {{source}}",
       "edit": "Edit",
       "delete": "Delete",
+      "deleted": "Deleted {{name}}.",
       "keep": "Keep it",
       "deleteTitle": "Delete {{name}}?",
       "deleteBody": "This deletes the recipe and its history. Adaptations of it stay, but can no longer link to it. This can't be undone.",
@@ -331,10 +349,7 @@
       },
       "needsCover": "Add a cover photo to share this recipe as Unlisted or Public.",
       "link": "Link to this recipe",
-      "copy": "Copy link",
-      "copied": "Link copied.",
       "saved": "Saved.",
-      "copyError": "Couldn't copy automatically. Select the link and copy it yourself.",
       "saveError": "Couldn't change who can see this recipe. Try again."
     },
     "history": {
@@ -384,6 +399,9 @@
     "type": "Type",
     "shape": "Shape and depth",
     "components": "Components",
+    "states": "States",
+    "recipeCard": "Recipe card",
+    "animatedList": "Animated list",
     "disabled": "Disabled",
     "invalid": "Invalid",
     "close": "Close"

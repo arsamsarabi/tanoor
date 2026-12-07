@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Toaster } from '@/components/ui/sonner';
 import { fakeApi, renderWithProviders, signedOut } from '@/testing';
 import { RecipePage } from './RecipePage';
 
@@ -98,9 +99,78 @@ test('ingredients in order with amounts, optional and alternatives; numbered ste
   expect(labels.textContent).toContain('They are not a guarantee');
 });
 
-test('the owner gets Edit and Delete; Delete confirms, then goes to the library', async () => {
+test('the title card: the info row captions each value, and parts with nothing to show are left out', async () => {
+  show();
+  const { unmount } = renderWithProviders(<RecipePage recipeId={ID} />);
+  const prep = await screen.findByText('Prep');
+  expect(prep.tagName).toBe('DT');
+  expect(prep.nextElementSibling?.textContent).toBe('10 min');
+  expect(screen.getByText('Cook').nextElementSibling?.textContent).toBe('1 h 20 min');
+  expect(screen.getByText('Total').nextElementSibling?.textContent).toBe('1 h 30 min');
+  expect(screen.getByText('servings').nextElementSibling?.textContent).toBe('4');
+  expect(screen.getByText('Thin ones.')).toBeTruthy();
+  unmount();
+
+  show({ description: null, recipeYield: null, prepTime: null, cookTime: null });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  const title = await screen.findByRole('heading', { level: 1, name: 'Pancakes' });
+  const card = title.parentElement as HTMLElement;
+  expect(card.querySelector('dl')).toBeNull();
+  expect([...card.querySelectorAll('p')].every((p: HTMLParagraphElement) => p.textContent !== '')).toBe(true);
+  expect(screen.queryByText('Thin ones.')).toBeNull();
+});
+
+test('headings: the title is the h1, Ingredients and Method h2s, named groups h3s', async () => {
+  const groups = recipe().recipeIngredient as { items: unknown[] }[];
+  show({ recipeIngredient: [{ ...groups[0], name: 'Batter' }] });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Pancakes');
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h: HTMLElement) => h.textContent)).toEqual([
+    'Ingredients',
+    'Method',
+    'Diets and allergens',
+  ]);
+  expect(screen.getAllByRole('heading', { level: 3 }).map((h: HTMLElement) => h.textContent)).toEqual([
+    'Batter',
+    'Cooking',
+  ]);
+});
+
+test("Edit is the owner's primary action and Adapt everyone else's; there is no Cook yet", async () => {
+  show({ isOwner: true });
+  const { unmount } = renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  expect((await screen.findByRole('link', { name: 'Edit' })).dataset.variant).toBe('default');
+  for (const name of ['Share', 'Delete'])
+    expect(screen.getByRole('button', { name }).dataset.variant).not.toBe('default');
+  expect(screen.getByRole('link', { name: 'History' }).dataset.variant).not.toBe('default');
+  expect(screen.queryByRole('button', { name: /cook/i })).toBeNull();
+  expect(screen.queryByRole('link', { name: /cook/i })).toBeNull();
+  unmount();
+
+  show({ visibility: 'public' });
+  renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  expect((await screen.findByRole('button', { name: 'Adapt' })).dataset.variant).toBe('default');
+  expect(screen.queryByRole('link', { name: /cook/i })).toBeNull();
+});
+
+test("an action's icon is hidden from screen readers and leaves its name alone", async () => {
+  show({ isOwner: true });
+  renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  const edit = await screen.findByRole('link', { name: 'Edit' });
+  const icon = edit.querySelector('svg');
+  expect(icon?.getAttribute('aria-hidden')).toBe('true');
+  expect(icon?.querySelector('title')).toBeNull();
+});
+
+test('the owner gets Edit and Delete; Delete confirms, announces it, then goes to the library', async () => {
   const fake = show({ isOwner: true });
-  const { router } = renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  const { router } = renderWithProviders(
+    <>
+      <RecipePage recipeId={ID} />
+      <Toaster />
+    </>,
+    { route: `/recipes/${ID}` },
+  );
   expect((await screen.findByRole('link', { name: 'Edit' })).getAttribute('href')).toBe(`/recipes/${ID}/edit`);
   expect(screen.getByRole('link', { name: 'History' }).getAttribute('href')).toBe(`/recipes/${ID}/history`);
   expect(screen.queryByRole('button', { name: 'Adapt' })).toBeNull();
@@ -110,6 +180,7 @@ test('the owner gets Edit and Delete; Delete confirms, then goes to the library'
   await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/recipes'));
   expect(fake.requests.some((r) => r.method === 'DELETE')).toBe(true);
+  expect((await screen.findByText('Deleted Pancakes.')).closest('[aria-live="polite"]')).toBeTruthy();
 });
 
 test('others get Adapt, which opens the copy; signed out it is a sign-in link', async () => {
@@ -163,6 +234,13 @@ test('JSON-LD only for Unlisted and Public; Unlisted also noindex', async () => 
   await screen.findByRole('heading', { name: 'Pancakes' });
   expect(JSON.parse(jsonLd()?.textContent ?? '{}').isBasedOn).toBeUndefined();
   expect(noindex()).toBeNull();
+});
+
+test('loading shows a recipe-shaped skeleton, not Loading… text', async () => {
+  fakeApi({ [`/api/recipes/${ID}`]: () => new Promise<Response>(() => undefined) });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  expect((await screen.findByRole('status')).className).toContain('sr-only');
+  expect(document.querySelector('[aria-busy="true"] [data-slot="content-skeleton"]')).not.toBeNull();
 });
 
 test('an unreadable recipe says so, without a retry', async () => {

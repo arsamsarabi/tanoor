@@ -1,6 +1,8 @@
-import { type FocusEvent, type ReactElement, useRef, useState } from 'react';
+import { IconLinkOff, IconLinkPlus } from '@tabler/icons-react';
+import { type ReactElement, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError } from '@/components';
+import { CopyLinkField, EmptyState, FormError, LoadError } from '@/components';
+import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,8 +15,6 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { type Invite, useCreateInvite, useInvites, useRevokeInvite } from '@/hooks';
 
 const formatDate = (iso: string): string =>
@@ -26,37 +26,10 @@ const formatDateTime = (iso: string): string =>
 /** The link exists only in this component's state, from creation until the admin leaves the page. */
 function NewLink({ id, url }: { readonly id: string; readonly url: string }): ReactElement {
   const { t } = useTranslation();
-  const input = useRef<HTMLInputElement>(null);
-  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const copy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setStatus('copied');
-    } catch {
-      setStatus('failed');
-      input.current?.select();
-    }
-  };
   return (
     <div className="flex flex-col gap-2 rounded-lg bg-muted p-3" data-invite={id}>
-      <p className="text-sm">{t('invites.once')}</p>
-      <div className="flex flex-wrap gap-2">
-        <Input
-          ref={input}
-          readOnly
-          aria-label={t('invites.link')}
-          value={url}
-          onFocus={(e: FocusEvent<HTMLInputElement>): void => e.currentTarget.select()}
-          className="h-11 min-w-0 flex-1"
-        />
-        <Button type="button" variant="outline" className="h-11 px-4" onClick={() => void copy()}>
-          {t('invites.copy')}
-        </Button>
-      </div>
-      <p role="status" className="text-sm text-muted-foreground">
-        {status === 'copied' ? t('invites.copied') : null}
-      </p>
-      {status === 'failed' ? <FormError message={t('invites.copyError')} /> : null}
+      <p className="text-small">{t('invites.once')}</p>
+      <CopyLinkField url={url} label={t('invites.link')} />
     </div>
   );
 }
@@ -79,7 +52,7 @@ function InviteRow({
       : t('invites.unused');
   return (
     <li className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-border py-2 first:border-t-0">
-      <div className="text-sm">
+      <div className="text-small">
         <p className="font-medium">{status}</p>
         <p className="text-muted-foreground">
           {t('invites.created', { date: formatDate(invite.createdAt) })}
@@ -95,6 +68,7 @@ function InviteRow({
               className="h-11 px-4"
               aria-label={t('invites.revokeLabel', { date: formatDateTime(invite.createdAt) })}
             >
+              <IconLinkOff aria-hidden />
               {t('invites.revoke')}
             </Button>
           </AlertDialogTrigger>
@@ -106,6 +80,7 @@ function InviteRow({
             <AlertDialogFooter>
               <AlertDialogCancel className="h-11 px-4">{t('invites.cancel')}</AlertDialogCancel>
               <AlertDialogAction variant="destructive" className="h-11 px-4" onClick={() => onRevoke(invite.id)}>
+                <IconLinkOff aria-hidden />
                 {t('invites.revoke')}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -135,53 +110,52 @@ export function InvitesPanel(): ReactElement {
     });
   };
   return (
-    <Card>
-      <CardHeader>
-        <h2
-          ref={heading}
-          tabIndex={-1}
-          className="font-heading text-lg font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring"
-        >
-          {t('invites.title')}
-        </h2>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <div>
-          <Button type="button" className="h-11 px-6" disabled={isPending} onClick={() => mutate()}>
-            {isPending ? t('invites.creating') : t('invites.create')}
-          </Button>
-        </div>
-        {createFailed ? <FormError message={t('invites.createError')} /> : null}
-        {revoke.isError ? <FormError message={t('invites.revokeError')} /> : null}
-        <p role="status" className="text-sm text-muted-foreground">
-          {revoked ? t('invites.revoked') : null}
-        </p>
-        {created && data?.some((i: Invite) => i.id === created.invite.id) ? (
-          <NewLink key={created.invite.id} id={created.invite.id} url={created.url} />
-        ) : null}
-        {data ? (
-          data.length ? (
-            <ul>
-              {data.map((i: Invite) => (
-                <InviteRow key={i.id} invite={i} onRevoke={onRevoke} />
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted-foreground">{t('invites.none')}</p>
-          )
-        ) : isError ? (
-          <div className="flex flex-col gap-3">
-            <FormError message={t('invites.loadError')} />
-            <div>
-              <Button type="button" className="h-11 px-6" onClick={() => void refetch()}>
-                {t('auth.errors.retry')}
-              </Button>
-            </div>
-          </div>
+    // One more settings section, after the form's Save: with the page's 24 px gap, 48 px marks it as separate.
+    <section className="mt-6 flex flex-col gap-4 border-t pt-6">
+      <h2
+        ref={heading}
+        tabIndex={-1}
+        className="rounded-sm font-heading text-section outline-none focus-visible:ring-3 focus-visible:ring-ring"
+      >
+        {t('invites.title')}
+      </h2>
+      <div>
+        <Button type="button" className="h-11 px-6" disabled={isPending} onClick={() => mutate()}>
+          <IconLinkPlus aria-hidden />
+          {isPending ? t('invites.creating') : t('invites.create')}
+        </Button>
+      </div>
+      {createFailed ? <FormError message={t('invites.createError')} /> : null}
+      {revoke.isError ? <FormError message={t('invites.revokeError')} /> : null}
+      <p role="status" className="text-small text-muted-foreground">
+        {revoked ? t('invites.revoked') : null}
+      </p>
+      {created && data?.some((i: Invite) => i.id === created.invite.id) ? (
+        <NewLink key={created.invite.id} id={created.invite.id} url={created.url} />
+      ) : null}
+      {data ? (
+        data.length ? (
+          <ul>
+            {data.map((i: Invite) => (
+              <InviteRow key={i.id} invite={i} onRevoke={onRevoke} />
+            ))}
+          </ul>
         ) : (
-          <p role="status">{t('auth.loading')}</p>
-        )}
-      </CardContent>
-    </Card>
+          // The action that fills it is Create invite link, just above.
+          <EmptyState message={t('invites.none')} />
+        )
+      ) : isError ? (
+        <LoadError message={t('invites.loadError')} onRetry={() => void refetch()} />
+      ) : (
+        <ContentSkeleton>
+          {[1, 2].map((n: number) => (
+            <div key={n} className="flex flex-col gap-2">
+              <SkeletonBlock className="h-4 w-32" />
+              <SkeletonBlock className="h-4 w-48" />
+            </div>
+          ))}
+        </ContentSkeleton>
+      )}
+    </section>
   );
 }

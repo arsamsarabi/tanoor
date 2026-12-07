@@ -3,10 +3,11 @@ import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
-import { FormError, LoadError } from '@/components';
+import { FormError, LoadError, Page } from '@/components';
 import { type Recipe, useRecipe } from '@/hooks';
 import { RecipeActions } from './RecipeActions';
 import { RecipeContent } from './RecipeContent';
+import { RecipeSkeleton } from './RecipeSkeleton';
 
 /** schema.org JSON-LD, only for shared recipes. `<` is escaped so a recipe's text can't end the script. */
 function JsonLd({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
@@ -29,9 +30,9 @@ function Attribution({ recipe }: { readonly recipe: Recipe }): ReactElement | nu
   const { t } = useTranslation();
   if (!recipe.isBasedOn) return null;
   const original = recipe.isBasedOn.recipe;
-  if (!original) return <p className="text-sm text-muted-foreground">{t('recipes.view.adaptedUnavailable')}</p>;
+  if (!original) return <p>{t('recipes.view.adaptedUnavailable')}</p>;
   return (
-    <p className="text-sm text-muted-foreground">
+    <p>
       {t('recipes.view.adaptedFrom')}{' '}
       <Link
         to="/recipes/$recipeId"
@@ -48,21 +49,23 @@ function Attribution({ recipe }: { readonly recipe: Recipe }): ReactElement | nu
 function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
   return (
-    <article className="flex flex-col gap-6">
+    <article>
       <title>{recipe.name}</title>
       {recipe.visibility === 'unlisted' ? <meta name="robots" content="noindex" /> : null}
       <JsonLd recipe={recipe} />
-      <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">{recipe.name}</h1>
-        <p className="text-muted-foreground">
-          {t('recipes.view.author', { name: recipe.author.name })}
-          {recipe.isOwner ? ` · ${t(`recipes.visibility.${recipe.visibility}`)}` : ''}
-        </p>
-        <Attribution recipe={recipe} />
-        {recipe.description ? <p className="whitespace-pre-line">{recipe.description}</p> : null}
-      </header>
-      <RecipeActions recipe={recipe} />
-      <RecipeContent recipe={recipe} />
+      <RecipeContent
+        recipe={recipe}
+        byline={
+          <>
+            <p>
+              {t('recipes.view.author', { name: recipe.author.name })}
+              {recipe.isOwner ? ` · ${t(`recipes.visibility.${recipe.visibility}`)}` : ''}
+            </p>
+            <Attribution recipe={recipe} />
+          </>
+        }
+        actions={<RecipeActions recipe={recipe} />}
+      />
     </article>
   );
 }
@@ -71,7 +74,7 @@ export function RecipePage({ recipeId }: { readonly recipeId: string }): ReactEl
   const { t } = useTranslation();
   const recipe = useRecipe(recipeId);
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 pb-12 pt-8">
+    <Page width="recipe">
       {recipe.data ? (
         <RecipeView recipe={recipe.data} />
       ) : recipe.error instanceof ApiError && recipe.error.status === 404 ? (
@@ -79,8 +82,8 @@ export function RecipePage({ recipeId }: { readonly recipeId: string }): ReactEl
       ) : recipe.isError ? (
         <LoadError message={t('recipes.loadError')} onRetry={() => void recipe.refetch()} />
       ) : (
-        <p role="status">{t('auth.loading')}</p>
+        <RecipeSkeleton />
       )}
-    </main>
+    </Page>
   );
 }

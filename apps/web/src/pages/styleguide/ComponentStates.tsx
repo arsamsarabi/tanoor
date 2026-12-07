@@ -1,7 +1,6 @@
-import { BookOpen, Plus } from 'lucide-react';
-import type { ReactElement, ReactNode } from 'react';
+import { IconArrowUp, IconBook2, IconPencil, IconPlus, IconShare, IconTrash } from '@tabler/icons-react';
+import { lazy, type ReactElement, type ReactNode, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import Dock from '@/components/smoothui/dock';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   AlertDialog,
@@ -35,13 +34,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+
+// Lazy, like the app's dock, so its animation code stays out of the first bundle.
+const Dock = lazy(() => import('@/components/smoothui/dock'));
 
 const BUTTON_VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const;
 
 function Demo({ name, children }: { readonly name: string; readonly children: ReactNode }): ReactElement {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border p-4">
+    <div className="flex min-w-0 flex-col gap-4 rounded-xl border p-4">
       <h3 className="text-group">{name}</h3>
       {children}
     </div>
@@ -62,6 +65,28 @@ export function ComponentStates(): ReactElement {
             </Button>
           </div>
         ))}
+        {/* Icons: Tabler outline at a 1.75 stroke, on actions only, hidden from screen readers beside a label. */}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button className="h-11 px-4">
+            <IconPencil aria-hidden />
+            Edit
+          </Button>
+          <Button variant="outline" className="h-11 px-4">
+            <IconShare aria-hidden />
+            Share
+          </Button>
+          <Button variant="ghost" className="h-11 px-4">
+            <IconTrash aria-hidden />
+            Delete
+          </Button>
+          <Button variant="outline" className="h-11 px-4">
+            <IconPlus aria-hidden />
+            Add ingredient
+          </Button>
+          <Button variant="outline" className="size-11" aria-label="Move ingredient 1 up">
+            <IconArrowUp aria-hidden />
+          </Button>
+        </div>
       </Demo>
 
       <Demo name="Input, Label">
@@ -76,7 +101,7 @@ export function ComponentStates(): ReactElement {
         <div className="flex flex-col gap-2">
           <Label htmlFor="sg-input-invalid">{t('styleguide.invalid')}</Label>
           <Input id="sg-input-invalid" aria-invalid aria-describedby="sg-input-error" />
-          <p id="sg-input-error" className="text-sm text-destructive">
+          <p id="sg-input-error" className="text-small text-destructive">
             Give the recipe a name.
           </p>
         </div>
@@ -94,7 +119,7 @@ export function ComponentStates(): ReactElement {
         <div className="flex flex-col gap-2">
           <Label htmlFor="sg-textarea-invalid">{t('styleguide.invalid')}</Label>
           <Textarea id="sg-textarea-invalid" aria-invalid aria-describedby="sg-textarea-error" />
-          <p id="sg-textarea-error" className="text-sm text-destructive">
+          <p id="sg-textarea-error" className="text-small text-destructive">
             Keep it under 500 characters.
           </p>
         </div>
@@ -267,16 +292,39 @@ export function ComponentStates(): ReactElement {
         </DropdownMenu>
       </Demo>
 
+      <Demo name="Tabs">
+        <Tabs defaultValue="basics">
+          <TabsList variant="line" className="w-full justify-start overflow-x-auto overflow-y-hidden p-1">
+            {['Basics', 'Ingredients', 'Method', 'Details', 'Preview'].map((name: string) => (
+              <TabsTrigger key={name} value={name.toLowerCase()} className="h-11 flex-none px-3 text-base">
+                {name}
+              </TabsTrigger>
+            ))}
+            <TabsTrigger value="disabled" disabled className="h-11 flex-none px-3 text-base">
+              Disabled
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="basics" className="text-base">
+            The active tab is underlined; the list scrolls sideways when it doesn't fit.
+          </TabsContent>
+        </Tabs>
+      </Demo>
+
       <Demo name="Dock">
         {/* The app's dock floats; this one sits in the flow. Library points here to show the current page. */}
-        <Dock
-          label="Sample dock"
-          className="self-center"
-          items={[
-            { id: 'library', label: 'Library', icon: <BookOpen aria-hidden />, to: '/styleguide' },
-            { id: 'new', label: 'New', icon: <Plus aria-hidden />, to: '/recipes/new', primary: true },
-          ]}
-        />
+        <p className="text-small text-muted-foreground">
+          Hover or Tab to a tile: it lifts, glows and shows its name. Library is the current page.
+        </p>
+        <Suspense fallback={null}>
+          <Dock
+            label="Sample dock"
+            className="mt-8 self-center"
+            items={[
+              { id: 'library', label: 'Library', icon: <IconBook2 aria-hidden />, to: '/styleguide' },
+              { id: 'new', label: 'New', icon: <IconPlus aria-hidden />, to: '/recipes/new', primary: true },
+            ]}
+          />
+        </Suspense>
       </Demo>
     </div>
   );

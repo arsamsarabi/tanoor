@@ -1,23 +1,55 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
-import { MotionConfig } from 'motion/react';
-import type { ReactElement } from 'react';
-import { AppDock, AppHeader } from '@/components';
-import { useSession } from '@/hooks';
+import { createRootRouteWithContext, Outlet, useLocation } from '@tanstack/react-router';
+import { type FeatureBundle, LazyMotion, MotionConfig } from 'motion/react';
+import { Direction } from 'radix-ui';
+import { lazy, type ReactElement, Suspense } from 'react';
+import { AppHeader } from '@/components';
+import { useDocumentDirection, useSession } from '@/hooks';
 import { setupGuard } from '@/lib';
 
+// Kept out of the first bundle: the dock and its animation code are for signed-in cooks only.
+const AppDock = lazy(() => import('@/components/app-dock').then((module) => ({ default: module.AppDock })));
+const Toaster = lazy(() => import('@/components/ui/sonner').then((module) => ({ default: module.Toaster })));
+const loadMotionFeatures = (): Promise<FeatureBundle> =>
+  import('@/lib/motion-features').then((module) => module.default);
+
+// Setup and the account pages are single tasks: the dock's links would only lead away from them.
+const NO_DOCK: ReadonlySet<string> = new Set([
+  '/setup',
+  '/sign-in',
+  '/sign-up',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+]);
+
 function Root(): ReactElement {
-  const signedIn = Boolean(useSession().data);
+  const { pathname } = useLocation();
+  const docked = Boolean(useSession().data) && !NO_DOCK.has(pathname);
+  const dir = useDocumentDirection();
   return (
+    // Radix menus, tabs and their arrow keys follow <html dir>, as does the dock.
     // Every animation honours the OS Reduce Motion setting: state still changes, just instantly.
-    <MotionConfig reducedMotion="user">
-      <AppHeader />
-      {/* Room below the content, so the floating dock never hides the last item. */}
-      <div className={signedIn ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : undefined}>
-        <Outlet />
-      </div>
-      {signedIn ? <AppDock /> : null}
-    </MotionConfig>
+    // LazyMotion with m.* components loads only the DOM animation features, after first render; strict rejects a stray motion.*.
+    <Direction.Provider dir={dir}>
+      <LazyMotion features={loadMotionFeatures} strict>
+        <MotionConfig reducedMotion="user">
+          <AppHeader />
+          {/* Room below the content, so the floating dock never hides the last item. */}
+          <div className={docked ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : undefined}>
+            <Outlet />
+          </div>
+          {docked ? (
+            <Suspense fallback={null}>
+              <AppDock />
+            </Suspense>
+          ) : null}
+          <Suspense fallback={null}>
+            <Toaster />
+          </Suspense>
+        </MotionConfig>
+      </LazyMotion>
+    </Direction.Provider>
   );
 }
 

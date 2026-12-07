@@ -33,7 +33,7 @@ export function ForgotPasswordPage(): ReactElement {
   return (
     <AuthCard title={t('recovery.forgot.title')} footer={footer}>
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">{t('recovery.forgot.intro')}</p>
+        <p className="text-small text-muted-foreground">{t('recovery.forgot.intro')}</p>
         <FormError message={authErrorMessage(request.error, t)} />
         <TextField
           name="email"

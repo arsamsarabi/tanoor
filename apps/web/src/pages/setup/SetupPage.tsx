@@ -1,7 +1,6 @@
 import { type ReactElement, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AuthCard, FormError, InstanceGate } from '@/components';
-import { Button } from '@/components/ui/button';
+import { AuthCard, AuthCardFallback, InstanceGate } from '@/components';
 import { type PublicInstance, useSession } from '@/hooks';
 import { cn } from '@/lib';
 import { AdminAccountStep } from './AdminAccountStep';
@@ -27,28 +26,21 @@ export function SetupPage(): ReactElement {
   return (
     <InstanceGate title={title}>
       {(instance: PublicInstance): ReactElement => {
-        if (!data && !isError && isPending) {
+        if (isError || (!data && isPending)) {
           return (
-            <AuthCard title={title} className="max-w-lg">
-              <p role="status">{t('auth.loading')}</p>
-            </AuthCard>
-          );
-        }
-        if (isError) {
-          return (
-            <AuthCard title={title} className="max-w-lg">
-              <FormError message={t('auth.errors.instance')} />
-              <Button className="h-11 w-full" onClick={() => void session.refetch()}>
-                {t('auth.errors.retry')}
-              </Button>
-            </AuthCard>
+            <AuthCardFallback
+              title={title}
+              className="max-w-lg"
+              error={isError}
+              onRetry={() => void session.refetch()}
+            />
           );
         }
         return (
           <AuthCard title={title} className="max-w-lg">
             <ol
               aria-label={t('setup.stepsLabel')}
-              className="flex list-inside list-decimal flex-col gap-1 text-sm sm:flex-row sm:gap-6"
+              className="flex list-inside list-decimal flex-col gap-1 text-small sm:flex-row sm:justify-center sm:gap-6"
             >
               {(['account', 'purpose'] as const).map((s) => (
                 <li
@@ -64,7 +56,7 @@ export function SetupPage(): ReactElement {
               ref={heading}
               id="setup-step-title"
               tabIndex={-1}
-              className="font-heading text-lg font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              className="font-heading text-section outline-none focus-visible:ring-3 focus-visible:ring-ring"
             >
               {t(`setup.steps.${step}`)}
             </h2>

@@ -1,6 +1,7 @@
 import { type FormEvent, type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError, LabelFields, LoadError } from '@/components';
+import { FormError, LabelFields, LoadError, Page } from '@/components';
+import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type Preferences, usePreferences, useSavePreferences } from '@/hooks';
 
@@ -14,7 +15,7 @@ function PreferencesForm({ saved }: { readonly saved: Preferences }): ReactEleme
   };
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
-      <p>{t('preferences.intro')}</p>
+      <p className="text-body text-muted-foreground">{t('preferences.intro')}</p>
       {save.isError ? <FormError message={t('preferences.saveError')} /> : null}
       <LabelFields
         dietsLegend={t('preferences.diets')}
@@ -34,11 +35,31 @@ function PreferencesForm({ saved }: { readonly saved: Preferences }): ReactEleme
         <Button type="submit" className="h-11 px-6" disabled={save.isPending}>
           {save.isPending ? t('preferences.saving') : t('preferences.save')}
         </Button>
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-small text-muted-foreground">
           {save.isSuccess ? t('preferences.saved') : null}
         </p>
       </div>
     </form>
+  );
+}
+
+/** Shaped like the form: the intro, two groups of checkboxes, and Save. */
+function PreferencesSkeleton(): ReactElement {
+  return (
+    <ContentSkeleton>
+      <SkeletonBlock className="h-5 w-4/5" />
+      {['diets', 'allergens'].map((group: string) => (
+        <div key={group} className="flex flex-col gap-3">
+          <SkeletonBlock className="h-5 w-28" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((n: number) => (
+              <SkeletonBlock key={n} className="h-6" />
+            ))}
+          </div>
+        </div>
+      ))}
+      <SkeletonBlock className="h-11 w-24" />
+    </ContentSkeleton>
   );
 }
 
@@ -47,15 +68,14 @@ export function PreferencesPage(): ReactElement {
   const { t } = useTranslation();
   const prefs = usePreferences();
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 pb-12 pt-8">
-      <h1 className="mb-6 font-heading text-2xl font-semibold tracking-tight">{t('preferences.title')}</h1>
+    <Page title={t('preferences.title')}>
       {prefs.data ? (
         <PreferencesForm saved={prefs.data} />
       ) : prefs.isError ? (
         <LoadError message={t('preferences.loadError')} onRetry={() => void prefs.refetch()} />
       ) : (
-        <p role="status">{t('auth.loading')}</p>
+        <PreferencesSkeleton />
       )}
-    </main>
+    </Page>
   );
 }

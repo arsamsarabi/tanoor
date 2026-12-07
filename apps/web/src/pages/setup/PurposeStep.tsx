@@ -70,14 +70,14 @@ export function PurposeStep({ defaultName }: { readonly defaultName: string }): 
               <Label htmlFor={`purpose-${p}`} className="font-heading text-base after:absolute after:inset-0">
                 {t(`setup.purpose.${p}.title`)}
               </Label>
-              <p id={`purpose-${p}-body`} className="text-sm text-muted-foreground">
+              <p id={`purpose-${p}-body`} className="text-small text-muted-foreground">
                 {t(`setup.purpose.${p}.body`)}
               </p>
             </div>
           </div>
         ))}
       </RadioGroup>
-      <p className="text-sm text-muted-foreground">{t('setup.presetNote')}</p>
+      <p className="text-small text-muted-foreground">{t('setup.presetNote')}</p>
       <Button type="submit" className="h-11 w-full" disabled={!purpose || onboard.isPending}>
         {onboard.isPending ? t('setup.pending') : t('setup.finish')}
       </Button>

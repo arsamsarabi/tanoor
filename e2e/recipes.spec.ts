@@ -13,13 +13,18 @@ async function signIn(page: Page): Promise<void> {
   await expect(page.getByRole('button', { name: 'Your account' })).toBeVisible();
 }
 
-test('@recipes create, edit, history, share, adapt and preferences', async ({ page, request }) => {
+test('@recipes a phone journey from the library to a saved recipe, then edit, history, share, adapt, preferences, a phone and right to left', async ({
+  page,
+  request,
+}) => {
   const name = `Lentil soup ${Date.now()}`;
   const renamed = `Red ${name}`;
   await signIn(page);
 
   const dock = page.getByRole('navigation', { name: 'Main' });
   await test.step('library', async () => {
+    // The first-recipe journey runs on a phone: library, the dock's New, the editor, Preview, Save.
+    await page.setViewportSize({ width: 375, height: 812 });
     // Signing in lands on the library; the dock marks it as the current page.
     await expect(dock.getByRole('link', { name: 'Library' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { level: 1, name: 'My recipes' })).toBeVisible();
@@ -34,16 +39,35 @@ test('@recipes create, edit, history, share, adapt and preferences', async ({ pa
     await page.getByLabel('Of what').fill('servings');
     await page.getByLabel('Prep time (minutes)').fill('10');
     await page.getByLabel('Cook time (minutes)').fill('30');
+    // Hidden tabs are out of axe's reach, so each tab is checked while it is open.
+    await expectNoAxeViolations(page, 'editor basics');
+    await page.getByRole('tab', { name: 'Ingredients' }).click();
     await page.getByLabel('Amount, ingredient 1').fill('1 1/2');
     await page.getByLabel('Unit, ingredient 1').fill('cups');
     await page.getByLabel('Name, ingredient 1').fill('red lentils');
+    await expectNoAxeViolations(page, 'editor ingredients');
+    await page.getByRole('tab', { name: 'Method' }).click();
     await page.getByRole('textbox', { name: 'Step 1' }).fill('Simmer the lentils until soft.');
+    await expectNoAxeViolations(page, 'editor method');
+    await page.getByRole('tab', { name: 'Details' }).click();
     await page.getByRole('checkbox', { name: 'Vegan' }).check();
-    await expectNoAxeViolations(page, 'editor');
+    await expectNoAxeViolations(page, 'editor details');
+    await page.getByRole('tab', { name: 'Preview' }).click();
+    await expect(
+      page.getByRole('tabpanel', { name: 'Preview' }).getByText('Simmer the lentils until soft.'),
+    ).toBeVisible();
+    await expectNoAxeViolations(page, 'editor preview');
     await page.getByRole('button', { name: 'Save recipe' }).click();
 
     await expect(page).toHaveURL(/\/recipes\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+    // The toast sits above the dock, not under it.
+    const toast = page.getByText(`Saved ${name}.`);
+    await expect(toast).toBeVisible();
+    const toastBox = await toast.boundingBox();
+    const dockBox = await dock.boundingBox();
+    expect((toastBox?.y ?? 0) + (toastBox?.height ?? 0), 'toast above the dock').toBeLessThanOrEqual(dockBox?.y ?? 0);
+    await page.setViewportSize({ width: 1280, height: 720 });
     await expect(page.getByText('1½ cups red lentils')).toBeVisible();
     await expectNoAxeViolations(page, 'recipe page');
     return page.url().split('/').pop() ?? '';
@@ -59,6 +83,13 @@ test('@recipes create, edit, history, share, adapt and preferences', async ({ pa
     await page.getByRole('link', { name: 'Edit' }).click();
     await expect(page.getByLabel('Recipe name')).toHaveValue(name);
     await page.getByLabel('Recipe name').fill(renamed);
+    // Leaving by the dock with unsaved changes asks first; Keep editing stays with the edit.
+    await dock.getByRole('link', { name: 'Library' }).click();
+    const discard = page.getByRole('alertdialog', { name: 'Discard your changes?' });
+    await expect(discard).toBeVisible();
+    await discard.getByRole('button', { name: 'Keep editing' }).click();
+    await expect(discard).toBeHidden();
+    await expect(page.getByLabel('Recipe name')).toHaveValue(renamed);
     await page.getByRole('button', { name: 'Save recipe' }).click();
     await expect(page.getByRole('heading', { level: 1, name: renamed })).toBeVisible();
   });
@@ -85,6 +116,7 @@ test('@recipes create, edit, history, share, adapt and preferences', async ({ pa
     await expect(sheet.getByRole('radio', { name: 'Unlisted' })).toBeDisabled();
     await expect(sheet.getByRole('radio', { name: 'Public' })).toBeDisabled();
     await expect(sheet.getByText('Add a cover photo to share this recipe as Unlisted or Public.')).toBeVisible();
+    await expectNoAxeViolations(page, 'share sheet');
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
   });
@@ -109,6 +141,8 @@ test('@recipes create, edit, history, share, adapt and preferences', async ({ pa
 
   await test.step('preferences', async () => {
     await page.getByRole('button', { name: 'Your account' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Preferences' })).toBeVisible();
+    await expectNoAxeViolations(page, 'user menu');
     await page.getByRole('menuitem', { name: 'Preferences' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Dietary preferences' })).toBeVisible();
     await page.getByRole('checkbox', { name: 'Vegetarian' }).check();
@@ -119,5 +153,52 @@ test('@recipes create, edit, history, share, adapt and preferences', async ({ pa
     await page.reload();
     await expect(page.getByRole('checkbox', { name: 'Vegetarian' })).toBeChecked();
     await expect(page.getByRole('checkbox', { name: 'Peanuts' })).toBeChecked();
+  });
+
+  // Same session, so no second sign-in against the rate limit.
+  await test.step('375 px: no screen scrolls sideways', async () => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    const fits = async (name: string): Promise<void> =>
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBeLessThanOrEqual(375);
+    const visit = async (path: string, heading: string | RegExp): Promise<void> => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await fits(path);
+    };
+    await visit('/recipes', 'My recipes');
+    await visit(`/recipes/${recipeId}`, renamed);
+    await page.getByRole('button', { name: 'Share' }).click();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet).toBeVisible();
+    // Fixed, so it never adds to the page's scrollWidth: check the sheet itself.
+    expect(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth), 'share sheet').toBe(true);
+    await page.keyboard.press('Escape');
+    await visit(`/recipes/${recipeId}/edit`, 'Edit recipe');
+    for (const tab of ['Ingredients', 'Method', 'Details', 'Preview']) {
+      await page.getByRole('tab', { name: tab }).click();
+      await fits(`editor ${tab}`);
+    }
+    await visit(`/recipes/${recipeId}/history`, 'Version history');
+    await visit('/settings/preferences', 'Dietary preferences');
+    await visit('/admin/instance', 'Instance settings');
+    await visit('/styleguide', 'Styleguide');
+  });
+
+  await test.step('right to left: library, recipe page and editor still fit and pass axe', async () => {
+    // No RTL language ships yet; flipping <html dir> is what one would do, and the app follows it.
+    for (const [path, heading] of [
+      ['/recipes', 'My recipes'],
+      [`/recipes/${recipeId}`, renamed],
+      [`/recipes/${recipeId}/edit`, 'Edit recipe'],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await page.evaluate(() => {
+        document.documentElement.dir = 'rtl';
+      });
+      await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(375);
+      await expectNoAxeViolations(page, `${path} right to left`);
+    }
   });
 });

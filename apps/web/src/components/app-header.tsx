@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useInstance, useSession, useSignOut } from '@/hooks';
 import { FormError } from './form-error';
+import { Logo } from './logo';
 import { UserMenu } from './user-menu';
 
 export function AppHeader(): ReactElement {
@@ -13,19 +14,14 @@ export function AppHeader(): ReactElement {
   const signOut = useSignOut();
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
+    <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 md:px-8">
       <Link
         to="/"
-        className="inline-flex h-11 items-center gap-3 rounded-lg px-1 text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        className="-ms-1 inline-flex h-11 items-center gap-3 rounded-lg px-1 text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
       >
-        <img alt={t('nav.home')} className="h-8 w-auto" src="/images/dark/logo-hat.png" />
-        {/* An instance renamed at setup shows its own name beside the Tanoor mark. */}
-        {instance && instance.name === t('nav.home') ? (
-          <span className="font-heading text-lg font-semibold">{t('nav.home')}</span>
-        ) : null}
-        {instance && instance.name !== t('nav.home') ? (
-          <span className="font-heading text-lg font-semibold">{instance.name}</span>
-        ) : null}
+        <Logo alt={t('nav.home')} className="h-8 w-auto" />
+        {/* The instance's name beside the mark: Tanoor, or the name chosen at setup. */}
+        {instance ? <span className="font-heading text-lg font-semibold">{instance.name}</span> : null}
       </Link>
       {session ? (
         <UserMenu session={session} onSignOut={() => signOut.mutate()} signingOut={signOut.isPending} />

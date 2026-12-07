@@ -1,21 +1,15 @@
+import { IconRefresh } from '@tabler/icons-react';
 import { useNavigate } from '@tanstack/react-router';
-import { type ReactElement, type ReactNode, useState } from 'react';
+import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
-import { FormError, LoadError } from '@/components';
+import { FormError, LoadError, Page } from '@/components';
+import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type Recipe, type RecipeInput, useCreateRecipe, useEditRecipe, useRecipe } from '@/hooks';
+import { toastSuccess } from '@/lib';
 import { newRecipeDraft, recipeDraftOf } from '@/services';
 import { RecipeEditor } from './RecipeEditor';
-
-function Page({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
-  return (
-    <main className="mx-auto w-full max-w-2xl px-4 pb-12 pt-8">
-      <h1 className="mb-6 font-heading text-2xl font-semibold tracking-tight">{title}</h1>
-      {children}
-    </main>
-  );
-}
 
 export function NewRecipePage(): ReactElement {
   const { t } = useTranslation();
@@ -23,14 +17,19 @@ export function NewRecipePage(): ReactElement {
   const create = useCreateRecipe();
   const [initial] = useState(newRecipeDraft);
   return (
-    <Page title={t('recipes.editor.newTitle')}>
+    // As wide as the recipe page, so Preview matches it; the form tabs keep to a reading width.
+    <Page title={t('recipes.editor.newTitle')} width="recipe">
       <RecipeEditor
         initial={initial}
         saving={create.isPending}
+        onCancel={(): void => void navigate({ to: '/recipes' })}
         saveError={create.isError ? <FormError message={t('recipes.editor.saveError')} /> : null}
         onSave={(doc: RecipeInput): void =>
           create.mutate(doc, {
-            onSuccess: (r: Recipe): void => void navigate({ to: '/recipes/$recipeId', params: { recipeId: r.id } }),
+            onSuccess: (r: Recipe): void => {
+              toastSuccess(t('recipes.editor.saved', { name: r.name }));
+              void navigate({ to: '/recipes/$recipeId', params: { recipeId: r.id }, ignoreBlocker: true });
+            },
           })
         }
       />
@@ -49,12 +48,14 @@ function EditForm({ recipe, onReload }: { readonly recipe: Recipe; readonly onRe
     <RecipeEditor
       initial={initial}
       saving={edit.isPending}
+      onCancel={(): void => void navigate({ to: '/recipes/$recipeId', params: { recipeId: recipe.id } })}
       saveError={
         stale ? (
           <div className="flex flex-col gap-3">
             <FormError message={t('recipes.editor.staleError')} />
             <div>
               <Button type="button" className="h-11 px-6" onClick={onReload}>
+                <IconRefresh aria-hidden />
                 {t('recipes.editor.reload')}
               </Button>
             </div>
@@ -66,10 +67,30 @@ function EditForm({ recipe, onReload }: { readonly recipe: Recipe; readonly onRe
       onSave={(doc: RecipeInput): void =>
         edit.mutate(
           { ...doc, version: recipe.version },
-          { onSuccess: () => void navigate({ to: '/recipes/$recipeId', params: { recipeId: recipe.id } }) },
+          {
+            onSuccess: (r: Recipe): void => {
+              toastSuccess(t('recipes.editor.saved', { name: r.name }));
+              void navigate({ to: '/recipes/$recipeId', params: { recipeId: recipe.id }, ignoreBlocker: true });
+            },
+          },
         )
       }
     />
+  );
+}
+
+/** Shaped like the editor: labelled fields, then Save. */
+function EditorSkeleton(): ReactElement {
+  return (
+    <ContentSkeleton>
+      {['name', 'description', 'cuisine'].map((field: string) => (
+        <div key={field} className="flex flex-col gap-2">
+          <SkeletonBlock className="h-4 w-28" />
+          <SkeletonBlock className={field === 'description' ? 'h-24' : 'h-11'} />
+        </div>
+      ))}
+      <SkeletonBlock className="h-11 w-28" />
+    </ContentSkeleton>
   );
 }
 
@@ -86,7 +107,7 @@ export function EditRecipePage({ recipeId }: { readonly recipeId: string }): Rea
   };
   const notFound = (recipe.error instanceof ApiError && recipe.error.status === 404) || recipe.data?.isOwner === false;
   return (
-    <Page title={t('recipes.editor.editTitle')}>
+    <Page title={t('recipes.editor.editTitle')} width="recipe">
       {notFound ? (
         <FormError message={t('recipes.notFound')} />
       ) : recipe.data ? (
@@ -98,7 +119,7 @@ export function EditRecipePage({ recipeId }: { readonly recipeId: string }): Rea
       ) : recipe.isError ? (
         <LoadError message={t('recipes.loadError')} onRetry={() => void recipe.refetch()} />
       ) : (
-        <p role="status">{t('auth.loading')}</p>
+        <EditorSkeleton />
       )}
     </Page>
   );
