@@ -45,9 +45,8 @@ function PreferencesForm({ saved }: { readonly saved: Preferences }): ReactEleme
 
 /** Shaped like the form: the intro, two groups of checkboxes, and Save. */
 function PreferencesSkeleton(): ReactElement {
-  const { t } = useTranslation();
   return (
-    <ContentSkeleton label={t('auth.loading')}>
+    <ContentSkeleton>
       <SkeletonBlock className="h-5 w-4/5" />
       {['diets', 'allergens'].map((group: string) => (
         <div key={group} className="flex flex-col gap-3">

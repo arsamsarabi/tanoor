@@ -53,6 +53,7 @@ test('a load failure shows an alert with Try again', async () => {
   });
   renderWithProviders(<LibraryPage />, { route: '/recipes' });
   expect((await screen.findByRole('alert')).textContent).toContain("Couldn't load your recipes.");
+  expect(document.activeElement).toBe(screen.getByRole('alert'));
   fail = false;
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByText('Unlisted')).toBeTruthy();

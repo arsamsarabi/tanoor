@@ -1,12 +1,10 @@
 import type { ReactElement } from 'react';
-import { useTranslation } from 'react-i18next';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 
 /** Shaped like a recipe: title, byline, actions, the facts grid, then ingredients and method. */
 export function RecipeSkeleton({ actions = true }: { readonly actions?: boolean }): ReactElement {
-  const { t } = useTranslation();
   return (
-    <ContentSkeleton label={t('auth.loading')}>
+    <ContentSkeleton>
       <div className="flex flex-col gap-3">
         <SkeletonBlock className="h-9 w-2/3" />
         <SkeletonBlock className="h-5 w-1/3" />

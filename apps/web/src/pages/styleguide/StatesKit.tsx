@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import { type ReactElement, type ReactNode, useState } from 'react';
 import { EmptyState, LoadError } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,8 @@ function Demo({ name, children }: { readonly name: string; readonly children: Re
 
 /** The states kit from the guide's Patterns → States: loading, empty, error and a toast. Demo copy is literal. */
 export function StatesKit(): ReactElement {
+  // LoadError focuses itself when it mounts, so it waits for a press rather than stealing focus on page load.
+  const [showError, setShowError] = useState(false);
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <Demo name="Content skeleton">
@@ -34,7 +36,15 @@ export function StatesKit(): ReactElement {
       </Demo>
 
       <Demo name="Load error">
-        <LoadError message="Couldn't load your recipes." onRetry={() => undefined} />
+        {showError ? (
+          <LoadError message="Couldn't load your recipes." onRetry={() => setShowError(false)} />
+        ) : (
+          <div>
+            <Button variant="outline" className="h-11 px-6" onClick={() => setShowError(true)}>
+              Show error
+            </Button>
+          </div>
+        )}
       </Demo>
 
       <Demo name="Toast">

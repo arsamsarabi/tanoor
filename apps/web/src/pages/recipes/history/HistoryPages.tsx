@@ -35,9 +35,8 @@ function Page({
 
 /** Rows shaped like the version list: the version, who and when, what changed. */
 function HistorySkeleton(): ReactElement {
-  const { t } = useTranslation();
   return (
-    <ContentSkeleton label={t('auth.loading')}>
+    <ContentSkeleton>
       {['h-4 w-1/2', 'h-4 w-2/5', 'h-4 w-3/5'].map((changes: string) => (
         <div key={changes} className="flex flex-col gap-2">
           <SkeletonBlock className="h-5 w-24" />

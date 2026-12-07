@@ -85,9 +85,8 @@ function EditForm({ recipe, onReload }: { readonly recipe: Recipe; readonly onRe
 
 /** Shaped like the editor: labelled fields, then Save. */
 function EditorSkeleton(): ReactElement {
-  const { t } = useTranslation();
   return (
-    <ContentSkeleton label={t('auth.loading')}>
+    <ContentSkeleton>
       {['name', 'description', 'cuisine'].map((field: string) => (
         <div key={field} className="flex flex-col gap-2">
           <SkeletonBlock className="h-4 w-28" />
