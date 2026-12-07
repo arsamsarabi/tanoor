@@ -1,14 +1,8 @@
-import { createCn } from 'cn/config';
+import { createCn } from 'cn/engine';
+import tables from './cn-tables.gen';
 
 /**
- * `cn` that knows our theme tokens (styles/globals.css): without this it can't tell `text-small` is a
- * size, and `cn('text-small', 'text-muted-foreground')` drops the size.
+ * `cn` that knows our theme tokens: the tables are compiled from styles/globals.css (see vite.config.ts),
+ * so `cn('text-small', 'text-muted-foreground')` keeps the size. Import it from here, never from 'cn'.
  */
-export const cn: ReturnType<typeof createCn> = createCn({
-  extend: {
-    classGroups: {
-      'font-size': [{ text: ['display', 'display-md', 'title', 'section', 'group', 'body', 'step', 'small', 'label'] }],
-      shadow: [{ shadow: ['float'] }],
-    },
-  },
-});
+export const cn: ReturnType<typeof createCn> = createCn(tables);

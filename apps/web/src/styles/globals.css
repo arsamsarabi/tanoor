@@ -4,6 +4,8 @@
 /* Colour palettes: one file per palette, registered in src/services/palettes. */
 @import "./palettes/dusk-light.css";
 @import "./palettes/dusk-dark.css";
+/* cn's generated merge tables list every utility name; scanning them would ship unused CSS. */
+@source not "../lib/cn-tables.gen.ts";
 
 /* Newsreader (headings) and Inter (body): SIL Open Font Licence, bundled (licences beside the files).
    Variable weight and optical size, subset to Latin; other scripts fall back to system fonts. */
@@ -129,12 +131,9 @@
   html {
     @apply font-sans;
   }
+  /* Display, H1 and H2 are Newsreader; H3 (group) and below are Inter, per the design guide. */
   h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
+  h2 {
     @apply font-heading;
   }
 }
