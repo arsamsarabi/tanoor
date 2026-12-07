@@ -41,7 +41,7 @@ const TYPE_SCALE = [
 function Section({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
   return (
     <section className="flex flex-col gap-6">
-      <h2 className="text-section">{title}</h2>
+      <h2 className="font-heading text-section">{title}</h2>
       {children}
     </section>
   );
@@ -55,7 +55,7 @@ export function StyleguidePage(): ReactElement {
       <title>{t('styleguide.title')}</title>
       <meta name="robots" content="noindex" />
       <header className="flex flex-col gap-2">
-        <h1 className="text-title">{t('styleguide.title')}</h1>
+        <h1 className="font-heading text-title">{t('styleguide.title')}</h1>
         <p className="text-muted-foreground">{t('styleguide.intro')}</p>
       </header>
 

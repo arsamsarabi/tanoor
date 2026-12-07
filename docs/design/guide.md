@@ -152,6 +152,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 - British English, plain and warm. Short sentences, with verbs on buttons ("Save recipe", not "Submit").
 - Speak to the cook ("your recipes"). Never blame them ("That code didn't match", not "Invalid input").
 - All strings go through i18next. Never hard-code copy in components.
+  - The exception is `/styleguide`'s sample and demo copy (recipe names, field labels, example errors), which is literal. Its own chrome (headings, intro, state names) still goes through i18next.
 
 ## Journeys
 
