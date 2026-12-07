@@ -39,7 +39,7 @@
 }
 
 /* The type scale and float shadow from docs/design/guide.md. Pair each text size with its font
-   (`font-heading` for display, title and section). Display is two tokens: `text-display md:text-display-md`.
+   (`font-heading` for display, title, section and card-title). Display is two tokens: `text-display md:text-display-md`.
    Label caps also need `uppercase`. */
 @theme {
   --text-display: 2.5rem;

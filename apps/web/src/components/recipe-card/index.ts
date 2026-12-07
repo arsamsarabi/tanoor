@@ -1,1 +1,1 @@
-export { GRID, initial, RecipeCard } from './RecipeCard';
+export { GRID, RecipeCard } from './RecipeCard';
