@@ -54,8 +54,8 @@ function Panel({
       value={value}
       forceMount
       hidden={value !== tab}
-      // Preview's sticky ingredients sit below the editor's sticky bar (about 7.5rem tall at most) rather than under it.
-      className={cn('flex flex-col gap-6 text-base', value === 'preview' ? 'md:[--sticky-top:8.5rem]' : 'max-w-2xl')}
+      // Preview's sticky ingredients sit 1.5rem below the editor's sticky bar (69 px tall from md) rather than under it.
+      className={cn('flex flex-col gap-6 text-base', value === 'preview' ? 'md:[--sticky-top:6rem]' : 'max-w-2xl')}
     >
       {children}
     </TabsContent>
