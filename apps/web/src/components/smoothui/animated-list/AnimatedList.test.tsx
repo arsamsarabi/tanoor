@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { render, screen } from '@testing-library/react';
 import { AnimatedListItem } from '.';
 
-test('the first eight items enter from hidden; later ones are shown at once, all as list items', () => {
+test('the first eight items enter staggered by 50 ms; later ones are not animated; all are list items', () => {
   render(
     <ol>
       {Array.from({ length: 10 }, (_: unknown, i: number) => (
@@ -14,6 +14,11 @@ test('the first eight items enter from hidden; later ones are shown at once, all
   );
   const items = screen.getAllByRole('listitem');
   expect(items).toHaveLength(10);
-  expect(items[7]?.style.opacity).toBe('0');
-  expect(items[8]?.style.opacity).toBe('1');
+  expect(items.every((li: HTMLElement) => li.tagName === 'LI')).toBe(true);
+  expect(items[0]?.className).toContain('animate-in');
+  expect(items[0]?.className).toContain('motion-reduce:animate-none');
+  expect(items[1]?.style.animationDelay).toBe('50ms');
+  expect(items[7]?.style.animationDelay).toBe('350ms');
+  expect(items[8]?.className).not.toContain('animate-in');
+  expect(items[8]?.style.animationDelay).toBe('');
 });

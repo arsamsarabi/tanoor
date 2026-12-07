@@ -5,6 +5,7 @@ import { ApiError } from '@/api';
 import { FormError, LoadError } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { type RecipeVersionSummary, useRecipeVersion, useRecipeVersions } from '@/hooks';
+import { cn } from '@/lib/utils';
 import { RecipeContent, RecipeSkeleton } from '@/pages/recipes/recipe';
 
 const when = (iso: string, language: string): string =>
@@ -15,15 +16,18 @@ const linkClass = 'rounded-sm text-foreground underline outline-none focus-visib
 function Page({
   recipeId,
   title,
+  wide = false,
   children,
 }: {
   readonly recipeId: string;
   readonly title: string;
+  /** As wide as the recipe page, for a snapshot's two-column body. */
+  readonly wide?: boolean;
   readonly children: ReactNode;
 }): ReactElement {
   const { t } = useTranslation();
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pb-12 pt-8">
+    <main className={cn('mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pb-12 pt-8', wide && 'max-w-5xl md:px-8')}>
       <Link to="/recipes/$recipeId" params={{ recipeId }} className={`self-start text-sm ${linkClass}`}>
         {t('recipes.history.back')}
       </Link>
@@ -122,7 +126,7 @@ export function VersionPage({
   const { t } = useTranslation();
   const snapshot = useRecipeVersion(recipeId, version);
   return (
-    <Page recipeId={recipeId} title={t('recipes.history.version', { n: version })}>
+    <Page recipeId={recipeId} title={t('recipes.history.version', { n: version })} wide>
       {snapshot.data ? (
         <>
           <div className="flex flex-col gap-1">

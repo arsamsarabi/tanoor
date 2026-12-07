@@ -77,7 +77,6 @@ function Section({ title, children }: { readonly title: string; readonly childre
   );
 }
 
-/** Every design token and `components/ui` component in the current palette. Unlinked, static, noindex. */
 const SAMPLE_STEPS = [
   'Rinse the lentils.',
   'Simmer with the turmeric for 20 minutes.',
@@ -104,6 +103,7 @@ function AnimatedListDemo(): ReactElement {
   );
 }
 
+/** Every design token and `components/ui` component in the current palette. Unlinked, static, noindex. */
 export function StyleguidePage(): ReactElement {
   const { t } = useTranslation();
   return (

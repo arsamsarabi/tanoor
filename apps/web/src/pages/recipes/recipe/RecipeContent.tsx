@@ -109,12 +109,14 @@ export function RecipeContent({ recipe, titleAs: Title = 'h1', byline, actions }
       </div>
 
       <div className="grid items-start gap-12 md:grid-cols-[1fr_1.6fr] md:gap-10">
-        {/* Sticky beside the method, and scrollable (so keyboard-focusable) when longer than the screen less the dock. */}
+        {/* Sticky beside the method, and scrollable when longer than the screen less the dock. Trade-off: tabIndex
+            makes it a tab stop even when it doesn't scroll, but Safari doesn't make scrollers focusable natively,
+            so without it a keyboard user couldn't reach ingredients past the fold. */}
         <section
           aria-labelledby="ingredients"
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard.
           tabIndex={0}
-          className="flex flex-col gap-4 rounded-xl bg-muted p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring md:sticky md:top-6 md:max-h-[calc(100dvh-8rem)] md:overflow-y-auto"
+          className="flex flex-col gap-4 rounded-xl bg-muted p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring md:sticky md:top-6 md:max-h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] md:overflow-y-auto"
         >
           <h2 id="ingredients" className={SECTION}>
             {t('recipes.view.ingredients')}

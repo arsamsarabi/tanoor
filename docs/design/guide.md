@@ -89,7 +89,7 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
   - animate layout while someone reads a step
   - use parallax
   - animate more than one element on a single click
-- **Reduce Motion:** every animation goes through Motion's `useReducedMotion` or `MotionConfig reducedMotion="user"`. State changes still happen, just instantly. The one CSS animation, the skeleton's fade, uses `motion-reduce:animate-none`, so it shows before Motion's lazy features load.
+- **Reduce Motion:** every animation goes through Motion's `useReducedMotion` or `MotionConfig reducedMotion="user"`. State changes still happen, just instantly. The skeleton's fade is CSS with `motion-reduce:animate-none`, so it shows before Motion's lazy features load. List entrances (Animated List) are CSS too, so content never waits on Motion's lazy chunk.
 
 ## Layout
 

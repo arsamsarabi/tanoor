@@ -1,10 +1,11 @@
 // SmoothUI Animated List (https://smoothui.dev), installed with `shadcn add @smoothui/animated-list` and adapted for
 // Tanoor: only its staggered entrance is kept, as a list item for our own <ul>/<ol>. Dropped: the notification feed
 // (timer, receding opacity and scale, max-visible cut-off, reversed order, aria-live) and its SmoothButton dependency,
-// since a recipe shows every line at full contrast. `m.li` with the guide's stagger tokens instead of `motion.li`.
-import { m, useReducedMotion } from 'motion/react';
+// since a recipe shows every line at full contrast. The entrance is CSS (tw-animate), not Motion, so lines never wait
+// on Motion's lazily loaded features; `fill-mode-backwards` holds each item hidden only for its own delay.
 import type { ReactElement, ReactNode } from 'react';
-import { easeOut, stagger } from '@/lib/motion';
+import { stagger } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 
 export interface AnimatedListItemProps {
   /** Position in the whole list (across groups), so the stagger runs once from the top. */
@@ -15,16 +16,17 @@ export interface AnimatedListItemProps {
 
 /** An `li` that fades and rises in, staggered by `index`; past `stagger.maxItems`, or with Reduce Motion, it just appears. */
 export function AnimatedListItem({ index, className, children }: AnimatedListItemProps): ReactElement {
-  const reduce = useReducedMotion();
-  const animated = !reduce && index < stagger.maxItems;
+  const animated = index < stagger.maxItems;
   return (
-    <m.li
-      initial={animated ? { opacity: 0, y: 8 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ ...easeOut, delay: index * stagger.each }}
-      className={className}
+    <li
+      className={cn(
+        animated &&
+          'animate-in fade-in-0 slide-in-from-bottom-2 duration-300 ease-[cubic-bezier(.22,1,.36,1)] fill-mode-backwards motion-reduce:animate-none',
+        className,
+      )}
+      style={animated ? { animationDelay: `${Math.round(index * stagger.each * 1000)}ms` } : undefined}
     >
       {children}
-    </m.li>
+    </li>
   );
 }
