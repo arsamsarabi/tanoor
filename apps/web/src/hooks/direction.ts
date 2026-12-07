@@ -1,8 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export type Direction = 'ltr' | 'rtl';
-
-const read = (): Direction => (document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr');
+const read = (): 'ltr' | 'rtl' => (document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr');
 
 const subscribe = (onChange: () => void): (() => void) => {
   const observer = new MutationObserver(onChange);
@@ -11,4 +9,4 @@ const subscribe = (onChange: () => void): (() => void) => {
 };
 
 /** `<html dir>`, which i18n keeps in step with the language; watched, so a dir set by hand (or by a test) applies too. */
-export const useDocumentDirection = (): Direction => useSyncExternalStore(subscribe, read, (): Direction => 'ltr');
+export const useDocumentDirection = (): 'ltr' | 'rtl' => useSyncExternalStore(subscribe, read);

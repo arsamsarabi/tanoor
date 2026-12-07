@@ -1,4 +1,5 @@
 import { Check, Copy } from 'lucide-react';
+import { Direction } from 'radix-ui';
 import { type FocusEvent, type ReactElement, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError } from '@/components';
@@ -16,6 +17,8 @@ const isVisibility = (v: string): v is Visibility => (VISIBILITIES as readonly s
 export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
   const save = useSetRecipeVisibility(recipe.id);
+  // Opens from the inline-end edge: the right in LTR, the left in RTL.
+  const side = Direction.useDirection() === 'rtl' ? 'left' : 'right';
   // One message at a time in the one live region.
   const [status, setStatus] = useState<'saved' | 'copied' | null>(null);
   const [copyFailed, setCopyFailed] = useState(false);
@@ -60,7 +63,7 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
           {t('recipes.share.open')}
         </Button>
       </SheetTrigger>
-      <SheetContent closeLabel={t('recipes.share.close')} className="overflow-y-auto">
+      <SheetContent side={side} closeLabel={t('recipes.share.close')} className="overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="font-heading text-section">
             {t('recipes.share.title', { name: recipe.name })}

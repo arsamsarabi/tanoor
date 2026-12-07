@@ -149,8 +149,10 @@ test('@recipes create, edit, history, share, adapt, preferences, then a phone an
     await visit('/recipes', 'My recipes');
     await visit(`/recipes/${recipeId}`, renamed);
     await page.getByRole('button', { name: 'Share' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await fits('share sheet');
+    const sheet = page.getByRole('dialog');
+    await expect(sheet).toBeVisible();
+    // Fixed, so it never adds to the page's scrollWidth: check the sheet itself.
+    expect(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth), 'share sheet').toBe(true);
     await page.keyboard.press('Escape');
     await visit(`/recipes/${recipeId}/edit`, 'Edit recipe');
     for (const tab of ['Ingredients', 'Method', 'Details', 'Preview']) {
