@@ -63,7 +63,7 @@ export function LabelFields({
   const { t } = useTranslation();
   return (
     <>
-      <p className="text-sm text-muted-foreground">{t('recipes.labels.disclaimer')}</p>
+      <p className="text-small text-muted-foreground">{t('recipes.labels.disclaimer')}</p>
       <CheckboxGroup
         legend={dietsLegend}
         options={RESTRICTED_DIETS}

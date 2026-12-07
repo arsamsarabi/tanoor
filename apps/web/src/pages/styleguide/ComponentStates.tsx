@@ -101,7 +101,7 @@ export function ComponentStates(): ReactElement {
         <div className="flex flex-col gap-2">
           <Label htmlFor="sg-input-invalid">{t('styleguide.invalid')}</Label>
           <Input id="sg-input-invalid" aria-invalid aria-describedby="sg-input-error" />
-          <p id="sg-input-error" className="text-sm text-destructive">
+          <p id="sg-input-error" className="text-small text-destructive">
             Give the recipe a name.
           </p>
         </div>
@@ -119,7 +119,7 @@ export function ComponentStates(): ReactElement {
         <div className="flex flex-col gap-2">
           <Label htmlFor="sg-textarea-invalid">{t('styleguide.invalid')}</Label>
           <Textarea id="sg-textarea-invalid" aria-invalid aria-describedby="sg-textarea-error" />
-          <p id="sg-textarea-error" className="text-sm text-destructive">
+          <p id="sg-textarea-error" className="text-small text-destructive">
             Keep it under 500 characters.
           </p>
         </div>

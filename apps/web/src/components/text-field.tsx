@@ -29,12 +29,12 @@ export function TextField({ label, hint, invalid, error, className, ...props }: 
         {...props}
       />
       {hint ? (
-        <p id={hintId} className="text-sm text-muted-foreground">
+        <p id={hintId} className="text-small text-muted-foreground">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="text-sm text-destructive">
+        <p id={errorId} className="text-small text-destructive">
           {error}
         </p>
       ) : null}

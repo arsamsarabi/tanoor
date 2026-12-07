@@ -120,7 +120,7 @@ export function RecipeActions({ recipe }: { readonly recipe: Recipe }): ReactEle
       ) : session.isSuccess ? (
         <Button asChild className="h-11 px-4">
           <Link to="/sign-in">
-            <IconLogin2 aria-hidden />
+            <IconLogin2 aria-hidden className="rtl:-scale-x-100" />
             {t('recipes.view.signInToAdapt')}
           </Link>
         </Button>

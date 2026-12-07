@@ -103,7 +103,7 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={signingOut} onSelect={onSignOut}>
-          <IconLogout aria-hidden />
+          <IconLogout aria-hidden className="rtl:-scale-x-100" />
           {t('auth.signOut')}
         </DropdownMenuItem>
       </DropdownMenuContent>

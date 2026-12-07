@@ -50,7 +50,7 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
         <div className="flex flex-col gap-4 px-4 pb-6">
           {save.isError ? <FormError message={t('recipes.share.saveError')} /> : null}
           {noCover ? (
-            <p id="share-no-cover" className="text-sm">
+            <p id="share-no-cover" className="text-small">
               {t('recipes.share.needsCover')}
             </p>
           ) : null}
@@ -75,7 +75,7 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
                     <Label htmlFor={`share-${v}`} className="min-h-6 text-base">
                       {t(`recipes.visibility.${v}`)}
                     </Label>
-                    <p id={`share-${v}-body`} className="text-sm text-muted-foreground">
+                    <p id={`share-${v}-body`} className="text-small text-muted-foreground">
                       {t(`recipes.share.about.${v}`)}
                     </p>
                   </div>
@@ -84,7 +84,7 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
             })}
           </RadioGroup>
           {recipe.visibility === 'private' ? null : <CopyLinkField url={url} label={t('recipes.share.link')} />}
-          <p role="status" className="text-sm text-muted-foreground">
+          <p role="status" className="text-small text-muted-foreground">
             {saved ? t('recipes.share.saved') : null}
           </p>
         </div>

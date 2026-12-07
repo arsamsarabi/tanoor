@@ -17,12 +17,12 @@ export function TextAreaField({ label, hint, error, ...props }: TextAreaFieldPro
       <Label htmlFor={id}>{label}</Label>
       <Textarea id={id} aria-describedby={describedBy} aria-invalid={Boolean(error) || undefined} {...props} />
       {hint ? (
-        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+        <p id={`${id}-hint`} className="text-small text-muted-foreground">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} className="text-sm text-destructive">
+        <p id={`${id}-error`} className="text-small text-destructive">
           {error}
         </p>
       ) : null}
@@ -37,7 +37,7 @@ export function ListError({ message }: { readonly message?: string | undefined }
     <p
       data-invalid
       tabIndex={-1}
-      className="rounded-lg text-sm text-destructive outline-none focus-visible:ring-3 focus-visible:ring-ring"
+      className="rounded-lg text-small text-destructive outline-none focus-visible:ring-3 focus-visible:ring-ring"
     >
       {message}
     </p>

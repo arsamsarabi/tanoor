@@ -29,7 +29,7 @@ export function AdminAccountStep(): ReactElement {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <FormError message={authErrorMessage(create.error, t)} />
-      {locked ? <p className="text-sm text-muted-foreground">{t('setup.retryHint')}</p> : null}
+      {locked ? <p className="text-small text-muted-foreground">{t('setup.retryHint')}</p> : null}
       <TextField name="name" autoComplete="name" required readOnly={locked} invalid={invalid} label={t('auth.name')} />
       <TextField
         name="email"

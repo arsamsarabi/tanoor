@@ -123,7 +123,7 @@ export function InstanceSettingsForm({ settings, onSave, saving, saved, error }:
         <Button type="submit" className="h-11 px-6" disabled={!dirty || blank || saving}>
           {saving ? t('admin.saving') : t('admin.save')}
         </Button>
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-small text-muted-foreground">
           {saved && !dirty ? t('admin.saved') : null}
         </p>
       </div>
