@@ -178,3 +178,22 @@ test('after sign-up works but sign-in fails, the details lock and a retry signs 
   expect(signIns.length).toBe(2);
   expect(await signIns[1]?.json()).toEqual({ email: 'ada@example.com', password: 'correct horse battery' });
 });
+
+test('while the instance and then the session load, the card shows a skeleton with a Loading… status', async () => {
+  let releaseInstance: () => void = () => {};
+  fakeApi({
+    '/api/instance': () =>
+      new Promise<Response>((resolve) => {
+        releaseInstance = () => resolve(Response.json(instanceBody({ needsSetup: true, onboarded: false })));
+      }),
+    '/api/auth/get-session': () => new Promise<Response>(() => {}),
+  });
+  renderWithProviders(<SetupPage />);
+  for (let n = 0; n < 2; n++) {
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toBe('Loading…');
+    expect(status.closest('[aria-busy="true"]')?.querySelector('[data-slot="content-skeleton"]')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Set up Tanoor' })).toBeTruthy();
+    releaseInstance();
+  }
+});

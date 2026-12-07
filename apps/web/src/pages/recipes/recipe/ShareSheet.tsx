@@ -1,4 +1,5 @@
-import { type FocusEvent, type ReactElement, useState } from 'react';
+import { Check, Copy } from 'lucide-react';
+import { type FocusEvent, type ReactElement, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError } from '@/components';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,14 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
   const [copyFailed, setCopyFailed] = useState(false);
   const url = `${window.location.origin}/recipes/${recipe.id}`;
   const noCover = recipe.image === null;
+
+  const copied = status === 'copied';
+  // Button Copy's pattern: the label reads Copied for a moment, then goes back.
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout((): void => setStatus(null), 2000);
+    return (): void => clearTimeout(timer);
+  }, [copied]);
 
   const choose = (v: string): void => {
     if (save.isPending || !isVisibility(v) || v === recipe.visibility) return;
@@ -53,7 +62,9 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
       </SheetTrigger>
       <SheetContent closeLabel={t('recipes.share.close')} className="overflow-y-auto">
         <SheetHeader>
-          <SheetTitle className="font-heading text-lg">{t('recipes.share.title', { name: recipe.name })}</SheetTitle>
+          <SheetTitle className="font-heading text-section">
+            {t('recipes.share.title', { name: recipe.name })}
+          </SheetTitle>
           <SheetDescription>{t('recipes.share.intro')}</SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-4 px-4 pb-6">
@@ -103,8 +114,10 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
                   onFocus={(e: FocusEvent<HTMLInputElement>): void => e.currentTarget.select()}
                   className="min-w-0 flex-1"
                 />
-                <Button type="button" variant="outline" className="h-11 px-4" onClick={() => void copy()}>
-                  {t('recipes.share.copy')}
+                {/* Fixed width, so the swap to Copied doesn't shift the field. The live region below announces it. */}
+                <Button type="button" variant="outline" className="h-11 min-w-32 px-4" onClick={() => void copy()}>
+                  {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                  {copied ? t('recipes.share.copiedLabel') : t('recipes.share.copy')}
                 </Button>
               </div>
               {copyFailed ? <FormError message={t('recipes.share.copyError')} /> : null}

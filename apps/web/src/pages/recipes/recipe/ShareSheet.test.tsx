@@ -91,6 +91,9 @@ test('with a cover, Unlisted saves, announces it and shows the link to copy', as
   await userEvent.click(within(dialog).getByRole('button', { name: 'Copy link' }));
   await waitFor(() => expect(within(dialog).getByRole('status').textContent).toBe('Link copied.'));
   expect(copied).toBe(URL_);
+  // The button says so for a moment, then goes back to Copy link.
+  expect(within(dialog).getByRole('button', { name: 'Copied' })).toBeTruthy();
+  expect(await within(dialog).findByRole('button', { name: 'Copy link' }, { timeout: 3000 })).toBeTruthy();
 });
 
 test('a server refusal is shown as an alert', async () => {

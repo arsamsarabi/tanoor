@@ -94,7 +94,7 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
 ## Layout
 
 - **Header:** logo on the start side. On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Admin (admins only), Appearance (System, Light or Dark) and Sign out. No navigation lives in the header.
-- **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is navy in the light palette; in the dark palette a navy bar would vanish, so it is a lighter indigo with a hairline edge. Icon tiles show their name on hover and focus; the current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item.
+- **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is navy in the light palette; in the dark palette a navy bar would vanish, so it is a lighter indigo with a hairline edge. Icon tiles show their name on hover and focus; the current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
 - **Width:** reading content is at most 72ch. Grids are at most 1200 px.
 - **Breakpoints:** Tailwind defaults (`sm` 640, `md` 768, `lg` 1024). Design at 375 px, check at 768 and 1280.
 - **Right to left:** use logical utilities (`ms-`, `pe-`, `start-`), never `ml-` or `left-`. Directional icons flip.
@@ -111,7 +111,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 | Loading | SmoothUI **Content Skeleton** |
 | Editor text fields | SmoothUI **Float Input**, or shadcn Input |
 | Cover upload (E03) | SmoothUI **Animated File Upload** |
-| Copy share link | SmoothUI **Button Copy** |
+| Copy share link | SmoothUI **Button Copy**'s pattern on a shadcn Button: the label turns to Copied with a tick for 2 s, and a status line announces it |
 | Light / dark / system | SmoothUI **Theme Toggle** |
 | Hover details, user menu | SmoothUI **Rich Popover**, or shadcn Dropdown Menu |
 | Everything else | shadcn/ui |
@@ -146,7 +146,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 ### States
 
 - **Loading:** a Content Skeleton with the same shape as the content. No spinners for content. The skeleton fades in once and never pulses; it is hidden from screen readers, which hear a busy container and a "Loading…" status instead.
-- **Empty:** one sentence saying what goes here, plus the one action that fills it. "No recipes yet. Add your first one." → **New recipe**.
+- **Empty:** one sentence saying what goes here, plus the one action that fills it. "No recipes yet. Add your first one." → **New recipe**. When that action already sits just above the list (Create invite link), the empty state is the sentence alone.
 - **Error:** what happened and what to do, with a Retry where it helps. Never show raw server text.
 - **Toasts:** for confirmations that need no action, such as "Saved Red lentil dal." Errors that need action go inline. Sonner shows them at the bottom centre, above the dock.
 - **Confirm:** an AlertDialog only for deleting or irreversible actions, naming the thing: "Delete 'Red lentil dal'?"
@@ -162,9 +162,9 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 What "polished" means for the main paths. Each needs to feel finished at 375 px and 1280 px, in both palettes.
 
-1. **Sign in:** a centred card on `background`, the logo above it, the error inline under its field.
+1. **Sign in:** a centred card on `card` over `background`, the logo at its top, the error inline under its field.
 2. **Empty library:** a welcoming empty state, with the dock's **+ New** gently highlighted.
 3. **First recipe:** the editor opens on Basics. A title alone is enough to save. Preview is one tap away.
 4. **View:** the recipe page pattern above. Cook is the main action.
 5. **Edit, then History:** edits save with a toast, and history lists versions with who changed what and when.
-6. **Share:** a sheet with the visibility options. Disabled options say why. Copying the link uses Button Copy.
+6. **Share:** a sheet with the visibility options. Disabled options say why. Copying the link follows Button Copy: the button reads Copied for a moment.

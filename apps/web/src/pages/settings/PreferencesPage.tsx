@@ -15,7 +15,7 @@ function PreferencesForm({ saved }: { readonly saved: Preferences }): ReactEleme
   };
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
-      <p>{t('preferences.intro')}</p>
+      <p className="text-body text-muted-foreground">{t('preferences.intro')}</p>
       {save.isError ? <FormError message={t('preferences.saveError')} /> : null}
       <LabelFields
         dietsLegend={t('preferences.diets')}
@@ -68,8 +68,8 @@ export function PreferencesPage(): ReactElement {
   const { t } = useTranslation();
   const prefs = usePreferences();
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 pb-12 pt-8">
-      <h1 className="mb-6 font-heading text-2xl font-semibold tracking-tight">{t('preferences.title')}</h1>
+    <main className="mx-auto w-full max-w-2xl px-4 pt-8 pb-12 md:px-8">
+      <h1 className="mb-8 font-heading text-title">{t('preferences.title')}</h1>
       {prefs.data ? (
         <PreferencesForm saved={prefs.data} />
       ) : prefs.isError ? (

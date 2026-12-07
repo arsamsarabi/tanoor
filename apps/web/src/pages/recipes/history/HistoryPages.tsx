@@ -27,11 +27,11 @@ function Page({
 }): ReactElement {
   const { t } = useTranslation();
   return (
-    <main className={cn('mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pb-12 pt-8', wide && 'max-w-5xl md:px-8')}>
+    <main className={cn('mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-8 pb-12 md:px-8', wide && 'max-w-5xl')}>
       <Link to="/recipes/$recipeId" params={{ recipeId }} className={`self-start text-sm ${linkClass}`}>
         {t('recipes.history.back')}
       </Link>
-      <h1 className="font-heading text-2xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="font-heading text-title">{title}</h1>
       {children}
     </main>
   );
@@ -96,11 +96,11 @@ export function HistoryPage({ recipeId }: { readonly recipeId: string }): ReactE
       {versions.data ? (
         <ol className="flex flex-col">
           {versions.data.map((v: RecipeVersionSummary) => (
-            <li key={v.version} className="flex flex-col gap-1 border-t border-border py-3 first:border-t-0">
+            <li key={v.version} className="flex flex-col gap-1 border-t border-border py-4 first:border-t-0 first:pt-0">
               <Link
                 to="/recipes/$recipeId/history/$version"
                 params={{ recipeId, version: String(v.version) }}
-                className={`self-start font-medium ${linkClass}`}
+                className={`self-start text-group ${linkClass}`}
               >
                 {t('recipes.history.version', { n: v.version })}
               </Link>

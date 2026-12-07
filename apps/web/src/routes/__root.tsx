@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
+import { createRootRouteWithContext, Outlet, useLocation } from '@tanstack/react-router';
 import { type FeatureBundle, LazyMotion, MotionConfig } from 'motion/react';
 import { lazy, type ReactElement, Suspense } from 'react';
 import { AppHeader } from '@/components';
@@ -12,8 +12,19 @@ const Toaster = lazy(() => import('@/components/ui/sonner').then((module) => ({ 
 const loadMotionFeatures = (): Promise<FeatureBundle> =>
   import('@/lib/motion-features').then((module) => module.default);
 
+// Setup and the account pages are single tasks: the dock's links would only lead away from them.
+const NO_DOCK: ReadonlySet<string> = new Set([
+  '/setup',
+  '/sign-in',
+  '/sign-up',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+]);
+
 function Root(): ReactElement {
-  const signedIn = Boolean(useSession().data);
+  const { pathname } = useLocation();
+  const docked = Boolean(useSession().data) && !NO_DOCK.has(pathname);
   return (
     // Every animation honours the OS Reduce Motion setting: state still changes, just instantly.
     // LazyMotion with m.* components loads only the DOM animation features, after first render; strict rejects a stray motion.*.
@@ -21,10 +32,10 @@ function Root(): ReactElement {
       <MotionConfig reducedMotion="user">
         <AppHeader />
         {/* Room below the content, so the floating dock never hides the last item. */}
-        <div className={signedIn ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : undefined}>
+        <div className={docked ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : undefined}>
           <Outlet />
         </div>
-        {signedIn ? (
+        {docked ? (
           <Suspense fallback={null}>
             <AppDock />
           </Suspense>

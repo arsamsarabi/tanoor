@@ -1,6 +1,7 @@
 import { type FocusEvent, type ReactElement, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError } from '@/components';
+import { EmptyState, FormError, LoadError } from '@/components';
+import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,7 +14,6 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { type Invite, useCreateInvite, useInvites, useRevokeInvite } from '@/hooks';
 
@@ -135,53 +135,51 @@ export function InvitesPanel(): ReactElement {
     });
   };
   return (
-    <Card>
-      <CardHeader>
-        <h2
-          ref={heading}
-          tabIndex={-1}
-          className="font-heading text-lg font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring"
-        >
-          {t('invites.title')}
-        </h2>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <div>
-          <Button type="button" className="h-11 px-6" disabled={isPending} onClick={() => mutate()}>
-            {isPending ? t('invites.creating') : t('invites.create')}
-          </Button>
-        </div>
-        {createFailed ? <FormError message={t('invites.createError')} /> : null}
-        {revoke.isError ? <FormError message={t('invites.revokeError')} /> : null}
-        <p role="status" className="text-sm text-muted-foreground">
-          {revoked ? t('invites.revoked') : null}
-        </p>
-        {created && data?.some((i: Invite) => i.id === created.invite.id) ? (
-          <NewLink key={created.invite.id} id={created.invite.id} url={created.url} />
-        ) : null}
-        {data ? (
-          data.length ? (
-            <ul>
-              {data.map((i: Invite) => (
-                <InviteRow key={i.id} invite={i} onRevoke={onRevoke} />
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted-foreground">{t('invites.none')}</p>
-          )
-        ) : isError ? (
-          <div className="flex flex-col gap-3">
-            <FormError message={t('invites.loadError')} />
-            <div>
-              <Button type="button" className="h-11 px-6" onClick={() => void refetch()}>
-                {t('auth.errors.retry')}
-              </Button>
-            </div>
-          </div>
+    // One more settings section, after the form's Save, so the gap marks it as separate.
+    <section className="mt-12 flex flex-col gap-4 border-t pt-6">
+      <h2
+        ref={heading}
+        tabIndex={-1}
+        className="rounded-sm font-heading text-section outline-none focus-visible:ring-3 focus-visible:ring-ring"
+      >
+        {t('invites.title')}
+      </h2>
+      <div>
+        <Button type="button" className="h-11 px-6" disabled={isPending} onClick={() => mutate()}>
+          {isPending ? t('invites.creating') : t('invites.create')}
+        </Button>
+      </div>
+      {createFailed ? <FormError message={t('invites.createError')} /> : null}
+      {revoke.isError ? <FormError message={t('invites.revokeError')} /> : null}
+      <p role="status" className="text-sm text-muted-foreground">
+        {revoked ? t('invites.revoked') : null}
+      </p>
+      {created && data?.some((i: Invite) => i.id === created.invite.id) ? (
+        <NewLink key={created.invite.id} id={created.invite.id} url={created.url} />
+      ) : null}
+      {data ? (
+        data.length ? (
+          <ul>
+            {data.map((i: Invite) => (
+              <InviteRow key={i.id} invite={i} onRevoke={onRevoke} />
+            ))}
+          </ul>
         ) : (
-          <p role="status">{t('auth.loading')}</p>
-        )}
-      </CardContent>
-    </Card>
+          // The action that fills it is Create invite link, just above.
+          <EmptyState message={t('invites.none')} />
+        )
+      ) : isError ? (
+        <LoadError message={t('invites.loadError')} onRetry={() => void refetch()} />
+      ) : (
+        <ContentSkeleton>
+          {[1, 2].map((n: number) => (
+            <div key={n} className="flex flex-col gap-2">
+              <SkeletonBlock className="h-4 w-32" />
+              <SkeletonBlock className="h-4 w-48" />
+            </div>
+          ))}
+        </ContentSkeleton>
+      )}
+    </section>
   );
 }

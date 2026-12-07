@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { FormError, TextField } from '@/components';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
@@ -23,12 +22,10 @@ interface Props {
 
 function Section({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
   return (
-    <Card>
-      <CardHeader>
-        <h2 className="font-heading text-lg font-semibold">{title}</h2>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">{children}</CardContent>
-    </Card>
+    <section className="flex flex-col gap-4 border-t pt-6 first-of-type:border-t-0 first-of-type:pt-0">
+      <h2 className="font-heading text-section">{title}</h2>
+      {children}
+    </section>
   );
 }
 
@@ -68,7 +65,7 @@ export function InstanceSettingsForm({ settings, onSave, saving, saved, error }:
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-6">
+    <form onSubmit={submit} className="flex flex-col gap-8">
       <FormError message={error} />
       <Section title={t('admin.sections.general')}>
         <TextField

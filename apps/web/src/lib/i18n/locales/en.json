@@ -29,7 +29,7 @@
     "loading": "Loading…",
     "errors": {
       "generic": "Something went wrong. Try again.",
-      "instance": "Couldn't reach this Tanoor. Check your connection and try again.",
+      "instance": "Couldn't reach this Tanoor.",
       "retry": "Try again",
       "loadHint": "Check your connection, then try again.",
       "signOut": "Couldn't sign you out. Try again.",
@@ -348,6 +348,7 @@
       "link": "Link to this recipe",
       "copy": "Copy link",
       "copied": "Link copied.",
+      "copiedLabel": "Copied",
       "saved": "Saved.",
       "copyError": "Couldn't copy automatically. Select the link and copy it yourself.",
       "saveError": "Couldn't change who can see this recipe. Try again."
