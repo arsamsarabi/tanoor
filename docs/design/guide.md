@@ -24,7 +24,7 @@ Built from #00105B (navy), #6061B6 (indigo), #C9B5E0 (lavender) and #FCF9EC (cre
 
 | Token | Use it for | Light | Dark |
 | --- | --- | --- | --- |
-| `background` | the page | cream | deep navy #070B2A |
+| `background` | the page | cream | near-black navy #03051A |
 | `card` | raised surfaces: cards, the title card, sheets | #FFFDF6 | #0E1440 |
 | `foreground` | text | navy | cream |
 | `muted-foreground` | secondary text: metadata, ingredient names, notes | #4A4F7A | #BCB8D6 |

@@ -1,10 +1,10 @@
 /* Dusk dark: the default dark palette. Built from #00105B #6061B6 #C9B5E0 #FCF9EC.
-   The background is a deeper shade of the navy #00105B, not black; text is the cream.
+   The background #03051A is a near-black shade of the navy #00105B, not pure black; text is the cream.
    Lavender #C9B5E0 is the primary fill with navy text, indigo #6061B6 the secondary.
    Every text pair meets WCAG AA; checked in palettes.test.ts. */
 [data-palette="dusk-dark"] {
   color-scheme: dark;
-  --background: #070b2a;
+  --background: #03051a;
   --foreground: #fcf9ec;
   --card: #0e1440;
   --card-foreground: #fcf9ec;
