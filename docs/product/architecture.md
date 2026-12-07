@@ -131,24 +131,31 @@ Domain logic belongs in `packages/core` and is tested without HTTP. `apps/server
 
 ### 7.1 Recipes and versions
 
-- **`recipes`**: current live state (authoritative for reads/cooking when online).
-- **`recipe_versions`**: immutable rows; each stores a **full structured JSON snapshot** plus editor, timestamp, and monotonic version number.
-- Every meaningful edit runs in **one transaction**: update live recipe + insert version snapshot.
-- Inspect history = read snapshots. **Restore** (V1.1+): write snapshot contents back to live recipe **and** insert a new version (never rewrite or delete history).
+- **`RecipeDocument`** (`packages/core/src/recipes/document.ts`) is the recipe's content in schema.org shape (ADR-008): name, description, cover (`image`), ingredient sections, instruction sections, yield, prep/cook/total time (ISO 8601), cuisine, diets, allergens, difficulty, notes, source. The `recipes` row stores it as columns, each version stores it as JSON, and an adaptation starts as a copy of it.
+- **`recipes`**: current live state (authoritative for reads/cooking when online), plus owner, `visibility`, `version`, lineage columns and `date_created` / `date_modified` / `date_published`.
+- **`recipe_versions`**: append-only; each row stores a **full JSON snapshot** (with a `schemaVersion`), the fields that changed, the editor, a timestamp and the version number, unique per recipe. A database trigger refuses updates (migration `0002`), and no route or repository function changes a version.
+- Creating a recipe writes v1. An edit locks the row, compares documents, and when anything changed updates the row and inserts version n+1 in **one transaction**; a save that changes nothing writes nothing. An edit carries the version it started from: a stale one gets 409. Visibility changes are not versions.
+- History (owner only) lists versions newest first with their changed fields and shows each read-only snapshot. No side-by-side diff in Phase 1.
+- Delete is a hard delete; versions go with the recipe.
+- **Restore** (V1.1+): write snapshot contents back to the live recipe **and** insert a new version (never rewrite or delete history).
 
 ### 7.2 Lineage (adaptations)
 
 - **Bookmark / save to collection** ≠ new recipe.
-- **Adaptation**: new recipe with `parent_recipe_id` and optional `adapted_from_version_id`.
+- **Adaptation** (`POST /recipes/{id}/adaptations`, any recipe the user can read, their own included): a new Private recipe with its own v1 that copies the whole document except the cover, and records `parent_recipe_id` and `adapted_from_version_id`. These columns have no foreign keys on purpose, so the link outlives a deleted original ("no longer available").
 - Adaptation has independent owner, ingredients, steps, media, metadata.
 - Parent is never mutated by adaptations; parent edits do not mutate existing adaptations.
 - Multi-generation links are first-class (`parent_recipe_id` chain).
-- MVP UI: Adapt + “based on …” attribution; family-tree browser later.
+- The API returns `isBasedOn.recipe` (id, name, author) only when core's `canLinkOriginal` allows it: the original is Public or the viewer owns it. Otherwise it is `null`, so neither a Private name nor an Unlisted link leaks. JSON-LD's `isBasedOn` URL follows the same rule.
+- MVP UI: Adapt + “Adapted from …” attribution; family-tree browser later.
 
 ### 7.3 Visibility and authz
 
-- `private` | `unlisted` | `public`; default private.
-- Cover image required before Unlisted/Public.
+- `private` | `unlisted` | `public`; every new recipe starts Private.
+- Rules live in core (`packages/core/src/recipes/visibility.ts`): `canRead` (Private: owner only; Unlisted and Public: anyone, signed out too), `isListedOn` (library: own recipes; Explore and search: Public only), `canLinkOriginal` (7.2).
+- An unreadable recipe, or a change to someone else's, answers **404, never 403**. Edit, delete, visibility and history are owner only.
+- Unlisted is the plain `/recipes/{id}` URL with `noindex`; revoking it means making the recipe Private. `date_published` is set each time a recipe becomes Public.
+- Cover image required before Unlisted/Public, and a shared recipe's cover can't be cleared. Until media lands (P1-E03) nothing can be shared, so the share sheet shows Unlisted and Public as unavailable with the reason.
 - **All checks server-side**; UI hiding is not security.
 - Future: Followers / Subscribers (instance feature flag for subscriptions).
 

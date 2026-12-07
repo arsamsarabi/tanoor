@@ -1,0 +1,23 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page } from '@playwright/test';
+
+const palettes = [
+  { scheme: 'light', id: 'sky-light' },
+  { scheme: 'dark', id: 'sky-dark' },
+] as const;
+
+/** Runs axe on the page as it is now, in each colour palette (the app follows the system scheme). */
+export async function expectNoAxeViolations(page: Page, name: string): Promise<void> {
+  for (const { scheme, id } of palettes) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await expect(page.locator('html')).toHaveAttribute('data-palette', id);
+    // Colours transition on palette change; axe must not read them half-way.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    const found = results.violations.map(
+      (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
+    );
+    expect(found, `${name} in ${id}`).toEqual([]);
+  }
+  await page.emulateMedia({ colorScheme: 'light' });
+}

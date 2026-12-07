@@ -1,0 +1,120 @@
+import { expect, type Page, test } from '@playwright/test';
+import { expectNoAxeViolations } from './axe';
+
+// Runs after `bun run e2e:onboarding`, on the same stack, as the admin that spec created.
+// It can run again on that stack: each run makes its own uniquely named recipe.
+const admin = { email: 'ada@example.com', password: 'correct horse battery' };
+
+async function signIn(page: Page): Promise<void> {
+  await page.goto('/sign-in');
+  await page.getByLabel('Email').fill(admin.email);
+  await page.getByLabel('Password').fill(admin.password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+}
+
+test('@recipes create, edit, history, share, adapt and preferences', async ({ page, request }) => {
+  const name = `Lentil soup ${Date.now()}`;
+  const renamed = `Red ${name}`;
+  await signIn(page);
+
+  await test.step('library', async () => {
+    await page.getByRole('link', { name: 'My recipes' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'My recipes' })).toBeVisible();
+    await expectNoAxeViolations(page, 'library');
+  });
+
+  const recipeId = await test.step('create', async () => {
+    await page.getByRole('link', { name: 'New recipe' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'New recipe' })).toBeVisible();
+    await page.getByLabel('Recipe name').fill(name);
+    await page.getByLabel('Makes').fill('4');
+    await page.getByLabel('Of what').fill('servings');
+    await page.getByLabel('Prep time (minutes)').fill('10');
+    await page.getByLabel('Cook time (minutes)').fill('30');
+    await page.getByLabel('Amount, ingredient 1').fill('1 1/2');
+    await page.getByLabel('Unit, ingredient 1').fill('cups');
+    await page.getByLabel('Name, ingredient 1').fill('red lentils');
+    await page.getByRole('textbox', { name: 'Step 1' }).fill('Simmer the lentils until soft.');
+    await page.getByRole('checkbox', { name: 'Vegan' }).check();
+    await expectNoAxeViolations(page, 'editor');
+    await page.getByRole('button', { name: 'Save recipe' }).click();
+
+    await expect(page).toHaveURL(/\/recipes\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+    await expect(page.getByText('1½ cups red lentils')).toBeVisible();
+    await expectNoAxeViolations(page, 'recipe page');
+    return page.url().split('/').pop() ?? '';
+  });
+
+  await test.step('a Private recipe is 404 signed out', async () => {
+    // The `request` fixture has no session cookie; page.request shares the signed-in browser's.
+    expect((await request.get(`/api/recipes/${recipeId}`)).status()).toBe(404);
+    expect((await page.request.get(`/api/recipes/${recipeId}`)).status()).toBe(200);
+  });
+
+  await test.step('edit', async () => {
+    await page.getByRole('link', { name: 'Edit' }).click();
+    await expect(page.getByLabel('Recipe name')).toHaveValue(name);
+    await page.getByLabel('Recipe name').fill(renamed);
+    await page.getByRole('button', { name: 'Save recipe' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: renamed })).toBeVisible();
+  });
+
+  await test.step('history', async () => {
+    await page.getByRole('link', { name: 'History' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Version history' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Version \d$/ })).toHaveText(['Version 2', 'Version 1']);
+    await expect(page.getByText('Changed: Name')).toBeVisible();
+    await expect(page.getByText('First version')).toBeVisible();
+    await expectNoAxeViolations(page, 'history');
+
+    await page.getByRole('link', { name: 'Version 1' }).click();
+    await expect(page.getByRole('article').getByText(name, { exact: true })).toBeVisible();
+    await expectNoAxeViolations(page, 'version 1');
+    await page.getByRole('link', { name: 'Back to the recipe' }).click();
+  });
+
+  await test.step('share sheet: no cover, so only Private', async () => {
+    // Covers come with media (P1-E03); until then Unlisted and Public are offered but disabled, with the reason.
+    await page.getByRole('button', { name: 'Share' }).click();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet.getByRole('radio', { name: 'Private' })).toBeChecked();
+    await expect(sheet.getByRole('radio', { name: 'Unlisted' })).toBeDisabled();
+    await expect(sheet.getByRole('radio', { name: 'Public' })).toBeDisabled();
+    await expect(sheet.getByText('Add a cover photo to share this recipe as Unlisted or Public.')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+  });
+
+  await test.step('adapt', async () => {
+    // Without covers nothing can be shared with a second user yet, so the admin adapts their own recipe
+    // (allowed, Product decision 3). The page offers Adapt only to non-owners, so this goes through the API.
+    const res = await page.request.post(`/api/recipes/${recipeId}/adaptations`);
+    expect(res.status()).toBe(201);
+    const copy = (await res.json()) as { id: string; visibility: string };
+    expect(copy.visibility).toBe('private');
+
+    await page.goto(`/recipes/${copy.id}`);
+    await expect(page.getByRole('heading', { level: 1, name: renamed })).toBeVisible();
+    await expect(page.getByText(`Adapted from ${renamed} by Ada`)).toBeVisible();
+    await page.getByRole('link', { name: renamed }).click();
+    await expect(page).toHaveURL(new RegExp(`/recipes/${recipeId}$`));
+
+    await page.getByRole('link', { name: 'My recipes' }).click();
+    await expect(page.getByRole('link', { name: renamed })).toHaveCount(2);
+  });
+
+  await test.step('preferences', async () => {
+    await page.getByRole('link', { name: 'Preferences' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Dietary preferences' })).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Vegetarian' }).check();
+    await page.getByRole('checkbox', { name: 'Peanuts' }).check();
+    await expectNoAxeViolations(page, 'preferences');
+    await page.getByRole('button', { name: 'Save preferences' }).click();
+    await expect(page.getByRole('status')).toHaveText('Saved.');
+    await page.reload();
+    await expect(page.getByRole('checkbox', { name: 'Vegetarian' })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: 'Peanuts' })).toBeChecked();
+  });
+});

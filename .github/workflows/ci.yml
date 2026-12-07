@@ -75,6 +75,10 @@ jobs:
       - run: bun run e2e:onboarding
         env:
           BASE_URL: http://localhost:3000
+      # After onboarding on purpose: it signs in as the admin onboarding created.
+      - run: bun run e2e:recipes
+        env:
+          BASE_URL: http://localhost:3000
       - name: Container logs
         if: failure()
         run: docker compose -f deploy/docker/compose.yaml logs --no-color

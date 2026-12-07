@@ -18,7 +18,7 @@
   --muted-foreground: #4f6275;
   --accent: #e3f1fc;
   --accent-foreground: #14263a;
-  --destructive: #c03535;
+  --destructive: #a82c2c; /* 4.6:1 even on the destructive button's 20% hover tint */
   --border: #d9dde2;
   --input: #748292;
   --ring: #2e6e9e;

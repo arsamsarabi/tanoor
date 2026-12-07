@@ -1,30 +1,10 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { expectNoAxeViolations } from './axe';
 
 // Needs a fresh instance (no account yet) whose setup code is 4242: start the stack with
 // TANOOR_SETUP_CODE=4242 and run `bun run e2e:onboarding`. The smoke test accepts any state, so the
 // two specs can run in either order; this one can run only once per database.
 const admin = { name: 'Ada', email: 'ada@example.com', password: 'correct horse battery' };
-const palettes = [
-  { scheme: 'light', id: 'sky-light' },
-  { scheme: 'dark', id: 'sky-dark' },
-] as const;
-
-/** Runs axe on the page as it is now, in each colour palette (the app follows the system scheme). */
-async function expectNoAxeViolations(page: Page, name: string): Promise<void> {
-  for (const { scheme, id } of palettes) {
-    await page.emulateMedia({ colorScheme: scheme });
-    await expect(page.locator('html')).toHaveAttribute('data-palette', id);
-    // Colours transition on palette change; axe must not read them half-way.
-    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-    const found = results.violations.map(
-      (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
-    );
-    expect(found, `${name} in ${id}`).toEqual([]);
-  }
-  await page.emulateMedia({ colorScheme: 'light' });
-}
 
 // Onboarding can only run once per database, so a retry would hide the real failure.
 test.describe.configure({ retries: 0 });
