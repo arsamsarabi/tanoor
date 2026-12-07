@@ -15,6 +15,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
+import { Route as StyleguideRouteImport } from './routes/styleguide'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AdminInstanceRouteImport } from './routes/admin/instance'
 import { Route as RecipesIndexRouteImport } from './routes/recipes/index'
@@ -53,6 +54,11 @@ const SignInRoute = SignInRouteImport.update({
 const SignUpRoute = SignUpRouteImport.update({
   id: '/sign-up',
   path: '/sign-up',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StyleguideRoute = StyleguideRouteImport.update({
+  id: '/styleguide',
+  path: '/styleguide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
+  '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/instance': typeof AdminInstanceRoute
   '/recipes/new': typeof RecipesNewRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
+  '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/instance': typeof AdminInstanceRoute
   '/recipes/new': typeof RecipesNewRoute
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
+  '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/instance': typeof AdminInstanceRoute
   '/recipes/new': typeof RecipesNewRoute
@@ -164,6 +173,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/sign-in'
     | '/sign-up'
+    | '/styleguide'
     | '/verify-email'
     | '/admin/instance'
     | '/recipes/new'
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/sign-in'
     | '/sign-up'
+    | '/styleguide'
     | '/verify-email'
     | '/admin/instance'
     | '/recipes/new'
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/sign-in'
     | '/sign-up'
+    | '/styleguide'
     | '/verify-email'
     | '/admin/instance'
     | '/recipes/new'
@@ -216,6 +228,7 @@ export interface RootRouteChildren {
   SetupRoute: typeof SetupRoute
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
+  StyleguideRoute: typeof StyleguideRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   AdminInstanceRoute: typeof AdminInstanceRoute
   RecipesNewRoute: typeof RecipesNewRoute
@@ -269,6 +282,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-up'
       fullPath: '/sign-up'
       preLoaderRoute: typeof SignUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/styleguide': {
+      id: '/styleguide'
+      path: '/styleguide'
+      fullPath: '/styleguide'
+      preLoaderRoute: typeof StyleguideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify-email': {
@@ -344,6 +364,7 @@ const rootRouteChildren: RootRouteChildren = {
   SetupRoute: SetupRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
+  StyleguideRoute: StyleguideRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   AdminInstanceRoute: AdminInstanceRoute,
   RecipesNewRoute: RecipesNewRoute,

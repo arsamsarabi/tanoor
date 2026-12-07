@@ -4,3 +4,4 @@ export { HomePage } from './home';
 export { EditRecipePage, HistoryPage, LibraryPage, NewRecipePage, RecipePage, VersionPage } from './recipes';
 export { PreferencesPage } from './settings';
 export { SetupPage } from './setup';
+export { StyleguidePage } from './styleguide';

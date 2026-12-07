@@ -11,6 +11,8 @@ export interface SetupRedirectInput {
 
 /** Where first-run setup sends a visitor, or null to stay put. */
 export function setupRedirect({ path, instance, isAdmin }: SetupRedirectInput): '/setup' | '/' | null {
+  // The styleguide is static, so it works on any instance, set up or not.
+  if (path === '/styleguide') return null;
   const onSetup = path === '/setup';
   if (instance.needsSetup) return onSetup ? null : '/setup';
   if (!instance.onboarded && isAdmin) return onSetup ? null : '/setup';

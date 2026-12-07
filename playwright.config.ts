@@ -11,6 +11,8 @@ export default defineConfig({
     baseURL: process.env.BASE_URL ?? 'http://localhost:3000',
     trace: 'retain-on-failure',
     channel: process.env.PLAYWRIGHT_CHANNEL,
+    // Motion then jumps to the end state, so axe never measures a half-faded element.
+    reducedMotion: 'reduce',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

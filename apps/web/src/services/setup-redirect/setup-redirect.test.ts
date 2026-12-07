@@ -25,3 +25,9 @@ test('everything else stays put', () => {
   expect(setupRedirect({ path: '/', instance: done, isAdmin: true })).toBeNull();
   expect(setupRedirect({ path: '/sign-in', instance: half, isAdmin: false })).toBeNull();
 });
+
+test('/styleguide stays put on every instance', () => {
+  for (const instance of [fresh, half, done]) {
+    expect(setupRedirect({ path: '/styleguide', instance, isAdmin: true })).toBeNull();
+  }
+});

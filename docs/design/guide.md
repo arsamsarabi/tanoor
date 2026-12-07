@@ -2,7 +2,7 @@
 
 How Tanoor looks, moves and reads. Every UI change follows this guide. If a change needs something the guide doesn't cover, update the guide in the same change.
 
-The live reference is the `/styleguide` page in development builds. It renders every token and component below in both palettes.
+The live reference is the `/styleguide` page. It renders every token and component below in the current palette. It is in every build so CI can check it against the production image, but nothing links to it and it sends `noindex`.
 
 This guide describes the target. Until the UX foundation epic lands, parts of the app (the radius, the header navigation, the editor layout) don't match it yet.
 

@@ -368,5 +368,16 @@
     "saved": "Saved.",
     "saveError": "Couldn't save your preferences. Try again.",
     "loadError": "Couldn't load your preferences."
+  },
+  "styleguide": {
+    "title": "Styleguide",
+    "intro": "Every design token and component, in the current colour palette.",
+    "colour": "Colour",
+    "type": "Type",
+    "shape": "Shape and depth",
+    "components": "Components",
+    "disabled": "Disabled",
+    "invalid": "Invalid",
+    "close": "Close"
   }
 }
