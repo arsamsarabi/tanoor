@@ -2,7 +2,7 @@ import { DIFFICULTIES, type Difficulty, RECIPE_LIMITS } from '@tanoor/core/recip
 import type { ChangeEvent, FormEvent, ReactElement, ReactNode } from 'react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TextField } from '@/components';
+import { LabelFields, TextField } from '@/components';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -11,7 +11,6 @@ import type { RecipeInput } from '@/hooks';
 import { type IngredientDraft, newIngredient, newStep, type RecipeDraft, type StepDraft, updateItem } from '@/services';
 import { ListError, TextAreaField } from './fields';
 import { IngredientFields } from './IngredientFields';
-import { LabelFields } from './LabelFields';
 import { SectionsEditor } from './SectionsEditor';
 import { useRecipeEditor } from './useRecipeEditor';
 
@@ -195,6 +194,8 @@ export function RecipeEditor({ initial, onSave, saving, saveError }: Props): Rea
 
       <Section title={t('recipes.editor.sections.labels')}>
         <LabelFields
+          dietsLegend={t('recipes.editor.diets')}
+          allergensLegend={t('recipes.editor.allergens')}
           diets={draft.suitableForDiet}
           allergens={draft.allergens}
           onDiets={(suitableForDiet: RecipeDraft['suitableForDiet']): void => update({ suitableForDiet })}

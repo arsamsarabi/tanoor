@@ -33,6 +33,9 @@ export function AppHeader(): ReactElement {
             <Button asChild variant="ghost" className="h-11 px-3">
               <Link to="/recipes">{t('nav.recipes')}</Link>
             </Button>
+            <Button asChild variant="ghost" className="h-11 px-3">
+              <Link to="/settings/preferences">{t('nav.preferences')}</Link>
+            </Button>
             {isAdmin(session) ? (
               <Button asChild variant="ghost" className="h-11 px-3">
                 <Link to="/admin/instance">{t('nav.admin')}</Link>
