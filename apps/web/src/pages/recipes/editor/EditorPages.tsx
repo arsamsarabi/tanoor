@@ -1,3 +1,4 @@
+import { IconRefresh } from '@tabler/icons-react';
 import { useNavigate } from '@tanstack/react-router';
 import { type ReactElement, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -63,6 +64,7 @@ function EditForm({ recipe, onReload }: { readonly recipe: Recipe; readonly onRe
             <FormError message={t('recipes.editor.staleError')} />
             <div>
               <Button type="button" className="h-11 px-6" onClick={onReload}>
+                <IconRefresh aria-hidden />
                 {t('recipes.editor.reload')}
               </Button>
             </div>

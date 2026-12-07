@@ -1,3 +1,4 @@
+import { IconCopy, IconLinkOff, IconLinkPlus } from '@tabler/icons-react';
 import { type FocusEvent, type ReactElement, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, FormError, LoadError } from '@/components';
@@ -50,6 +51,7 @@ function NewLink({ id, url }: { readonly id: string; readonly url: string }): Re
           className="min-w-0 flex-1"
         />
         <Button type="button" variant="outline" className="h-11 px-4" onClick={() => void copy()}>
+          <IconCopy aria-hidden />
           {t('invites.copy')}
         </Button>
       </div>
@@ -95,6 +97,7 @@ function InviteRow({
               className="h-11 px-4"
               aria-label={t('invites.revokeLabel', { date: formatDateTime(invite.createdAt) })}
             >
+              <IconLinkOff aria-hidden />
               {t('invites.revoke')}
             </Button>
           </AlertDialogTrigger>
@@ -106,6 +109,7 @@ function InviteRow({
             <AlertDialogFooter>
               <AlertDialogCancel className="h-11 px-4">{t('invites.cancel')}</AlertDialogCancel>
               <AlertDialogAction variant="destructive" className="h-11 px-4" onClick={() => onRevoke(invite.id)}>
+                <IconLinkOff aria-hidden />
                 {t('invites.revoke')}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -146,6 +150,7 @@ export function InvitesPanel(): ReactElement {
       </h2>
       <div>
         <Button type="button" className="h-11 px-6" disabled={isPending} onClick={() => mutate()}>
+          <IconLinkPlus aria-hidden />
           {isPending ? t('invites.creating') : t('invites.create')}
         </Button>
       </div>

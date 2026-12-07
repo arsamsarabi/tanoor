@@ -1,3 +1,4 @@
+import { IconCheck, IconX } from '@tabler/icons-react';
 import { RECIPE_LIMITS } from '@tanoor/core/recipes';
 import type { ChangeEvent, FormEvent, MouseEvent, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -119,6 +120,7 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button type="button" variant="outline" className="h-11 px-4" onClick={cancel}>
+                    <IconX aria-hidden />
                     {t('recipes.editor.cancel')}
                   </Button>
                 </AlertDialogTrigger>
@@ -136,6 +138,7 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
                 </AlertDialogContent>
               </AlertDialog>
               <Button type="submit" className="h-11 px-6" disabled={saving}>
+                <IconCheck aria-hidden />
                 {saving ? t('recipes.editor.saving') : t('recipes.editor.save')}
               </Button>
             </div>

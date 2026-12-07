@@ -142,4 +142,8 @@
   h2 {
     @apply font-heading;
   }
+  /* Every Tabler icon carries this class: one finer stroke than its default 2, set once here. */
+  .tabler-icon {
+    stroke-width: 1.75;
+  }
 }

@@ -118,6 +118,15 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 **Not allowed:** shaders, orbs, text effects (scramble, typewriter, wave), cursor effects, 3D tilt, and anything built on GSAP. Something else needs a line in this table first.
 
+## Icons
+
+- **Set:** [Tabler Icons](https://tabler.io/icons) (`@tabler/icons-react`), outline only. No other icon set; the brand mark is the one exception. `components.json` names Tabler, so shadcn adds new components with Tabler icons.
+- **Stroke:** 1.75, set once in `globals.css` on `.tabler-icon`. Don't pass `stroke` at call sites.
+- **Size:** 16 px (`size-4`) in buttons, menus and fields, which the shadcn primitives already apply to their `svg`; 20 px in the dock. Don't pass `size`.
+- **Where:** on actions only, before the label: the recipe actions (Edit, Share, History, Delete, Adapt), Save and Cancel, add, move and remove in the editor, Copy, Try again, the user menu, the dock, and the admin's invite actions. Not on headings, body text, chips or the auth pages' submit buttons. One icon per action, the same icon for the same action everywhere (Delete and Remove are a bin, Add is a plus).
+- **Names:** an icon beside a visible label gets `aria-hidden`. An icon-only button keeps its own name in `aria-label` (Move up, Move down, Remove). Tabler adds no `<title>` and no `aria-hidden` of its own, so pass `aria-hidden` every time.
+- **Right to left:** an icon that means forward or back (chevrons, arrows across the line) gets `rtl:rotate-180`. Up and down, plus, bin and the like don't flip.
+
 ## Patterns
 
 ### Recipe page

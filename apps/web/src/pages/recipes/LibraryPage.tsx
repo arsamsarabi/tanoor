@@ -1,3 +1,4 @@
+import { IconPlus } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -46,7 +47,10 @@ export function LibraryPage(): ReactElement {
             message={t('recipes.library.empty')}
             action={
               <Button asChild className="h-11 px-6">
-                <Link to="/recipes/new">{t('recipes.library.new')}</Link>
+                <Link to="/recipes/new">
+                  <IconPlus aria-hidden />
+                  {t('recipes.library.new')}
+                </Link>
               </Button>
             }
           />

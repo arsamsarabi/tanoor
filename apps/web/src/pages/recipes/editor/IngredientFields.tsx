@@ -1,3 +1,4 @@
+import { IconPlus, IconTrash } from '@tabler/icons-react';
 import { RECIPE_LIMITS } from '@tanoor/core/recipes';
 import type { ChangeEvent, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -119,6 +120,7 @@ export function IngredientFields({ item, n, onChange, errorFor }: Props): ReactE
               className="h-11 px-4"
               onClick={() => onChange({ ...item, alternatives: item.alternatives.filter((_, j) => j !== i) })}
             >
+              <IconTrash aria-hidden />
               {t('recipes.editor.ingredients.removeAlternative', { n, m: i + 1 })}
             </Button>
           </div>
@@ -127,6 +129,7 @@ export function IngredientFields({ item, n, onChange, errorFor }: Props): ReactE
       {item.alternatives.length < RECIPE_LIMITS.alternatives ? (
         <div>
           <Button type="button" variant="ghost" className="h-11 px-4" onClick={() => onChange(addAlternative(item))}>
+            <IconPlus aria-hidden />
             {t('recipes.editor.ingredients.addAlternative')}
           </Button>
         </div>

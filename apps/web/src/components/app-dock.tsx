@@ -1,4 +1,4 @@
-import { BookOpen, Plus } from 'lucide-react';
+import { IconBook2, IconPlus } from '@tabler/icons-react';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import Dock, { type DockItem } from '@/components/smoothui/dock';
@@ -7,8 +7,8 @@ import Dock, { type DockItem } from '@/components/smoothui/dock';
 export function AppDock(): ReactElement {
   const { t } = useTranslation();
   const items: DockItem[] = [
-    { id: 'library', label: t('nav.library'), icon: <BookOpen aria-hidden />, to: '/recipes' },
-    { id: 'new', label: t('nav.new'), icon: <Plus aria-hidden />, to: '/recipes/new', primary: true },
+    { id: 'library', label: t('nav.library'), icon: <IconBook2 aria-hidden />, to: '/recipes' },
+    { id: 'new', label: t('nav.new'), icon: <IconPlus aria-hidden />, to: '/recipes/new', primary: true },
   ];
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center">

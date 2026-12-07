@@ -1,3 +1,4 @@
+import { IconPlus } from '@tabler/icons-react';
 import { type ReactElement, type ReactNode, useState } from 'react';
 import { EmptyState, LoadError } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
@@ -31,7 +32,12 @@ export function StatesKit(): ReactElement {
       <Demo name="Empty state">
         <EmptyState
           message="No recipes yet. Add your first one."
-          action={<Button className="h-11 px-6">New recipe</Button>}
+          action={
+            <Button className="h-11 px-6">
+              <IconPlus aria-hidden />
+              New recipe
+            </Button>
+          }
         />
       </Demo>
 

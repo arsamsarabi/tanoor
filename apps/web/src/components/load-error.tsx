@@ -1,3 +1,4 @@
+import { IconRefresh } from '@tabler/icons-react';
 import { type ReactElement, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -24,6 +25,7 @@ export function LoadError({
       <AlertDescription>{t('auth.errors.loadHint')}</AlertDescription>
       <div className="mt-3">
         <Button type="button" variant="outline" className="h-11 px-6" onClick={onRetry}>
+          <IconRefresh aria-hidden />
           {t('auth.errors.retry')}
         </Button>
       </div>

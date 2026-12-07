@@ -1,3 +1,11 @@
+import {
+  IconAdjustmentsHorizontal,
+  IconDeviceDesktop,
+  IconLogout,
+  IconMoon,
+  IconShield,
+  IconSun,
+} from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { type ReactElement, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +26,11 @@ import { getPalettePreference, setPalettePreference } from '@/lib/palette';
 import { type PalettePreference, parsePalettePreference } from '@/services/palettes';
 
 const PALETTE_CHOICES: readonly PalettePreference[] = ['system', 'dusk-light', 'dusk-dark'];
+const PALETTE_ICONS: Record<PalettePreference, typeof IconSun> = {
+  system: IconDeviceDesktop,
+  'dusk-light': IconSun,
+  'dusk-dark': IconMoon,
+};
 
 /** Up to two initials from the cook's name: "Ada Lovelace" → "AL". */
 function initials(name: string): string {
@@ -62,24 +75,35 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
         <DropdownMenuLabel className="text-small text-foreground">{session.user.name}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link to="/settings/preferences">{t('nav.preferences')}</Link>
+          <Link to="/settings/preferences">
+            <IconAdjustmentsHorizontal aria-hidden />
+            {t('nav.preferences')}
+          </Link>
         </DropdownMenuItem>
         {isAdmin(session) ? (
           <DropdownMenuItem asChild>
-            <Link to="/admin/instance">{t('nav.admin')}</Link>
+            <Link to="/admin/instance">
+              <IconShield aria-hidden />
+              {t('nav.admin')}
+            </Link>
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuLabel id={appearanceId}>{t('nav.appearance')}</DropdownMenuLabel>
         <DropdownMenuRadioGroup aria-labelledby={appearanceId} value={palette} onValueChange={choosePalette}>
-          {PALETTE_CHOICES.map((choice) => (
-            <DropdownMenuRadioItem key={choice} value={choice}>
-              {t(`nav.palette.${choice}`)}
-            </DropdownMenuRadioItem>
-          ))}
+          {PALETTE_CHOICES.map((choice) => {
+            const Icon = PALETTE_ICONS[choice];
+            return (
+              <DropdownMenuRadioItem key={choice} value={choice}>
+                <Icon aria-hidden />
+                {t(`nav.palette.${choice}`)}
+              </DropdownMenuRadioItem>
+            );
+          })}
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={signingOut} onSelect={onSignOut}>
+          <IconLogout aria-hidden />
           {t('auth.signOut')}
         </DropdownMenuItem>
       </DropdownMenuContent>

@@ -153,6 +153,15 @@ test("Edit is the owner's primary action and Adapt everyone else's; there is no 
   expect(screen.queryByRole('link', { name: /cook/i })).toBeNull();
 });
 
+test("an action's icon is hidden from screen readers and leaves its name alone", async () => {
+  show({ isOwner: true });
+  renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  const edit = await screen.findByRole('link', { name: 'Edit' });
+  const icon = edit.querySelector('svg');
+  expect(icon?.getAttribute('aria-hidden')).toBe('true');
+  expect(icon?.querySelector('title')).toBeNull();
+});
+
 test('the owner gets Edit and Delete; Delete confirms, announces it, then goes to the library', async () => {
   const fake = show({ isOwner: true });
   const { router } = renderWithProviders(

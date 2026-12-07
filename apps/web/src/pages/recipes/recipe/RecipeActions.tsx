@@ -1,3 +1,4 @@
+import { IconCopyPlus, IconHistory, IconLogin2, IconPencil, IconTrash } from '@tabler/icons-react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,18 +27,21 @@ function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
     <>
       <Button asChild className="h-11 px-4">
         <Link to="/recipes/$recipeId/edit" params={{ recipeId: recipe.id }}>
+          <IconPencil aria-hidden />
           {t('recipes.view.edit')}
         </Link>
       </Button>
       <ShareSheet recipe={recipe} />
       <Button asChild variant="outline" className="h-11 px-4">
         <Link to="/recipes/$recipeId/history" params={{ recipeId: recipe.id }}>
+          <IconHistory aria-hidden />
           {t('recipes.view.history')}
         </Link>
       </Button>
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button type="button" variant="ghost" className="h-11 px-4">
+            <IconTrash aria-hidden />
             {t('recipes.view.delete')}
           </Button>
         </AlertDialogTrigger>
@@ -60,6 +64,7 @@ function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
                 })
               }
             >
+              <IconTrash aria-hidden />
               {t('recipes.view.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -90,6 +95,7 @@ function AdaptAction({ recipe }: { readonly recipe: Recipe }): ReactElement {
           })
         }
       >
+        <IconCopyPlus aria-hidden />
         {adapt.isPending ? t('recipes.view.adapting') : t('recipes.view.adapt')}
       </Button>
       {adapt.isError ? (
@@ -113,7 +119,10 @@ export function RecipeActions({ recipe }: { readonly recipe: Recipe }): ReactEle
         <AdaptAction recipe={recipe} />
       ) : session.isSuccess ? (
         <Button asChild className="h-11 px-4">
-          <Link to="/sign-in">{t('recipes.view.signInToAdapt')}</Link>
+          <Link to="/sign-in">
+            <IconLogin2 aria-hidden />
+            {t('recipes.view.signInToAdapt')}
+          </Link>
         </Button>
       ) : null}
     </div>

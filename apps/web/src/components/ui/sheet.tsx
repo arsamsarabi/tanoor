@@ -1,4 +1,4 @@
-import { XIcon } from 'lucide-react';
+import { IconX } from '@tabler/icons-react';
 import { Dialog as SheetPrimitive } from 'radix-ui';
 import type * as React from 'react';
 import { Button } from '@/components/ui/button';
@@ -62,7 +62,7 @@ function SheetContent({
         {showCloseButton && (
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
             <Button variant="ghost" className="absolute top-2 end-2 size-11" size="icon">
-              <XIcon />
+              <IconX aria-hidden />
               <span className="sr-only">{closeLabel}</span>
             </Button>
           </SheetPrimitive.Close>

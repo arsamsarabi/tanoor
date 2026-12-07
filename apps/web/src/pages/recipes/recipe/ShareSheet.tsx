@@ -1,4 +1,4 @@
-import { Check, Copy } from 'lucide-react';
+import { IconCheck, IconCopy, IconShare } from '@tabler/icons-react';
 import { Direction } from 'radix-ui';
 import { type FocusEvent, type ReactElement, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -60,6 +60,7 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
     >
       <SheetTrigger asChild>
         <Button type="button" variant="outline" className="h-11 px-4">
+          <IconShare aria-hidden />
           {t('recipes.share.open')}
         </Button>
       </SheetTrigger>
@@ -125,7 +126,7 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
                   className="h-11 min-w-32 px-4"
                   onClick={() => void copy()}
                 >
-                  {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                  {copied ? <IconCheck aria-hidden /> : <IconCopy aria-hidden />}
                   {copied ? t('recipes.share.copiedLabel') : t('recipes.share.copy')}
                 </Button>
               </div>

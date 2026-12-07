@@ -1,4 +1,4 @@
-import { BookOpen, Plus } from 'lucide-react';
+import { IconArrowUp, IconBook2, IconPencil, IconPlus, IconShare, IconTrash } from '@tabler/icons-react';
 import { lazy, type ReactElement, type ReactNode, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -65,6 +65,28 @@ export function ComponentStates(): ReactElement {
             </Button>
           </div>
         ))}
+        {/* Icons: Tabler outline at a 1.75 stroke, on actions only, hidden from screen readers beside a label. */}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button className="h-11 px-4">
+            <IconPencil aria-hidden />
+            Edit
+          </Button>
+          <Button variant="outline" className="h-11 px-4">
+            <IconShare aria-hidden />
+            Share
+          </Button>
+          <Button variant="ghost" className="h-11 px-4">
+            <IconTrash aria-hidden />
+            Delete
+          </Button>
+          <Button variant="outline" className="h-11 px-4">
+            <IconPlus aria-hidden />
+            Add ingredient
+          </Button>
+          <Button variant="outline" className="size-11" aria-label="Move ingredient 1 up">
+            <IconArrowUp aria-hidden />
+          </Button>
+        </div>
       </Demo>
 
       <Demo name="Input, Label">
@@ -295,8 +317,8 @@ export function ComponentStates(): ReactElement {
             label="Sample dock"
             className="self-center"
             items={[
-              { id: 'library', label: 'Library', icon: <BookOpen aria-hidden />, to: '/styleguide' },
-              { id: 'new', label: 'New', icon: <Plus aria-hidden />, to: '/recipes/new', primary: true },
+              { id: 'library', label: 'Library', icon: <IconBook2 aria-hidden />, to: '/styleguide' },
+              { id: 'new', label: 'New', icon: <IconPlus aria-hidden />, to: '/recipes/new', primary: true },
             ]}
           />
         </Suspense>
