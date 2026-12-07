@@ -43,20 +43,29 @@ function CheckboxGroup<T extends string>({
 }
 
 interface Props {
+  readonly dietsLegend: string;
+  readonly allergensLegend: string;
   readonly diets: readonly RestrictedDiet[];
   readonly allergens: readonly Allergen[];
   readonly onDiets: (v: RestrictedDiet[]) => void;
   readonly onAllergens: (v: Allergen[]) => void;
 }
 
-/** Diets the recipe suits and allergens it contains, under the author-responsibility disclaimer. */
-export function LabelFields({ diets, allergens, onDiets, onAllergens }: Props): ReactElement {
+/** Diet and allergen checkboxes under the labels disclaimer (recipe editor, preferences). */
+export function LabelFields({
+  dietsLegend,
+  allergensLegend,
+  diets,
+  allergens,
+  onDiets,
+  onAllergens,
+}: Props): ReactElement {
   const { t } = useTranslation();
   return (
     <>
       <p className="text-sm text-muted-foreground">{t('recipes.labels.disclaimer')}</p>
       <CheckboxGroup
-        legend={t('recipes.editor.diets')}
+        legend={dietsLegend}
         options={RESTRICTED_DIETS}
         id="diet"
         label={(o: RestrictedDiet): string => t(`recipes.diets.${o}`)}
@@ -64,7 +73,7 @@ export function LabelFields({ diets, allergens, onDiets, onAllergens }: Props): 
         onChange={onDiets}
       />
       <CheckboxGroup
-        legend={t('recipes.editor.allergens')}
+        legend={allergensLegend}
         options={ALLERGENS}
         id="allergen"
         label={(o: Allergen): string => t(`recipes.allergens.${o}`)}

@@ -116,6 +116,8 @@ describe.skipIf(!testDatabaseUrl)('recipe API', () => {
       recipeBody({ suitableForDiet: ['LowSaltDiet'] }),
       recipeBody({ parentRecipeId: crypto.randomUUID() }),
       recipeBody({ image: 'cover' }),
+      recipeBody({ recipeIngredient: [{ name: null, items: [] }] }),
+      recipeBody({ recipeInstructions: [{ name: null, itemListElement: [] }] }),
       recipeBody({ name: 'x'.repeat(201) }),
       recipeBody({ additionalProperty: Array.from({ length: 21 }, (_, i) => ({ name: `p${i}`, value: 'v' })) }),
     ]) {

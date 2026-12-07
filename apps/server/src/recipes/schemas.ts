@@ -32,6 +32,8 @@ const alternative = {
   unitText: optional(L.name),
   preparation: optional(L.name),
 };
+// The editor drops a group with no name and no lines, so the API refuses one: opening and saving stays a no-op.
+const namedOrFilled = (s: { name: string | null; items: unknown[] }): boolean => s.name !== null || s.items.length > 0;
 const IngredientAlternative = z.object(alternative).strict().openapi('IngredientAlternative');
 const IngredientItem = z
   .object({
@@ -45,6 +47,7 @@ const IngredientItem = z
 const IngredientSection = z
   .object({ name: optional(L.name), items: z.array(IngredientItem).max(L.ingredients) })
   .strict()
+  .refine(namedOrFilled, 'A group needs a name or at least one line.')
   .openapi('IngredientSection');
 const HowToStep = z
   .object({ id: z.uuid(), text: required(L.longText) })
@@ -53,6 +56,10 @@ const HowToStep = z
 const HowToSection = z
   .object({ name: optional(L.name), itemListElement: z.array(HowToStep).max(L.steps) })
   .strict()
+  .refine(
+    (s) => namedOrFilled({ name: s.name, items: s.itemListElement }),
+    'A group needs a name or at least one step.',
+  )
   .openapi('HowToSection');
 
 const Diet = z.enum(RESTRICTED_DIETS).openapi('RestrictedDiet');
