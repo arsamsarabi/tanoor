@@ -15,6 +15,7 @@ export function Page({
   title,
   width = 'reading',
   before,
+  className,
   children,
 }: {
   /** Omit when the content brings its own h1 (the recipe page). */
@@ -22,10 +23,11 @@ export function Page({
   readonly width?: keyof typeof WIDTHS;
   /** Above the title, such as a back link. */
   readonly before?: ReactNode;
+  readonly className?: string;
   readonly children: ReactNode;
 }): ReactElement {
   return (
-    <main className={cn('mx-auto flex w-full flex-col gap-6 px-4 pt-8 pb-12 md:px-8', WIDTHS[width])}>
+    <main className={cn('mx-auto flex w-full flex-col gap-6 px-4 pt-8 pb-12 md:px-8', WIDTHS[width], className)}>
       {before}
       {title ? <h1 className="font-heading text-title">{title}</h1> : null}
       {children}

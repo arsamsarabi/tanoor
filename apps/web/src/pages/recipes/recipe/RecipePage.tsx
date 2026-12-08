@@ -74,7 +74,8 @@ export function RecipePage({ recipeId }: { readonly recipeId: string }): ReactEl
   const { t } = useTranslation();
   const recipe = useRecipe(recipeId);
   return (
-    <Page width="recipe">
+    // On phones the hero band is full bleed and meets the header.
+    <Page width="recipe" className="pt-0 md:pt-8">
       {recipe.data ? (
         <RecipeView recipe={recipe.data} />
       ) : recipe.error instanceof ApiError && recipe.error.status === 404 ? (
