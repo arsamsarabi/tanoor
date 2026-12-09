@@ -1,24 +1,55 @@
-# Tanoor
+<p align="center">
+  <img src="apps/web/public/images/light/icons/bg/icon-192.png" alt="Tanoor" width="96" />
+</p>
 
-[![License: AGPL-3.0](https://img.shields.io/github/license/arsamsarabi/tanoor)](LICENSE)
-[![CI](https://github.com/arsamsarabi/tanoor/actions/workflows/ci.yml/badge.svg)](https://github.com/arsamsarabi/tanoor/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/arsamsarabi/tanoor/badge)](https://scorecard.dev/viewer/?uri=github.com/arsamsarabi/tanoor)
+<h1 align="center">Tanoor</h1>
 
-<p>
+<p align="center">
+  <strong>A self-hostable recipe book — early days.</strong><br />
+  Accounts, a personal library, and recipe editing are on <code>main</code>. The product and the UI are still rough; expect change between versions.
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square" alt="AGPL-3.0" /></a>
+  <a href="https://github.com/arsamsarabi/tanoor/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/arsamsarabi/tanoor/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/arsamsarabi/tanoor"><img src="https://api.scorecard.dev/projects/github.com/arsamsarabi/tanoor/badge?style=flat-square" alt="OpenSSF Scorecard" /></a>
+  <a href="deploy/docker/compose.yaml"><img src="https://img.shields.io/badge/deploy-Docker%20Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose" /></a>
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#configuration">Configuration</a> ·
   <a href="#development">Development</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#docs">Docs</a> ·
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#roadmap">Roadmap</a> ·
   <a href="#licence">Licence</a>
 </p>
 
+<p align="center">
+  <a href="https://tanoor.app">tanoor.app</a>
+</p>
+
+<details>
+<summary><strong>AI-assisted development</strong></summary>
+
+<br />
+
+Development used AI tooling under staff-engineer supervision (~20 years experience, 13 commercial). Architecture, logic, CI/CD, tests, and coverage were reviewed by the maintainer. AI accelerated implementation; technical decisions and review remained human-owned.
+
+</details>
+
+---
+
 ## Overview
 
-Tanoor is a self-hostable recipe book and cooking companion: one Docker Compose stack with the web app and API, a background worker and Postgres.
+Tanoor is a recipe book you run yourself: one Docker Compose stack with the web app and API, a background worker and Postgres.
 
-It is at the very start. Only a landing page and health endpoints exist so far, and the database and API can still change between versions. See [Roadmap](#roadmap) for what is planned.
+It is **very early**. First-run setup, accounts, and a personal recipe library (create, edit, history) are on `main`, but the UI is not polished and the database and API can still change between versions. See [Roadmap](#roadmap).
+
+---
 
 ## Features
 
@@ -26,10 +57,14 @@ Built and on `main` today:
 
 | Area | What you get |
 | --- | --- |
-| **Web app** | A landing page, built with React, Vite, Tailwind CSS and shadcn/ui |
+| **Accounts** | First-run setup code, sign-up, sign-in, email confirmation and password reset |
+| **Recipes** | Personal library: add, edit, view and keep version history |
+| **Web app** | React, Vite, Tailwind CSS and shadcn/ui — functional, not yet pretty |
 | **Themes** | Light and dark colour palettes that follow the system setting |
 | **Health** | `/api/health` reports the server and its version; `/api/ready` succeeds once the database answers |
 | **Self-hosting** | One Docker Compose stack: Postgres, the API (which also serves the web app) and the worker |
+
+---
 
 ## Quick start
 
@@ -37,6 +72,7 @@ You need Docker with the Compose plugin. There is no published image yet, so Com
 
 ```sh
 echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > deploy/docker/.env   # one-time setup
+# Also set BETTER_AUTH_SECRET=$(openssl rand -hex 32) in that file
 docker compose -f deploy/docker/compose.yaml up -d --build
 ```
 
@@ -44,7 +80,7 @@ Open <http://localhost:3000>. `POSTGRES_PASSWORD` is required and must be URL-sa
 
 ## Configuration
 
-Settings come from environment variables. Only `POSTGRES_PASSWORD` is required for the Compose stack; `TANOOR_PORT` picks the host port. Every variable, its default and whether it is required is in [Environment variables](docs/self-hosting/environment.md).
+Settings come from environment variables. `POSTGRES_PASSWORD` and `BETTER_AUTH_SECRET` are required for the Compose stack; `TANOOR_PORT` picks the host port. Every variable, its default and whether it is required is in [Environment variables](docs/self-hosting/environment.md).
 
 ## Development
 
@@ -97,7 +133,7 @@ See [Architecture](docs/product/architecture.md) for the stack and the main desi
 
 ## Security notes
 
-- Keep `POSTGRES_PASSWORD` secret and strong, and don't publish the Postgres port.
+- Keep `POSTGRES_PASSWORD` and `BETTER_AUTH_SECRET` secret and strong, and don't publish the Postgres port.
 - Put a reverse proxy with HTTPS in front of the API if you expose it beyond your own machine.
 - The web app bundles its fonts (Newsreader and Inter, SIL Open Font Licence), so browsers make no requests to a font service and the fonts work offline.
 - Report vulnerabilities privately through GitHub, following the [security policy](.github/SECURITY.md). Please don't open a public issue.
@@ -113,23 +149,73 @@ The [docs index](docs/README.md) lists everything:
 
 ## Screenshots
 
-None yet.
+Early UI — expect this to change.
+
+<table>
+  <tr>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/screenshots/recipes-dark.webp" />
+        <img src="docs/media/screenshots/recipes-light.webp" alt="Recipe library" />
+      </picture>
+      <p><strong>Library</strong><br /><sub>Personal recipes on a simple grid</sub></p>
+    </td>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/screenshots/recipe-detail-dark.webp" />
+        <img src="docs/media/screenshots/recipe-detail-light.webp" alt="Recipe detail" />
+      </picture>
+      <p><strong>Recipe</strong><br /><sub>Ingredients, steps and metadata</sub></p>
+    </td>
+  </tr>
+</table>
 
 ## Roadmap
 
-Planned, not built yet:
+Still ahead (not ranked):
 
-- A personal recipe book: add, edit, search and organise recipes
-- A cooking mode for following a recipe step by step
+- Cooking mode for following a recipe step by step
 - An installable app (PWA)
 - Image handling for recipe photos
-- Multiple users on one instance
+- Search and richer organisation
+- Multiple users / households on one instance
 
 The pinned [Roadmap and feedback](https://github.com/arsamsarabi/tanoor/discussions/9) discussion has more detail. Share what you'd use Tanoor for there.
 
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING](.github/CONTRIBUTING.md) first, and follow the [code of conduct](.github/CODE_OF_CONDUCT.md). Questions go to [Discussions](https://github.com/arsamsarabi/tanoor/discussions).
+
+## Also by Arsam
+
+Other self-hostable apps by the same author.
+
+<table>
+  <tr>
+    <td width="460" valign="top">
+      <a href="https://github.com/arsamsarabi/linkdean">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/arsamsarabi/linkdean/main/docs/media/screenshots/library-grid-dark.webp" />
+          <img src="https://raw.githubusercontent.com/arsamsarabi/linkdean/main/docs/media/screenshots/library-grid-light.webp" alt="Linkdean library" width="460" />
+        </picture>
+      </a>
+      <h3><a href="https://github.com/arsamsarabi/linkdean"><img src="https://raw.githubusercontent.com/arsamsarabi/linkdean/main/apps/web/public/icon-192.png" alt="" width="32" height="32" align="absmiddle" /></a>&nbsp;<a href="https://github.com/arsamsarabi/linkdean">Linkdean</a></h3>
+      <p>A self-hostable bookmark manager. Nested folders, encrypted vaults, full-text search, import and export, and sharing on the same instance.</p>
+      <p><a href="https://linkdean.app">linkdean.app</a> · <a href="https://github.com/arsamsarabi/linkdean">GitHub</a></p>
+    </td>
+    <td width="460" valign="top">
+      <a href="https://github.com/arsamsarabi/homa">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/arsamsarabi/homa/main/docs/media/screenshots/week-dark.webp" />
+          <img src="https://raw.githubusercontent.com/arsamsarabi/homa/main/docs/media/screenshots/week-light.webp" alt="Homa week view" width="460" />
+        </picture>
+      </a>
+      <h3><a href="https://github.com/arsamsarabi/homa"><img src="https://raw.githubusercontent.com/arsamsarabi/homa/main/apps/web/public/icon-192.png" alt="" width="32" height="32" align="absmiddle" /></a>&nbsp;<a href="https://github.com/arsamsarabi/homa">Homa</a></h3>
+      <p>A self-hostable calendar on one timeline. Two-way sync with CalDAV, Google and Microsoft, Jalali dates, English and Farsi.</p>
+      <p><a href="https://homa.day">homa.day</a> · <a href="https://github.com/arsamsarabi/homa">GitHub</a></p>
+    </td>
+  </tr>
+</table>
 
 ## Licence
 
