@@ -69,7 +69,7 @@ export async function insertNew(
 }
 
 export async function createRecipe(db: Db, userId: string, input: Input): Promise<Row> {
-  const doc: RecipeDocument = { ...input, image: null };
+  const doc: RecipeDocument = input;
   assertSound(doc);
   return db.transaction((tx) => insertNew(tx, userId, doc));
 }
@@ -111,8 +111,10 @@ export async function editRecipe(db: Db, id: string, userId: string, edit: z.inf
   return db.transaction(async (tx) => {
     const row = await lockOwn(tx, id, userId);
     if (row.version !== version) throw new ConflictError(STALE);
-    const after: RecipeDocument = { ...input, image: row.image };
+    const after: RecipeDocument = input;
     assertSound(after);
+    // A shared recipe keeps a cover.
+    assertCoverFor(row.visibility, after.image);
     return saveDocument(tx, row, after, userId);
   });
 }

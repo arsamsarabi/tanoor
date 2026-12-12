@@ -376,10 +376,6 @@
                 "type": "string",
                 "format": "uuid"
               },
-              "image": {
-                "type": "string",
-                "nullable": true
-              },
               "author": {
                 "$ref": "#/components/schemas/Person"
               },
@@ -443,7 +439,6 @@
             },
             "required": [
               "id",
-              "image",
               "author",
               "visibility",
               "version",
@@ -615,11 +610,17 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 5000
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
           }
         },
         "required": [
           "id",
-          "text"
+          "text",
+          "image"
         ],
         "additionalProperties": false
       },
@@ -647,6 +648,19 @@
             "nullable": true,
             "minLength": 1,
             "maxLength": 5000
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "gallery": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 12
           },
           "recipeIngredient": {
             "type": "array",
@@ -768,6 +782,8 @@
         "required": [
           "name",
           "description",
+          "image",
+          "gallery",
           "recipeIngredient",
           "recipeInstructions",
           "recipeYield",
@@ -850,6 +866,7 @@
                 "name",
                 "description",
                 "image",
+                "gallery",
                 "recipeIngredient",
                 "recipeInstructions",
                 "recipeYield",
@@ -895,9 +912,6 @@
                         "nullable": true
                       }
                     },
-                    "required": [
-                      "image"
-                    ],
                     "additionalProperties": false
                   }
                 ]

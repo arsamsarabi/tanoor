@@ -15,7 +15,7 @@ function JsonLd({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
   const original = recipe.isBasedOn?.recipe;
   const json = toSchemaOrgRecipe({
     document: recipe,
-    imageUrl: null,
+    imageUrls: [],
     author: recipe.author.name,
     isBasedOn: original ? `${window.location.origin}/recipes/${original.id}` : null,
     dateCreated: new Date(recipe.dateCreated),

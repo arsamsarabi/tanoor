@@ -12,6 +12,7 @@ const recipe = (over: Record<string, unknown>): Record<string, unknown> => ({
   name: 'Soup',
   description: null,
   image: null,
+  gallery: [],
   recipeIngredient: [],
   recipeInstructions: [],
   recipeYield: null,

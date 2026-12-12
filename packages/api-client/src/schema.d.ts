@@ -346,7 +346,6 @@ export interface components {
         Recipe: components["schemas"]["RecipeInput"] & {
             /** Format: uuid */
             id: string;
-            image: string | null;
             author: components["schemas"]["Person"];
             /** @enum {string} */
             visibility: "private" | "unlisted" | "public";
@@ -399,6 +398,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             text: string;
+            /** Format: uuid */
+            image: string | null;
         };
         Person: {
             name: string;
@@ -406,6 +407,9 @@ export interface components {
         RecipeInput: {
             name: string;
             description: string | null;
+            /** Format: uuid */
+            image: string | null;
+            gallery: string[];
             recipeIngredient: components["schemas"]["IngredientSection"][];
             recipeInstructions: components["schemas"]["HowToSection"][];
             recipeYield: {
@@ -439,11 +443,11 @@ export interface components {
             editor: components["schemas"]["Person"] & unknown;
             /** Format: date-time */
             dateCreated: string;
-            changedFields: ("name" | "description" | "image" | "recipeIngredient" | "recipeInstructions" | "recipeYield" | "prepTime" | "cookTime" | "totalTime" | "recipeCuisine" | "suitableForDiet" | "allergens" | "difficulty" | "notes" | "citation" | "additionalProperty")[];
+            changedFields: ("name" | "description" | "image" | "gallery" | "recipeIngredient" | "recipeInstructions" | "recipeYield" | "prepTime" | "cookTime" | "totalTime" | "recipeCuisine" | "suitableForDiet" | "allergens" | "difficulty" | "notes" | "citation" | "additionalProperty")[];
         };
         RecipeVersion: components["schemas"]["RecipeVersionSummary"] & {
             document: components["schemas"]["RecipeInput"] & {
-                image: string | null;
+                image?: string | null;
             };
         };
         Preferences: {

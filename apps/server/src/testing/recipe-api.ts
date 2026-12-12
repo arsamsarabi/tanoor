@@ -10,6 +10,8 @@ const origin = 'http://localhost:3000';
 export const recipeBody = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
   name: 'Lentil soup',
   description: null,
+  image: null,
+  gallery: [],
   recipeIngredient: [
     {
       name: null,
@@ -26,7 +28,7 @@ export const recipeBody = (over: Record<string, unknown> = {}): Record<string, u
       ],
     },
   ],
-  recipeInstructions: [{ name: null, itemListElement: [{ id: crypto.randomUUID(), text: 'Simmer.' }] }],
+  recipeInstructions: [{ name: null, itemListElement: [{ id: crypto.randomUUID(), text: 'Simmer.', image: null }] }],
   recipeYield: { value: 4, unitText: 'servings' },
   prepTime: 'PT10M',
   cookTime: 'PT20M',

@@ -23,8 +23,9 @@ export const recipes = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     description: text('description'),
-    /** Media id; set by P1-E03. */
+    /** Media id of the cover. */
     image: text('image'),
+    gallery: text('gallery').array().$type<RecipeDocument['gallery']>().notNull().default(sql`'{}'::text[]`),
     recipeIngredient: jsonb('recipe_ingredient').$type<RecipeDocument['recipeIngredient']>().notNull(),
     recipeInstructions: jsonb('recipe_instructions').$type<RecipeDocument['recipeInstructions']>().notNull(),
     recipeYield: jsonb('recipe_yield').$type<RecipeDocument['recipeYield']>(),

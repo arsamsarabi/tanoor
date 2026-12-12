@@ -90,13 +90,17 @@ export function draftToDocument(draft: RecipeDraft): ConvertResult {
   const recipeInstructions = draft.steps
     .map((s) => ({
       name: text(s.name),
-      itemListElement: s.items.flatMap((x: StepDraft) => (text(x.text) ? [{ id: x.id, text: x.text.trim() }] : [])),
+      itemListElement: s.items.flatMap((x: StepDraft) =>
+        text(x.text) ? [{ id: x.id, text: x.text.trim(), image: x.image }] : [],
+      ),
     }))
     .filter((s) => s.name !== null || s.itemListElement.length);
 
   const document: RecipeInput = {
     name,
     description: text(draft.description),
+    image: draft.image,
+    gallery: [...draft.gallery],
     recipeIngredient,
     recipeInstructions,
     recipeYield,
@@ -112,7 +116,6 @@ export function draftToDocument(draft: RecipeDraft): ConvertResult {
     // Not editable in E02 (API only): passed through as stored.
     additionalProperty: [...draft.additionalProperty],
   };
-  for (const p of documentProblems({ ...document, image: null }))
-    errors.push({ field: p.field, key: PROBLEM_KEYS[p.code] });
+  for (const p of documentProblems(document)) errors.push({ field: p.field, key: PROBLEM_KEYS[p.code] });
   return errors.length ? { ok: false, errors } : { ok: true, document };
 }

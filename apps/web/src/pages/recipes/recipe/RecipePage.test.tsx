@@ -15,6 +15,7 @@ const recipe = (over: Record<string, unknown> = {}): Record<string, unknown> => 
   name: 'Pancakes',
   description: 'Thin ones.',
   image: null,
+  gallery: [],
   recipeIngredient: [
     {
       name: null,
@@ -41,8 +42,8 @@ const recipe = (over: Record<string, unknown> = {}): Record<string, unknown> => 
     },
   ],
   recipeInstructions: [
-    { name: null, itemListElement: [{ id: crypto.randomUUID(), text: 'Whisk.' }] },
-    { name: 'Cooking', itemListElement: [{ id: crypto.randomUUID(), text: 'Fry.' }] },
+    { name: null, itemListElement: [{ id: crypto.randomUUID(), text: 'Whisk.', image: null }] },
+    { name: 'Cooking', itemListElement: [{ id: crypto.randomUUID(), text: 'Fry.', image: null }] },
   ],
   recipeYield: { value: 4, unitText: 'servings' },
   prepTime: 'PT10M',

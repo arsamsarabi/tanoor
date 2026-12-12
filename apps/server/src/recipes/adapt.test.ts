@@ -20,9 +20,10 @@ describe.skipIf(!testDatabaseUrl)('adapting a recipe', () => {
 
   const create = async (cookie: string, over: Record<string, unknown> = {}): Promise<Recipe> =>
     (await (await api.call('POST', '/recipes', cookie, recipeBody(over))).json()) as Recipe;
-  /** Shares it directly in the database: the cover flow is P1-E03's. */
+  const cover = crypto.randomUUID();
+  /** Shares it directly in the database, with a cover. */
   const share = async (id: string, visibility: string): Promise<void> => {
-    await t.pool.query('update recipes set visibility = $2, image = $3 where id = $1', [id, visibility, 'cover']);
+    await t.pool.query('update recipes set visibility = $2, image = $3 where id = $1', [id, visibility, cover]);
   };
   const adapt = (id: string, cookie: string): Promise<Response> =>
     api.call('POST', `/recipes/${id}/adaptations`, cookie);
@@ -73,7 +74,10 @@ describe.skipIf(!testDatabaseUrl)('adapting a recipe', () => {
     await share(original.id, 'public');
     const copy = await adapted(original.id, bob);
     await api.call('PUT', `/recipes/${copy.id}`, bob, { ...recipeBody({ name: 'Bob stew' }), version: 1 });
-    await api.call('PUT', `/recipes/${original.id}`, ann, { ...recipeBody({ name: 'Ann stew' }), version: 1 });
+    await api.call('PUT', `/recipes/${original.id}`, ann, {
+      ...recipeBody({ name: 'Ann stew', image: cover }),
+      version: 1,
+    });
     expect((await get(original.id, ann)).name).toBe('Ann stew');
     expect((await get(copy.id, bob)).name).toBe('Bob stew');
   });

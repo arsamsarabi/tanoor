@@ -4,8 +4,10 @@ import {
   documentProblems,
   type IngredientItem,
   ingredientText,
+  mediaIdsOf,
   type RecipeDocument,
   toSnapshot,
+  withPhotoFields,
 } from './document';
 import { RECIPE_LIMITS } from './vocabulary';
 
@@ -24,8 +26,9 @@ const doc = (over: Partial<RecipeDocument> = {}): RecipeDocument => ({
   name: 'Bread',
   description: null,
   image: null,
+  gallery: [],
   recipeIngredient: [{ name: null, items: [item('i1')] }],
-  recipeInstructions: [{ name: null, itemListElement: [{ id: 's1', text: 'Bake.' }] }],
+  recipeInstructions: [{ name: null, itemListElement: [{ id: 's1', text: 'Bake.', image: null }] }],
   recipeYield: null,
   prepTime: null,
   cookTime: null,
@@ -91,8 +94,8 @@ test('documentProblems finds duplicate ids, too many lines and duplicate labels'
       {
         name: null,
         itemListElement: [
-          { id: 'y', text: 'a' },
-          { id: 'y', text: 'b' },
+          { id: 'y', text: 'a', image: null },
+          { id: 'y', text: 'b', image: null },
         ],
       },
     ],
@@ -121,5 +124,49 @@ test('documentProblems finds duplicate ids, too many lines and duplicate labels'
 });
 
 test('a snapshot carries a schema version beside the document', () => {
-  expect(toSnapshot(doc())).toEqual({ schemaVersion: 1, document: doc() });
+  expect(toSnapshot(doc())).toEqual({ schemaVersion: 2, document: doc() });
+});
+
+test('mediaIdsOf returns the cover, step and gallery photos, each once', () => {
+  const d = doc({
+    image: 'c',
+    gallery: ['g1', 'c'],
+    recipeInstructions: [
+      {
+        name: null,
+        itemListElement: [
+          { id: 's1', text: 'a', image: 's' },
+          { id: 's2', text: 'b', image: null },
+        ],
+      },
+    ],
+  });
+  expect(mediaIdsOf(d)).toEqual(['c', 's', 'g1']);
+  expect(mediaIdsOf(doc())).toEqual([]);
+});
+
+test('a version-1 document reads with no step photos and an empty gallery', () => {
+  const { gallery, ...old } = doc();
+  const v1 = {
+    ...old,
+    recipeInstructions: [{ name: null, itemListElement: [{ id: 's1', text: 'Bake.' }] }],
+  } as unknown as RecipeDocument;
+  const read = withPhotoFields(v1);
+  expect(read.gallery).toEqual([]);
+  expect(read.recipeInstructions[0]?.itemListElement[0]?.image).toBeNull();
+  expect(changedFields(read, doc())).toEqual([]);
+});
+
+test('changing a step photo names recipeInstructions', () => {
+  const before = doc();
+  const after = structuredClone(before);
+  const step = after.recipeInstructions[0]?.itemListElement[0];
+  if (step) step.image = 'p';
+  expect(changedFields(before, after)).toEqual(['recipeInstructions']);
+});
+
+test('a gallery over the limit or with a repeated photo is a problem', () => {
+  const many = Array.from({ length: RECIPE_LIMITS.gallery + 1 }, (_, i) => `g${i}`);
+  expect(documentProblems(doc({ gallery: many }))).toEqual([{ field: 'gallery', code: 'too_many' }]);
+  expect(documentProblems(doc({ gallery: ['g', 'g'] }))).toEqual([{ field: 'gallery', code: 'duplicate_id' }]);
 });

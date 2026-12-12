@@ -38,8 +38,11 @@ test('a snapshot is read-only, with no edit controls', async () => {
           name: 'Old soup',
           description: null,
           image: null,
+          gallery: [],
           recipeIngredient: [],
-          recipeInstructions: [{ name: null, itemListElement: [{ id: crypto.randomUUID(), text: 'Boil.' }] }],
+          recipeInstructions: [
+            { name: null, itemListElement: [{ id: crypto.randomUUID(), text: 'Boil.', image: null }] },
+          ],
           recipeYield: null,
           prepTime: null,
           cookTime: null,

@@ -6,6 +6,7 @@ const document: RecipeDocument = {
   name: 'Bread',
   description: 'Crusty',
   image: 'cover-1',
+  gallery: ['g1'],
   recipeIngredient: [
     {
       name: null,
@@ -22,7 +23,7 @@ const document: RecipeDocument = {
       ],
     },
   ],
-  recipeInstructions: [{ name: null, itemListElement: [{ id: 's1', text: 'Bake.' }] }],
+  recipeInstructions: [{ name: null, itemListElement: [{ id: 's1', text: 'Bake.', image: 'p1' }] }],
   recipeYield: null,
   prepTime: 'PT10M',
   cookTime: null,
@@ -36,9 +37,17 @@ const document: RecipeDocument = {
   additionalProperty: [{ name: 'Oven', value: '220C' }],
 };
 
-test('an adaptation copies everything except the cover and shares nothing mutable', () => {
+test('an adaptation copies everything except the photos and shares nothing mutable', () => {
   const copy = adaptationOf({ id: 'r1', versionId: 'v1', document });
-  expect(copy.document).toEqual({ ...document, image: null });
+  expect(copy.document).toEqual({
+    ...document,
+    image: null,
+    gallery: [],
+    recipeInstructions: document.recipeInstructions.map((s) => ({
+      ...s,
+      itemListElement: s.itemListElement.map((x) => ({ ...x, image: null })),
+    })),
+  });
   expect(copy.parentRecipeId).toBe('r1');
   expect(copy.adaptedFromVersionId).toBe('v1');
   copy.document.suitableForDiet.push('HalalDiet');

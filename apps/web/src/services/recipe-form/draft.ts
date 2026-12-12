@@ -28,6 +28,8 @@ export interface IngredientDraft extends AlternativeDraft {
 export interface StepDraft {
   readonly id: string;
   readonly text: string;
+  /** Media id of the step's photo. */
+  readonly image: string | null;
 }
 export interface SectionDraft<T> {
   /** For React keys and section edits only; sections have no id in the document. */
@@ -38,6 +40,9 @@ export interface SectionDraft<T> {
 
 export interface RecipeDraft {
   readonly name: string;
+  /** Media id of the cover. */
+  readonly image: string | null;
+  readonly gallery: readonly string[];
   readonly description: string;
   readonly ingredients: readonly SectionDraft<IngredientDraft>[];
   readonly steps: readonly SectionDraft<StepDraft>[];
@@ -80,12 +85,14 @@ export const newAlternative = (): AlternativeDraft => ({
   unitText: '',
   preparation: '',
 });
-export const newStep = (): StepDraft => ({ id: crypto.randomUUID(), text: '' });
+export const newStep = (): StepDraft => ({ id: crypto.randomUUID(), text: '', image: null });
 export const newSection = <T>(item: T): SectionDraft<T> => ({ key: crypto.randomUUID(), name: '', items: [item] });
 
 /** A blank recipe: one empty ingredient and one empty step to start typing in. */
 export const newRecipeDraft = (): RecipeDraft => ({
   name: '',
+  image: null,
+  gallery: [],
   description: '',
   ingredients: [newSection(newIngredient())],
   steps: [newSection(newStep())],
@@ -133,11 +140,13 @@ export function recipeDraftOf(recipe: RecipeInput): RecipeDraft {
     (s): SectionDraft<StepDraft> => ({
       key: crypto.randomUUID(),
       name: s.name ?? '',
-      items: s.itemListElement.map((x): StepDraft => ({ id: x.id, text: x.text })),
+      items: s.itemListElement.map((x): StepDraft => ({ id: x.id, text: x.text, image: x.image })),
     }),
   );
   return {
     name: recipe.name,
+    image: recipe.image,
+    gallery: recipe.gallery,
     description: recipe.description ?? '',
     ingredients: ingredients.length ? ingredients : [newSection(newIngredient())],
     steps: steps.length ? steps : [newSection(newStep())],
