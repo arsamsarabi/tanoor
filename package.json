@@ -21,6 +21,7 @@
     "e2e:onboarding": "playwright test --grep @onboarding",
     "e2e:recipes": "playwright test --grep @recipes",
     "e2e:media": "playwright test --grep @media",
+    "e2e:cooking": "playwright test --grep @cooking",
     "prepare": "husky",
     "api:generate": "bun run --filter @tanoor/api-client generate"
   },
