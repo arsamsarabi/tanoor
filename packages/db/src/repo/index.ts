@@ -1,5 +1,6 @@
 export * from './backup';
 export * from './cooking-notes';
+export * from './export';
 export * from './instance';
 export * from './invites';
 export * from './media';

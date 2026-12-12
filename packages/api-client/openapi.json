@@ -2527,6 +2527,58 @@
         }
       }
     },
+    "/me/export": {
+      "get": {
+        "operationId": "exportMyRecipes",
+        "tags": [
+          "Account"
+        ],
+        "summary": "Download your own recipes and their photos as a tar.gz bundle",
+        "responses": {
+          "200": {
+            "description": "The export bundle",
+            "content": {
+              "application/gzip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many exports",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/media": {
       "post": {
         "operationId": "uploadMedia",
