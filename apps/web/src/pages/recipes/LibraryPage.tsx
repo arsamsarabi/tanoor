@@ -1,46 +1,91 @@
 import { IconPlus } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
-import type { ReactElement } from 'react';
+import { type ReactElement, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, GRID, LoadError, Page, RecipeCard } from '@/components';
-import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
+import {
+  EmptyState,
+  FormError,
+  GRID,
+  LoadError,
+  LoadMoreButton,
+  Page,
+  RecipeCard,
+  RecipeFilters,
+  RecipeGridSkeleton,
+} from '@/components';
 import { Button } from '@/components/ui/button';
-import { type RecipeSummary, useRecipes } from '@/hooks';
+import {
+  pagesItems,
+  type RecipeSummary,
+  useCategories,
+  useFavouriteToggle,
+  useLoadMore,
+  useRecipeFilters,
+  useRecipes,
+  useTags,
+} from '@/hooks';
+import { clearFilters, hasFilters } from '@/services/recipe-search';
 
-/** Cards shaped like the library grid: the tile, a title and a metadata line. */
-function LibrarySkeleton(): ReactElement {
-  return (
-    <ContentSkeleton>
-      <div className={GRID}>
-        {['w-3/4', 'w-1/2', 'w-2/3', 'w-3/5'].map((title: string) => (
-          <div key={title} className="flex flex-col overflow-hidden rounded-xl border">
-            <SkeletonBlock className="aspect-[4/3] rounded-none" />
-            <div className="flex flex-col gap-2 p-4">
-              <SkeletonBlock className={`h-5 ${title}`} />
-              <SkeletonBlock className="h-4 w-1/3" />
-            </div>
-          </div>
-        ))}
-      </div>
-    </ContentSkeleton>
-  );
-}
-
-/** The signed-in cook's own recipes, newest change first (the server sends the first 50). */
+/** The signed-in cook's own recipes, newest change first (best match first while searching), 24 at a time. */
 export function LibraryPage(): ReactElement {
   const { t } = useTranslation();
-  const recipes = useRecipes();
+  const { filters, setFilters } = useRecipeFilters();
+  const recipes = useRecipes(filters);
+  const categories = useCategories().data ?? [];
+  const tags = useTags().data ?? [];
+  const favourite = useFavouriteToggle();
+  const list = useRef<HTMLUListElement>(null);
+  const items = pagesItems<RecipeSummary>(recipes.data);
+  const loadMore = useLoadMore(list, items.length, recipes.fetchNextPage);
+  const filtered = hasFilters(filters);
+
   return (
     <Page title={t('recipes.library.title')} width="grid">
+      <RecipeFilters
+        mode="library"
+        filters={filters}
+        onChange={setFilters}
+        categories={categories}
+        tags={tags}
+        {...(recipes.data ? { resultCount: items.length, hasMore: recipes.hasNextPage } : {})}
+      />
+      {favourite.isError ? <FormError message={t('organisation.favourite.error')} /> : null}
       {recipes.data ? (
-        recipes.data.length ? (
-          <ul className={GRID}>
-            {recipes.data.map((r: RecipeSummary) => (
-              <li key={r.id}>
-                <RecipeCard recipe={r} />
-              </li>
-            ))}
-          </ul>
+        items.length ? (
+          <>
+            <ul ref={list} className={GRID}>
+              {items.map((r: RecipeSummary) => (
+                <li key={r.id}>
+                  <RecipeCard
+                    recipe={r}
+                    onToggleFavourite={(): void => favourite.toggle(r)}
+                    favouritePending={favourite.isPending(r.id)}
+                  />
+                </li>
+              ))}
+            </ul>
+            {recipes.hasNextPage ? (
+              <LoadMoreButton
+                loading={recipes.isFetchingNextPage}
+                failed={recipes.isFetchNextPageError}
+                onClick={(): void => void loadMore()}
+              />
+            ) : null}
+          </>
+        ) : filtered ? (
+          <EmptyState
+            message={t('filters.noMatch')}
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 px-6"
+                onClick={(): void => setFilters(clearFilters())}
+              >
+                {t('filters.clear')}
+              </Button>
+            }
+          />
         ) : (
           <EmptyState
             message={t('recipes.library.empty')}
@@ -57,7 +102,7 @@ export function LibraryPage(): ReactElement {
       ) : recipes.isError ? (
         <LoadError message={t('recipes.library.loadError')} onRetry={() => void recipes.refetch()} />
       ) : (
-        <LibrarySkeleton />
+        <RecipeGridSkeleton />
       )}
     </Page>
   );

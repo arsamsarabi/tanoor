@@ -104,7 +104,7 @@ export const RecipeEdit = RecipeInput.extend({
   version: z.number().int().positive(),
 }).openapi('RecipeEdit');
 
-const Person = z.object({ name: z.string() }).openapi('Person');
+export const Person = z.object({ name: z.string() }).openapi('Person');
 
 export const Recipe = RecipeInput.extend({
   id: z.uuid(),
@@ -120,31 +120,6 @@ export const Recipe = RecipeInput.extend({
   dateModified: z.string().datetime(),
   datePublished: z.string().datetime().nullable(),
 }).openapi('Recipe');
-
-export const RecipeSummary = z
-  .object({
-    id: z.uuid(),
-    name: z.string(),
-    image: z.string().nullable(),
-    visibility: z.enum(VISIBILITIES),
-    totalTime: z.string().nullable(),
-    suitableForDiet: z.array(Diet),
-    allergens: z.array(Allergen),
-    dateModified: z.string().datetime(),
-  })
-  .openapi('RecipeSummary');
-
-/** Repeat a parameter for several values: `?diet=VeganDiet&diet=HalalDiet`. */
-export const LibraryQuery = z.object({
-  diet: z
-    .union([Diet, z.array(Diet)])
-    .optional()
-    .transform((v) => [v ?? []].flat()),
-  allergenFree: z
-    .union([Allergen, z.array(Allergen)])
-    .optional()
-    .transform((v) => [v ?? []].flat()),
-});
 
 export const RecipeId = z.object({ id: z.uuid() });
 

@@ -32,8 +32,8 @@ function getNestedValue(obj: Record<string, unknown>, key: string): unknown {
 
 test('English strings load through i18next', () => {
   expect(i18n.language).toBe('en');
-  expect(i18n.t('home.title')).toBe('Tanoor');
-  expect(i18n.t('home.tagline')).toBe('Your recipes, ready to cook.');
+  expect(i18n.t('explore.title')).toBe('Explore');
+  expect(i18n.t('organisation.favourite.add')).toBe('Add to favourites');
 });
 
 test('every translation key used in the web app exists in en.json', () => {

@@ -27,8 +27,8 @@ test.describe
       await expectNoAxeViolations(page, 'setup step 2');
       await page.getByRole('radio', { name: 'Family and friends' }).check();
       await page.getByRole('button', { name: 'Finish setup' }).click();
-      // Signed in, home is the library.
-      await expect(page).toHaveURL(/\/recipes$/);
+      // Signed in, home is Explore.
+      await expect(page).toHaveURL(/\/$/);
 
       await page.getByRole('button', { name: 'Your account' }).click();
       await page.getByRole('menuitem', { name: 'Admin' }).click();
@@ -40,14 +40,15 @@ test.describe
 
       await page.getByRole('button', { name: 'Your account' }).click();
       await page.getByRole('menuitem', { name: 'Sign out' }).click();
-      await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+      // Explore is closed to visitors here, so signing out lands on sign-in.
+      await expect(page).toHaveURL(/\/sign-in$/);
       await expect(page.getByRole('button', { name: 'Your account' })).toBeHidden();
       await page.goto('/sign-in');
       await expectNoAxeViolations(page, 'sign in');
       await page.getByLabel('Email').fill(admin.email);
       await page.getByLabel('Password').fill(admin.password);
       await page.getByRole('button', { name: 'Sign in' }).click();
-      await expect(page).toHaveURL(/\/recipes$/);
+      await expect(page).toHaveURL(/\/$/);
       await expect(page.getByRole('button', { name: 'Your account' })).toBeVisible();
     });
 
@@ -60,7 +61,8 @@ test.describe
     test('@onboarding the signed-out pages pass axe', async ({ page }) => {
       // Signed out on an onboarded instance: before setup, every one of these redirects to /setup.
       for (const [path, heading] of [
-        ['/', 'Tanoor'],
+        // Explore is closed to visitors on this instance, so the landing page is sign-in.
+        ['/', 'Sign in'],
         ['/forgot-password', 'Reset your password'],
         // No token in the link: the page says the link is bad and offers a new one.
         ['/reset-password', 'Choose a new password'],

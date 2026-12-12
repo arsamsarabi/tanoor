@@ -52,6 +52,8 @@ const sample = (id: string, over: Partial<RecipeSummary>): RecipeSummary => ({
   totalTime: null,
   suitableForDiet: [],
   allergens: [],
+  author: { name: 'Ada Lovelace' },
+  isFavourite: false,
   dateModified: '2026-12-06T10:00:00.000Z',
   ...over,
 });
@@ -157,9 +159,14 @@ export function StyleguidePage(): ReactElement {
 
       <Section title={t('styleguide.recipeCard')}>
         <ul className={GRID}>
-          {SAMPLE_RECIPES.map((r: RecipeSummary) => (
+          {SAMPLE_RECIPES.map((r: RecipeSummary, i: number) => (
             <li key={r.id}>
-              <RecipeCard recipe={r} />
+              {/* The first card shows the Explore variant: the author and the favourite heart. */}
+              <RecipeCard
+                recipe={r}
+                showAuthor={i === 0}
+                {...(i === 0 ? { onToggleFavourite: (): void => undefined } : {})}
+              />
             </li>
           ))}
         </ul>
