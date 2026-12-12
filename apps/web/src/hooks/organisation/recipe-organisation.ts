@@ -145,7 +145,8 @@ export function useToggleFavourite(): UseMutationResult<void, ApiError, Favourit
     onError: (_e: ApiError, _call: FavouriteCall, before: Snapshot | undefined): void => {
       for (const [key, data] of before ?? []) qc.setQueryData(key, data);
     },
-    onSettled: (_d: void, _e: ApiError | null, { id }: FavouriteCall): Promise<unknown> =>
+    // biome-ignore lint/suspicious/noConfusingVoidType: TanStack types the settled data as `void | undefined`.
+    onSettled: (_d: void | undefined, _e: ApiError | null, { id }: FavouriteCall): Promise<unknown> =>
       Promise.all([
         qc.invalidateQueries({ queryKey: organisationKey('recipe', id) }),
         qc.invalidateQueries({ queryKey: ['explore'] }),
