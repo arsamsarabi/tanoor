@@ -66,8 +66,12 @@
       "name": "@tanoor/worker",
       "dependencies": {
         "@tanoor/core": "workspace:*",
+        "@tanoor/db": "workspace:*",
         "@tanoor/media": "workspace:*",
         "pg-boss": "12.40.0",
+      },
+      "devDependencies": {
+        "sharp": "0.35.6",
       },
     },
     "packages/api-client": {

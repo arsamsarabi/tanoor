@@ -17,6 +17,12 @@ export const MEDIA_VARIANTS_JOB = 'media.variants';
 export interface MediaVariantsPayload {
   assetId: string;
 }
+/** Three attempts with backoff from 10 s (ARCH §8.5); created the same way by whichever side starts first. */
+export const MEDIA_VARIANTS_QUEUE: { retryLimit: number; retryDelay: number; retryBackoff: boolean } = {
+  retryLimit: 2,
+  retryDelay: 10,
+  retryBackoff: true,
+};
 
 /** Daily: deletes uploads never saved into a recipe, and photos of deleted recipes. */
 export const MEDIA_SWEEP_JOB = 'media.sweep';
