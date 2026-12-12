@@ -63,3 +63,18 @@ test('the tile shows the letter and is hidden from screen readers', async () => 
   const tile = within(link).getByText('P');
   expect(tile.getAttribute('aria-hidden')).toBe('true');
 });
+
+test('a cover fills the tile, decorative beside the title; without one the tile shows the letter', async () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  const { unmount } = renderWithProviders(<RecipeCard recipe={recipe({ image: id })} />, { route: '/recipes' });
+  const link = await screen.findByRole('link', { name: 'Red lentil dal' });
+  const img = link.querySelector('img');
+  expect(img?.getAttribute('src')).toBe(`/api/media/${id}/display`);
+  expect(img?.getAttribute('alt')).toBe('');
+  const tile = (el: HTMLElement): string | null | undefined => el.querySelector('[aria-hidden="true"]')?.textContent;
+  expect(tile(link)).toBe('');
+  unmount();
+  const plain = await card({});
+  expect(plain.querySelector('img')).toBeNull();
+  expect(tile(plain)).toBe('R');
+});

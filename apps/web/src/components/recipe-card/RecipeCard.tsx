@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { m } from 'motion/react';
 import { type ReactElement, useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Photo } from '@/components/photo';
 import type { RecipeSummary } from '@/hooks';
 import { duration } from '@/lib/duration';
 import { easeOut, springSoft } from '@/lib/motion';
@@ -21,7 +22,7 @@ export function initial(name: string): string {
 
 /**
  * One recipe in the library grid: one link named by the title, with the metadata and visibility as its description.
- * Until covers arrive (E03) every card shows the no-photo tile. It lifts on hover (spring) and the tile zooms (ease-out).
+ * The tile shows the cover, or the recipe's first letter without one. It lifts on hover (spring) and the tile zooms (ease-out).
  */
 export function RecipeCard({ recipe }: { readonly recipe: RecipeSummary }): ReactElement {
   const { t } = useTranslation();
@@ -54,7 +55,18 @@ export function RecipeCard({ recipe }: { readonly recipe: RecipeSummary }): Reac
             transition={easeOut}
             className="flex size-full items-center justify-center font-heading text-[4.5rem] leading-none text-muted-foreground"
           >
-            {initial(recipe.name)}
+            {/* Decorative: the link is named by the title. Without a cover (or while it can't load), the letter tile. */}
+            {recipe.image ? (
+              <Photo
+                id={recipe.image}
+                alt=""
+                sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                className="size-full object-cover"
+                fallback={initial(recipe.name)}
+              />
+            ) : (
+              initial(recipe.name)
+            )}
           </m.div>
           <span
             id={`${id}-visibility`}
