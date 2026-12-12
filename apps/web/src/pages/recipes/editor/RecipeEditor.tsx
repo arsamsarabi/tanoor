@@ -18,12 +18,22 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { RecipeInput } from '@/hooks';
 import { cn } from '@/lib/utils';
-import { type IngredientDraft, newIngredient, newStep, type RecipeDraft, type StepDraft, updateItem } from '@/services';
+import {
+  addIngredients,
+  type IngredientDraft,
+  newIngredient,
+  newStep,
+  type RecipeDraft,
+  type SectionDraft,
+  type StepDraft,
+  updateItem,
+} from '@/services';
 import { EditorBasics } from './EditorBasics';
 import { EditorPhotos } from './EditorPhotos';
 import { EditorPreview } from './EditorPreview';
 import { ListError, TextAreaField } from './fields';
-import { IngredientFields } from './IngredientFields';
+import { IngredientFields, IngredientMenuItems } from './IngredientFields';
+import { PasteList } from './PasteList';
 import { SectionsEditor } from './SectionsEditor';
 import { type EditorView, useRecipeEditor } from './useRecipeEditor';
 
@@ -158,7 +168,9 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
 
         <Panel value="ingredients" tab={tab}>
           <ListError message={err('recipeIngredient')} />
+          <p className="text-small text-muted-foreground">{t('recipes.editor.ingredients.amountHint')}</p>
           <SectionsEditor
+            variant="row"
             sections={draft.ingredients}
             onChange={(ingredients: RecipeDraft['ingredients']): void => update({ ingredients })}
             newItem={newIngredient}
@@ -170,6 +182,22 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
                 errorFor={errorFor}
                 onChange={(next: IngredientDraft): void =>
                   update({ ingredients: updateItem(draft.ingredients, item.id, next) })
+                }
+              />
+            )}
+            menuItems={(item: IngredientDraft, n: number): ReactNode => (
+              <IngredientMenuItems
+                item={item}
+                n={n}
+                onChange={(next: IngredientDraft): void =>
+                  update({ ingredients: updateItem(draft.ingredients, item.id, next) })
+                }
+              />
+            )}
+            groupActions={(section: SectionDraft<IngredientDraft>): ReactNode => (
+              <PasteList
+                onAdd={(items: IngredientDraft[]): void =>
+                  update({ ingredients: addIngredients(draft.ingredients, section.key, items) })
                 }
               />
             )}

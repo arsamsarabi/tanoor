@@ -223,7 +223,21 @@
         "addAlternative": "Add an alternative",
         "removeAlternative": "Remove alternative {{m}} of ingredient {{n}}",
         "of": "ingredient {{n}}",
-        "ofAlternative": "ingredient {{n}}, alternative {{m}}"
+        "ofAlternative": "ingredient {{n}}, alternative {{m}}",
+        "more": "More options for ingredient {{n}}",
+        "amountPlaceholder": "Amount",
+        "unitPlaceholder": "Unit",
+        "namePlaceholder": "Ingredient",
+        "preparationPlaceholder": "Preparation, such as chopped",
+        "optionalTag": "Optional",
+        "paste": {
+          "open": "Paste a list",
+          "title": "Paste a list of ingredients",
+          "intro": "One ingredient per line, such as 2 cups basmati rice, rinsed. You can fix each line afterwards.",
+          "label": "Ingredients",
+          "close": "Close",
+          "add": "Add to the recipe ({{count}})"
+        }
       },
       "steps": {
         "item": "Step {{n}}",
@@ -231,7 +245,8 @@
         "add": "Add step",
         "moveUp": "Move step {{n}} up",
         "moveDown": "Move step {{n}} down",
-        "remove": "Remove step {{n}}"
+        "remove": "Remove step {{n}}",
+        "more": "More options for step {{n}}"
       },
       "diets": "Suitable for",
       "allergens": "Contains",

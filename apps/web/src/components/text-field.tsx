@@ -8,19 +8,31 @@ interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
   readonly hint?: string;
   /** Marks the input invalid for assistive tech, after a failed submit. */
   readonly invalid?: boolean;
+  /** Keeps the label for screen readers only, for dense rows whose placeholder says the same. */
+  readonly labelHidden?: boolean;
   /** An inline error for this field; implies `invalid`. */
   readonly error?: string | undefined;
 }
 
 /** A labelled input with optional hint text. */
-export function TextField({ label, hint, invalid, error, className, ...props }: TextFieldProps): ReactElement {
+export function TextField({
+  label,
+  hint,
+  invalid,
+  labelHidden,
+  error,
+  className,
+  ...props
+}: TextFieldProps): ReactElement {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>{label}</Label>
+    <div className={labelHidden ? 'flex flex-col gap-1' : 'flex flex-col gap-2'}>
+      <Label htmlFor={id} className={labelHidden ? 'sr-only' : undefined}>
+        {label}
+      </Label>
       <Input
         id={id}
         className={className}

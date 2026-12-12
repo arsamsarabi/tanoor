@@ -57,7 +57,8 @@ test('labelled fields send a structured ingredient, then announce the save and o
   await userEvent.type(box('Unit, ingredient 1'), 'cups');
   await userEvent.type(box('Name, ingredient 1'), 'flour');
   await userEvent.type(box('Preparation, ingredient 1'), 'sifted');
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Optional, ingredient 1' }));
+  await userEvent.click(screen.getByRole('button', { name: 'More options for ingredient 1' }));
+  await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Optional, ingredient 1' }));
   await openTab('Method');
   await userEvent.type(box('Step 1'), 'Mix.');
   await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }));
@@ -172,14 +173,35 @@ test('line labels carry their number, the amount hint shows once, and Remove mov
   renderWithProviders(<NewRecipePage />, { route: '/recipes/new' });
   await userEvent.click(await screen.findByRole('tab', { name: 'Ingredients' }));
   await userEvent.click(screen.getByRole('button', { name: 'Add ingredient' }));
-  await userEvent.click(screen.getAllByRole('button', { name: 'Add an alternative' })[0] as HTMLElement);
+  await userEvent.click(screen.getByRole('button', { name: 'More options for ingredient 1' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Add an alternative' }));
   expect(box('Amount, ingredient 2')).toBeTruthy();
   expect(box('Amount, ingredient 1, alternative 1')).toBeTruthy();
   expect(screen.getAllByText('Such as 2, 1 1/2, ½ or 2-3.')).toHaveLength(1);
-  await userEvent.click(screen.getByRole('button', { name: 'Remove ingredient 1' }));
-  expect(document.activeElement?.textContent).toBe('Ingredient 1');
-  await userEvent.click(screen.getByRole('button', { name: 'Remove ingredient 1' }));
+  await userEvent.click(screen.getByRole('button', { name: 'More options for ingredient 1' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove ingredient 1' }));
+  // Focus moves to the next line's menu button, which is now ingredient 1.
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'More options for ingredient 1' }));
+  await userEvent.click(screen.getByRole('button', { name: 'More options for ingredient 1' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove ingredient 1' }));
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add ingredient' }));
+});
+
+test('Paste a list turns lines into rows that replace the empty starter line', async () => {
+  renderWithProviders(<NewRecipePage />, { route: '/recipes/new' });
+  await userEvent.click(await screen.findByRole('tab', { name: 'Ingredients' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Paste a list' }));
+  await userEvent.type(
+    await screen.findByRole('textbox', { name: 'Ingredients' }),
+    '2 cups basmati rice, rinsed\n½ tsp salt',
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Add to the recipe (2)' }));
+  expect((box('Amount, ingredient 1') as HTMLInputElement).value).toBe('2');
+  expect((box('Unit, ingredient 1') as HTMLInputElement).value).toBe('cups');
+  expect((box('Name, ingredient 1') as HTMLInputElement).value).toBe('basmati rice');
+  expect((box('Preparation, ingredient 1') as HTMLInputElement).value).toBe('rinsed');
+  expect((box('Name, ingredient 2') as HTMLInputElement).value).toBe('salt');
+  expect(screen.queryByRole('textbox', { name: 'Name, ingredient 3' })).toBeNull();
 });
 
 test('a failed Reload says so and keeps the draft', async () => {
