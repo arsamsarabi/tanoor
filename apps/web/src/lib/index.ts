@@ -1,3 +1,4 @@
+export { beep, unlockAudio } from './beep';
 export { duration } from './duration';
 export { i18n } from './i18n';
 export { easeOut, springSoft, stagger } from './motion';

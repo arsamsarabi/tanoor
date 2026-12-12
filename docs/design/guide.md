@@ -60,6 +60,7 @@ Rules:
 | H3 group (The tarka) | Atkinson Hyperlegible Next | 15/22 | 600 |
 | Body | Atkinson Hyperlegible Next | 16/26 | 400 |
 | Step text | Atkinson Hyperlegible Next | 18/30 | 400 |
+| Cooking step (`text-cook`, `text-cook-lg` from `md`) | Atkinson Hyperlegible Next | 28/40 on phone, 36/52 from `md` | 400 |
 | Small (`text-small`): hints, metadata, status lines | Atkinson Hyperlegible Next | 13/18 | 400 |
 | Label caps (PREP, COOK) | Atkinson Hyperlegible Next | 12/16, +0.08em tracking, uppercase | 500 |
 
@@ -142,7 +143,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 1. A full-width cover photo, about 40% of the viewport height on phones.
 2. A **title card** on `card` overlapping the photo's bottom edge by 48 px. It holds diet chips, the title (Display), a description, then the info row: serves, prep, cook and total. Each has a value and a label-caps caption, separated by hairline dividers.
-3. Actions under the card: **Cook** (primary, from E05), then Edit and Share (outline), then a ⋯ More menu with History and Delete, so the row fits a 375 px phone. Until Cook exists every action here is outline, so none competes with the dock's + New.
+3. Actions under the card: **Cook** (primary, for anyone who can read the recipe), then Edit and Share (outline), then a ⋯ More menu with History and Delete, so the row fits a 375 px phone.
 4. From `md`: **Ingredients** (1 part) and **Method** (1.6 parts) side by side, with ingredients sticky. On phones they stack, ingredients first.
 5. Steps have `muted-foreground` numbers (solid, never faded: a cook glancing back at the counter finds their place by them) and a group heading per section.
 6. With no cover photo, the title card sits at the top with a `muted` band behind it, not an empty photo frame.
@@ -188,3 +189,14 @@ What "polished" means for the main paths. Each needs to feel finished at 375 px 
 4. **View:** the recipe page pattern above. Cook is the main action.
 5. **Edit, then History:** edits save with a toast, and history lists versions with who changed what and when.
 6. **Share:** a sheet with the visibility options. Disabled options say why. Copying the link uses `CopyLinkField`: the button reads Copied for a moment and the status line announces it.
+
+## Cooking mode
+
+A full-screen route (`/recipes/:id/cook?step=N`), not an overlay: the header and dock are gone.
+
+- **One step at a time** in `text-cook` type, with the section name above it and the photo below. Step changes move focus to the step heading; they replace the history entry, so Back leaves cooking.
+- **Bottom bar** (fixed, safe-area aware): Previous, "Step 3 of 8", Next (Finish on the last step). 56 px tall, so a floury thumb hits it.
+- **Tools** under the header: Ingredients (a bottom sheet; a permanent column from `lg`), Add a timer, Notes. Timers sit under the tools, always in view; a finished one is bordered 2 px and says "Done" in words.
+- **Ingredients** carry a scale stepper (servings if the recipe states a yield, else a multiplier in halves) and a checkbox per line. Ticked lines are struck through *and* checked, never colour alone. Scaling is display only and rounds to measurable fractions.
+- **Alerts:** a timer ending is announced assertively, vibrates and beeps; the countdown itself is silent. No animation is added in cooking mode.
+- **Keep awake** uses the Wake Lock API; where it is missing the header says the screen may switch off.

@@ -23,9 +23,13 @@ const NO_DOCK: ReadonlySet<string> = new Set([
   '/verify-email',
 ]);
 
+// Cooking mode is full screen: no header, no dock.
+const isCooking = (pathname: string): boolean => /^\/recipes\/[^/]+\/cook\/?$/.test(pathname);
+
 function Root(): ReactElement {
   const { pathname } = useLocation();
-  const docked = Boolean(useSession().data) && !NO_DOCK.has(pathname);
+  const cooking = isCooking(pathname);
+  const docked = Boolean(useSession().data) && !NO_DOCK.has(pathname) && !cooking;
   const dir = useDocumentDirection();
   return (
     // Radix menus, tabs and their arrow keys follow <html dir>, as does the dock.
@@ -34,7 +38,7 @@ function Root(): ReactElement {
     <Direction.Provider dir={dir}>
       <LazyMotion features={loadMotionFeatures} strict>
         <MotionConfig reducedMotion="user">
-          <AppHeader />
+          {cooking ? null : <AppHeader />}
           {/* Room below the content, so the floating dock never hides the last item. */}
           <div className={docked ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : undefined}>
             <Outlet />

@@ -106,7 +106,7 @@ test('the title card: the info row captions each value, and parts with nothing t
   const prep = await screen.findByText('Prep');
   expect(prep.tagName).toBe('DT');
   expect(prep.nextElementSibling?.textContent).toBe('10 min');
-  expect(screen.getByText('Cook').nextElementSibling?.textContent).toBe('1 h 20 min');
+  expect(screen.getByText('Cook', { selector: 'dt' }).nextElementSibling?.textContent).toBe('1 h 20 min');
   expect(screen.getByText('Total').nextElementSibling?.textContent).toBe('1 h 30 min');
   expect(screen.getByText('servings').nextElementSibling?.textContent).toBe('4');
   expect(screen.getByText('Thin ones.')).toBeTruthy();
@@ -137,20 +137,27 @@ test('headings: the title is the h1, Ingredients and Method h2s, named groups h3
   ]);
 });
 
-test("no action competes with the dock's + New until Cook exists: Edit, Share, More and Adapt are outline", async () => {
+test('Cook is the one primary action, a link to cooking mode for the owner, another cook and a visitor', async () => {
+  const cook = (): Promise<HTMLElement> => screen.findByRole('link', { name: 'Cook' });
   show({ isOwner: true });
   const { unmount } = renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
-  expect((await screen.findByRole('link', { name: 'Edit' })).dataset.variant).toBe('outline');
+  const link = await cook();
+  expect(link.getAttribute('href')).toBe(`/recipes/${ID}/cook`);
+  expect(link.dataset.variant).toBe('default');
+  expect(screen.getByRole('link', { name: 'Edit' }).dataset.variant).toBe('outline');
   for (const name of ['Share', 'More actions'])
     expect(screen.getByRole('button', { name }).dataset.variant).toBe('outline');
-  expect(screen.queryByRole('button', { name: /cook/i })).toBeNull();
-  expect(screen.queryByRole('link', { name: /cook/i })).toBeNull();
   unmount();
 
   show({ visibility: 'public' });
-  renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  const other = renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
   expect((await screen.findByRole('button', { name: 'Adapt' })).dataset.variant).toBe('outline');
-  expect(screen.queryByRole('link', { name: /cook/i })).toBeNull();
+  expect((await cook()).dataset.variant).toBe('default');
+  other.unmount();
+
+  show({ visibility: 'public' }, signedOut);
+  renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  expect((await cook()).getAttribute('href')).toBe(`/recipes/${ID}/cook`);
 });
 
 test("an action's icon is hidden from screen readers and leaves its name alone", async () => {
