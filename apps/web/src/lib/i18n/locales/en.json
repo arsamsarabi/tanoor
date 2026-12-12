@@ -183,7 +183,8 @@
         "ingredients": "Ingredients",
         "method": "Method",
         "details": "Details",
-        "preview": "Preview"
+        "preview": "Preview",
+        "photos": "Photos"
       },
       "sections": {
         "labels": "Diets and allergens",
@@ -405,5 +406,55 @@
     "disabled": "Disabled",
     "invalid": "Invalid",
     "close": "Close"
+  },
+  "photos": {
+    "choose": "Choose a photo",
+    "drop": "Drop the photo here",
+    "hint": "JPEG, PNG, WebP or AVIF, up to 10 MB",
+    "crop": {
+      "title": "Crop the photo",
+      "description": "Drag to move the photo and pinch or use Zoom to fit it in the frame.",
+      "shape": "Shape",
+      "zoom": "Zoom",
+      "use": "Use photo",
+      "cancel": "Cancel",
+      "presets": {
+        "landscape": "4:3",
+        "square": "Square",
+        "wide": "Wide",
+        "original": "Original"
+      }
+    },
+    "uploading": "Uploading…",
+    "processing": "Preparing the photo…",
+    "tooBig": "That photo is over 10 MB after cropping. Crop it smaller or choose another.",
+    "unreadable": "That photo couldn't be read. Choose another.",
+    "tryAgain": "Choose another",
+    "replace": "Replace",
+    "remove": "Remove photo",
+    "view": "View photo {{n}} larger",
+    "close": "Close",
+    "cover": {
+      "label": "Cover photo",
+      "hint": "Shown on the recipe page and in your library. Shared recipes need one."
+    },
+    "gallery": {
+      "label": "More photos",
+      "hint": "Up to {{max}} more, in the order shown.",
+      "add": "Add a photo",
+      "moveUp": "Move photo {{n}} up",
+      "moveDown": "Move photo {{n}} down",
+      "remove": "Remove photo {{n}}",
+      "full": "That's the most photos a recipe can have."
+    },
+    "step": {
+      "add": "Add a photo to step {{n}}",
+      "label": "Photo for step {{n}}"
+    },
+    "alt": {
+      "cover": "{{name}}",
+      "step": "Step {{n}} of {{name}}",
+      "gallery": "{{name}}, photo {{n}}"
+    }
   }
 }
