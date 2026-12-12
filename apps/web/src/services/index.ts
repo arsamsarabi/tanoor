@@ -1,3 +1,4 @@
+export * from './backup';
 export * from './cooking';
 export * from './instance-settings';
 export * from './offline';

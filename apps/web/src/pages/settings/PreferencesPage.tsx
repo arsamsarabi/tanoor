@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FormError, LabelFields, LoadError, Page, PalettePicker, SaveBar } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { type Preferences, usePreferences, useSavePreferences } from '@/hooks';
+import { ExportSection } from './ExportSection';
 
 function PreferencesForm({ saved }: { readonly saved: Preferences }): ReactElement {
   const { t } = useTranslation();
@@ -91,6 +92,7 @@ export function PreferencesPage(): ReactElement {
           <PreferencesSkeleton />
         )}
       </section>
+      <ExportSection />
     </Page>
   );
 }

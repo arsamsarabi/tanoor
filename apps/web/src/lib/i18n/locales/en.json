@@ -128,6 +128,28 @@
     "openWarning": "Anyone on the internet can create an account. Make sure you can moderate, or choose People I invite.",
     "nameBlocksSave": "Save is off until this Tanoor has a name."
   },
+  "backup": {
+    "title": "Backup and restore",
+    "intro": "A backup holds everything on this Tanoor: every account with its password hash, every recipe including the private ones, and every photo. Keep the file somewhere safe. Tanoor does not encrypt it.",
+    "download": "Download backup",
+    "downloadHint": "Saves a .tar.gz file. A large instance takes a while.",
+    "restore": {
+      "title": "Restore from a backup",
+      "warning": "Restoring replaces everything on this Tanoor with the contents of the backup file and signs everyone out, including you. Nothing changes unless the whole file checks out.",
+      "file": "Backup file",
+      "open": "Restore from this file…",
+      "dialogTitle": "Replace everything with this backup?",
+      "dialogBody": "Every account, recipe, photo and setting on this Tanoor is replaced by the contents of {{file}}. Everyone is signed out, including you. This cannot be undone.",
+      "downloadFirst": "Download a backup first",
+      "confirmLabel": "Type {{word}} to confirm",
+      "confirm": "Replace everything",
+      "restoring": "Restoring…",
+      "cancel": "Cancel",
+      "pending": "Restoring. This can take a few minutes: keep this page open.",
+      "error": "Couldn't restore this backup, and nothing was changed. {{message}}",
+      "unknownError": "Something went wrong on the server."
+    }
+  },
   "copyLink": {
     "copy": "Copy link",
     "copiedLabel": "Copied",
@@ -405,6 +427,12 @@
     "saved": "Saved.",
     "saveError": "Couldn't save your preferences. Try again.",
     "loadError": "Couldn't load your preferences.",
+    "export": {
+      "title": "Export my recipes",
+      "body": "Download your own recipes as one .tar.gz bundle: each recipe with its version history, your cooking note on it and the original photos, as JSON files another tool can read. Other people's recipes are not included.",
+      "download": "Export my recipes",
+      "hint": "You can export up to five times a minute."
+    },
     "colours": {
       "title": "Colours",
       "hint": "Applies straight away, on this device only. Until you choose, Tanoor follows your device's light or dark setting.",

@@ -1,4 +1,5 @@
 export * from './auth';
+export * from './backup';
 export * from './cooking';
 export * from './direction';
 export * from './instance';
