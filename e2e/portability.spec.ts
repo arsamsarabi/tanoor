@@ -1,5 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { type APIRequestContext, expect, type Page, request as playwrightRequest, test } from '@playwright/test';
+import {
+  type APIRequestContext,
+  type APIResponse,
+  expect,
+  type Page,
+  request as playwrightRequest,
+  test,
+} from '@playwright/test';
 import { expectNoAxeViolations } from './axe';
 import { sha256, tarGz, untar } from './tar';
 
@@ -8,12 +15,29 @@ import { sha256, tarGz, untar } from './tar';
 const admin = { email: 'ada@example.com', password: 'correct horse battery' };
 const password = 'correct horse battery';
 
+// Better Auth allows three sign-ins or sign-ups per ten seconds from one address; this spec makes several,
+// so a refused attempt waits the window out and tries again.
+const RATE_WINDOW_MS = 11_000;
+
 async function signIn(page: Page, email: string, pass: string): Promise<void> {
+  const account = page.getByRole('button', { name: 'Your account' });
   await page.goto('/sign-in');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(pass);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Your account' })).toBeVisible();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password').fill(pass);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    if (
+      await expect(account)
+        .toBeVisible({ timeout: 6000 })
+        .then(
+          () => true,
+          () => false,
+        )
+    )
+      return;
+    await page.waitForTimeout(RATE_WINDOW_MS);
+  }
+  await expect(account).toBeVisible();
 }
 
 /** An invited, signed-in API client for a new user. The admin's page makes the invite. */
@@ -23,10 +47,16 @@ async function newUser(page: Page, baseURL: string): Promise<{ api: APIRequestCo
   const token = new URL(((await invite.json()) as { url: string }).url).searchParams.get('invite') ?? '';
   const email = `bea-${Date.now()}@example.com`;
   const api = await playwrightRequest.newContext({ baseURL });
-  const res = await api.post('/api/auth/sign-up/email', {
-    headers: { origin: baseURL, 'x-tanoor-invite': token },
-    data: { email, password, name: 'Bea' },
-  });
+  const signUp = (): Promise<APIResponse> =>
+    api.post('/api/auth/sign-up/email', {
+      headers: { origin: baseURL, 'x-tanoor-invite': token },
+      data: { email, password, name: 'Bea' },
+    });
+  let res = await signUp();
+  if (res.status() === 429) {
+    await page.waitForTimeout(RATE_WINDOW_MS);
+    res = await signUp();
+  }
   expect(res.status()).toBe(200);
   return { api, email };
 }
