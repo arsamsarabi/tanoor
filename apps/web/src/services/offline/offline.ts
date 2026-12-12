@@ -34,6 +34,8 @@ export interface Offline {
   removeAll(): Promise<void>;
   /** A session was seen online: another user than the device's wipes it first. */
   noteSession(userId: string): Promise<void>;
+  /** The server answered "no session" online: data held for a user on this device is wiped. */
+  noteSignedOut(): Promise<void>;
   /** Who the device's data belongs to, for reading while the session can't be checked. */
   deviceUserId(): Promise<string | null>;
   /** Everything: database, photos. Sign-out and an account switch. */
@@ -124,6 +126,9 @@ export function createOffline(store: SnapshotStore, media: MediaCache, now: () =
       const known = await store.getUserId();
       if (known !== null && known !== userId) await wipe();
       if (known !== userId) await store.setUserId(userId);
+    },
+    async noteSignedOut(): Promise<void> {
+      if ((await store.getUserId()) !== null) await wipe();
     },
     deviceUserId: (): Promise<string | null> => store.getUserId(),
     wipe,

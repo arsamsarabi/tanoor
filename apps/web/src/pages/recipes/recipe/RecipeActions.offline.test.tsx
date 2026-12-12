@@ -88,3 +88,17 @@ test('offline: the snapshot opens, Edit is disabled and says why, Cook still wor
   expect(why?.textContent).toContain('need a connection');
   expect(screen.getByRole('link', { name: 'Cook' })).toBeTruthy();
 });
+
+test('Keep offline says why it is disabled while the recipe has not been saved yet', async () => {
+  fakeApi({
+    '/api/auth/get-session': signedIn,
+    [`/api/recipes/${ID}`]: () => Response.json(recipe()),
+    [`/api/recipes/${ID}/cooking-note`]: () => Response.json({ text: '', dateModified: null }),
+  });
+  await offline.wipe();
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  const keep = (await screen.findByRole('button', { name: 'Keep offline' })) as HTMLButtonElement;
+  const reason = keep.disabled ? document.getElementById(keep.getAttribute('aria-describedby') ?? '') : null;
+  // Either still waiting (with its reason) or already saved (enabled): never disabled without one.
+  expect(keep.disabled ? reason?.textContent : 'enabled').toMatch(/ready once|enabled/);
+});

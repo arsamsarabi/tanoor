@@ -32,6 +32,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
+    // A page-level visit to an API URL is the API's answer, never the app shell.
+    if (url.pathname.startsWith('/api/')) return;
     // The server answers the same index.html for any path, so never cache the response; serve the shell on failure.
     event.respondWith(
       fetch(request).catch(() =>

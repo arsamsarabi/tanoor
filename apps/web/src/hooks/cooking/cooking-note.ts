@@ -19,6 +19,7 @@ export function useCookingNote(id: string, enabled: boolean): UseQueryResult<Coo
         online: async (): Promise<CookingNote> =>
           unwrap(await api.GET('/recipes/{id}/cooking-note', { params: { path: { id } } })),
         saved: (note: CookingNote): Promise<void> => offline.setNote(id, note.text),
+        signedOut: (): Promise<void> => offline.wipe(),
         snapshot: async (): Promise<CookingNote | null> => {
           const s = await offline.get(await readerId(qc), id);
           return s ? { text: s.note ?? '', dateModified: null } : null;

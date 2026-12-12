@@ -14,17 +14,27 @@ export function KeepOffline({ recipeId }: { readonly recipeId: string }): ReactE
   const setPinned = useSetPinned(recipeId);
   const pinned = snapshot.data?.pinned ?? false;
   const Icon = pinned ? IconPinFilled : IconPin;
+  const waiting = !snapshot.data;
   return (
-    <Button
-      type="button"
-      variant={pinned ? 'secondary' : 'outline'}
-      className="h-11 px-4"
-      aria-pressed={pinned}
-      disabled={!snapshot.data || setPinned.isPending}
-      onClick={() => setPinned.mutate(!pinned)}
-    >
-      <Icon aria-hidden />
-      {t('offline.keep')}
-    </Button>
+    <>
+      <Button
+        type="button"
+        variant={pinned ? 'secondary' : 'outline'}
+        className="h-11 px-4"
+        aria-pressed={pinned}
+        aria-describedby={waiting ? `keep-why-${recipeId}` : undefined}
+        disabled={!snapshot.data || setPinned.isPending}
+        onClick={() => setPinned.mutate(!pinned)}
+      >
+        <Icon aria-hidden />
+        {t('offline.keep')}
+      </Button>
+      {/* A disabled control always says why (the snapshot is written after the recipe loads). */}
+      {waiting ? (
+        <p id={`keep-why-${recipeId}`} className="w-full text-small text-muted-foreground">
+          {t('offline.keepWaiting')}
+        </p>
+      ) : null}
+    </>
   );
 }

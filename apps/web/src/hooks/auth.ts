@@ -84,7 +84,8 @@ export function useSignOut(): UseMutationResult<unknown, Error, void> {
   return useMutation({
     mutationFn: async (): Promise<unknown> => {
       // Before signing out, so nothing of this account's stays on a shared device even if the request fails.
-      await offline.wipe();
+      // Best effort: a broken cache must never keep someone signed in.
+      await offline.wipe().catch((e: unknown) => console.error('offline wipe', e));
       return unwrap(await authClient.signOut());
     },
     onSuccess: async (): Promise<void> => {

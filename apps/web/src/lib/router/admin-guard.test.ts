@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { QueryClient } from '@tanstack/react-query';
+import { offline } from '@/services';
 import { fakeApi, jsonError, signedOut } from '@/testing';
 import { adminGuard } from './admin-guard';
 
@@ -19,11 +20,15 @@ test('a regular user, a visitor and a failed session lookup are sent home', asyn
   }
 });
 
-test('offline it lets the page through instead of sending the admin home', async () => {
-  Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
-  try {
-    await expect(adminGuard(newClient())).resolves.toBeUndefined();
-  } finally {
-    Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
-  }
+test('a network failure on a device with a known user lets the page through; with no known user it redirects', async () => {
+  fakeApi({
+    '/api/auth/get-session': () => {
+      throw new TypeError('Failed to fetch');
+    },
+  });
+  await offline.wipe();
+  await expect(adminGuard(newClient())).rejects.toMatchObject({ options: { to: '/' } });
+  await offline.noteSession('u1');
+  await expect(adminGuard(newClient())).resolves.toBeUndefined();
+  await offline.wipe();
 });

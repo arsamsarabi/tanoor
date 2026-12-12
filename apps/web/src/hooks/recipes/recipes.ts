@@ -40,6 +40,7 @@ export function useRecipe(id: string): UseQueryResult<Recipe> {
         saved: (recipe: Recipe): Promise<void> => keepOffline(qc, recipe),
         snapshot: async (): Promise<Recipe | null> => (await offline.get(await readerId(qc), id))?.recipe ?? null,
         revoked: (): Promise<void> => offline.remove(id),
+        signedOut: (): Promise<void> => offline.wipe(),
       }),
   });
 }

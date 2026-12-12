@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { useSignOut } from '@/hooks/auth';
 import { useCookingNote } from '@/hooks/cooking';
 import { useCreateRecipe, useRecipe } from '@/hooks/recipes';
+import { sessionQuery } from '@/hooks/session';
 import { createQueryClient } from '@/lib/query-client';
 import { offline } from '@/services';
 import { fakeApi, jsonError } from '@/testing';
@@ -109,4 +110,63 @@ test('a mutation while offline runs and fails; it is never paused to run later',
   result.current.mutate({} as never);
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(result.current.isPaused).toBe(false);
+});
+
+test('sign-out still signs out when wiping the device fails; a failed request surfaces as an error', async () => {
+  const wipe = offline.wipe;
+  offline.wipe = async (): Promise<void> => {
+    throw new Error('idb broken');
+  };
+  try {
+    let called = 0;
+    fakeApi({
+      '/api/auth/sign-out': () => {
+        called++;
+        return jsonError(500, 'down');
+      },
+    });
+    const { result } = renderHook(() => useSignOut(), { wrapper });
+    result.current.mutate();
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(called).toBe(1);
+  } finally {
+    offline.wipe = wipe;
+  }
+});
+
+test('an online session of null wipes the device; a 401 on a recipe read does too', async () => {
+  await offline.save({ userId: 'u1', recipe });
+  fakeApi({ '/api/auth/get-session': () => Response.json(null) });
+  await client.fetchQuery({ ...sessionQuery, staleTime: 0 });
+  expect(await offline.deviceUserId()).toBeNull();
+
+  await offline.noteSession('u1');
+  await offline.save({ userId: 'u1', recipe });
+  fakeApi({ '/api/recipes/r1': () => jsonError(401, 'no') });
+  const { result } = renderHook(() => useRecipe('r1'), { wrapper });
+  await waitFor(() => expect(result.current.isError).toBe(true));
+  expect(await offline.list('u1')).toEqual([]);
+});
+
+test('the recipe resolves before its snapshot has finished saving', async () => {
+  client.setQueryData(['session'], { user: { id: 'u1' }, session: {} });
+  const add = offline.save;
+  let release: () => void = () => undefined;
+  offline.save = (async (input: Parameters<typeof add>[0]): Promise<void> => {
+    await new Promise<void>((r) => {
+      release = r;
+    });
+    return add(input);
+  }) as typeof add;
+  try {
+    fakeApi({
+      '/api/recipes/r1': () => Response.json(recipe),
+      '/api/recipes/r1/cooking-note': () => Response.json({ text: '', dateModified: null }),
+    });
+    const { result } = renderHook(() => useRecipe('r1'), { wrapper });
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    release();
+  } finally {
+    offline.save = add;
+  }
 });

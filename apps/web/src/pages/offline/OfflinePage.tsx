@@ -17,7 +17,11 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { useInstall, useRemoveAllSaved, useRemoveSaved, useSavedRecipes, useSession, useStorageUsage } from '@/hooks';
+import { toastSuccess } from '@/lib';
 import { formatBytes, type Snapshot } from '@/services';
+
+/** The removed item had focus and is gone: put it on the heading, where the screen reader starts over. */
+const focusHeading = (): void => document.querySelector<HTMLElement>('[data-page-title]')?.focus();
 
 const chip = 'inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-small text-secondary-foreground';
 
@@ -46,7 +50,14 @@ function SavedItem({ snapshot }: { readonly snapshot: Snapshot }): ReactElement 
         className="h-11 px-4"
         disabled={remove.isPending}
         aria-label={t('offline.removeLabel', { name: snapshot.recipe.name })}
-        onClick={() => remove.mutate(snapshot.recipeId)}
+        onClick={() =>
+          remove.mutate(snapshot.recipeId, {
+            onSuccess: (): void => {
+              focusHeading();
+              toastSuccess(t('offline.removed', { name: snapshot.recipe.name }));
+            },
+          })
+        }
       >
         <IconTrash aria-hidden />
         {t('offline.remove')}
@@ -73,7 +84,18 @@ function RemoveAll(): ReactElement {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel className="h-11 px-4">{t('offline.removeAllKeep')}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" className="h-11 px-4" onClick={() => removeAll.mutate()}>
+          <AlertDialogAction
+            variant="destructive"
+            className="h-11 px-4"
+            onClick={() =>
+              removeAll.mutate(undefined, {
+                onSuccess: (): void => {
+                  focusHeading();
+                  toastSuccess(t('offline.removedAll'));
+                },
+              })
+            }
+          >
             <IconTrash aria-hidden />
             {t('offline.removeAll')}
           </AlertDialogAction>

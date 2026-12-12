@@ -117,3 +117,13 @@ test('a failing photo does not stop the snapshot being saved', async () => {
   await offline.save({ userId: 'u1', recipe: recipe('r1', ['p']) });
   expect(await offline.get('u1', 'r1')).not.toBeNull();
 });
+
+test('an online "no session" wipes a device that belongs to a user, and is harmless on a fresh one', async () => {
+  await offline.noteSignedOut();
+  await offline.noteSession('u1');
+  await offline.save({ userId: 'u1', recipe: recipe('r1', ['p']) });
+  await offline.noteSignedOut();
+  expect(await offline.list('u1')).toEqual([]);
+  expect(media.urls.size).toBe(0);
+  expect(await offline.deviceUserId()).toBeNull();
+});

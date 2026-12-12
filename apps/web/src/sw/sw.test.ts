@@ -79,6 +79,7 @@ test('JSON api, auth, non-GET, cross-origin and Range requests are not handled',
   expect(await fetchEvent('https://other.test/assets/x.js')).toBeNull();
   expect(await fetchEvent('https://t.test/api/media/abc/thumb', { headers: { range: 'bytes=0-9' } })).toBeNull();
   expect(await fetchEvent('https://t.test/api/media/abc/original')).toBeNull();
+  expect(await fetchEvent('https://t.test/api/recipes', { mode: 'navigate' })).toBeNull();
 });
 
 test('a photo comes from the network; the cache answers only when the network fails', async () => {

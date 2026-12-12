@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { QueryClient } from '@tanstack/react-query';
+import { offline } from '@/services';
 import { fakeApi, jsonError, signedOut } from '@/testing';
 import { signedInGuard } from './signed-in-guard';
 
@@ -19,11 +20,15 @@ test('a visitor and a failed session lookup go to sign in', async () => {
   }
 });
 
-test('offline it lets the page through (which says it needs a connection) instead of sending a cook to sign in', async () => {
-  Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
-  try {
-    await expect(signedInGuard(newClient())).resolves.toBeUndefined();
-  } finally {
-    Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
-  }
+test('a network failure on a device with a known user lets the page through; with no known user it redirects', async () => {
+  fakeApi({
+    '/api/auth/get-session': () => {
+      throw new TypeError('Failed to fetch');
+    },
+  });
+  await offline.wipe();
+  await expect(signedInGuard(newClient())).rejects.toMatchObject({ options: { to: '/sign-in' } });
+  await offline.noteSession('u1');
+  await expect(signedInGuard(newClient())).resolves.toBeUndefined();
+  await offline.wipe();
 });

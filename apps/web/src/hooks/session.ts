@@ -8,7 +8,10 @@ export const sessionQuery = queryOptions({
     const { data, error } = await authClient.getSession();
     if (error) throw new Error(error.message ?? 'Could not load the session');
     // Another user than this device's wipes the snapshots before anything reads them.
-    if (data) await offline.noteSession(data.user.id).catch((e: unknown) => console.error('offline session', e));
+    // A successful answer with no session (expired, revoked, signed out elsewhere) empties the device too.
+    await (data ? offline.noteSession(data.user.id) : offline.noteSignedOut()).catch((e: unknown) =>
+      console.error('offline session', e),
+    );
     return data ?? null;
   },
   staleTime: 30_000,
