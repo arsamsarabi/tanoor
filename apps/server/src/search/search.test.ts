@@ -180,6 +180,7 @@ describe.skipIf(!testDatabaseUrl)('library search and Explore', () => {
       'author',
       'visibility',
       'isOwner',
+      'hidden',
       'isBasedOn',
       'dateCreated',
       'dateModified',

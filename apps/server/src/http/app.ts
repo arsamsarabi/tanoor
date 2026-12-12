@@ -8,6 +8,7 @@ import { type Auth, CLIENT_IP_HEADER } from '@/auth';
 import { cookingNotesApi } from '@/cooking-notes';
 import { instanceApi } from '@/instance';
 import { type MediaDeps, mediaApi } from '@/media';
+import { moderationApi } from '@/moderation';
 import { organisationApi } from '@/organisation';
 import { preferencesApi } from '@/preferences';
 import { recipePage, recipesApi } from '@/recipes';
@@ -33,6 +34,8 @@ export interface AppDeps {
   readonly requireEmailVerification?: boolean;
   /** TANOOR_TRUSTED_PROXY. */
   readonly trustedProxy?: boolean;
+  /** Warn-only limits on accounts and photo bytes (0 = off). */
+  readonly softLimits?: { users: number; storageBytes: number };
   /** Photo storage and the variants queue. */
   readonly media?: MediaDeps;
 }
@@ -63,6 +66,10 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   api.route('/', organisationApi(userDeps));
   api.route('/', searchApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
   api.route('/', preferencesApi(userDeps));
+  api.route(
+    '/',
+    moderationApi(userDeps && { ...userDeps, softLimits: deps.softLimits ?? { users: 0, storageBytes: 0 } }),
+  );
   api.route('/', cookingNotesApi(userDeps));
   api.route('/', mediaApi(userDeps && deps.media ? { ...userDeps, media: deps.media } : undefined));
   api.doc('/openapi.json', { openapi: '3.1.0', info: { title: 'Tanoor API', version } });

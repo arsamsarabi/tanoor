@@ -94,11 +94,13 @@ export async function createRecipe(db: Db, userId: string, input: Input): Promis
   });
 }
 
-/** Readable by the viewer (canRead), else not found. */
+/** Readable by the viewer (canRead), else not found. An admin may also open a hidden recipe, to judge it. */
 export async function getRecipe(db: Executor, id: string, viewerId: string | null): Promise<Row> {
   const row = await repo.findRecipe(db, id);
-  if (!row || !canRead(row, viewerId)) throw notFound();
-  return row;
+  if (!row) throw notFound();
+  if (canRead(row, viewerId)) return row;
+  if (row.hiddenAt && viewerId && (await repo.findUserRole(db, viewerId)) === 'admin') return row;
+  throw notFound();
 }
 
 /** The locked row, when the user owns it. Call inside a transaction. */

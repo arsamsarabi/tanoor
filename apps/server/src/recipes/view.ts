@@ -30,6 +30,7 @@ export function recipeView(
     visibility: row.visibility,
     version: row.version,
     isOwner: row.ownerUserId === viewerId,
+    hidden: row.hiddenAt !== null,
     isBasedOn:
       original === undefined
         ? null
