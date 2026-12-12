@@ -79,3 +79,27 @@ function formatOne(v: number): string {
 export function formatQuantity(q: Quantity): string {
   return q.maxValue === undefined ? formatOne(q.value) : `${formatOne(q.value)}–${formatOne(q.maxValue)}`;
 }
+
+// Fractions a kitchen measures in, as parts of a whole (eighths and thirds; formatQuantity prints each).
+const KITCHEN_FRACTIONS: readonly number[] = [0, 1 / 8, 1 / 4, 1 / 3, 3 / 8, 1 / 2, 5 / 8, 2 / 3, 3 / 4, 7 / 8, 1];
+
+/** Rounds by the value alone (units are free text): fine below 10, halves to 100, whole beyond. */
+function roundForKitchen(v: number): number {
+  if (v < 1 / 8) return Math.max(0.01, Math.round(v * 100) / 100);
+  if (v >= 100) return Math.round(v);
+  if (v >= 10) return Math.round(v * 2) / 2;
+  const whole = Math.floor(v);
+  const rest = v - whole;
+  let best = 0;
+  for (const f of KITCHEN_FRACTIONS) if (Math.abs(f - rest) < Math.abs(best - rest)) best = f;
+  return whole + best;
+}
+
+/** A quantity times a factor, rounded for the kitchen; a factor of 1 returns it untouched. A range scales both ends. */
+export function scaleQuantity(q: Quantity, factor: number): Quantity {
+  if (factor === 1) return q;
+  const value = roundForKitchen(q.value * factor);
+  if (q.maxValue === undefined) return { value };
+  const maxValue = roundForKitchen(q.maxValue * factor);
+  return maxValue > value ? { value, maxValue } : { value };
+}

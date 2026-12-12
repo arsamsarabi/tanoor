@@ -5,6 +5,7 @@ import type { Context } from 'hono';
 import { serveStatic } from 'hono/bun';
 import { secureHeaders } from 'hono/secure-headers';
 import { type Auth, CLIENT_IP_HEADER } from '@/auth';
+import { cookingNotesApi } from '@/cooking-notes';
 import { instanceApi } from '@/instance';
 import { type MediaDeps, mediaApi } from '@/media';
 import { preferencesApi } from '@/preferences';
@@ -58,6 +59,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
       : undefined;
   api.route('/', recipesApi(userDeps));
   api.route('/', preferencesApi(userDeps));
+  api.route('/', cookingNotesApi(userDeps));
   api.route('/', mediaApi(userDeps && deps.media ? { ...userDeps, media: deps.media } : undefined));
   api.doc('/openapi.json', { openapi: '3.1.0', info: { title: 'Tanoor API', version } });
 
