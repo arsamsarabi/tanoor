@@ -66,39 +66,45 @@ export const PALETTES: readonly Palette[] = FAMILIES.flatMap((f) =>
   (['light', 'dark'] as const).map((scheme) => ({ id: `${f.id}-${scheme}` as PaletteId, family: f.id, scheme })),
 );
 
-/** Light or dark: follow the system's setting, or always one. */
-export type Mode = 'system' | Scheme;
-
-/** What the user chose, kept per browser. */
-export interface PalettePreference {
-  readonly family: FamilyId;
-  readonly mode: Mode;
-}
-
 export function isFamilyId(value: unknown): value is FamilyId {
   return FAMILY_IDS.some((id) => id === value);
 }
 
+export function isPaletteId(value: unknown): value is PaletteId {
+  return PALETTES.some((p) => p.id === value);
+}
+
+/** The light palettes and the dark palettes, each in family order: the first of each is the default for its scheme. */
+export const PALETTES_BY_SCHEME: Readonly<Record<Scheme, readonly Palette[]>> = {
+  light: PALETTES.filter((p) => p.scheme === 'light'),
+  dark: PALETTES.filter((p) => p.scheme === 'dark'),
+};
+
+/** The palette chosen by the person, kept per browser; null until they choose, when the system's scheme decides. */
+export type PalettePreference = PaletteId | null;
+
 /**
- * A stored preference, with defaults for anything missing or unknown. `mode` also reads the values stored
- * before families existed ('dusk-light', 'dusk-dark'), so an old choice of dark stays dark.
- * @example parsePalettePreference('ember', 'dusk-dark') // → { family: 'ember', mode: 'dark' }
+ * A stored preference, read from this version's value or from older ones: a palette id ('dusk-dark'), a
+ * mode ('light' or 'dark') beside a family, or a family alone, which meant "that family in the system's scheme".
+ * @example parsePalettePreference('dark', 'ember', 'light') // → 'ember-dark'
  */
-export function parsePalettePreference(family: unknown, mode: unknown): PalettePreference {
-  const legacy = typeof mode === 'string' ? mode.replace(/^dusk-/, '') : mode;
-  return {
-    family: isFamilyId(family) ? family : DEFAULT_FAMILY,
-    mode: legacy === 'light' || legacy === 'dark' ? legacy : 'system',
-  };
+export function parsePalettePreference(
+  stored: unknown,
+  legacyFamily: unknown,
+  systemScheme: Scheme,
+): PalettePreference {
+  if (isPaletteId(stored)) return stored;
+  const family = isFamilyId(legacyFamily) ? legacyFamily : null;
+  if (stored === 'light' || stored === 'dark') return `${family ?? DEFAULT_FAMILY}-${stored}`;
+  return family && family !== DEFAULT_FAMILY ? `${family}-${systemScheme}` : null;
 }
 
 /**
- * The palette to show.
- * @example resolvePalette({ family: 'ember', mode: 'system' }, 'dark') // → ember-dark
+ * The palette to show: the chosen one, else the first of the system's scheme.
+ * @example resolvePalette(null, 'dark') // → dusk-dark
  */
 export function resolvePalette(preference: PalettePreference, systemScheme: Scheme): Palette {
-  const scheme = preference.mode === 'system' ? systemScheme : preference.mode;
-  const palette = PALETTES.find((p) => p.family === preference.family && p.scheme === scheme);
-  if (!palette) throw new Error(`Unknown palette: ${preference.family}-${scheme}`);
+  const palette = PALETTES.find((p) => p.id === preference) ?? PALETTES_BY_SCHEME[systemScheme][0];
+  if (!palette) throw new Error(`No ${systemScheme} palette`);
   return palette;
 }

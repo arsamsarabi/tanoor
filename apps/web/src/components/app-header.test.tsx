@@ -53,19 +53,12 @@ test('the menu shows the initials, Preferences, and Admin only to admins', async
   expect((await screen.findByRole('menuitem', { name: 'Admin' })).getAttribute('href')).toBe('/admin/instance');
 });
 
-test('choosing Dark saves the palette and applies it; System clears it', async () => {
+test('the account menu has no light or dark switch; the palette is under Preferences', async () => {
   fakeApi(base(sessionOf('user')));
   renderWithProviders(<AppHeader />);
   await openMenu();
-  expect((await screen.findByRole('menuitemradio', { name: 'System' })).getAttribute('aria-checked')).toBe('true');
-  await userEvent.click(screen.getByRole('menuitemradio', { name: 'Dark' }));
-  expect(document.documentElement.dataset.palette).toBe('dusk-dark');
-  expect(localStorage.getItem('tanoor-palette')).toBe('dark');
-
-  await openMenu();
-  expect((await screen.findByRole('menuitemradio', { name: 'Dark' })).getAttribute('aria-checked')).toBe('true');
-  await userEvent.click(screen.getByRole('menuitemradio', { name: 'System' }));
-  expect(localStorage.getItem('tanoor-palette')).toBeNull();
+  await screen.findByRole('menuitem', { name: 'Preferences' });
+  expect(screen.queryByRole('menuitemradio')).toBeNull();
 });
 
 test('signing out clears the cached session and goes home', async () => {

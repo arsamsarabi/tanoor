@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fakeApi, renderWithProviders } from '@/testing';
 import { PreferencesPage } from './PreferencesPage';
@@ -36,15 +36,13 @@ test('a load failure offers Try again', async () => {
   expect(await screen.findByRole('checkbox', { name: 'Vegan' })).toBeTruthy();
 });
 
-test('choosing Ember switches the palette at once and keeps it for this browser', async () => {
+test('choosing a dark palette switches it at once and keeps it for this browser', async () => {
   fakeApi({ '/api/me/preferences': () => Response.json({ suitableForDiet: [], allergens: [] }) });
-  localStorage.setItem('tanoor-palette', 'dark');
   renderWithProviders(<PreferencesPage />);
-  const dusk = await screen.findByRole('radio', { name: 'Dusk' });
-  expect(dusk.getAttribute('aria-checked')).toBe('true');
-  await userEvent.click(screen.getByRole('radio', { name: 'Ember' }));
+  const dark = await screen.findByRole('region', { name: 'Dark' });
+  await userEvent.click(within(dark).getByRole('radio', { name: 'Ember' }));
   expect(document.documentElement.dataset.palette).toBe('ember-dark');
-  expect(localStorage.getItem('tanoor-palette-family')).toBe('ember');
+  expect(localStorage.getItem('tanoor-palette')).toBe('ember-dark');
   localStorage.clear();
   document.documentElement.removeAttribute('data-palette');
 });

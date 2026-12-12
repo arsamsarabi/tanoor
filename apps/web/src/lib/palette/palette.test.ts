@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { applyPalette, initPalette, setPaletteFamily, setPaletteMode } from './palette';
+import { applyPalette, initPalette, setPalette } from './palette';
 
 const realMatchMedia = window.matchMedia;
 let listeners: (() => void)[] = [];
@@ -34,25 +34,24 @@ test('with no saved choice, the palette follows the system scheme', () => {
   expect(root.classList.contains('dark')).toBe(true);
 });
 
-test('a saved mode wins over the system and survives a reload', () => {
+test('a chosen palette wins over the system and survives a reload', () => {
   systemIs('light');
-  setPaletteMode('dark');
-  expect(root.dataset.palette).toBe('dusk-dark');
+  setPalette('catppuccin-dark');
+  expect(root.dataset.palette).toBe('catppuccin-dark');
+  expect(root.classList.contains('dark')).toBe(true);
   root.removeAttribute('data-palette');
   applyPalette();
-  expect(root.dataset.palette).toBe('dusk-dark');
-
-  setPaletteMode('system');
-  expect(root.dataset.palette).toBe('dusk-light');
-  expect(localStorage.getItem('tanoor-palette')).toBeNull();
+  expect(root.dataset.palette).toBe('catppuccin-dark');
+  expect(localStorage.getItem('tanoor-palette')).toBe('catppuccin-dark');
 });
 
-test('a family choice keeps the mode, and the mode keeps the family', () => {
-  systemIs('dark');
-  setPaletteFamily('ember');
-  expect(root.dataset.palette).toBe('ember-dark');
-  setPaletteMode('light');
-  expect(root.dataset.palette).toBe('ember-light');
+test('a family and mode saved by an older version become one palette', () => {
+  systemIs('light');
+  localStorage.setItem('tanoor-palette', 'dark');
+  localStorage.setItem('tanoor-palette-family', 'ember');
+  expect(applyPalette().id).toBe('ember-dark');
+  setPalette('ember-dark');
+  expect(localStorage.getItem('tanoor-palette-family')).toBeNull();
 });
 
 test('a dark choice saved before families existed stays dark', () => {
@@ -68,7 +67,7 @@ test('a stale saved palette falls back to the system choice', () => {
   expect(applyPalette().id).toBe('dusk-dark');
 });
 
-test('on "system", a change of system scheme switches the palette', () => {
+test('with no choice, a change of system scheme switches the palette', () => {
   systemIs('light');
   initPalette();
   expect(root.dataset.palette).toBe('dusk-light');

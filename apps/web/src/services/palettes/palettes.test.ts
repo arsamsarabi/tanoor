@@ -1,21 +1,28 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { FAMILIES, PALETTES, parsePalettePreference, resolvePalette } from './palettes';
+import { FAMILIES, PALETTES, PALETTES_BY_SCHEME, parsePalettePreference, resolvePalette } from './palettes';
 
 const stylesDir = new URL('../../styles/', import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, stylesDir), 'utf8');
 
-test('"system" follows the system scheme; a chosen mode ignores it', () => {
-  expect(resolvePalette({ family: 'dusk', mode: 'system' }, 'light').id).toBe('dusk-light');
-  expect(resolvePalette({ family: 'ember', mode: 'system' }, 'dark').id).toBe('ember-dark');
-  expect(resolvePalette({ family: 'dusk', mode: 'dark' }, 'light').id).toBe('dusk-dark');
+test('with no choice, the first palette of the system scheme shows; a choice ignores the system', () => {
+  expect(resolvePalette(null, 'light').id).toBe('dusk-light');
+  expect(resolvePalette(null, 'dark').id).toBe('dusk-dark');
+  expect(resolvePalette('gruvbox-light', 'dark').id).toBe('gruvbox-light');
 });
 
-test('missing or unknown stored values fall back to Dusk on "system"; old values still read', () => {
-  expect(parsePalettePreference(null, null)).toEqual({ family: 'dusk', mode: 'system' });
-  expect(parsePalettePreference('neon', 'sepia')).toEqual({ family: 'dusk', mode: 'system' });
-  expect(parsePalettePreference('ember', 'light')).toEqual({ family: 'ember', mode: 'light' });
-  expect(parsePalettePreference(null, 'dusk-dark')).toEqual({ family: 'dusk', mode: 'dark' });
+test('stored values: missing or unknown mean no choice; older values still read', () => {
+  expect(parsePalettePreference(null, null, 'dark')).toBeNull();
+  expect(parsePalettePreference('neon', 'sepia', 'dark')).toBeNull();
+  expect(parsePalettePreference('ember-dark', null, 'light')).toBe('ember-dark');
+  expect(parsePalettePreference('dark', 'ember', 'light')).toBe('ember-dark');
+  expect(parsePalettePreference('light', null, 'dark')).toBe('dusk-light');
+  expect(parsePalettePreference(null, 'ember', 'dark')).toBe('ember-dark');
+});
+
+test('the palettes are split by scheme, each led by Dusk', () => {
+  expect(PALETTES_BY_SCHEME.light.map((p) => p.scheme)).toEqual(PALETTES_BY_SCHEME.light.map(() => 'light'));
+  expect(PALETTES_BY_SCHEME.dark[0]?.id).toBe('dusk-dark');
 });
 
 test('every family has a light and a dark palette, with unique ids', () => {
