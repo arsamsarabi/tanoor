@@ -8,8 +8,13 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 - Accounts: first-run setup, sign-up, sign-in, email confirmation and password reset.
 - Recipe photos: a cover, a photo per step and a gallery, cropped in the browser, stripped of location data and compressed on upload.
+- Measurements: each cook chooses metric, US customary or amounts as written under Preferences; admins set the default for new accounts. Display only: recipes are never rewritten.
+- Moderation: cooks can report another person's recipe when the Report button is on; the admin reviews reports under Moderation, and can hide, show again, dismiss or remove. A hidden recipe is visible to its owner only.
+- Soft limits: the admin is warned as accounts (`TANOOR_SOFT_LIMIT_USERS`, default 100) and photo storage (`TANOOR_SOFT_LIMIT_STORAGE_GB`, default 10) near their limits, with a one-click Lock sign-ups. Nothing is blocked.
+- Docs: [From zero to your first recipe](self-hosting/thirty-minutes.md).
 
 ### Breaking
 
+- Ingredient amounts now display in metric by default (US cups and ounces are converted, marked approximate). Nothing stored changes. To keep amounts as written, set Default measurements to "As the author wrote them" in Admin, Instance settings; each cook can also choose under Preferences.
 - Photos are stored in `TANOOR_MEDIA_DIR` (default `/data/media`). The bundled `compose.yaml` mounts a `media` volume there for the API and the worker; if you run Tanoor another way, mount one persistent volume at that path in both containers. Back it up together with Postgres.
 - Set `BETTER_AUTH_SECRET` (`openssl rand -hex 32`) before upgrading. Tanoor will not start without it. Add it to `deploy/docker/.env` next to `POSTGRES_PASSWORD`.

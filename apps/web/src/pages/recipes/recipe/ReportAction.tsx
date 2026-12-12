@@ -88,7 +88,14 @@ export function ReportAction({ recipe }: { readonly recipe: Recipe }): ReactElem
           <SheetDescription>{t('report.intro')}</SheetDescription>
         </SheetHeader>
         {sent ? (
-          <p className="px-4 pb-6 text-body">{t('report.sent')}</p>
+          // Focus moves here as the form leaves, so the confirmation is read out.
+          <p
+            ref={(el: HTMLParagraphElement | null): void => el?.focus()}
+            tabIndex={-1}
+            className="px-4 pb-6 text-body outline-none"
+          >
+            {t('report.sent')}
+          </p>
         ) : (
           <ReportForm recipe={recipe} onDone={(): void => setSent(true)} />
         )}

@@ -204,4 +204,49 @@ describe.skipIf(!testDatabaseUrl)('reports and moderation', () => {
         .then((r) => r.rowCount),
     ).toBe(0);
   });
+
+  test('an admin may review a hidden shared recipe and its photos, but not use it, and never see a hidden Private one', async () => {
+    const image = await api.readyPhoto(ann);
+    const mk = async (visibility: string): Promise<string> => {
+      const { id } = (await (
+        await api.call('POST', '/recipes', ann, recipeBody({ name: visibility, image }))
+      ).json()) as {
+        id: string;
+      };
+      if (visibility !== 'private') await api.call('PUT', `/recipes/${id}/visibility`, ann, { visibility });
+      return id;
+    };
+    // The photo belongs to one recipe, so the Private one has none: it only needs to exist.
+    const shared = await mk('public');
+    const secret = (
+      (await (await api.call('POST', '/recipes', ann, recipeBody({ name: 'secret' }))).json()) as { id: string }
+    ).id;
+    for (const id of [shared, secret]) await api.call('PUT', `/admin/recipes/${id}/hidden`, admin, { hidden: true });
+    expect((await api.call('GET', `/recipes/${shared}`, admin)).status).toBe(200);
+    expect((await api.call('GET', `/media/${image}/display`, admin)).status).toBe(200);
+    const cache = (await api.call('GET', `/media/${image}/display`, ann)).headers.get('cache-control');
+    expect(cache).toContain('private');
+    expect((await api.call('GET', `/recipes/${secret}`, admin)).status).toBe(404);
+    // Reviewing is reading only: no copying it, favouriting it or filing it.
+    expect((await api.call('POST', `/recipes/${shared}/adaptations`, admin)).status).toBe(404);
+  });
+
+  test('a report an admin already closed can be made again', async () => {
+    const image = await api.readyPhoto(ann);
+    const { id } = (await (await api.call('POST', '/recipes', ann, recipeBody({ name: 'again', image }))).json()) as {
+      id: string;
+    };
+    await api.call('PUT', `/recipes/${id}/visibility`, ann, { visibility: 'public' });
+    // The lock test above closed sign-ups; open them again for one more cook.
+    await repo.updateInstanceSettings(t.db, { registration: 'open' });
+    const gina = await api.signUp('Gina');
+    expect((await report(id, gina)).status).toBe(204);
+    await api.call('POST', `/admin/recipes/${id}/dismiss`, admin);
+    expect((await report(id, gina, { reason: 'other', note: 'worse now' })).status).toBe(204);
+    const queue = (await (await api.call('GET', '/admin/moderation', admin)).json()) as {
+      recipe: { id: string };
+      openReports: number;
+    }[];
+    expect(queue.find((q) => q.recipe.id === id)?.openReports).toBe(1);
+  });
 });

@@ -363,5 +363,5 @@ test('cooking mode scales first, then converts to your unit system, and marks th
   for (let i = 0; i < 4; i += 1) await user.click(within(sheet).getByRole('button', { name: 'Scale up' }));
   // Twice the flour is 3 cups, about 710 ml.
   expect(within(sheet).getByText(/710 ml/)).toBeTruthy();
-  expect(within(sheet).getByText(/or 950 ml oat flour/)).toBeTruthy();
+  expect(sheet.textContent).toContain('950 ml oat flour (Written as 4 cups)');
 });

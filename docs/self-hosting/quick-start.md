@@ -1,5 +1,7 @@
 # Quick start
 
+New to Tanoor? Follow [From zero to your first recipe](./thirty-minutes.md) instead: it covers setup, a reverse proxy, email, moderation and backups too.
+
 Run Tanoor with Docker Compose. It starts Postgres, the API (which also serves the web app) and the background worker.
 
 You need [Docker](https://docs.docker.com/get-docker/) with the Compose plugin. There is no published image yet, so Compose builds it from this repository.

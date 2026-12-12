@@ -94,12 +94,25 @@ export async function createRecipe(db: Db, userId: string, input: Input): Promis
   });
 }
 
-/** Readable by the viewer (canRead), else not found. An admin may also open a hidden recipe, to judge it. */
+/** Readable by the viewer (canRead), else not found. */
 export async function getRecipe(db: Executor, id: string, viewerId: string | null): Promise<Row> {
   const row = await repo.findRecipe(db, id);
+  if (!row || !canRead(row, viewerId)) throw notFound();
+  return row;
+}
+
+/** An admin judging a report may also open a shared recipe that is hidden (never a Private one). */
+export async function adminMayReview(db: Executor, row: Row, viewerId: string | null): Promise<boolean> {
+  return Boolean(
+    row.hiddenAt && row.visibility !== 'private' && viewerId && (await repo.findUserRole(db, viewerId)) === 'admin',
+  );
+}
+
+/** For GET /recipes/{id} only: getRecipe, plus the admin's review allowance. */
+export async function getRecipeForReading(db: Executor, id: string, viewerId: string | null): Promise<Row> {
+  const row = await repo.findRecipe(db, id);
   if (!row) throw notFound();
-  if (canRead(row, viewerId)) return row;
-  if (row.hiddenAt && viewerId && (await repo.findUserRole(db, viewerId)) === 'admin') return row;
+  if (canRead(row, viewerId) || (await adminMayReview(db, row, viewerId))) return row;
   throw notFound();
 }
 

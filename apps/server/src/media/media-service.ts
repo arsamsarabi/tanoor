@@ -7,7 +7,7 @@ import { storageKey, type VariantKind } from '@tanoor/core/media';
 import { canRead, mediaIdsOf } from '@tanoor/core/recipes';
 import { type Db, type Executor, repo } from '@tanoor/db';
 import { type MediaStorage, normalise, PIPELINE_VERSION } from '@tanoor/media';
-import { documentOf } from '@/recipes';
+import { adminMayReview, documentOf } from '@/recipes';
 
 export interface MediaDeps {
   storage: MediaStorage;
@@ -69,10 +69,12 @@ export async function readVariant(
   if (asset?.state !== 'ready') throw notFound();
   const recipe = asset.recipeId ? await repo.findRecipe(db, asset.recipeId) : undefined;
   const onRecipe = Boolean(recipe && mediaIdsOf(documentOf(recipe)).includes(id));
-  const readable = asset.ownerUserId === viewerId || (recipe && onRecipe && canRead(recipe, viewerId));
+  const readable =
+    asset.ownerUserId === viewerId ||
+    (recipe && onRecipe && (canRead(recipe, viewerId) || (await adminMayReview(db, recipe, viewerId))));
   if (!readable) throw notFound();
   const variant = await repo.findVariant(db, id, kind);
   const bytes = variant && (await storage.get(variant.storageKey));
   if (!bytes) throw notFound();
-  return { bytes, isPublic: Boolean(recipe && onRecipe && recipe.visibility === 'public') };
+  return { bytes, isPublic: Boolean(recipe && onRecipe && recipe.visibility === 'public' && !recipe.hiddenAt) };
 }

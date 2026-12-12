@@ -59,3 +59,10 @@ test('metric rounding follows the size of the amount', () => {
   expect(convertAmount(q(1), 'tbsp', 'metric').quantity).toEqual(q(15));
   expect(convertAmount(q(3), 'tbsp', 'metric').quantity).toEqual(q(45));
 });
+
+test('edge cases: zero, a unit named by a stray letter, and a figure that rounds up to a thousand', () => {
+  expect(convertAmount(q(0), 'oz', 'metric').converted).toBe(false);
+  expect(convertAmount(q(2), 'ls', 'metric').converted).toBe(false);
+  expect(convertAmount(q(2), 'mls', 'imperial').unitText).toBe('tsp');
+  expect(convertAmount(q(35.2), 'oz', 'metric')).toEqual({ quantity: q(1), unitText: 'kg', converted: true });
+});

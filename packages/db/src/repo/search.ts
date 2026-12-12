@@ -130,7 +130,7 @@ export function searchRecipes(db: Executor): SearchRecipesQuery<SearchRow> {
   return async (scope: SearchScope, filters: RecipeFilters, page: SearchPage): Promise<SearchResult<SearchRow>> => {
     const viewerId = scope.kind === 'explore' ? scope.viewerId : scope.userId;
     const favouriteCount = sql<number>`(select count(*)::int from ${recipeFavourites} where ${recipeFavourites.recipeId} = ${recipes.id})`;
-    const adaptationCount = sql<number>`(select count(*)::int from recipes as child where child.parent_recipe_id = ${recipes.id})`;
+    const adaptationCount = sql<number>`(select count(*)::int from recipes as child where child.parent_recipe_id = ${recipes.id} and child.hidden_at is null)`;
     const rows = await db
       .select({
         id: recipes.id,

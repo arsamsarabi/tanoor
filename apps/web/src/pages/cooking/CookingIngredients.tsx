@@ -30,10 +30,16 @@ function ItemLine({ item, factor }: { readonly item: Item; readonly factor: numb
       ) : null}
       <span>{item.name}</span>
       {item.preparation ? <span className="italic">, {item.preparation}</span> : null}
-      {item.alternatives.map((a: Line, i: number) => (
-        // Alternatives have no id; their order is their identity.
-        <span key={i}> {t('recipes.view.or', { line: lineText(shownLine(a, system, factor).line) })}</span>
-      ))}
+      {item.alternatives.map((a: Line, i: number) => {
+        const alt = shownLine(a, system, factor);
+        return (
+          // Alternatives have no id; their order is their identity.
+          <span key={i}>
+            {' '}
+            {t('recipes.view.or')} <Amount text={lineText(alt.line)} authored={alt.authored} />
+          </span>
+        );
+      })}
       {item.optional ? <span className="italic"> {t('recipes.view.optional')}</span> : null}
     </span>
   );

@@ -35,12 +35,13 @@ def(['gal', 'gallon'], 'volume', 'imperial', 3785.41);
 function recognise(unitText: string | null): Unit | null {
   if (!unitText) return null;
   const key = unitText.toLowerCase().replaceAll('.', '').replace(/\s+/g, ' ').trim();
-  return UNITS.get(key) ?? UNITS.get(key.replace(/s$/, '')) ?? null;
+  // Plurals only for names of three letters or more, so "ls" or "gs" are not units.
+  return UNITS.get(key) ?? (key.length > 2 ? UNITS.get(key.replace(/s$/, '')) : undefined) ?? null;
 }
 
 /** Metric amounts round by size: grams and millilitres are not measured in eighths. */
 function roundMetric(v: number): number {
-  if (v < 10) return Math.round(v * 2) / 2 || 0.5;
+  if (v < 10) return Math.max(0.5, Math.round(v * 2) / 2);
   if (v < 30) return Math.round(v);
   if (v < 100) return Math.round(v / 5) * 5;
   return Math.round(v / 10) * 10;
@@ -78,10 +79,16 @@ export interface Converted {
 /** The amount in the chosen system. Unknown units, other-system targets of the same system and `as_authored` return the input. */
 export function convertAmount(quantity: Quantity, unitText: string | null, system: Measurement): Converted {
   const unit = recognise(unitText);
-  if (system === 'as_authored' || !unit || unit.system === system) return { quantity, unitText, converted: false };
+  if (system === 'as_authored' || !unit || unit.system === system || quantity.value <= 0)
+    return { quantity, unitText, converted: false };
   const base = quantity.value * unit.size;
-  const target = system === 'metric' ? metricTarget(unit.dim, base) : imperialTarget(unit.dim, base);
-  const value = target.round(base / target.per);
+  let target = system === 'metric' ? metricTarget(unit.dim, base) : imperialTarget(unit.dim, base);
+  let value = target.round(base / target.per);
+  // 999.6 g rounds up to 1000 g: say 1 kg.
+  if (system === 'metric' && value >= 1000 && target.per === 1) {
+    target = metricTarget(unit.dim, value);
+    value = target.round(base / target.per);
+  }
   const converted: Quantity = { value };
   if (quantity.maxValue !== undefined) {
     const max = target.round((quantity.maxValue * unit.size) / target.per);

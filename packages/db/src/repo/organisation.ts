@@ -30,7 +30,7 @@ const recipeCount = (kind: NamedKind, ownerId: string): ReturnType<typeof sql<nu
     case 'tags':
       return sql<number>`(select count(*)::int from ${recipeTags} where ${recipeTags.tagId} = tags.id)`;
     case 'collections':
-      return sql<number>`(select count(*)::int from ${collectionRecipes} join ${recipes} on ${recipes.id} = ${collectionRecipes.recipeId} where ${collectionRecipes.collectionId} = collections.id and (${recipes.visibility} <> 'private' or ${recipes.ownerUserId} = ${ownerId}))`;
+      return sql<number>`(select count(*)::int from ${collectionRecipes} join ${recipes} on ${recipes.id} = ${collectionRecipes.recipeId} where ${collectionRecipes.collectionId} = collections.id and (${recipes.visibility} <> 'private' or ${recipes.ownerUserId} = ${ownerId}) and (${recipes.hiddenAt} is null or ${recipes.ownerUserId} = ${ownerId}))`;
   }
 };
 

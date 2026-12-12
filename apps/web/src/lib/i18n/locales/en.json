@@ -476,7 +476,7 @@
       "totalTime": "Total",
       "ingredients": "Ingredients",
       "method": "Method",
-      "or": "or {{line}}",
+      "or": "or",
       "about": "about",
       "writtenAs": "Written as {{amount}}",
       "optional": "(optional)",

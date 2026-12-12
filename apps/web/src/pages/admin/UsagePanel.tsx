@@ -50,7 +50,11 @@ export function LockSignUps(): ReactElement | null {
         <IconLock aria-hidden />
         {t('usage.lock')}
       </Button>
-      {update.isError ? <p className="text-small">{t('usage.lockError')}</p> : null}
+      {update.isError ? (
+        <p role="alert" className="text-small">
+          {t('usage.lockError')}
+        </p>
+      ) : null}
     </div>
   );
 }

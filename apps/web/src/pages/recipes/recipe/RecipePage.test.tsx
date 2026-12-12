@@ -338,7 +338,7 @@ test('amounts follow the instance default, marked as approximate with what the a
   await waitFor(() => expect(within(ingredients).getAllByRole('listitem')[0]?.textContent).toContain('350 ml'));
   const flour = within(ingredients).getAllByRole('listitem')[0];
   expect(flour?.textContent).toContain('about 350 ml (Written as 1½ cups)');
-  expect(flour?.textContent).toContain('or 470 ml oat flour');
+  expect(flour?.textContent).toContain('470 ml oat flour (Written as 2 cups)');
   // The salt line has no amount and stays as it is.
   expect(within(ingredients).getAllByRole('listitem')[1]?.textContent).toBe('salt (optional)');
 });

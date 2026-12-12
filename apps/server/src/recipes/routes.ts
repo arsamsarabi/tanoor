@@ -152,7 +152,7 @@ export function recipesApi(deps?: {
       return c.json(await recipes.present(db(), row, c.var.userId), 201);
     })
     .openapi(r.get, async (c) => {
-      const row = await recipes.getRecipe(db(), c.req.valid('param').id, c.var.viewerId);
+      const row = await recipes.getRecipeForReading(db(), c.req.valid('param').id, c.var.viewerId);
       return c.json(await recipes.present(db(), row, c.var.viewerId), 200);
     })
     .openapi(r.edit, async (c) => {

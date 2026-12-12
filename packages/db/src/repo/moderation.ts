@@ -33,7 +33,15 @@ export async function createReport(
   db: Executor,
   values: { id: string; recipeId: string; reporterUserId: string; reason: ReportReason; note: string | null },
 ): Promise<void> {
-  await db.insert(recipeReports).values(values).onConflictDoNothing();
+  await db
+    .insert(recipeReports)
+    .values(values)
+    .onConflictDoUpdate({
+      target: [recipeReports.recipeId, recipeReports.reporterUserId],
+      // A report an admin already resolved is reopened (the recipe may have changed); an open one is left alone.
+      set: { reason: values.reason, note: values.note, status: 'open', dateCreated: new Date(), dateResolved: null },
+      setWhere: eq(recipeReports.status, 'resolved'),
+    });
 }
 
 /** Recipes with open reports or hidden by an admin, most reported first. */
