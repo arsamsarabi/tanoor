@@ -1,1 +1,1 @@
-export { applyPalette, getPalettePreference, initPalette, setPalettePreference } from './palette';
+export { applyPalette, getPalettePreference, initPalette, setPaletteFamily, setPaletteMode } from './palette';

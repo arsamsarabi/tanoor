@@ -21,10 +21,15 @@ export default function Dock({ className, items, label }: DockProps): ReactEleme
   // Touch screens fire pointerenter on a tap: only a real hover pointer may light a tile, so nothing sticks.
   const isHoverCapable = useHoverCapable();
   const [activeId, setActiveId] = useState<string | null>(null);
+  // Keyboard focus lights a tile at once, without the lift or slide: keyboard moves are frequent and want instant state.
+  const [byKeyboard, setByKeyboard] = useState(false);
 
   const handleFocusItem = (event: ReactFocusEvent<HTMLAnchorElement>, id: string): void => {
     // Keyboard focus only: a tap focuses the link too, which would leave the tile lit.
-    if (event.currentTarget.matches(':focus-visible')) setActiveId(id);
+    if (event.currentTarget.matches(':focus-visible')) {
+      setActiveId(id);
+      setByKeyboard(true);
+    }
   };
 
   const handleBlur = (event: ReactFocusEvent<HTMLElement>): void => {
@@ -48,10 +53,12 @@ export default function Dock({ className, items, label }: DockProps): ReactEleme
               active={activeId === item.id}
               onFocusItem={(event: ReactFocusEvent<HTMLAnchorElement>): void => handleFocusItem(event, item.id)}
               onPointerEnter={(): void => {
-                if (isHoverCapable) setActiveId(item.id);
+                if (!isHoverCapable) return;
+                setActiveId(item.id);
+                setByKeyboard(false);
               }}
               onPointerLeave={(): void => setActiveId((id: string | null) => (id === item.id ? null : id))}
-              shouldReduceMotion={shouldReduceMotion}
+              shouldReduceMotion={shouldReduceMotion || byKeyboard}
             />
           </li>
         ))}

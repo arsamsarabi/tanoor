@@ -42,13 +42,38 @@ export function parseQuantity(text: string): Quantity | null {
   return high != null && high > low ? { value: low, maxValue: high } : null;
 }
 
+// The web font's Latin subset has only ½ ¼ ¾; any other fraction prints as "1/3", so no fallback face shows mid-line.
+const FRACTIONS: ReadonlyArray<readonly [number, number]> = [
+  [1, 2],
+  [1, 3],
+  [2, 3],
+  [1, 4],
+  [3, 4],
+  [1, 8],
+  [3, 8],
+  [5, 8],
+  [7, 8],
+  [1, 5],
+  [2, 5],
+  [3, 5],
+  [4, 5],
+  [1, 6],
+  [5, 6],
+];
+const LATIN1: Readonly<Record<string, string>> = { '1/2': '½', '1/4': '¼', '3/4': '¾' };
+
 function formatOne(v: number): string {
   const whole = Math.floor(v + 1e-9);
   const rest = v - whole;
   if (rest < 1e-9) return String(whole);
-  const glyph = Object.entries(GLYPHS).find(([, f]) => Math.abs(f - rest) < 1e-9)?.[0];
+  // A typed 0.33 or 0.67 means a third: within 0.007 counts (the gap between any two of these is at least 0.025).
+  const near = FRACTIONS.find(([n, d]) => Math.abs(n / d - rest) < 0.007);
+  if (near) {
+    const key = `${near[0]}/${near[1]}`;
+    return LATIN1[key] ? `${whole || ''}${LATIN1[key]}` : `${whole ? `${whole} ` : ''}${key}`;
+  }
   // Rounded text may not parse back to the stored value; the editor keeps stored values (Decision 3).
-  return glyph ? `${whole || ''}${glyph}` : String(Math.round(v * 1e4) / 1e4);
+  return String(Math.round(v * 1e4) / 1e4);
 }
 
 export function formatQuantity(q: Quantity): string {

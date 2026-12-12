@@ -1,4 +1,5 @@
-// One dock tile: a router link that lifts 4 px onto the dock-hover pill on hover and keyboard focus, with its name above.
+// One dock tile: a router link that lifts 4 px onto the dock-hover pill on hover, with its name above. Keyboard
+// focus shows the pill and name at once (the parent passes shouldReduceMotion for it).
 import { Link, type LinkProps } from '@tanstack/react-router';
 import { AnimatePresence, m } from 'motion/react';
 import type { ReactElement, FocusEvent as ReactFocusEvent, ReactNode } from 'react';
@@ -66,7 +67,7 @@ export const DockIcon = ({
       aria-label={item.label}
       onFocus={onFocusItem}
       className={cn(
-        'group relative flex size-full items-center justify-center rounded-full outline-none transition-[background-color,color,box-shadow] duration-150 ease-out focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-dock motion-reduce:transition-none [&_svg]:size-5',
+        'group relative flex size-full items-center justify-center rounded-full outline-none transition-[background-color,color,box-shadow] duration-150 ease-out focus-visible:ring-3 focus-visible:ring-dock-ring focus-visible:ring-offset-2 focus-visible:ring-offset-dock motion-reduce:transition-none [&_svg]:size-5',
         item.primary
           ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
           : 'text-dock-foreground aria-[current=page]:bg-dock-foreground aria-[current=page]:text-dock',

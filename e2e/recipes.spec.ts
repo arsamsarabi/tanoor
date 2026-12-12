@@ -95,7 +95,8 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
   });
 
   await test.step('history', async () => {
-    await page.getByRole('link', { name: 'History' }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'History' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Version history' })).toBeVisible();
     await expect(page.getByRole('link', { name: /^Version \d$/ })).toHaveText(['Version 2', 'Version 1']);
     await expect(page.getByText('Changed: Name')).toBeVisible();
@@ -144,7 +145,7 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
     await expect(page.getByRole('menuitem', { name: 'Preferences' })).toBeVisible();
     await expectNoAxeViolations(page, 'user menu');
     await page.getByRole('menuitem', { name: 'Preferences' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Dietary preferences' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Preferences' })).toBeVisible();
     await page.getByRole('checkbox', { name: 'Vegetarian' }).check();
     await page.getByRole('checkbox', { name: 'Peanuts' }).check();
     await expectNoAxeViolations(page, 'preferences');
@@ -179,7 +180,7 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
       await fits(`editor ${tab}`);
     }
     await visit(`/recipes/${recipeId}/history`, 'Version history');
-    await visit('/settings/preferences', 'Dietary preferences');
+    await visit('/settings/preferences', 'Preferences');
     await visit('/admin/instance', 'Instance settings');
     await visit('/styleguide', 'Styleguide');
   });

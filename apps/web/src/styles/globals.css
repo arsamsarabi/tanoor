@@ -4,10 +4,13 @@
 /* Colour palettes: one file per palette, registered in src/services/palettes. */
 @import "./palettes/dusk-light.css";
 @import "./palettes/dusk-dark.css";
+@import "./palettes/ember-light.css";
+@import "./palettes/ember-dark.css";
 /* cn's generated merge tables list every utility name; scanning them would ship unused CSS. */
 @source not "../lib/cn-tables.gen.ts";
 
-/* Newsreader (headings) and Inter (body): SIL Open Font Licence, bundled (licences beside the files).
+/* Newsreader (headings) and Atkinson Hyperlegible Next (body and UI, legible at arm's length from the stove):
+   SIL Open Font Licence, bundled (licences beside the files).
    Variable weight and optical size, subset to Latin; other scripts fall back to system fonts. */
 @font-face {
   font-family: "Newsreader";
@@ -24,16 +27,16 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "Inter";
-  src: url("../assets/fonts/inter-roman.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../assets/fonts/atkinson-roman.woff2") format("woff2");
+  font-weight: 200 800;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Inter";
-  src: url("../assets/fonts/inter-italic.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../assets/fonts/atkinson-italic.woff2") format("woff2");
+  font-weight: 200 800;
   font-style: italic;
   font-display: swap;
 }
@@ -44,18 +47,20 @@
 @theme {
   --text-display: 2.5rem;
   --text-display--line-height: 2.75rem;
-  --text-display--font-weight: 600;
+  --text-display--font-weight: 500;
+  --text-display--letter-spacing: -0.01em;
   --text-display-md: 3.5rem;
   --text-display-md--line-height: 3.75rem;
-  --text-display-md--font-weight: 600;
+  --text-display-md--font-weight: 500;
+  --text-display-md--letter-spacing: -0.01em;
   --text-title: 2rem;
   --text-title--line-height: 2.375rem;
-  --text-title--font-weight: 600;
-  --text-section: 1.375rem;
-  --text-section--line-height: 1.75rem;
+  --text-title--font-weight: 500;
+  --text-section: 1.625rem;
+  --text-section--line-height: 2rem;
   --text-section--font-weight: 600;
-  --text-card-title: 1.0625rem;
-  --text-card-title--line-height: 1.375rem;
+  --text-card-title: 1.1875rem;
+  --text-card-title--line-height: 1.5rem;
   --text-card-title--font-weight: 600;
   --text-group: 0.9375rem;
   --text-group--line-height: 1.375rem;
@@ -66,8 +71,8 @@
   --text-step--line-height: 1.875rem;
   --text-small: 0.8125rem;
   --text-small--line-height: 1.125rem;
-  --text-label: 0.6875rem;
-  --text-label--line-height: 0.875rem;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1rem;
   --text-label--letter-spacing: 0.08em;
   --text-label--font-weight: 500;
   /* Deep-navy tint at low alpha: soft on cream, still a visible edge on the dark palette's navy. */
@@ -78,10 +83,11 @@
 
 @theme inline {
   --font-heading: "Newsreader", ui-serif, Georgia, serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
   --color-dock: var(--dock);
   --color-dock-foreground: var(--dock-foreground);
   --color-dock-border: var(--dock-border);
+  --color-dock-ring: var(--dock-ring);
   --color-dock-hover: var(--dock-hover);
   --color-dock-hover-foreground: var(--dock-hover-foreground);
   --color-sidebar-ring: var(--sidebar-ring);

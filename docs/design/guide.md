@@ -16,45 +16,49 @@ The live reference is the `/styleguide` page. It renders every token and compone
 
 All tokens are CSS variables in `apps/web/src/styles/`. Components use the Tailwind names (`bg-primary`, `text-muted-foreground`), never raw hex.
 
-### Colour: Dusk
+### Colour: palette families
 
-Built from #00105B (navy), #6061B6 (indigo), #C9B5E0 (lavender) and #FCF9EC (cream). Light and dark palettes live in `styles/palettes/`. `palettes.test.ts` checks every text pair for AA contrast.
+Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick the family under Preferences, Colours (per browser), and light, dark or system in the account menu. `palettes.test.ts` checks every text pair for AA contrast.
 
-| Token | Use it for | Light | Dark |
-| --- | --- | --- | --- |
-| `background` | the page | cream | near-black navy #03051A |
-| `card` | raised surfaces: cards, the title card, sheets | #FFFDF6 | #131A4C |
-| `foreground` | text | navy | cream |
-| `muted-foreground` | secondary text: metadata, ingredient names, notes | #4A4F7A | #BCB8D6 |
-| `primary` | the one main action per view, links, focus ring | indigo | lavender |
-| `primary-hover` | primary on hover (solid, never translucent) | #4F50A3 | #D8C9E9 |
-| `secondary` | a second, softer action | lavender | indigo |
-| `accent` | selected and hovered rows, menu items in focus | pale lavender | #232A66 |
-| `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #1B2358 |
-| `destructive` | delete and irreversible actions only | | |
-| `dock`, `dock-foreground`, `dock-border` | the floating dock: its surface, icons and edge | navy, cream, navy | #232A66, cream, #7378AD hairline |
-| `dock-hover`, `dock-hover-foreground` | a dock tile under the pointer or keyboard focus: the pill and its icon | lavender, navy | periwinkle #8A8BDA (lavender is New's primary here), navy |
+- **Dusk** (the default): cream #FCF9EC and navy #00105B, pomegranate #9E2B3D as the primary (warm, so it frames food photos rather than competing with them), lavender #C9B5E0 for chips and highlights.
+- **Ember**: built from the tanoor oven. Flatbread #F7F1E6, charred brown #2A1D17, ember terracotta #A8432A as the primary, saffron #E8B04B for chips and highlights.
+
+| Token | Use it for | Dusk light | Dusk dark | Ember light | Ember dark |
+| --- | --- | --- | --- | --- | --- |
+| `background` | the page | cream | near-black navy #03051A | flatbread | smoke #17110E |
+| `card` | raised surfaces: cards, the title card, sheets | #FFFDF6 | #151937 | #FFFBF4 | #241A15 |
+| `foreground` | text | navy | cream | charred brown | #F3E9DA |
+| `muted-foreground` | secondary text: metadata, ingredient names, notes | #4A4F7A | #BCB8D6 | #6B5547 | #C4B3A2 |
+| `primary` | the one main action per view, focus ring | pomegranate | #F08A9A | terracotta | #E8875C |
+| `primary-hover` | primary on hover (solid, never translucent) | #86202F | #F4A3B0 | #923822 | #F09A73 |
+| `secondary` | chips and a second, softer action | lavender | indigo | saffron | clay #4A3328 |
+| `accent` | selected and hovered rows, menu items in focus | pale lavender | #262B55 | #F3E4CF | #3A2A22 |
+| `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #1D2247 | #EFE5D3 | #2E221C |
+| `destructive` | delete and irreversible actions only: a true red, never the primary | | | | |
+| `dock`, `dock-foreground`, `dock-border` | the floating dock: its surface, icons and edge | navy, cream | #232A66, #7378AD hairline | brown, cream | clay, #7A6454 hairline |
+| `dock-hover`, `dock-hover-foreground` | a dock tile under the pointer or keyboard focus | lavender, navy | periwinkle, navy | saffron, brown | saffron, near-black |
+| `dock-ring` | focus rings on the dock, where the page ring would vanish | lavender | pink | saffron | ember |
 
 Rules:
 - Use one `primary` button per view. Use `secondary` or outline for the rest.
 - Never put text on a translucent fill: the contrast tests can't see it.
-- A new palette means a new file plus one entry in `services/palettes`, and the tests cover it automatically.
+- A new family means two files (light and dark), their `@import`s in `globals.css` and one entry in `FAMILIES` (`services/palettes`); the tests cover it automatically, including its picker swatches.
 
 ### Type
 
 | Role | Font | Size / line height | Weight |
 | --- | --- | --- | --- |
-| Display (recipe title) | Newsreader | 40/44 on phone, 56/60 from `md` | 600 |
-| H1 page title | Newsreader | 32/38 | 600 |
-| H2 section (Ingredients, Method) | Newsreader | 22/28 | 600 |
-| Card title (library cards) | Newsreader | 17/22 | 600 |
-| H3 group (The tarka) | Inter | 15/22 | 600 |
-| Body | Inter | 16/26 | 400 |
-| Step text | Inter | 18/30 | 400 |
-| Small (`text-small`): hints, metadata, status lines | Inter | 13/18 | 400 |
-| Label caps (PREP, COOK) | Inter | 11/14, +0.08em tracking, uppercase | 500 |
+| Display (recipe title) | Newsreader | 40/44 on phone, 56/60 from `md`, -0.01em tracking | 500 |
+| H1 page title | Newsreader | 32/38 | 500 |
+| H2 section (Ingredients, Method) | Newsreader | 26/32 | 600 |
+| Card title (library cards) | Newsreader | 19/24 | 600 |
+| H3 group (The tarka) | Atkinson Hyperlegible Next | 15/22 | 600 |
+| Body | Atkinson Hyperlegible Next | 16/26 | 400 |
+| Step text | Atkinson Hyperlegible Next | 18/30 | 400 |
+| Small (`text-small`): hints, metadata, status lines | Atkinson Hyperlegible Next | 13/18 | 400 |
+| Label caps (PREP, COOK) | Atkinson Hyperlegible Next | 12/16, +0.08em tracking, uppercase | 500 |
 
-- Newsreader is for headings only. Inter is for everything people read in bulk or interact with.
+- Newsreader is for headings only. Atkinson Hyperlegible Next is for everything people read in bulk or interact with: its letters (1, l, I; 0, O) stay distinct at arm's length, which matters at the stove. Large Newsreader sizes use weight 500; 600 looks heavy above 32 px.
 - Ingredient lines use **bold `foreground`** for amount and unit, `muted-foreground` for the name, and *italic muted* for the note.
 - Use tabular numbers (`tabular-nums`) for amounts, timings and anything that animates.
 - Both fonts are bundled and cover Latin only. Persian and Arabic text falls back to the system font.
@@ -77,8 +81,9 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
 
 - **Do:**
   - cards lift 4 px on hover, and the photo zooms to 1.05
-  - buttons nudge down 1 px when pressed (shadcn's `active:translate-y-px`); only the dock's tiles scale, to 0.97
-  - dock tiles lift 4 px on hover and keyboard focus
+  - buttons and dock tiles scale to 0.97 when pressed (150 ms ease-out), and recipe cards to 0.98, so every press is acknowledged (none with Reduce Motion)
+  - disabled buttons use `muted` and `muted-foreground`, never a faded opacity: faded text fails contrast and looks broken
+  - dock tiles lift 4 px on hover (not on keyboard focus)
   - lists stagger in
   - numbers roll when they change (servings)
   - skeletons stand in for loading content
@@ -92,7 +97,7 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
 ## Layout
 
 - **Header:** logo on the start side, on the page gutter (16 px, 32 px from `md`). On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Admin (admins only), Appearance (System, Light or Dark) and Sign out. No navigation lives in the header.
-- **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is navy in the light palette; in the dark palette a navy bar would vanish, so it is a lighter indigo with a hairline edge. On hover and keyboard focus a tile lifts 4 px (spring-soft) onto a `dock-hover` pill (lavender in light, periwinkle in dark) with a soft glow, and its name slides in above it (ease-out, 150 ms). Tiles never change size and neighbours never move. Pressing scales the tile to 0.97. With Reduce Motion there is no lift or slide; the pill still shows. Touch screens get no hover state, so nothing stays lit after a tap. The current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
+- **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is dark in light palettes; in dark palettes a dark bar would vanish, so it is a lighter surface with a hairline edge. On hover a tile lifts 4 px (spring-soft) onto a `dock-hover` pill with a soft glow, and its name slides in above it (ease-out, 150 ms). Keyboard focus shows the pill and name at once, without the lift or slide: keyboard moves want instant state. Tiles never change size and neighbours never move. Pressing scales the tile to 0.97. With Reduce Motion there is no lift or slide; the pill still shows. Touch screens get no hover state, so nothing stays lit after a tap. The current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
 - **Page:** signed-in pages use the `Page` shell (`components/page.tsx`): the gutter, 32 px above the H1, and 24 px between the H1 and each block below it. Its widths are reading (`max-w-2xl`, forms and lists), recipe (`max-w-5xl`, the recipe page, its preview and snapshots) and grid (1200 px).
 - **Width:** reading content is at most 72ch. Grids are at most 1200 px.
 - **Breakpoints:** Tailwind defaults (`sm` 640, `md` 768, `lg` 1024). Design at 375 px, check at 768 and 1280.
@@ -132,9 +137,9 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 1. A full-width cover photo, about 40% of the viewport height on phones.
 2. A **title card** on `card` overlapping the photo's bottom edge by 48 px. It holds diet chips, the title (Display), a description, then the info row: serves, prep, cook and total. Each has a value and a label-caps caption, separated by hairline dividers.
-3. Actions under the card: **Cook** (primary), then Edit, Share and History (outline).
+3. Actions under the card: **Cook** (primary, from E05), then Edit and Share (outline), then a ⋯ More menu with History and Delete, so the row fits a 375 px phone. Until Cook exists every action here is outline, so none competes with the dock's + New.
 4. From `md`: **Ingredients** (1 part) and **Method** (1.6 parts) side by side, with ingredients sticky. On phones they stack, ingredients first.
-5. Steps have faint numbers (`muted-foreground` at 50%) and a group heading per section.
+5. Steps have `muted-foreground` numbers (solid, never faded: a cook glancing back at the counter finds their place by them) and a group heading per section.
 6. With no cover photo, the title card sits at the top with a `muted` band behind it, not an empty photo frame.
 
 ### Editor
@@ -147,9 +152,9 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 ### Library
 
-- A grid of recipe cards: photo, title (Card title, Newsreader 17/22), and one metadata line (total time, then the main diet). Cards without a photo show a watercolour chef's-hat placeholder (`components/photo/RecipePlaceholder`), picked from the recipe's name so its card and page match; the recipe page's hero uses the same picture uncropped. Dimmed on dark palettes.
+- A grid of recipe cards: photo, title (Card title, Newsreader 19/24), and one metadata line (total time, then the main diet). Cards without a photo show a watercolour chef's-hat placeholder (`components/photo/RecipePlaceholder`), picked from the recipe's name so its card and page match; the recipe page's hero uses the same picture uncropped. Dimmed on dark palettes.
 - Columns: 1 below `sm`, 2 from `sm`, 3 from `lg`, 4 from `xl`.
-- Each card is one link, named by the title. The cook's own cards show their visibility as a chip on the tile.
+- Each card is one link, named by the title. A shared recipe (Unlisted or Public) shows its visibility as a chip on the tile; Private, the default, shows none.
 - The page has no New button of its own: the dock's **+ New** is the primary. The empty state keeps its **New recipe**.
 
 ### States

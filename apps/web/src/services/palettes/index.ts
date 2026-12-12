@@ -1,5 +1,11 @@
 export {
-  isPaletteId,
+  DEFAULT_FAMILY,
+  FAMILIES,
+  FAMILY_IDS,
+  type Family,
+  type FamilyId,
+  isFamilyId,
+  type Mode,
   PALETTES,
   type Palette,
   type PaletteId,
@@ -7,5 +13,4 @@ export {
   parsePalettePreference,
   resolvePalette,
   type Scheme,
-  SYSTEM_PALETTES,
 } from './palettes';

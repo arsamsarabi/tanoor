@@ -1,0 +1,45 @@
+/* Ember light: built from the tanoor itself. Flatbread background, charred-brown text, ember terracotta
+   #A8432A as the primary fill with cream text, saffron #E8B04B as the secondary for chips and highlights.
+   Every text pair meets WCAG AA; checked in palettes.test.ts. */
+[data-palette="ember-light"] {
+  color-scheme: light;
+  --background: #f7f1e6;
+  --foreground: #2a1d17;
+  --card: #fffbf4;
+  --card-foreground: #2a1d17;
+  --popover: #fffbf4;
+  --popover-foreground: #2a1d17;
+  --primary: #a8432a;
+  --primary-foreground: #fff8ee;
+  --primary-hover: #923822;
+  --secondary: #e8b04b;
+  --secondary-foreground: #2a1d17;
+  --muted: #efe5d3;
+  --muted-foreground: #6b5547;
+  --accent: #f3e4cf;
+  --accent-foreground: #2a1d17;
+  --destructive: #b3261e; /* a true red, distinct from the terracotta primary */
+  --border: #ddd0bb;
+  --input: #8f7a69;
+  --ring: #a8432a;
+  --chart-1: #a8432a;
+  --chart-2: #e8b04b;
+  --chart-3: #2a1d17;
+  --chart-4: #c9785a;
+  --chart-5: #7d8f5a;
+  /* The floating dock: charred brown with cream icons; a saffron pill under the pointer. */
+  --dock: #2a1d17;
+  --dock-foreground: #fff8ee;
+  --dock-border: #2a1d17;
+  --dock-ring: #e8b04b; /* focus rings on the dock: the page ring would vanish on it */
+  --dock-hover: #e8b04b;
+  --dock-hover-foreground: #2a1d17;
+  --sidebar: #fffbf4;
+  --sidebar-foreground: #2a1d17;
+  --sidebar-primary: #a8432a;
+  --sidebar-primary-foreground: #fff8ee;
+  --sidebar-accent: #f3e4cf;
+  --sidebar-accent-foreground: #2a1d17;
+  --sidebar-border: #ddd0bb;
+  --sidebar-ring: #a8432a;
+}

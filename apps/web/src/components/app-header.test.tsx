@@ -21,10 +21,20 @@ afterEach(() => {
 
 test('a visitor gets a Sign in link and no account menu', async () => {
   fakeApi(base(signedOut));
-  renderWithProviders(<AppHeader />);
+  renderWithProviders(<AppHeader />, { route: '/recipes/x' });
   expect((await screen.findByRole('link', { name: 'Sign in' })).getAttribute('href')).toBe('/sign-in');
   expect(screen.queryByRole('button', { name: 'Your account' })).toBeNull();
 });
+
+test.each(['/', '/sign-in', '/sign-up'])(
+  '%s leads with sign-in itself, so the header adds no second Sign in',
+  async (route) => {
+    fakeApi(base(signedOut));
+    renderWithProviders(<AppHeader />, { route });
+    await screen.findByRole('link', { name: /Tanoor/ });
+    expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
+  },
+);
 
 test('the menu shows the initials, Preferences, and Admin only to admins', async () => {
   fakeApi(base(sessionOf('user')));
@@ -50,7 +60,7 @@ test('choosing Dark saves the palette and applies it; System clears it', async (
   expect((await screen.findByRole('menuitemradio', { name: 'System' })).getAttribute('aria-checked')).toBe('true');
   await userEvent.click(screen.getByRole('menuitemradio', { name: 'Dark' }));
   expect(document.documentElement.dataset.palette).toBe('dusk-dark');
-  expect(localStorage.getItem('tanoor-palette')).toBe('dusk-dark');
+  expect(localStorage.getItem('tanoor-palette')).toBe('dark');
 
   await openMenu();
   expect((await screen.findByRole('menuitemradio', { name: 'Dark' })).getAttribute('aria-checked')).toBe('true');
@@ -68,8 +78,7 @@ test('signing out clears the cached session and goes home', async () => {
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/'));
   expect(queryClient.getQueryData(['session'])).toBeNull();
-  expect(await screen.findByRole('link', { name: 'Sign in' })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Your account' })).toBeNull();
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Your account' })).toBeNull());
   // user-scoped data doesn't outlive the session
   expect(queryClient.getQueryData(['admin', 'invites'])).toBeUndefined();
   expect(queryClient.getQueryData(['admin', 'instance'])).toBeUndefined();

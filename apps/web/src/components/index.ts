@@ -7,6 +7,7 @@ export { InstanceGate } from './instance-gate';
 export { LabelFields } from './label-fields';
 export { LoadError } from './load-error';
 export { Page } from './page';
+export { PalettePicker } from './palette-picker';
 export { Photo, RecipePlaceholder } from './photo';
 export { PhotoPicker } from './photo-picker';
 export { GRID, RecipeCard } from './recipe-card';

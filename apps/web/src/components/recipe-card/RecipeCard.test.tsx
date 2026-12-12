@@ -43,12 +43,18 @@ test('missing time or diet leaves no stray separator', async () => {
 test('with neither, there is no metadata line', async () => {
   const link = await card({});
   expect(link.querySelector('p')).toBeNull();
-  expect(link.getAttribute('aria-describedby')?.split(' ')).toHaveLength(1);
+  expect(link.getAttribute('aria-describedby')).toBeNull();
 });
 
-test('the owner sees the visibility as a chip', async () => {
+test('a shared recipe shows its visibility as a chip; a private one shows none', async () => {
   const link = await card({ visibility: 'unlisted' });
   expect(within(link).getByText('Unlisted')).toBeTruthy();
+  expect(link.getAttribute('aria-describedby')).toContain('visibility');
+});
+
+test('a private recipe has no chip', async () => {
+  const link = await card({ visibility: 'private' });
+  expect(within(link).queryByText('Private')).toBeNull();
 });
 
 test('without a cover the tile is a decorative placeholder, the same one for the same recipe', async () => {

@@ -1,0 +1,45 @@
+/* Ember dark: a smoke background (not black), warm cream text, glowing ember #E8875C as the primary fill
+   with near-black text, a dark clay #4A3328 as the secondary. Every text pair meets WCAG AA;
+   checked in palettes.test.ts. */
+[data-palette="ember-dark"] {
+  color-scheme: dark;
+  --background: #17110e;
+  --foreground: #f3e9da;
+  --card: #241a15;
+  --card-foreground: #f3e9da;
+  --popover: #241a15;
+  --popover-foreground: #f3e9da;
+  --primary: #e8875c;
+  --primary-foreground: #1a0f0a;
+  --primary-hover: #f09a73;
+  --secondary: #4a3328;
+  --secondary-foreground: #f3e9da;
+  --muted: #2e221c; /* a step above the card, so tiles and chips on it stay distinct */
+  --muted-foreground: #c4b3a2;
+  --accent: #3a2a22;
+  --accent-foreground: #f3e9da;
+  --destructive: #f28b8b;
+  --border: #3a2c24;
+  --input: #8a7464;
+  --ring: #e8875c;
+  --chart-1: #e8875c;
+  --chart-2: #e8b04b;
+  --chart-3: #f3e9da;
+  --chart-4: #b5654a;
+  --chart-5: #9fb07a;
+  /* The floating dock: a clay surface with a 3:1 hairline so it shows on the smoke; a saffron pill under the pointer. */
+  --dock: #2e221c;
+  --dock-foreground: #f3e9da;
+  --dock-border: #7a6454;
+  --dock-ring: #e8875c; /* focus rings on the dock: the page ring would vanish on it */
+  --dock-hover: #e8b04b;
+  --dock-hover-foreground: #1a0f0a;
+  --sidebar: #241a15;
+  --sidebar-foreground: #f3e9da;
+  --sidebar-primary: #e8875c;
+  --sidebar-primary-foreground: #1a0f0a;
+  --sidebar-accent: #3a2a22;
+  --sidebar-accent-foreground: #f3e9da;
+  --sidebar-border: #3a2c24;
+  --sidebar-ring: #e8875c;
+}

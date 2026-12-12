@@ -74,8 +74,8 @@
     "appearance": "Appearance",
     "palette": {
       "system": "System",
-      "dusk-light": "Light",
-      "dusk-dark": "Dark"
+      "light": "Light",
+      "dark": "Dark"
     }
   },
   "setup": {
@@ -336,7 +336,8 @@
       "adapting": "Adapting…",
       "adaptError": "Couldn't adapt this recipe. Try again.",
       "signInToAdapt": "Sign in to adapt",
-      "history": "History"
+      "history": "History",
+      "more": "More actions"
     },
     "share": {
       "open": "Share",
@@ -384,7 +385,7 @@
     }
   },
   "preferences": {
-    "title": "Dietary preferences",
+    "title": "Preferences",
     "intro": "Save the diets you follow and the allergens you avoid.",
     "diets": "Diets I follow",
     "allergens": "Allergens I avoid",
@@ -392,7 +393,22 @@
     "saving": "Saving…",
     "saved": "Saved.",
     "saveError": "Couldn't save your preferences. Try again.",
-    "loadError": "Couldn't load your preferences."
+    "loadError": "Couldn't load your preferences.",
+    "colours": {
+      "title": "Colours",
+      "hint": "Applies straight away, on this device only. Light or dark follows your choice in the account menu.",
+      "families": {
+        "dusk": {
+          "name": "Dusk",
+          "body": "Cream and navy, with pomegranate buttons. The default."
+        },
+        "ember": {
+          "name": "Ember",
+          "body": "Flatbread, clay and saffron, like the oven Tanoor is named after."
+        }
+      }
+    },
+    "diet": "Diet and allergens"
   },
   "styleguide": {
     "title": "Styleguide",

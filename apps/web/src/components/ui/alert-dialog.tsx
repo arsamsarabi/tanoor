@@ -18,7 +18,7 @@ function AlertDialogContent({ className, ...props }: React.ComponentProps<typeof
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Overlay
         data-slot="alert-dialog-overlay"
-        className="fixed inset-0 z-50 bg-black/50 supports-backdrop-filter:backdrop-blur-xs"
+        className="fixed inset-0 z-50 bg-foreground/40 dark:bg-black/60 supports-backdrop-filter:backdrop-blur-xs"
       />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"

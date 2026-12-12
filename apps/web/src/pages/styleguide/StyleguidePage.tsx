@@ -35,13 +35,13 @@ const TYPE_SCALE = [
     sample: 'Red lentil dal',
   },
   { role: 'Page title · Newsreader 32/38', className: 'font-heading text-title', sample: 'Your recipes' },
-  { role: 'Section · Newsreader 22/28', className: 'font-heading text-section', sample: 'Ingredients' },
-  { role: 'Card title · Newsreader 17/22', className: 'font-heading text-card-title', sample: 'Red lentil dal' },
-  { role: 'Group · Inter 15/22', className: 'text-group', sample: 'The tarka' },
-  { role: 'Body · Inter 16/26', className: 'text-body', sample: 'A weeknight dal, ready in forty minutes.' },
-  { role: 'Step · Inter 18/30', className: 'text-step', sample: 'Rinse the lentils until the water runs clear.' },
-  { role: 'Small · Inter 13/18', className: 'text-small text-muted-foreground', sample: 'Serves 4 · 40 min' },
-  { role: 'Label caps · Inter 11/14', className: 'text-label uppercase', sample: 'Prep' },
+  { role: 'Section · Newsreader 26/32', className: 'font-heading text-section', sample: 'Ingredients' },
+  { role: 'Card title · Newsreader 19/24', className: 'font-heading text-card-title', sample: 'Red lentil dal' },
+  { role: 'Group · Atkinson 15/22', className: 'text-group', sample: 'The tarka' },
+  { role: 'Body · Atkinson 16/26', className: 'text-body', sample: 'A weeknight dal, ready in forty minutes.' },
+  { role: 'Step · Atkinson 18/30', className: 'text-step', sample: 'Rinse the lentils until the water runs clear.' },
+  { role: 'Small · Atkinson 13/18', className: 'text-small text-muted-foreground', sample: 'Serves 4 · 40 min' },
+  { role: 'Label caps · Atkinson 12/16', className: 'text-label uppercase', sample: 'Prep' },
 ] as const;
 
 const sample = (id: string, over: Partial<RecipeSummary>): RecipeSummary => ({
@@ -89,7 +89,7 @@ function AnimatedListDemo(): ReactElement {
   const [run, setRun] = useState(0);
   return (
     <div className="flex flex-col items-start gap-4">
-      <ol key={run} className="flex list-decimal flex-col gap-3 ps-8 text-step marker:text-muted-foreground/50">
+      <ol key={run} className="flex list-decimal flex-col gap-3 ps-8 text-step marker:text-muted-foreground">
         {SAMPLE_STEPS.map((step: string, i: number) => (
           <AnimatedListItem key={step} index={i}>
             {step}

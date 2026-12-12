@@ -27,7 +27,16 @@ export function Page({
   readonly children: ReactNode;
 }): ReactElement {
   return (
-    <main className={cn('mx-auto flex w-full flex-col gap-6 px-4 pt-8 pb-12 md:px-8', WIDTHS[width], className)}>
+    <main
+      className={cn(
+        'flex w-full flex-col gap-6 px-4 pt-8 pb-12 md:px-8',
+        // Reading pages start on the header's left edge, like the grid; the recipe stays centred as a hero.
+        width === 'reading'
+          ? 'mx-auto max-w-[1200px] items-start *:max-w-2xl *:self-stretch'
+          : cn('mx-auto', WIDTHS[width]),
+        className,
+      )}
+    >
       {before}
       {title ? <h1 className="font-heading text-title">{title}</h1> : null}
       {children}
