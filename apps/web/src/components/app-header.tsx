@@ -14,27 +14,30 @@ export function AppHeader(): ReactElement {
   const signOut = useSignOut();
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 md:px-8">
-      <Link
-        to="/"
-        className="-ms-1 inline-flex h-11 items-center gap-3 rounded-lg px-1 text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
-      >
-        <Logo alt={t('nav.home')} className="h-8 w-auto" />
-        {/* The instance's name beside the mark: Tanoor, or the name chosen at setup. */}
-        {instance ? <span className="font-heading text-lg font-semibold">{instance.name}</span> : null}
-      </Link>
-      {session ? (
-        <UserMenu session={session} onSignOut={() => signOut.mutate()} signingOut={signOut.isPending} />
-      ) : (
-        <Button asChild variant="ghost" className="h-11 px-3">
-          <Link to="/sign-in">{t('auth.signIn.title')}</Link>
-        </Button>
-      )}
-      {signOut.isError ? (
-        <div className="w-full">
-          <FormError message={t('auth.errors.signOut')} />
-        </div>
-      ) : null}
+    <header className="border-b">
+      {/* Lined up with the widest page (the grid): the border runs full width, the row does not. */}
+      <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 py-2 md:px-8">
+        <Link
+          to="/"
+          className="-ms-1 inline-flex h-11 items-center gap-3 rounded-lg px-1 text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          <Logo alt={t('nav.home')} className="h-8 w-auto" />
+          {/* The instance's name beside the mark: Tanoor, or the name chosen at setup. */}
+          {instance ? <span className="font-heading text-lg font-semibold">{instance.name}</span> : null}
+        </Link>
+        {session ? (
+          <UserMenu session={session} onSignOut={() => signOut.mutate()} signingOut={signOut.isPending} />
+        ) : (
+          <Button asChild variant="ghost" className="h-11 px-3">
+            <Link to="/sign-in">{t('auth.signIn.title')}</Link>
+          </Button>
+        )}
+        {signOut.isError ? (
+          <div className="w-full">
+            <FormError message={t('auth.errors.signOut')} />
+          </div>
+        ) : null}
+      </div>
     </header>
   );
 }
