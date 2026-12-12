@@ -4,8 +4,7 @@ import type { ChangeEvent, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextField } from '@/components';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import { DropdownMenuCheckboxItem, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { type AlternativeDraft, addAlternative, type IngredientDraft } from '@/services';
 
 interface Props {
@@ -20,7 +19,6 @@ function LineFields({
   line,
   path,
   of,
-  hint,
   onChange,
   errorFor,
 }: {
@@ -28,8 +26,6 @@ function LineFields({
   readonly path: string;
   /** Which line, for the labels: "ingredient 3" or "ingredient 3, alternative 1". */
   readonly of: string;
-  /** Shown on the first line only. */
-  readonly hint: boolean;
   readonly onChange: (patch: Partial<AlternativeDraft>) => void;
   readonly errorFor: (field: string) => string | undefined;
 }): ReactElement {
@@ -39,10 +35,11 @@ function LineFields({
     return key ? t(key) : undefined;
   };
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-[5.5rem_1fr] gap-2 sm:grid-cols-[5.5rem_6.5rem_1fr_1fr]">
       <TextField
+        labelHidden
         label={t('recipes.editor.ingredients.amount', { of })}
-        hint={hint ? t('recipes.editor.ingredients.amountHint') : undefined}
+        placeholder={t('recipes.editor.ingredients.amountPlaceholder')}
         value={line.quantity.text}
         maxLength={40}
         error={err('quantity')}
@@ -51,24 +48,34 @@ function LineFields({
         }
       />
       <TextField
+        labelHidden
         label={t('recipes.editor.ingredients.unit', { of })}
+        placeholder={t('recipes.editor.ingredients.unitPlaceholder')}
         value={line.unitText}
         maxLength={RECIPE_LIMITS.name}
         onChange={(e: ChangeEvent<HTMLInputElement>): void => onChange({ unitText: e.currentTarget.value })}
       />
-      <TextField
-        label={t('recipes.editor.ingredients.name', { of })}
-        value={line.name}
-        maxLength={RECIPE_LIMITS.name}
-        error={err('name')}
-        onChange={(e: ChangeEvent<HTMLInputElement>): void => onChange({ name: e.currentTarget.value })}
-      />
-      <TextField
-        label={t('recipes.editor.ingredients.preparation', { of })}
-        value={line.preparation}
-        maxLength={RECIPE_LIMITS.name}
-        onChange={(e: ChangeEvent<HTMLInputElement>): void => onChange({ preparation: e.currentTarget.value })}
-      />
+      <div className="col-span-2 sm:col-span-1">
+        <TextField
+          labelHidden
+          label={t('recipes.editor.ingredients.name', { of })}
+          placeholder={t('recipes.editor.ingredients.namePlaceholder')}
+          value={line.name}
+          maxLength={RECIPE_LIMITS.name}
+          error={err('name')}
+          onChange={(e: ChangeEvent<HTMLInputElement>): void => onChange({ name: e.currentTarget.value })}
+        />
+      </div>
+      <div className="col-span-2 sm:col-span-1">
+        <TextField
+          labelHidden
+          label={t('recipes.editor.ingredients.preparation', { of })}
+          placeholder={t('recipes.editor.ingredients.preparationPlaceholder')}
+          value={line.preparation}
+          maxLength={RECIPE_LIMITS.name}
+          onChange={(e: ChangeEvent<HTMLInputElement>): void => onChange({ preparation: e.currentTarget.value })}
+        />
+      </div>
     </div>
   );
 }
@@ -85,20 +92,12 @@ export function IngredientFields({ item, n, onChange, errorFor }: Props): ReactE
         line={item}
         path={path}
         of={t('recipes.editor.ingredients.of', { n })}
-        hint={n === 1}
         errorFor={errorFor}
         onChange={(patch: Partial<AlternativeDraft>): void => onChange({ ...item, ...patch })}
       />
-      <div className="flex min-h-11 items-center gap-3">
-        <Checkbox
-          id={`${item.id}-optional`}
-          checked={item.optional}
-          onCheckedChange={(v: boolean | 'indeterminate'): void => onChange({ ...item, optional: v === true })}
-        />
-        <Label htmlFor={`${item.id}-optional`}>
-          {t('recipes.editor.ingredients.optional', { of: t('recipes.editor.ingredients.of', { n }) })}
-        </Label>
-      </div>
+      {item.optional ? (
+        <p className="text-small text-muted-foreground">{t('recipes.editor.ingredients.optionalTag')}</p>
+      ) : null}
       {item.alternatives.map((a: AlternativeDraft, i: number) => (
         // Alternatives have no id in the document; their order is their identity.
         <fieldset key={i} className="flex flex-col gap-3 rounded-lg bg-muted p-3">
@@ -108,7 +107,6 @@ export function IngredientFields({ item, n, onChange, errorFor }: Props): ReactE
           <LineFields
             line={a}
             of={t('recipes.editor.ingredients.ofAlternative', { n, m: i + 1 })}
-            hint={false}
             path={`${path}.alternatives.${i}`}
             errorFor={errorFor}
             onChange={(patch: Partial<AlternativeDraft>): void => setAlternative(i, patch)}
@@ -126,14 +124,28 @@ export function IngredientFields({ item, n, onChange, errorFor }: Props): ReactE
           </div>
         </fieldset>
       ))}
-      {item.alternatives.length < RECIPE_LIMITS.alternatives ? (
-        <div>
-          <Button type="button" variant="ghost" className="h-11 px-4" onClick={() => onChange(addAlternative(item))}>
-            <IconPlus aria-hidden />
-            {t('recipes.editor.ingredients.addAlternative')}
-          </Button>
-        </div>
-      ) : null}
+    </>
+  );
+}
+
+/** A line's own entries in its ⋯ menu: the optional flag and Add an alternative. */
+export function IngredientMenuItems({ item, n, onChange }: Pick<Props, 'item' | 'n' | 'onChange'>): ReactElement {
+  const { t } = useTranslation();
+  return (
+    <>
+      <DropdownMenuCheckboxItem
+        checked={item.optional}
+        onCheckedChange={(v: boolean): void => onChange({ ...item, optional: v })}
+      >
+        {t('recipes.editor.ingredients.optional', { of: t('recipes.editor.ingredients.of', { n }) })}
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuItem
+        disabled={item.alternatives.length >= RECIPE_LIMITS.alternatives}
+        onSelect={(): void => onChange(addAlternative(item))}
+      >
+        <IconPlus aria-hidden />
+        {t('recipes.editor.ingredients.addAlternative')}
+      </DropdownMenuItem>
     </>
   );
 }

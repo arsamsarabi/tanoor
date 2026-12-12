@@ -1,10 +1,17 @@
-import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@tabler/icons-react';
+import { IconArrowDown, IconArrowUp, IconDots, IconPlus, IconTrash } from '@tabler/icons-react';
 import { RECIPE_LIMITS } from '@tanoor/core/recipes';
 import type { ChangeEvent, ReactElement, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { TextField } from '@/components';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { addItem, firstNumbers, moveItem, newSection, removeItem, type SectionDraft } from '@/services';
 
 type Sections<T> = readonly SectionDraft<T>[];
@@ -16,6 +23,12 @@ interface Props<T extends { id: string }> {
   /** i18n key prefix with `item`, `add`, `moveUp`, `moveDown` and `remove` (each takes `{{n}}` but `add`). */
   readonly copy: 'recipes.editor.ingredients' | 'recipes.editor.steps';
   readonly renderItem: (item: T, n: number) => ReactNode;
+  /** `row` is a compact line with its less-used controls in a ⋯ menu; `card` is a bordered block with visible buttons. */
+  readonly variant?: 'card' | 'row';
+  /** Row variant: extra menu entries for a line, above Move and Remove. */
+  readonly menuItems?: (item: T, n: number) => ReactNode;
+  /** Extra buttons beside a group's Add button. */
+  readonly groupActions?: (section: SectionDraft<T>) => ReactNode;
 }
 
 /** Grouped, reorderable lines (ingredients or steps). Lines are numbered across groups; Move buttons stay within a group. */
@@ -25,6 +38,9 @@ export function SectionsEditor<T extends { id: string }>({
   newItem,
   copy,
   renderItem,
+  variant = 'card',
+  menuItems,
+  groupActions,
 }: Props<T>): ReactElement {
   const { t } = useTranslation();
   const starts = firstNumbers(sections.map((s: SectionDraft<T>) => s.items.length));
@@ -47,50 +63,92 @@ export function SectionsEditor<T extends { id: string }>({
             maxLength={RECIPE_LIMITS.name}
             onChange={(e: ChangeEvent<HTMLInputElement>): void => rename(section.key, e.currentTarget.value)}
           />
-          <ol className="flex flex-col gap-4">
+          <ol className={variant === 'row' ? 'flex flex-col gap-3' : 'flex flex-col gap-4'}>
             {section.items.map((item: T, ii: number) => {
               const n = (starts[si] ?? 1) + ii;
               return (
                 <li key={item.id}>
-                  <fieldset className="flex flex-col gap-3 rounded-lg border border-border p-3">
-                    <legend
-                      id={`${item.id}-legend`}
-                      tabIndex={-1}
-                      className="rounded-sm px-1 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring"
-                    >
-                      {t(`${copy}.item`, { n })}
-                    </legend>
-                    {renderItem(item, n)}
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="size-11"
-                        aria-label={t(`${copy}.moveUp`, { n })}
-                        onClick={() => onChange(moveItem(sections, item.id, -1))}
+                  {variant === 'row' ? (
+                    <div className="flex items-start gap-2">
+                      <span
+                        aria-hidden
+                        className="mt-3 w-5 shrink-0 text-end text-small text-muted-foreground tabular-nums"
                       >
-                        <IconArrowUp aria-hidden />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="size-11"
-                        aria-label={t(`${copy}.moveDown`, { n })}
-                        onClick={() => onChange(moveItem(sections, item.id, 1))}
-                      >
-                        <IconArrowDown aria-hidden />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="size-11"
-                        aria-label={t(`${copy}.remove`, { n })}
-                        onClick={() => remove(section, ii)}
-                      >
-                        <IconTrash aria-hidden />
-                      </Button>
+                        {n}
+                      </span>
+                      <div className="min-w-0 flex-1">{renderItem(item, n)}</div>
+                      <DropdownMenu modal={false}>
+                        <DropdownMenuTrigger asChild>
+                          {/* Remove hands focus to the next line's trigger by this id (a card's legend has the same id). */}
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            id={`${item.id}-legend`}
+                            className="size-11 shrink-0"
+                            aria-label={t(`${copy}.more`, { n })}
+                          >
+                            <IconDots aria-hidden />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56">
+                          {menuItems?.(item, n)}
+                          <DropdownMenuItem onSelect={() => onChange(moveItem(sections, item.id, -1))}>
+                            <IconArrowUp aria-hidden />
+                            {t(`${copy}.moveUp`, { n })}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => onChange(moveItem(sections, item.id, 1))}>
+                            <IconArrowDown aria-hidden />
+                            {t(`${copy}.moveDown`, { n })}
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem variant="destructive" onSelect={() => remove(section, ii)}>
+                            <IconTrash aria-hidden />
+                            {t(`${copy}.remove`, { n })}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
-                  </fieldset>
+                  ) : (
+                    <fieldset className="flex flex-col gap-3 rounded-lg border border-border p-3">
+                      <legend
+                        id={`${item.id}-legend`}
+                        tabIndex={-1}
+                        className="rounded-sm px-1 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                      >
+                        {t(`${copy}.item`, { n })}
+                      </legend>
+                      {renderItem(item, n)}
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="size-11"
+                          aria-label={t(`${copy}.moveUp`, { n })}
+                          onClick={() => onChange(moveItem(sections, item.id, -1))}
+                        >
+                          <IconArrowUp aria-hidden />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="size-11"
+                          aria-label={t(`${copy}.moveDown`, { n })}
+                          onClick={() => onChange(moveItem(sections, item.id, 1))}
+                        >
+                          <IconArrowDown aria-hidden />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="size-11"
+                          aria-label={t(`${copy}.remove`, { n })}
+                          onClick={() => remove(section, ii)}
+                        >
+                          <IconTrash aria-hidden />
+                        </Button>
+                      </div>
+                    </fieldset>
+                  )}
                 </li>
               );
             })}
@@ -106,6 +164,7 @@ export function SectionsEditor<T extends { id: string }>({
               <IconPlus aria-hidden />
               {t(`${copy}.add`)}
             </Button>
+            {groupActions?.(section)}
             {sections.length > 1 ? (
               <Button
                 type="button"
