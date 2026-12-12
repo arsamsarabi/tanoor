@@ -1,0 +1,73 @@
+# Export format (`tanoor-export`, version 1)
+
+What **Export my recipes** (Preferences, `GET /api/me/export`) downloads: one `tanoor-export-<date>.tar.gz` with your own recipes and photos, readable without a Tanoor server. A future import (Phase 4) reads this format, so it is a contract.
+
+The instance-wide admin backup (`tanoor-backup`, below) is a different archive for restoring a whole Tanoor, not for sharing recipes.
+
+## Archive
+
+A gzip-compressed ustar tar. Every name is a plain relative path (letters, digits, `.`, `_`, `-`; at most 100 bytes). Entries:
+
+| Entry | What it is |
+| --- | --- |
+| `manifest.json` | First entry. Describes the bundle (below). |
+| `recipes.json` | A JSON array, one object per recipe. |
+| `media/<assetId>.webp` | The stored original of each photo the recipes use (EXIF already stripped). |
+
+## `manifest.json`
+
+```json
+{
+  "format": "tanoor-export",
+  "formatVersion": 1,
+  "createdAt": "2026-12-12T10:00:00.000Z",
+  "generator": "tanoor 1.2.0",
+  "owner": { "name": "Ann" },
+  "recipes": 12,
+  "preferences": { "suitableForDiet": ["VeganDiet"], "allergens": ["peanuts"] },
+  "media": [
+    { "id": "<assetId>", "file": "media/<assetId>.webp", "bytes": 48213, "sha256": "<hex>", "width": 1600, "height": 1200 }
+  ]
+}
+```
+
+`media[].sha256` and `bytes` are the checksum and size of the file in the bundle.
+
+## `recipes.json`
+
+Each recipe:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | The recipe's id on the instance it came from. |
+| `document` | The Tanoor `RecipeDocument` exactly as stored: the lossless source for re-import. Photo fields (`image`, `gallery`, step `image`) hold media ids. |
+| `jsonLd` | A `schema.org/Recipe` JSON-LD document built from `document`. Lossy (Tanoor's allergens, difficulty, notes and extra properties have no schema.org term). `image` URLs are bundle-relative, such as `media/<assetId>.webp`. |
+| `visibility` | `private`, `unlisted` or `public`. |
+| `version` | The recipe's current version number. |
+| `dateCreated`, `dateModified`, `datePublished` | ISO 8601; `datePublished` is `null` unless the recipe was Public. |
+| `isBasedOn` | `{ id, name, author, version }` for an adaptation whose original you may still see (Public, or yours); otherwise `null`. Never the id of a recipe you cannot read. |
+| `versions` | `[{ version, dateCreated, changedFields, document }]`: full snapshots, oldest first. Editor identities are left out. A version's photo ids resolve in the bundle only while the recipe still uses that photo. |
+| `cookingNote` | Your private cooking note on the recipe, or `null`. |
+| `media` | The asset ids the recipe's current `document` uses that are in the bundle. |
+
+## What is never included
+
+Other people's recipes, their notes and names, editor ids, account ids and emails, sessions and passwords.
+
+## Version policy
+
+`formatVersion` rises only for a breaking change (a field removed or its meaning changed). New optional fields are added without a bump, so readers ignore unknown fields and refuse a `formatVersion` they do not know.
+
+## Re-import contract (Phase 4, E04)
+
+- Read `document`, not `jsonLd`.
+- Upload the `media/` files through the normal photo pipeline and map each old media id to the new id before saving.
+- Use `id` and `version` to detect "already here" and apply the importer's own conflict policy.
+- `isBasedOn.id` refers to the originating instance; it need not exist where the bundle is imported.
+- Check `media[].sha256` before trusting a file.
+
+## Instance backup (`tanoor-backup`, version 1)
+
+`GET /api/admin/backup` (admin only) and `POST /api/admin/restore`. A gzip tar with `manifest.json` first (`format: "tanoor-backup"`, `formatVersion`, `createdAt`, `appVersion`, `schemaMigrations`, per-table `rows` and `sha256`, and every photo file's `key`, `bytes` and `sha256`), `data/<table>.json` for `users`, `accounts`, `instance_settings`, `user_preferences`, `recipes`, `recipe_versions`, `media_assets`, `media_variants` and `cooking_notes`, and `media/<storageKey>` for every stored photo file. Sessions, verification tokens and invites are not saved.
+
+A backup restores only into a Tanoor with the same number of database migrations (the same version); otherwise the restore is refused with `409` naming both counts. The archive holds every password hash and all private recipes and is not encrypted: store it like a password file, or encrypt it yourself.
