@@ -156,7 +156,7 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
     await peanuts.setChecked(peanutsNow);
     await expectNoAxeViolations(page, 'preferences');
     await page.getByRole('button', { name: 'Save preferences' }).click();
-    await expect(page.getByRole('status')).toHaveText('Saved.');
+    await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toHaveText('Saved.');
     await page.reload();
     await expect(vegetarian).toBeChecked({ checked: vegetarianNow });
     await expect(peanuts).toBeChecked({ checked: peanutsNow });

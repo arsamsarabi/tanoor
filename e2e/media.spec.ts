@@ -82,7 +82,7 @@ test('@media cover, step and gallery photos: upload, crop, show, share, and hide
   await test.step('the library card shows the cover', async () => {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Library' }).click();
     const card = page.getByRole('link', { name });
-    expect(await loaded(card.locator('img'))).toBe(true);
+    await expect.poll(() => loaded(card.locator('img'))).toBe(true);
     await card.click();
   });
 
