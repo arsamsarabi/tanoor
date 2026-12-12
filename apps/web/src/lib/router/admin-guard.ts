@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { redirect } from '@tanstack/react-router';
-import { isAdmin, sessionQuery } from '@/hooks';
+import { isAdmin } from '@/hooks';
+import { guardSession } from './guard-session';
 
 /**
  * `beforeLoad` for admin routes: anyone who isn't the signed-in admin goes home. The server enforces the
@@ -8,6 +9,6 @@ import { isAdmin, sessionQuery } from '@/hooks';
  * sends them home rather than showing admin screens on a guess.
  */
 export async function adminGuard(queryClient: QueryClient): Promise<void> {
-  const session = await queryClient.fetchQuery(sessionQuery).catch((): null => null);
-  if (!isAdmin(session)) throw redirect({ to: '/' });
+  const session = await guardSession(queryClient);
+  if (session !== undefined && !isAdmin(session)) throw redirect({ to: '/' });
 }

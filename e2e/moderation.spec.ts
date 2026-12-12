@@ -7,12 +7,29 @@ import { expectNoAxeViolations } from './axe';
 const admin = { email: 'ada@example.com', password: 'correct horse battery' };
 const photo = fileURLToPath(new URL('./fixtures/soup.jpg', import.meta.url));
 
-async function signIn(page: Page): Promise<void> {
+// Better Auth allows three sign-ins per ten seconds from one address, and the specs before this one have just
+// made several, so a refused attempt waits the window out and tries again.
+const RATE_WINDOW_MS = 11_000;
+
+async function signIn(page: Page, email = admin.email, password = admin.password): Promise<void> {
+  const account = page.getByRole('button', { name: 'Your account' });
   await page.goto('/sign-in');
-  await page.getByLabel('Email').fill(admin.email);
-  await page.getByLabel('Password').fill(admin.password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Your account' })).toBeVisible();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password').fill(password);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    if (
+      await expect(account)
+        .toBeVisible({ timeout: 6000 })
+        .then(
+          () => true,
+          () => false,
+        )
+    )
+      return;
+    await page.waitForTimeout(RATE_WINDOW_MS);
+  }
+  await expect(account).toBeVisible();
 }
 
 /** Makes a recipe with a cover through the API, as the signed-in browser, and sets its visibility. */
@@ -102,11 +119,7 @@ test('@moderation measurements, report, review, hide and lock sign-ups', async (
   const cook = await browser.newContext();
   const bobPage = await cook.newPage();
   await test.step('another cook reports it', async () => {
-    await bobPage.goto('/sign-in');
-    await bobPage.getByLabel('Email').fill(email);
-    await bobPage.getByLabel('Password').fill(bea.password);
-    await bobPage.getByRole('button', { name: 'Sign in' }).click();
-    await expect(bobPage.getByRole('button', { name: 'Your account' })).toBeVisible();
+    await signIn(bobPage, email, bea.password);
     await bobPage.goto(`/recipes/${id}`);
     await bobPage.getByRole('button', { name: 'Report' }).click();
     const sheet = bobPage.getByRole('dialog');

@@ -82,6 +82,16 @@ Open <http://localhost:3000>. `POSTGRES_PASSWORD` is required and must be URL-sa
 
 Settings come from environment variables. `POSTGRES_PASSWORD` and `BETTER_AUTH_SECRET` are required for the Compose stack; `TANOOR_PORT` picks the host port. Every variable, its default and whether it is required is in [Environment variables](docs/self-hosting/environment.md).
 
+## Backup and restore
+
+The admin can download one file with the whole instance from **Instance settings**, under Backup and restore. It is a `.tar.gz` holding every account (with its password hash), every recipe including private ones and its version history, the settings and every photo file. The media volume is inside the archive, so you need no `pg_dump` and no volume copy. Sessions and invite links are not saved. The file is not encrypted: keep it as safely as you would a password file.
+
+To restore, choose the file under Restore from a backup, read the warning and type `RESTORE`. Tanoor checks the whole file first (format, version, a checksum for every entry, every row) and only then replaces the instance in one step, so a bad file changes nothing. Everyone is signed out afterwards, including you. A backup restores only into the same Tanoor version.
+
+To move to a new host: start the new Tanoor on the same version, finish first-run setup (this makes its admin account), then restore the backup there and sign in with your old password.
+
+Each user can also export their own recipes and photos from Preferences. The [export format](docs/product/export-format.md) is documented.
+
 ## Development
 
 Needs [Bun](https://bun.sh) 1.4.3 and Docker.
@@ -146,6 +156,7 @@ The [docs index](docs/README.md) lists everything:
 - [Quick start](docs/self-hosting/quick-start.md)
 - [Environment variables](docs/self-hosting/environment.md)
 - [Architecture](docs/product/architecture.md)
+- [Export format](docs/product/export-format.md)
 - [Changelog](docs/CHANGELOG.md)
 
 ## Screenshots

@@ -3,6 +3,7 @@ export * from './auth';
 export { CollectionPage, CollectionsPage } from './collections';
 export { CookingPage } from './cooking';
 export { ExplorePage } from './explore';
+export { OfflinePage } from './offline';
 export { EditRecipePage, HistoryPage, LibraryPage, NewRecipePage, RecipePage, VersionPage } from './recipes';
 export { OrganisationPage, PreferencesPage } from './settings';
 export { SetupPage } from './setup';

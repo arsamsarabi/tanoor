@@ -3,9 +3,10 @@ import { createRootRouteWithContext, Outlet, useLocation } from '@tanstack/react
 import { type FeatureBundle, LazyMotion, MotionConfig } from 'motion/react';
 import { Direction } from 'radix-ui';
 import { lazy, type ReactElement, Suspense } from 'react';
-import { AppHeader } from '@/components';
-import { useDocumentDirection, useSession } from '@/hooks';
+import { AppHeader, NeedsConnection, OfflineBanner } from '@/components';
+import { useDocumentDirection, useOnline, useSession } from '@/hooks';
 import { LiveRegion, setupGuard } from '@/lib';
+import { needsConnection } from '@/services';
 
 // Kept out of the first bundle: the dock and its animation code are for signed-in cooks only.
 const AppDock = lazy(() => import('@/components/app-dock').then((module) => ({ default: module.AppDock })));
@@ -31,6 +32,7 @@ function Root(): ReactElement {
   const cooking = isCooking(pathname);
   const docked = Boolean(useSession().data) && !NO_DOCK.has(pathname) && !cooking;
   const dir = useDocumentDirection();
+  const online = useOnline();
   return (
     // Radix menus, tabs and their arrow keys follow <html dir>, as does the dock.
     // Every animation honours the OS Reduce Motion setting: state still changes, just instantly.
@@ -38,10 +40,11 @@ function Root(): ReactElement {
     <Direction.Provider dir={dir}>
       <LazyMotion features={loadMotionFeatures} strict>
         <MotionConfig reducedMotion="user">
+          {cooking ? null : <OfflineBanner />}
           {cooking ? null : <AppHeader />}
           {/* Room below the content, so the floating dock never hides the last item. */}
           <div className={docked ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : undefined}>
-            <Outlet />
+            {online || !needsConnection(pathname) ? <Outlet /> : <NeedsConnection />}
           </div>
           {docked ? (
             <Suspense fallback={null}>

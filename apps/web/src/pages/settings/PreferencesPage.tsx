@@ -4,6 +4,7 @@ import { FormError, LabelFields, LoadError, Page, PalettePicker, SaveBar } from 
 import { MeasurementField } from '@/components/measurement-field';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { type Preferences, useInstance, usePreferences, useSavePreferences } from '@/hooks';
+import { ExportSection } from './ExportSection';
 
 function PreferencesForm({ saved }: { readonly saved: Preferences }): ReactElement {
   const { t } = useTranslation();
@@ -107,6 +108,7 @@ export function PreferencesPage(): ReactElement {
           <PreferencesSkeleton />
         )}
       </section>
+      <ExportSection />
     </Page>
   );
 }

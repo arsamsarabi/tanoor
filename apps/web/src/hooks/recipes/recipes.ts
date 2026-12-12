@@ -13,7 +13,9 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { type ApiError, api, unwrap } from '@/api';
+import { keepOffline, readerId } from '@/hooks/offline/snapshots';
 import type { RecipeFilters } from '@/schemas';
+import { offline, readThrough } from '@/services';
 import { cleanFilters, toApiQuery } from '@/services/recipe-search';
 
 export type Recipe = Schemas['Recipe'];
@@ -41,11 +43,21 @@ export const pagesItems = <T>(data: InfiniteData<{ items: T[] }> | undefined): T
   data?.pages.flatMap((p: { items: T[] }) => p.items) ?? [];
 
 export const recipeKey = (id: string): string[] => ['recipes', id];
-export const useRecipe = (id: string): UseQueryResult<Recipe> =>
-  useQuery({
+/** The recipe from the server; when the network fails, the device's snapshot of it (see services/offline). */
+export function useRecipe(id: string): UseQueryResult<Recipe> {
+  const qc = useQueryClient();
+  return useQuery({
     queryKey: recipeKey(id),
-    queryFn: async (): Promise<Recipe> => unwrap(await api.GET('/recipes/{id}', { params: { path: { id } } })),
+    queryFn: (): Promise<Recipe> =>
+      readThrough({
+        online: async (): Promise<Recipe> => unwrap(await api.GET('/recipes/{id}', { params: { path: { id } } })),
+        saved: (recipe: Recipe): Promise<void> => keepOffline(qc, recipe),
+        snapshot: async (): Promise<Recipe | null> => (await offline.get(await readerId(qc), id))?.recipe ?? null,
+        revoked: (): Promise<void> => offline.remove(id),
+        signedOut: (): Promise<void> => offline.wipe(),
+      }),
   });
+}
 
 export const useRecipeVersions = (id: string): UseQueryResult<RecipeVersionSummary[]> =>
   useQuery({

@@ -87,6 +87,12 @@ jobs:
       - run: bun run e2e:cooking
         env:
           BASE_URL: http://localhost:3000
+      # After onboarding too: it keeps a recipe offline as the admin, then signs out.
+      - run: bun run e2e:offline
+        env:
+          BASE_URL: http://localhost:3000
+      # It restores a backup, which signs everyone out.
+      - run: bun run e2e:portability
       # Last on purpose: it locks sign-ups on the stack.
       - run: bun run e2e:moderation
         env:

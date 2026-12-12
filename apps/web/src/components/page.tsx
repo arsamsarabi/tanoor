@@ -38,7 +38,12 @@ export function Page({
       )}
     >
       {before}
-      {title ? <h1 className="font-heading text-title">{title}</h1> : null}
+      {/* Focusable by script, so a page can move focus here after content under it is removed. */}
+      {title ? (
+        <h1 data-page-title tabIndex={-1} className="font-heading text-title outline-none">
+          {title}
+        </h1>
+      ) : null}
       {children}
     </main>
   );
