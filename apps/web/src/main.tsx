@@ -5,10 +5,22 @@ import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { initPalette } from '@/lib/palette';
+import { captureInstallPrompt } from '@/services';
 import { routeTree } from './routeTree.gen';
 
 // Before the first render, so the page never paints in the wrong palette.
 initPalette();
+
+// Chrome offers the install prompt once, early: keep it for the Saved on this device page.
+captureInstallPrompt();
+
+// The worker caches the built shell, so it is production only (dev serves unbundled modules). After load,
+// so it never competes with the first paint.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((e: unknown) => console.error('sw', e));
+  });
+}
 
 const queryClient = new QueryClient();
 const router = createRouter({ routeTree, context: { queryClient } });
