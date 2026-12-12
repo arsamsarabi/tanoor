@@ -42,7 +42,7 @@ export function RecipeCard({ recipe }: { readonly recipe: RecipeSummary }): Reac
         transition={springSoft}
         // The ring sits on the card, not the link, so it moves with the lift. The press is CSS `scale`, which
         // composes with Motion's lift (a separate property), and a whileTap here would give the div a tab stop.
-        className="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-[scale] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group-active:scale-[0.98] group-focus-visible:ring-3 group-focus-visible:ring-ring motion-reduce:group-active:scale-100"
+        className="flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-card transition-[scale,box-shadow] duration-150 group-hover:shadow-float ease-[cubic-bezier(0.22,1,0.36,1)] group-active:scale-[0.98] group-focus-visible:ring-3 group-focus-visible:ring-ring motion-reduce:group-active:scale-100"
       >
         <div className="relative aspect-[4/3] overflow-hidden bg-muted">
           <m.div

@@ -67,7 +67,7 @@ Rules:
 
 - **Space:** the Tailwind 4 px scale. Page gutter is 16 px on phones and 32 px from `md`. Vertical rhythm between sections is 48 px.
 - **Radius:** `--radius` is 0.75rem. Cards and sheets use `rounded-xl`, buttons and inputs `rounded-lg`, chips `rounded-full`.
-- **Depth:** a soft navy-tinted shadow for floating things only: the dock, the title card, popovers and dialogs. Cards in a grid get a hairline `border` and lift on hover. Lists use hairline dividers, not cards.
+- **Depth:** a soft navy-tinted shadow for floating things only: the dock, the title card, popovers and dialogs. Cards in a grid get a hairline `border` and a resting `shadow-card` (the palette's text colour at 8–10%, so each palette tints its own), and on hover lift 4 px and take `shadow-float`. Card against page is only about 1.1:1 in Dusk light, so the border and shadow together do the separating. Lists use hairline dividers, not cards.
 
 ### Motion
 

@@ -76,6 +76,10 @@
   --text-label--letter-spacing: 0.08em;
   --text-label--font-weight: 500;
   /* Deep-navy tint at low alpha: soft on cream, still a visible edge on the dark palette's navy. */
+  /* A resting card: the text colour at low alpha, so each palette tints its own shadow. */
+  --shadow-card:
+    0 1px 2px color-mix(in oklab, var(--foreground) 10%, transparent),
+    0 2px 8px -2px color-mix(in oklab, var(--foreground) 8%, transparent);
   --shadow-float: 0 12px 32px -8px rgb(2 6 32 / 0.24), 0 2px 8px -2px rgb(2 6 32 / 0.16);
 }
 

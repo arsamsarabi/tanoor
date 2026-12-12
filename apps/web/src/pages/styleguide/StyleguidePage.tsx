@@ -142,6 +142,7 @@ export function StyleguidePage(): ReactElement {
         <div className="flex flex-wrap gap-6">
           <div className="flex size-32 items-end rounded-xl border bg-card p-3 text-small">rounded-xl · card</div>
           <div className="flex size-32 items-end rounded-lg border bg-card p-3 text-small">rounded-lg · control</div>
+          <div className="flex size-32 items-end rounded-xl border bg-card p-3 text-small shadow-card">shadow-card</div>
           <div className="flex size-32 items-end rounded-xl bg-card p-3 text-small shadow-float">shadow-float</div>
         </div>
       </Section>
