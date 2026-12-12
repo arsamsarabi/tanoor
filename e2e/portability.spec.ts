@@ -216,7 +216,9 @@ test('@portability restoring a backup replaces the data and signs everyone out',
     await signIn(page, admin.email, admin.password);
     const instance = (await (await page.request.get('/api/admin/instance')).json()) as { name: string };
     expect(instance.name).toBe('Restored kitchen');
-    const names = ((await (await page.request.get('/api/recipes')).json()) as { name: string }[]).map((r) => r.name);
+    const names = ((await (await page.request.get('/api/recipes')).json()) as { items: { name: string }[] }).items.map(
+      (r) => r.name,
+    );
     expect(names).not.toContain(lost);
     const back = await page.request.patch('/api/admin/instance', {
       data: { name: originalName },
