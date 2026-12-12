@@ -1,5 +1,14 @@
 import { expect, test } from 'bun:test';
-import { CROP_PRESETS, clampArea, exportSize, MAX_EDGE, moveAt, photoSrcSet, placeholderIndex } from './photos';
+import {
+  CROP_PRESETS,
+  clampArea,
+  exportSize,
+  MAX_EDGE,
+  moveAt,
+  photoSrcSet,
+  placeholderIndex,
+  placeholderLook,
+} from './photos';
 
 test('presets: 4:3 like the cards, square, wide and the photo’s own shape', () => {
   expect(CROP_PRESETS.map((p) => [p.id, p.aspect])).toEqual([
@@ -55,4 +64,12 @@ test('placeholderIndex is stable per seed, in range, and spreads across seeds', 
   }
   expect(new Set(ids.map((id) => placeholderIndex(id, 2))).size).toBe(2);
   expect(placeholderIndex('anything', 0)).toBe(0);
+});
+
+test('placeholderLook is stable per name and gives a library many looks, not one repeated picture', () => {
+  expect(placeholderLook('Red lentil dal', 2)).toEqual(placeholderLook('Red lentil dal', 2));
+  const names = Array.from({ length: 40 }, (_, i) => `Recipe ${i}`);
+  const looks = new Set(names.map((n) => JSON.stringify(placeholderLook(n, 2))));
+  expect(looks.size).toBeGreaterThan(20);
+  expect(placeholderLook('x', 0).picture).toBe(0);
 });

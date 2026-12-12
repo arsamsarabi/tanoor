@@ -62,12 +62,38 @@ export function moveAt<T>(list: readonly T[], index: number, by: -1 | 1): readon
   return next;
 }
 
-/**
- * Which of `count` placeholder pictures a recipe without a cover shows. Stable per recipe, so a card
- * and its page agree, and spread across recipes so a library isn't one repeated picture.
- */
+/** FNV-1a: unlike a sum of characters, "pilau" and "paul i" don't collide. */
+function hash(seed: string): number {
+  let h = 0x811c9dc5;
+  for (const ch of seed) h = Math.imul(h ^ (ch.codePointAt(0) ?? 0), 0x01000193);
+  return h >>> 0;
+}
+
+/** Which of `count` pictures a recipe name gets: the same one every time. */
 export function placeholderIndex(seed: string, count: number): number {
-  let sum = 0;
-  for (const ch of seed) sum += ch.codePointAt(0) ?? 0;
-  return count > 0 ? sum % count : 0;
+  return count > 0 ? hash(seed) % count : 0;
+}
+
+export interface PlaceholderLook {
+  readonly picture: number;
+  /** Mirrored left to right. */
+  readonly flip: boolean;
+  /** The zoomed-in corner or edge, as a CSS transform-origin. */
+  readonly origin: string;
+  /** Degrees of hue rotation: small, so tomatoes stay red. */
+  readonly hue: number;
+}
+
+const ORIGINS = ['20% 20%', '80% 20%', '20% 80%', '80% 80%', '50% 50%'] as const;
+const HUES = [-18, -9, 0, 9, 18] as const;
+
+/** A recipe's stand-in picture and how it is cropped and tinted: two paintings, many looks, stable per name. */
+export function placeholderLook(seed: string, pictures: number): PlaceholderLook {
+  const h = hash(seed);
+  return {
+    picture: pictures > 0 ? h % pictures : 0,
+    flip: ((h >>> 8) & 1) === 1,
+    origin: ORIGINS[(h >>> 12) % ORIGINS.length] ?? '50% 50%',
+    hue: HUES[(h >>> 20) % HUES.length] ?? 0,
+  };
 }

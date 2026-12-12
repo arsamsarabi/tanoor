@@ -131,7 +131,8 @@
     "saved": "Saved.",
     "saveError": "Couldn't save the settings. Try again.",
     "loadError": "Couldn't load the settings.",
-    "openWarning": "Anyone on the internet can create an account. Make sure you can moderate, or choose People I invite."
+    "openWarning": "Anyone on the internet can create an account. Make sure you can moderate, or choose People I invite.",
+    "nameBlocksSave": "Save is off until this Tanoor has a name."
   },
   "copyLink": {
     "copy": "Copy link",
@@ -415,7 +416,7 @@
       "families": {
         "dusk": {
           "name": "Dusk",
-          "body": "Cream and navy, with pomegranate buttons. The default."
+          "body": "Cream and navy, with marigold buttons. The default."
         },
         "ember": {
           "name": "Ember",
@@ -488,5 +489,9 @@
       "step": "Step {{n}} of {{name}}",
       "gallery": "{{name}}, photo {{n}}"
     }
+  },
+  "form": {
+    "unsaved": "Unsaved changes",
+    "noChanges": "No changes to save"
   }
 }

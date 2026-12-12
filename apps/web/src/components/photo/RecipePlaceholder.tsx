@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { CSSProperties, ReactElement } from 'react';
 import hat1Tile480 from '@/assets/images/placeholders/chef-hat-1-tile-480.webp';
 import hat1Tile960 from '@/assets/images/placeholders/chef-hat-1-tile-960.webp';
 import hat1Wide800 from '@/assets/images/placeholders/chef-hat-1-wide-800.webp';
@@ -8,7 +8,7 @@ import hat2Tile960 from '@/assets/images/placeholders/chef-hat-2-tile-960.webp';
 import hat2Wide800 from '@/assets/images/placeholders/chef-hat-2-wide-800.webp';
 import hat2Wide1600 from '@/assets/images/placeholders/chef-hat-2-wide-1600.webp';
 import { cn } from '@/lib/utils';
-import { placeholderIndex } from '@/services';
+import { placeholderLook } from '@/services';
 
 // Each picture in two crops: `tile` (4:3, the card) and `wide` (the whole 16:9 banner, the recipe page).
 const PICTURES = [
@@ -27,20 +27,31 @@ export interface RecipePlaceholderProps {
 
 /** A watercolour stand-in for a recipe with no cover. Decorative: the recipe's name says what it is. */
 export function RecipePlaceholder({ seed, shape, sizes, className }: RecipePlaceholderProps): ReactElement {
-  const files = PICTURES[placeholderIndex(seed, PICTURES.length)]?.[shape] ?? PICTURES[0][shape];
+  const look = placeholderLook(seed, PICTURES.length);
+  const files = PICTURES[look.picture]?.[shape] ?? PICTURES[0][shape];
   const [small, large] = files;
   return (
-    <img
-      src={large}
-      srcSet={`${small} ${WIDTHS[shape][0]}w, ${large} ${WIDTHS[shape][1]}w`}
-      sizes={sizes}
-      alt=""
-      aria-hidden="true"
-      data-placeholder
-      loading="lazy"
-      decoding="async"
-      // The watercolours are bright; dimmed and muted on dark palettes so they don't glare.
-      className={cn('object-cover dark:brightness-[.6] dark:saturate-75', className)}
-    />
+    // The outer span clips the zoom, the inner one zooms into a corner picked by the name, and the image is
+    // mirrored on its own: a mirrored zoom around an off-centre corner would leave a gap.
+    <span className={cn('block overflow-hidden', className)}>
+      <span className="block size-full" style={{ transform: 'scale(1.25)', transformOrigin: look.origin }}>
+        <img
+          src={large}
+          srcSet={`${small} ${WIDTHS[shape][0]}w, ${large} ${WIDTHS[shape][1]}w`}
+          sizes={sizes}
+          alt=""
+          aria-hidden="true"
+          data-placeholder
+          loading="lazy"
+          decoding="async"
+          style={{ '--hue': `${look.hue}deg` } as CSSProperties}
+          // The watercolours are bright; dimmed and muted on dark palettes so they don't glare.
+          className={cn(
+            'size-full object-cover hue-rotate-(--hue) dark:brightness-[.6] dark:saturate-75',
+            look.flip && '-scale-x-100',
+          )}
+        />
+      </span>
+    </span>
   );
 }

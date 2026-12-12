@@ -20,7 +20,7 @@ All tokens are CSS variables in `apps/web/src/styles/`. Components use the Tailw
 
 Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick the family under Preferences, Colours (per browser), and light, dark or system in the account menu. `palettes.test.ts` checks every text pair for AA contrast.
 
-- **Dusk** (the default): cream #FCF9EC and navy #00105B, pomegranate #9E2B3D as the primary (warm, so it frames food photos rather than competing with them), lavender #C9B5E0 for chips and highlights.
+- **Dusk** (the default): cream #FCF9EC and navy #00105B, marigold #E8A823 as the primary with navy text (warm, near-opposite the logo's violet so the main action is the first thing you see, food-like, and apart from the red of destructive actions), lavender #C9B5E0 for chips and highlights.
 - **Ember**: built from the tanoor oven. Flatbread #F7F1E6, charred brown #2A1D17, ember terracotta #A8432A as the primary, saffron #E8B04B for chips and highlights.
 
 | Token | Use it for | Dusk light | Dusk dark | Ember light | Ember dark |
@@ -29,15 +29,15 @@ Tanoor ships palette families, each with a light and a dark palette in `styles/p
 | `card` | raised surfaces: cards, the title card, sheets | #FFFDF6 | #151937 | #FFFBF4 | #241A15 |
 | `foreground` | text | navy | cream | charred brown | #F3E9DA |
 | `muted-foreground` | secondary text: metadata, ingredient names, notes | #4A4F7A | #BCB8D6 | #6B5547 | #C4B3A2 |
-| `primary` | the one main action per view, focus ring | pomegranate | #F08A9A | terracotta | #E8875C |
-| `primary-hover` | primary on hover (solid, never translucent) | #86202F | #F4A3B0 | #923822 | #F09A73 |
+| `primary` | the one main action per view; the focus ring too, except Dusk light, where the ring is navy (marigold is 2:1 on cream) | marigold | #F0B84A | terracotta | #E8875C |
+| `primary-hover` | primary on hover (solid, never translucent) | #D4961A | #F5C866 | #923822 | #F09A73 |
 | `secondary` | chips and a second, softer action | lavender | indigo | saffron | clay #4A3328 |
 | `accent` | selected and hovered rows, menu items in focus | pale lavender | #262B55 | #F3E4CF | #3A2A22 |
 | `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #1D2247 | #EFE5D3 | #2E221C |
 | `destructive` | delete and irreversible actions only: a true red, never the primary | | | | |
 | `dock`, `dock-foreground`, `dock-border` | the floating dock: its surface, icons and edge | navy, cream | #232A66, #7378AD hairline | brown, cream | clay, #7A6454 hairline |
 | `dock-hover`, `dock-hover-foreground` | a dock tile under the pointer or keyboard focus | lavender, navy | periwinkle, navy | saffron, brown | saffron, near-black |
-| `dock-ring` | focus rings on the dock, where the page ring would vanish | lavender | pink | saffron | ember |
+| `dock-ring` | focus rings on the dock, where the page ring would vanish | lavender | marigold | saffron | ember |
 
 Rules:
 - Use one `primary` button per view. Use `secondary` or outline for the rest.
@@ -67,7 +67,7 @@ Rules:
 
 - **Space:** the Tailwind 4 px scale. Page gutter is 16 px on phones and 32 px from `md`. Vertical rhythm between sections is 48 px.
 - **Radius:** `--radius` is 0.75rem. Cards and sheets use `rounded-xl`, buttons and inputs `rounded-lg`, chips `rounded-full`.
-- **Depth:** a soft navy-tinted shadow for floating things only: the dock, the title card, popovers and dialogs. Cards in a grid get a hairline `border` and lift on hover. Lists use hairline dividers, not cards.
+- **Depth:** a soft navy-tinted shadow for floating things only: the dock, the title card, popovers and dialogs. Cards in a grid get a hairline `border` and a resting `shadow-card` (the palette's text colour at 8–10%, so each palette tints its own), and on hover lift 4 px and take `shadow-float`. Card against page is only about 1.1:1 in Dusk light, so the border and shadow together do the separating. Lists use hairline dividers, not cards.
 
 ### Motion
 
@@ -152,7 +152,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 ### Library
 
-- A grid of recipe cards: photo, title (Card title, Newsreader 19/24), and one metadata line (total time, then the main diet). Cards without a photo show a watercolour chef's-hat placeholder (`components/photo/RecipePlaceholder`), picked from the recipe's name so its card and page match; the recipe page's hero uses the same picture uncropped. Dimmed on dark palettes.
+- A grid of recipe cards: photo, title (Card title, Newsreader 19/24), and one metadata line (total time, then the main diet). Cards without a photo show a watercolour chef's-hat placeholder (`components/photo/RecipePlaceholder`), picked from the recipe's name so its card and page match. Two paintings give many looks: the name also decides a mirror, a 1.25× zoom into one of five corners or the centre, and a hue shift of up to ±18°, so a library of cover-less recipes doesn't repeat one picture. The recipe page's hero uses the same look. Dimmed on dark palettes.
 - Columns: 1 below `sm`, 2 from `sm`, 3 from `lg`, 4 from `xl`.
 - Each card is one link, named by the title. A shared recipe (Unlisted or Public) shows its visibility as a chip on the tile; Private, the default, shows none.
 - The page has no New button of its own: the dock's **+ New** is the primary. The empty state keeps its **New recipe**.
@@ -163,6 +163,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 - **Empty:** one sentence saying what goes here, plus the one action that fills it. "No recipes yet. Add your first one." → **New recipe**. When that action already sits just above the list (Create invite link), the empty state is the sentence alone.
 - **Error:** what happened and what to do, with a Retry where it helps. Never show raw server text.
 - **Toasts:** for confirmations that need no action, such as "Saved Red lentil dal." Errors that need action go inline. Sonner shows them at the bottom centre, above the dock.
+- **Saving:** a form's Save button is off until something changed, and one line beside it says why or what is going on: "No changes to save", the field problem in words, "Unsaved changes" (a dot and text, never colour alone) or "Saved". `SaveBar` does this for Preferences and Admin; the recipe editor shows the same tag beside Save and keeps Save on, since validation runs on submit.
 - **Confirm:** an AlertDialog only for deleting or irreversible actions, naming the thing: "Delete 'Red lentil dal'?"
 
 ## Voice

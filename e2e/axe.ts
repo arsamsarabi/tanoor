@@ -21,4 +21,19 @@ export async function expectNoAxeViolations(page: Page, name: string): Promise<v
     expect(found, `${name} in ${id}`).toEqual([]);
   }
   await page.emulateMedia({ colorScheme: 'light' });
+  // Ember is a choice stored in the browser; set its palette directly, so the tokens (not the picker) are what axe sees.
+  for (const id of ['ember-light', 'ember-dark']) {
+    await page.evaluate((palette) => document.documentElement.setAttribute('data-palette', palette), id);
+    // Transitions start at the next frame and last 150 ms: let them run, then settle any that remain.
+    await page.waitForTimeout(300);
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    const found = results.violations.map(
+      (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
+    );
+    expect(found, `${name} in ${id}`).toEqual([]);
+  }
+  await page.evaluate(() => document.documentElement.removeAttribute('data-palette'));
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.emulateMedia({ colorScheme: 'light' });
 }

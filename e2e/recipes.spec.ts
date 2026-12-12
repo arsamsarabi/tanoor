@@ -17,6 +17,8 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
   page,
   request,
 }) => {
+  // Axe runs in four palettes at every checkpoint, so the journey needs more than the default 30 s.
+  test.setTimeout(180_000);
   const name = `Lentil soup ${Date.now()}`;
   const renamed = `Red ${name}`;
   await signIn(page);
@@ -146,14 +148,18 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
     await expectNoAxeViolations(page, 'user menu');
     await page.getByRole('menuitem', { name: 'Preferences' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Preferences' })).toBeVisible();
-    await page.getByRole('checkbox', { name: 'Vegetarian' }).check();
-    await page.getByRole('checkbox', { name: 'Peanuts' }).check();
+    // Flip both, so there is always a change to save, also when this stack already holds an earlier run's choices.
+    const vegetarian = page.getByRole('checkbox', { name: 'Vegetarian' });
+    const peanuts = page.getByRole('checkbox', { name: 'Peanuts' });
+    const [vegetarianNow, peanutsNow] = [!(await vegetarian.isChecked()), !(await peanuts.isChecked())];
+    await vegetarian.setChecked(vegetarianNow);
+    await peanuts.setChecked(peanutsNow);
     await expectNoAxeViolations(page, 'preferences');
     await page.getByRole('button', { name: 'Save preferences' }).click();
     await expect(page.getByRole('status')).toHaveText('Saved.');
     await page.reload();
-    await expect(page.getByRole('checkbox', { name: 'Vegetarian' })).toBeChecked();
-    await expect(page.getByRole('checkbox', { name: 'Peanuts' })).toBeChecked();
+    await expect(vegetarian).toBeChecked({ checked: vegetarianNow });
+    await expect(peanuts).toBeChecked({ checked: peanutsNow });
   });
 
   // Same session, so no second sign-in against the rate limit.

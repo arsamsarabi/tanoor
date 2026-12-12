@@ -1,9 +1,8 @@
 import { INSTANCE_NAME_MAX, REGISTRATIONS, type Registration } from '@tanoor/core/instance';
 import { type ChangeEvent, type FormEvent, type ReactElement, type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError, TextField } from '@/components';
+import { FormError, SaveBar, TextField } from '@/components';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
@@ -119,14 +118,14 @@ export function InstanceSettingsForm({ settings, onSave, saving, saved, error }:
         {/* Nothing reads the subscriptions flag in Phase 1, so it is shown but can't be changed. */}
         <SwitchRow label={t('admin.subscriptions')} checked={settings.features.subscriptions} disabled />
       </Section>
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" className="h-11 px-6" disabled={!dirty || blank || saving}>
-          {saving ? t('admin.saving') : t('admin.save')}
-        </Button>
-        <p role="status" className="text-small text-muted-foreground">
-          {saved && !dirty ? t('admin.saved') : null}
-        </p>
-      </div>
+      <SaveBar
+        dirty={dirty}
+        pending={saving}
+        blockedReason={blank ? t('admin.nameBlocksSave') : undefined}
+        savedMessage={saved ? t('admin.saved') : null}
+        label={t('admin.save')}
+        pendingLabel={t('admin.saving')}
+      />
     </form>
   );
 }

@@ -3,7 +3,7 @@ import { RECIPE_LIMITS } from '@tanoor/core/recipes';
 import { useBlocker } from '@tanstack/react-router';
 import type { ChangeEvent, FormEvent, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LabelFields, PhotoPicker, TextField } from '@/components';
+import { LabelFields, PhotoPicker, TextField, UnsavedTag } from '@/components';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -102,9 +102,10 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
       update({ [field]: e.currentTarget.value });
   // Any way out with unsaved changes (Cancel, the dock, the logo, a tab close) asks first, since leaving throws them away.
   // A successful save navigates with ignoreBlocker.
+  const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
   const blocker = useBlocker({
     shouldBlockFn: BLOCK,
-    disabled: saving || JSON.stringify(draft) === JSON.stringify(initial),
+    disabled: saving || !dirty,
     withResolver: true,
   });
   const onSubmit = (e: FormEvent): void => {
@@ -130,7 +131,8 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
                 </TabsTrigger>
               ))}
             </TabsList>
-            <div className="flex justify-end gap-2 sm:ms-auto">
+            <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 sm:ms-auto">
+              <UnsavedTag show={dirty && !saving} />
               <Button type="button" variant="outline" className="h-11 px-4" onClick={onCancel}>
                 <IconX aria-hidden />
                 {t('recipes.editor.cancel')}
