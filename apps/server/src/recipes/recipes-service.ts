@@ -15,6 +15,7 @@ import {
   mediaIdsOf,
   publishedAt,
   type RecipeDocument,
+  searchColumnsOf,
   toSnapshot,
 } from '@tanoor/core/recipes';
 import { type Db, type Executor, repo } from '@tanoor/db';
@@ -65,7 +66,13 @@ export async function insertNew(
   document: RecipeDocument,
   lineage: { parentRecipeId: string; adaptedFromVersionId: string } | null = null,
 ): Promise<Row> {
-  const row = await repo.insertRecipe(tx, { id: crypto.randomUUID(), ownerUserId, ...document, ...lineage });
+  const row = await repo.insertRecipe(tx, {
+    id: crypto.randomUUID(),
+    ownerUserId,
+    ...document,
+    ...searchColumnsOf(document),
+    ...lineage,
+  });
   await repo.insertVersion(tx, {
     id: crypto.randomUUID(),
     recipeId: row.id,
@@ -106,7 +113,12 @@ export async function saveDocument(tx: Executor, row: Row, after: RecipeDocument
   const changed = changedFields(documentOf(row), after);
   if (changed.length === 0) return row;
   const version = row.version + 1;
-  const updated = await repo.updateRecipe(tx, row.id, row.ownerUserId, { ...after, version, dateModified: new Date() });
+  const updated = await repo.updateRecipe(tx, row.id, row.ownerUserId, {
+    ...after,
+    ...searchColumnsOf(after),
+    version,
+    dateModified: new Date(),
+  });
   if (!updated) throw notFound();
   await repo.insertVersion(tx, {
     id: crypto.randomUUID(),
@@ -136,9 +148,6 @@ export async function editRecipe(db: Db, id: string, userId: string, edit: z.inf
 export async function deleteRecipe(db: Db, id: string, userId: string): Promise<void> {
   if (!(await repo.deleteRecipe(db, id, userId))) throw notFound();
 }
-
-export const listLibrary = (db: Db, userId: string, filter: repo.RecipeFilter): Promise<Row[]> =>
-  repo.listRecipesByOwner(db, userId, filter);
 
 /** Not a version: visibility isn't part of the document, so dateModified stays too. */
 export async function setVisibility(db: Db, id: string, userId: string, visibility: Visibility): Promise<Row> {

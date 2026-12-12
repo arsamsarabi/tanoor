@@ -8,8 +8,10 @@ import { type Auth, CLIENT_IP_HEADER } from '@/auth';
 import { cookingNotesApi } from '@/cooking-notes';
 import { instanceApi } from '@/instance';
 import { type MediaDeps, mediaApi } from '@/media';
+import { organisationApi } from '@/organisation';
 import { preferencesApi } from '@/preferences';
-import { recipesApi } from '@/recipes';
+import { recipePage, recipesApi } from '@/recipes';
+import { searchApi } from '@/search';
 import { clientIp } from './client-ip';
 import { handleError } from './errors';
 import { healthApi } from './health';
@@ -58,6 +60,8 @@ export function createApp(deps: AppDeps): OpenAPIHono {
       ? { db: deps.db, auth: deps.auth, requireEmailVerification: Boolean(deps.requireEmailVerification) }
       : undefined;
   api.route('/', recipesApi(userDeps));
+  api.route('/', organisationApi(userDeps));
+  api.route('/', searchApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
   api.route('/', preferencesApi(userDeps));
   api.route('/', cookingNotesApi(userDeps));
   api.route('/', mediaApi(userDeps && deps.media ? { ...userDeps, media: deps.media } : undefined));
@@ -93,6 +97,17 @@ export function createApp(deps: AppDeps): OpenAPIHono {
     );
     // Anything under /assets/ that isn't on disk is a real 404, not the SPA page.
     app.get('/assets/*', (c) => c.notFound());
+    // Shared recipe pages carry their JSON-LD in the HTML, for crawlers that don't run the app.
+    const { db, appUrl } = deps;
+    if (db && appUrl) {
+      app.get('/recipes/:id', async (c, next) => {
+        const html = await Bun.file(`${webDir}/index.html`).text();
+        const page = await recipePage(db, html, c.req.param('id'), appUrl.replace(/\/$/, ''));
+        if (page === html) return next();
+        c.header('Cache-Control', 'no-cache');
+        return c.html(page);
+      });
+    }
     app.get(
       '/*',
       serveStatic({

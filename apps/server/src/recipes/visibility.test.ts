@@ -76,8 +76,8 @@ describe.skipIf(!testDatabaseUrl)('recipe visibility and the cover rule', () => 
     expect((await share(r.id, 'unlisted')).status).toBe(200);
     expect((await api.call('GET', `/recipes/${r.id}`)).status).toBe(200);
     expect((await api.call('GET', `/recipes/${r.id}`, bob)).status).toBe(200);
-    const bobs = (await (await api.call('GET', '/recipes', bob)).json()) as Recipe[];
-    expect(bobs.map((x) => x.id)).not.toContain(r.id);
+    const bobs = (await (await api.call('GET', '/recipes', bob)).json()) as { items: Recipe[] };
+    expect(bobs.items.map((x) => x.id)).not.toContain(r.id);
   });
 
   test('Public opens signed out and records datePublished; Private closes it again', async () => {

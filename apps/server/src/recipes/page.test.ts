@@ -1,0 +1,68 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { type FreshDb, freshDb, testDatabaseUrl } from '@tanoor/db/testing';
+import { createApp } from '@/http';
+import { type RecipeApi, recipeApi, recipeBody, testAuth } from '@/testing';
+
+// serveStatic reads paths relative to the working directory (apps/server when these tests run).
+const webDir = mkdtempSync('.web-ld-test-');
+mkdirSync(join(webDir, 'assets'));
+writeFileSync(join(webDir, 'index.html'), '<html><head><title>Tanoor</title></head><body></body></html>');
+afterAll(() => rmSync(webDir, { recursive: true, force: true }));
+
+describe.skipIf(!testDatabaseUrl)('JSON-LD in the served recipe page', () => {
+  let t: FreshDb;
+  let api: RecipeApi;
+  let app: ReturnType<typeof createApp>;
+  let ann = '';
+  const ids: Record<string, string> = {};
+
+  const get = async (path: string): Promise<string> => await (await app.request(path)).text();
+  const ld = (html: string): Record<string, unknown> | null => {
+    const m = html.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s);
+    return m?.[1] ? JSON.parse(m[1]) : null;
+  };
+
+  beforeAll(async () => {
+    t = await freshDb();
+    api = recipeApi(t);
+    app = createApp({ ping: async () => {}, db: t.db, auth: testAuth(t.db), appUrl: 'https://tanoor.test/', webDir });
+    ann = await api.signUp('Ann');
+    for (const [key, visibility, name] of [
+      ['private', 'private', 'Private one'],
+      ['unlisted', 'unlisted', 'Unlisted one'],
+      ['public', 'public', 'Public </script><b>one'],
+    ] as const) {
+      const image = await api.readyPhoto(ann);
+      const res = await api.call('POST', '/recipes', ann, recipeBody({ name, image }));
+      const { id } = (await res.json()) as { id: string };
+      ids[key] = id;
+      if (visibility !== 'private') await api.call('PUT', `/recipes/${id}/visibility`, ann, { visibility });
+    }
+  });
+  afterAll(() => t.drop());
+
+  test('Public and Unlisted pages carry one Recipe document with absolute image URLs', async () => {
+    for (const key of ['unlisted', 'public']) {
+      const html = await get(`/recipes/${ids[key]}`);
+      expect(html.match(/application\/ld\+json/g)).toHaveLength(1);
+      expect(ld(html)).toMatchObject({ '@type': 'Recipe', author: { name: 'Ann' } });
+      expect(String(((ld(html) ?? {}).image as string[])[0])).toStartWith('https://tanoor.test/api/media/');
+    }
+  });
+
+  test('a recipe name cannot close the script', async () => {
+    const html = await get(`/recipes/${ids.public}`);
+    expect(html).not.toContain('</script><b>');
+    expect(ld(html)?.name).toBe('Public </script><b>one');
+  });
+
+  test('Private, unknown and malformed ids get the plain page', async () => {
+    for (const id of [ids.private, crypto.randomUUID(), 'new', "x'--"]) {
+      const html = await get(`/recipes/${id}`);
+      expect(html).toContain('<title>Tanoor</title>');
+      expect(ld(html)).toBeNull();
+    }
+  });
+});

@@ -13,6 +13,8 @@ import { RecipeSkeleton } from './RecipeSkeleton';
 /** schema.org JSON-LD, only for shared recipes. `<` is escaped so a recipe's text can't end the script. */
 function JsonLd({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
   if (recipe.visibility === 'private') return null;
+  // The server already put this recipe's JSON-LD in the page it served (for crawlers); don't add a second.
+  if (document.head.querySelector(`script[data-recipe-id="${recipe.id}"]`)) return null;
   const original = recipe.isBasedOn?.recipe;
   const json = toSchemaOrgRecipe({
     document: recipe,
