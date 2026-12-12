@@ -31,27 +31,27 @@ export function RecipePlaceholder({ seed, shape, sizes, className }: RecipePlace
   const files = PICTURES[look.picture]?.[shape] ?? PICTURES[0][shape];
   const [small, large] = files;
   return (
-    // The wrapper clips the zoom; the look (mirror, zoomed corner, hue) comes from the name, so two recipes rarely match.
+    // The outer span clips the zoom, the inner one zooms into a corner picked by the name, and the image is
+    // mirrored on its own: a mirrored zoom around an off-centre corner would leave a gap.
     <span className={cn('block overflow-hidden', className)}>
-      <img
-        src={large}
-        srcSet={`${small} ${WIDTHS[shape][0]}w, ${large} ${WIDTHS[shape][1]}w`}
-        sizes={sizes}
-        alt=""
-        aria-hidden="true"
-        data-placeholder
-        loading="lazy"
-        decoding="async"
-        style={
-          {
-            transform: `scale(${look.flip ? -1.25 : 1.25}, 1.25)`,
-            transformOrigin: look.origin,
-            '--hue': `${look.hue}deg`,
-          } as CSSProperties
-        }
-        // The watercolours are bright; dimmed and muted on dark palettes so they don't glare.
-        className="size-full object-cover hue-rotate-(--hue) dark:brightness-[.6] dark:saturate-75"
-      />
+      <span className="block size-full" style={{ transform: 'scale(1.25)', transformOrigin: look.origin }}>
+        <img
+          src={large}
+          srcSet={`${small} ${WIDTHS[shape][0]}w, ${large} ${WIDTHS[shape][1]}w`}
+          sizes={sizes}
+          alt=""
+          aria-hidden="true"
+          data-placeholder
+          loading="lazy"
+          decoding="async"
+          style={{ '--hue': `${look.hue}deg` } as CSSProperties}
+          // The watercolours are bright; dimmed and muted on dark palettes so they don't glare.
+          className={cn(
+            'size-full object-cover hue-rotate-(--hue) dark:brightness-[.6] dark:saturate-75',
+            look.flip && '-scale-x-100',
+          )}
+        />
+      </span>
     </span>
   );
 }

@@ -20,7 +20,7 @@ All tokens are CSS variables in `apps/web/src/styles/`. Components use the Tailw
 
 Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick the family under Preferences, Colours (per browser), and light, dark or system in the account menu. `palettes.test.ts` checks every text pair for AA contrast.
 
-- **Dusk** (the default): cream #FCF9EC and navy #00105B, pomegranate #9E2B3D as the primary (warm, so it frames food photos rather than competing with them), lavender #C9B5E0 for chips and highlights.
+- **Dusk** (the default): cream #FCF9EC and navy #00105B, teal #0D7C76 as the primary (a calm green-blue that sits beside food photos without competing, and apart from the red of destructive actions), lavender #C9B5E0 for chips and highlights.
 - **Ember**: built from the tanoor oven. Flatbread #F7F1E6, charred brown #2A1D17, ember terracotta #A8432A as the primary, saffron #E8B04B for chips and highlights.
 
 | Token | Use it for | Dusk light | Dusk dark | Ember light | Ember dark |
@@ -29,8 +29,8 @@ Tanoor ships palette families, each with a light and a dark palette in `styles/p
 | `card` | raised surfaces: cards, the title card, sheets | #FFFDF6 | #151937 | #FFFBF4 | #241A15 |
 | `foreground` | text | navy | cream | charred brown | #F3E9DA |
 | `muted-foreground` | secondary text: metadata, ingredient names, notes | #4A4F7A | #BCB8D6 | #6B5547 | #C4B3A2 |
-| `primary` | the one main action per view, focus ring | pomegranate | #F08A9A | terracotta | #E8875C |
-| `primary-hover` | primary on hover (solid, never translucent) | #86202F | #F4A3B0 | #923822 | #F09A73 |
+| `primary` | the one main action per view, focus ring | teal | #5FD0C5 | terracotta | #E8875C |
+| `primary-hover` | primary on hover (solid, never translucent) | #0A625D | #84E0D7 | #923822 | #F09A73 |
 | `secondary` | chips and a second, softer action | lavender | indigo | saffron | clay #4A3328 |
 | `accent` | selected and hovered rows, menu items in focus | pale lavender | #262B55 | #F3E4CF | #3A2A22 |
 | `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #1D2247 | #EFE5D3 | #2E221C |

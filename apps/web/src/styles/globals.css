@@ -148,6 +148,8 @@
   }
   html {
     @apply font-sans;
+    /* Keep room for the scrollbar whether or not the page needs one, so switching tabs never shifts the content. */
+    scrollbar-gutter: stable;
   }
   /* Display, H1 and H2 are Newsreader; H3 (group) and below are Inter, per the design guide. */
   h1,

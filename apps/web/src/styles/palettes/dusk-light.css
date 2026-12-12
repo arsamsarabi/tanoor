@@ -1,5 +1,5 @@
-/* Dusk light: the default light palette. Cream background, deep navy text, pomegranate #9E2B3D as the
-   primary fill with cream text (warm, so it frames food photos instead of fighting them), lavender
+/* Dusk light: the default light palette. Cream background, deep navy text, teal #0D7C76 as the
+   primary fill with cream text (a fresh green-blue that sits calmly beside food photos), lavender
    #C9B5E0 as the secondary for chips and highlights. Every text pair meets WCAG AA; checked in palettes.test.ts. */
 [data-palette="dusk-light"] {
   color-scheme: light;
@@ -9,9 +9,9 @@
   --card-foreground: #00105b;
   --popover: #fffdf6;
   --popover-foreground: #00105b;
-  --primary: #9e2b3d;
+  --primary: #0d7c76;
   --primary-foreground: #fcf9ec;
-  --primary-hover: #86202f; /* darker, not translucent: cream text stays AA */
+  --primary-hover: #0a625d; /* darker, not translucent: cream text stays AA */
   --secondary: #c9b5e0;
   --secondary-foreground: #00105b;
   --muted: #f2eddb;
@@ -21,8 +21,8 @@
   --destructive: #a82c2c; /* 4.6:1 even on the destructive button's 20% hover tint */
   --border: #dcd3bc; /* a firmer edge, so cards read against the cream */
   --input: #8b87a6;
-  --ring: #9e2b3d;
-  --chart-1: #9e2b3d;
+  --ring: #0d7c76;
+  --chart-1: #0d7c76;
   --chart-2: #c9b5e0;
   --chart-3: #00105b;
   --chart-4: #9a8fcf;
@@ -37,10 +37,10 @@
   --dock-hover-foreground: #00105b;
   --sidebar: #fffdf6;
   --sidebar-foreground: #00105b;
-  --sidebar-primary: #9e2b3d;
+  --sidebar-primary: #0d7c76;
   --sidebar-primary-foreground: #fcf9ec;
   --sidebar-accent: #ede5f6;
   --sidebar-accent-foreground: #00105b;
   --sidebar-border: #dcd3bc;
-  --sidebar-ring: #9e2b3d;
+  --sidebar-ring: #0d7c76;
 }

@@ -10,7 +10,9 @@ function PreferencesForm({ saved }: { readonly saved: Preferences }): ReactEleme
   const [draft, setDraft] = useState<Preferences>(saved);
   const same = (a: readonly string[], b: readonly string[]): boolean =>
     a.length === b.length && [...a].sort().join() === [...b].sort().join();
-  const dirty = !same(draft.suitableForDiet, saved.suitableForDiet) || !same(draft.allergens, saved.allergens);
+  // Just saved: compare with what was sent, as the refetch that updates `saved` can lag.
+  const base = save.isSuccess && save.variables ? save.variables : saved;
+  const dirty = !same(draft.suitableForDiet, base.suitableForDiet) || !same(draft.allergens, base.allergens);
   const submit = (e: FormEvent): void => {
     e.preventDefault();
     save.mutate(draft);
