@@ -8,6 +8,7 @@ const saved: Schemas['InstanceSettings'] = {
   registration: 'invite_only',
   exploreSignedOut: false,
   reportButton: true,
+  defaultMeasurement: 'metric',
   features: { subscriptions: false },
 };
 
@@ -24,4 +25,10 @@ test('a blank name is never sent, and nameBlank flags it', () => {
   expect(settingsPatch(saved, { ...draftOf(saved), name: '   ' })).toEqual({});
   expect(nameBlank({ ...draftOf(saved), name: '   ' })).toBe(true);
   expect(nameBlank(draftOf(saved))).toBe(false);
+});
+
+test('the default unit system is sent when it changes', () => {
+  expect(settingsPatch(saved, { ...draftOf(saved), defaultMeasurement: 'imperial' })).toEqual({
+    defaultMeasurement: 'imperial',
+  });
 });

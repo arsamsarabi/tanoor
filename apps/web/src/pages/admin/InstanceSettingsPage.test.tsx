@@ -10,13 +10,20 @@ const settings = {
   registration: 'invite_only',
   exploreSignedOut: false,
   reportButton: true,
+  defaultMeasurement: 'metric',
   features: { subscriptions: true },
+};
+
+const usage = {
+  users: { used: 1, limit: 100, level: 'ok' },
+  storage: { usedBytes: 0, limitBytes: 10 * 1024 ** 3, level: 'ok' },
 };
 
 function api(patch?: (req: Request) => Response): ReturnType<typeof fakeApi> {
   let current = { ...settings };
   return fakeApi({
     '/api/admin/invites': () => Response.json([]),
+    '/api/admin/usage': () => Response.json(usage),
     '/api/admin/instance': async (req) => {
       if (req.method === 'PATCH') {
         if (patch) return patch(req);
@@ -123,4 +130,13 @@ test('Save says why it is off, then flags unsaved changes', async () => {
   expect(save.disabled).toBe(false);
   expect(screen.getByText('Unsaved changes')).toBeTruthy();
   expect(screen.queryByText('No changes to save')).toBeNull();
+});
+
+test('the default unit system for new accounts is a setting', async () => {
+  const fake = api();
+  renderWithProviders(<InstanceSettingsPage />);
+  await userEvent.click(await screen.findByRole('radio', { name: 'US customary (oz, lb, cups, spoons)' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+  await waitFor(() => expect(fake.requests.some((r) => r.method === 'PATCH')).toBe(true));
+  expect(await fake.requests.find((r) => r.method === 'PATCH')?.json()).toEqual({ defaultMeasurement: 'imperial' });
 });

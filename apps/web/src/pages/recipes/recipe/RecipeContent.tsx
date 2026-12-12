@@ -1,12 +1,13 @@
 import type { Schemas } from '@tanoor/api-client';
-import { formatQuantity, lineText, totalTime } from '@tanoor/core/recipes';
+import { lineText, totalTime } from '@tanoor/core/recipes';
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Photo, RecipePlaceholder } from '@/components';
+import { Amount } from '@/components/amount';
 import { AnimatedListItem } from '@/components/smoothui/animated-list';
-import type { RecipeInput } from '@/hooks';
+import { type RecipeInput, useMeasurement } from '@/hooks';
 import { duration } from '@/lib/duration';
-import { firstNumbers } from '@/services';
+import { amountOf, firstNumbers, shownLine } from '@/services';
 import { RecipeGallery } from './RecipeGallery';
 
 type Line = Schemas['IngredientAlternative'];
@@ -28,17 +29,23 @@ function IngredientLine({
   readonly animate: boolean;
 }): ReactElement {
   const { t } = useTranslation();
-  const amount = [item.quantity && formatQuantity(item.quantity), item.unitText].filter(Boolean).join(' ');
+  const system = useMeasurement();
+  const shown = shownLine(item, system);
+  const amount = amountOf(shown.line);
   return (
     <AnimatedListItem index={index} animate={animate} className="py-2.5">
-      {amount ? <span className="font-semibold text-foreground tabular-nums">{amount} </span> : null}
+      {amount ? (
+        <span className="font-semibold text-foreground tabular-nums">
+          <Amount text={amount} authored={shown.authored} />{' '}
+        </span>
+      ) : null}
       <span className="text-muted-foreground">{item.name}</span>
       {item.preparation ? <span className="text-muted-foreground italic">, {item.preparation}</span> : null}
       {item.alternatives.map((a: Line, i: number) => (
         // Alternatives have no id; their order is their identity.
         <span key={i} className="text-muted-foreground">
           {' '}
-          {t('recipes.view.or', { line: lineText(a) })}
+          {t('recipes.view.or', { line: lineText(shownLine(a, system).line) })}
         </span>
       ))}
       {item.optional ? <span className="text-muted-foreground italic"> {t('recipes.view.optional')}</span> : null}

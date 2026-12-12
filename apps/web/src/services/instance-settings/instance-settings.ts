@@ -4,13 +4,17 @@ type Settings = Schemas['InstanceSettings'];
 type Patch = Schemas['InstanceSettingsPatch'];
 
 /** The fields the settings form edits. The subscriptions flag is shown but not editable yet. */
-export type SettingsDraft = Pick<Settings, 'name' | 'registration' | 'exploreSignedOut' | 'reportButton'>;
+export type SettingsDraft = Pick<
+  Settings,
+  'name' | 'registration' | 'exploreSignedOut' | 'reportButton' | 'defaultMeasurement'
+>;
 
 export const draftOf = (s: Settings): SettingsDraft => ({
   name: s.name,
   registration: s.registration,
   exploreSignedOut: s.exploreSignedOut,
   reportButton: s.reportButton,
+  defaultMeasurement: s.defaultMeasurement,
 });
 
 /** The name is required: the form shows an error and won't save while this is true. */
@@ -25,5 +29,6 @@ export function settingsPatch(saved: Settings, draft: SettingsDraft): Patch {
   if (draft.registration !== saved.registration) patch.registration = draft.registration;
   if (draft.exploreSignedOut !== saved.exploreSignedOut) patch.exploreSignedOut = draft.exploreSignedOut;
   if (draft.reportButton !== saved.reportButton) patch.reportButton = draft.reportButton;
+  if (draft.defaultMeasurement !== saved.defaultMeasurement) patch.defaultMeasurement = draft.defaultMeasurement;
   return patch;
 }

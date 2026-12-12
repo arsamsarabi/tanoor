@@ -1,7 +1,8 @@
-import { INSTANCE_NAME_MAX, REGISTRATIONS, type Registration } from '@tanoor/core/instance';
+import { INSTANCE_NAME_MAX, type Measurement, REGISTRATIONS, type Registration } from '@tanoor/core/instance';
 import { type ChangeEvent, type FormEvent, type ReactElement, type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError, SaveBar, TextField } from '@/components';
+import { MeasurementField } from '@/components/measurement-field';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -103,6 +104,15 @@ export function InstanceSettingsForm({ settings, onSave, saving, saved, error }:
             <AlertDescription>{t('admin.openWarning')}</AlertDescription>
           </Alert>
         ) : null}
+      </Section>
+      <Section title={t('admin.sections.measurement')}>
+        <MeasurementField
+          legend={t('admin.measurementLegend')}
+          value={draft.defaultMeasurement}
+          onChange={(v: Measurement | null): void => {
+            if (v) set('defaultMeasurement', v);
+          }}
+        />
       </Section>
       <Section title={t('admin.sections.community')}>
         <SwitchRow

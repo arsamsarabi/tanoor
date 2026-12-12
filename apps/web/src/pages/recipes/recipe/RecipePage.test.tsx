@@ -1,10 +1,16 @@
-import { expect, test } from 'bun:test';
+import { beforeEach, expect, test } from 'bun:test';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Toaster } from '@/components/ui/sonner';
-import { fakeApi, renderWithProviders, signedOut } from '@/testing';
+import { fakeApi, instanceBody, renderWithProviders, signedOut } from '@/testing';
 import { RecipePage } from './RecipePage';
 
+/** The unit system the fake instance and cook choose; tests that are not about units show amounts as written. */
+const units: { default: string; own: string | null } = { default: 'as_authored', own: null };
+beforeEach(() => {
+  units.default = 'as_authored';
+  units.own = null;
+});
 const ID = '7b0c9a52-3f1e-4c55-9d8e-2f7a1b6c4d10';
 const COPY = '0d7e5b1a-9c2f-4e8d-8a6b-3f1c2d4e5a60';
 const ORIGINAL = '5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d';
@@ -69,6 +75,8 @@ const recipe = (over: Record<string, unknown> = {}): Record<string, unknown> => 
 
 function show(over: Record<string, unknown> = {}, session = signedIn): ReturnType<typeof fakeApi> {
   return fakeApi({
+    '/api/instance': () => Response.json(instanceBody({ defaultMeasurement: units.default })),
+    '/api/me/preferences': () => Response.json({ suitableForDiet: [], allergens: [], measurement: units.own }),
     '/api/auth/get-session': session,
     [`/api/recipes/${ID}`]: (req: Request) =>
       req.method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json(recipe(over)),
@@ -320,4 +328,27 @@ test('JSON-LD lists the cover, then the gallery, as absolute URLs', async () => 
     `http://localhost:3000/api/media/${COVER}/display`,
     `http://localhost:3000/api/media/${G1}/display`,
   ]);
+});
+
+test('amounts follow the instance default, marked as approximate with what the author wrote', async () => {
+  units.default = 'metric';
+  show();
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  const ingredients = await screen.findByRole('region', { name: 'Ingredients' });
+  await waitFor(() => expect(within(ingredients).getAllByRole('listitem')[0]?.textContent).toContain('350 ml'));
+  const flour = within(ingredients).getAllByRole('listitem')[0];
+  expect(flour?.textContent).toContain('about 350 ml (Written as 1½ cups)');
+  expect(flour?.textContent).toContain('or 470 ml oat flour');
+  // The salt line has no amount and stays as it is.
+  expect(within(ingredients).getAllByRole('listitem')[1]?.textContent).toBe('salt (optional)');
+});
+
+test('your own choice beats the instance default', async () => {
+  units.default = 'metric';
+  units.own = 'as_authored';
+  show();
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  const ingredients = await screen.findByRole('region', { name: 'Ingredients' });
+  await waitFor(() => expect(within(ingredients).getAllByRole('listitem')[0]?.textContent).toContain('1½ cups'));
+  expect(within(ingredients).getAllByRole('listitem')[0]?.textContent).not.toContain('Written as');
 });

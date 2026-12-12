@@ -1,12 +1,14 @@
 import { IconMinus, IconPlus } from '@tabler/icons-react';
 import type { Schemas } from '@tanoor/api-client';
-import { formatQuantity, lineText, scaleQuantity } from '@tanoor/core/recipes';
+import { lineText } from '@tanoor/core/recipes';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Amount } from '@/components/amount';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useMeasurement } from '@/hooks';
 import { cn } from '@/lib/utils';
-import { servingsOf, steppedFactor } from '@/services';
+import { amountOf, servingsOf, shownLine, steppedFactor } from '@/services';
 import { useCookingSession } from './CookingSession';
 
 type Recipe = Schemas['Recipe'];
@@ -16,18 +18,21 @@ type Line = Schemas['IngredientAlternative'];
 /** Scaled amounts for display only; the recipe itself is never changed. */
 function ItemLine({ item, factor }: { readonly item: Item; readonly factor: number }): ReactElement {
   const { t } = useTranslation();
-  const scale = (l: Line): Line => ({ ...l, quantity: l.quantity && scaleQuantity(l.quantity, factor) });
-  const amount = [item.quantity && formatQuantity(scaleQuantity(item.quantity, factor)), item.unitText]
-    .filter(Boolean)
-    .join(' ');
+  const system = useMeasurement();
+  const shown = shownLine(item, system, factor);
+  const amount = amountOf(shown.line);
   return (
     <span>
-      {amount ? <span className="font-semibold tabular-nums">{amount} </span> : null}
+      {amount ? (
+        <span className="font-semibold tabular-nums">
+          <Amount text={amount} authored={shown.authored} />{' '}
+        </span>
+      ) : null}
       <span>{item.name}</span>
       {item.preparation ? <span className="italic">, {item.preparation}</span> : null}
       {item.alternatives.map((a: Line, i: number) => (
         // Alternatives have no id; their order is their identity.
-        <span key={i}> {t('recipes.view.or', { line: lineText(scale(a)) })}</span>
+        <span key={i}> {t('recipes.view.or', { line: lineText(shownLine(a, system, factor).line) })}</span>
       ))}
       {item.optional ? <span className="italic"> {t('recipes.view.optional')}</span> : null}
     </span>
