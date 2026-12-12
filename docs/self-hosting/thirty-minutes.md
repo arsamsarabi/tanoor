@@ -1,6 +1,6 @@
 # From zero to your first recipe in 30 minutes
 
-This is the supported install path: Docker Compose on one machine. Follow it top to bottom. The timings are what a dry run on a fresh stack measured (a laptop, warm Docker cache, fast network), so allow more for a slow network on the first image build.
+This is the supported install path: Docker Compose on one machine. Follow it top to bottom. The timings come from a dry run on a fresh Compose project (an Apple-silicon laptop). That run had a warm Docker build cache, so the first build on your machine will take longer: it downloads the base images and installs dependencies. Allow 5 to 10 minutes for it on a typical connection (an estimate, not measured).
 
 You need:
 
@@ -12,11 +12,13 @@ You need:
 | --- | --- | --- |
 | 1 | Get the code | 1 min |
 | 2 | Set the two secrets | 1 min |
-| 3 | Build and start | 5 to 10 min the first time |
+| 3 | Build and start | about 30 s with a warm cache (14 s build, 12 s to healthy); 5 to 10 min cold |
 | 4 | Create the admin account | 2 min |
 | 5 | Choose what the instance is for | 1 min |
 | 6 | Add your first recipe | 5 min |
 | 7 | Before you invite anyone | 10 min |
+
+Steps 1 to 3 were timed on the run; the browser steps are estimates from the first-run end-to-end test.
 
 ## 1. Get the code
 
