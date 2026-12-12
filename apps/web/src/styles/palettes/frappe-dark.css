@@ -1,0 +1,44 @@
+/* Frappé dark: Catppuccin Frappé (catppuccin.com/palette), the softer, bluer dark flavour. Mantle #292c3c page,
+   base #303446 cards, text #c6d0f5, blue #8caaee as the primary fill with crust-coloured text. Every text pair
+   meets WCAG AA; checked in palettes.test.ts. */
+[data-palette="frappe-dark"] {
+  color-scheme: dark;
+  --background: #292c3c;
+  --foreground: #c6d0f5;
+  --card: #303446;
+  --card-foreground: #c6d0f5;
+  --popover: #303446;
+  --popover-foreground: #c6d0f5;
+  --primary: #8caaee;
+  --primary-foreground: #232634;
+  --primary-hover: #9cb6f0;
+  --secondary: #51576d;
+  --secondary-foreground: #c6d0f5;
+  --muted: #414559;
+  --muted-foreground: #b5bfe2;
+  --accent: #414559;
+  --accent-foreground: #c6d0f5;
+  --destructive: #f0b3b4;
+  --border: #51576d;
+  --input: #838ba7;
+  --ring: #8caaee;
+  --chart-1: #8caaee;
+  --chart-2: #ef9f76;
+  --chart-3: #81c8be;
+  --chart-4: #ca9ee6;
+  --chart-5: #e5c890;
+  --dock: #414559;
+  --dock-foreground: #c6d0f5;
+  --dock-border: #737994;
+  --dock-ring: #8caaee;
+  --dock-hover: #e5c890;
+  --dock-hover-foreground: #232634;
+  --sidebar: #303446;
+  --sidebar-foreground: #c6d0f5;
+  --sidebar-primary: #8caaee;
+  --sidebar-primary-foreground: #232634;
+  --sidebar-accent: #414559;
+  --sidebar-accent-foreground: #c6d0f5;
+  --sidebar-border: #51576d;
+  --sidebar-ring: #8caaee;
+}

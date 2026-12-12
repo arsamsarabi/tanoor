@@ -1,10 +1,10 @@
-// The colour palettes the web app ships. A palette family (Dusk, Ember) has a light and a dark palette;
+// The colour palettes the web app ships. A palette family (Dusk, Ember, Catppuccin, Frappé, Gruvbox) has a light and a dark palette;
 // each palette is a CSS file in src/styles/palettes/<family>-<scheme>.css that sets every colour token.
 // Adding a family means adding its two files, their @imports in globals.css and one entry in FAMILIES.
 
 export type Scheme = 'light' | 'dark';
 
-export const FAMILY_IDS = ['dusk', 'ember'] as const;
+export const FAMILY_IDS = ['dusk', 'ember', 'catppuccin', 'frappe', 'gruvbox'] as const;
 export type FamilyId = (typeof FAMILY_IDS)[number];
 export type PaletteId = `${FamilyId}-${Scheme}`;
 
@@ -35,6 +35,27 @@ export const FAMILIES: readonly Family[] = [
     swatches: {
       light: ['#f7f1e6', '#2a1d17', '#a8432a', '#e8b04b'],
       dark: ['#17110e', '#f3e9da', '#e8875c', '#4a3328'],
+    },
+  },
+  {
+    id: 'catppuccin',
+    swatches: {
+      light: ['#e6e9ef', '#4c4f69', '#8839ef', '#ccd0da'],
+      dark: ['#181825', '#cdd6f4', '#cba6f7', '#45475a'],
+    },
+  },
+  {
+    id: 'frappe',
+    swatches: {
+      light: ['#e6e9ef', '#4c4f69', '#1e66f5', '#ccd0da'],
+      dark: ['#292c3c', '#c6d0f5', '#8caaee', '#51576d'],
+    },
+  },
+  {
+    id: 'gruvbox',
+    swatches: {
+      light: ['#fbf1c7', '#3c3836', '#79740e', '#d5c4a1'],
+      dark: ['#1d2021', '#ebdbb2', '#b8bb26', '#504945'],
     },
   },
 ];

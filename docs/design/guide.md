@@ -22,6 +22,11 @@ Tanoor ships palette families, each with a light and a dark palette in `styles/p
 
 - **Dusk** (the default): cream #FCF9EC and navy #00105B, marigold #E8A823 as the primary with navy text (warm, near-opposite the logo's violet so the main action is the first thing you see, food-like, and apart from the red of destructive actions), lavender #C9B5E0 for chips and highlights.
 - **Ember**: built from the tanoor oven. Flatbread #F7F1E6, charred brown #2A1D17, ember terracotta #A8432A as the primary, saffron #E8B04B for chips and highlights.
+- **Catppuccin**: the Catppuccin palette (catppuccin.com/palette), Latte for light and Mocha for dark, with mauve (#8839EF, #CBA6F7) as the primary. Pages sit on Mantle and cards on Base, so the card is the lighter surface in both.
+- **Frappé**: Latte for light and Catppuccin Frappé, the softer and bluer dark, with blue (#1E66F5, #8CAAEE) as the primary.
+- **Gruvbox**: the Gruvbox palette (as in the Typora Gruvbox theme): bg0 #FBF1C7 on light and bg0_h #1D2021 on dark, with green (#79740E, #B8BB26) as the primary.
+
+The three community palettes follow their source's colours; only these were adjusted for contrast: the reds (the destructive button's text sits on a wash of its own colour, so Latte's is a darker #AC0C2F, Frappé dark's a lighter #F0B3B4 and Gruvbox dark's a coral #FD8E81), Gruvbox light's primary text (near-white #FFFBEA) and Frappé light's primary text (#F9FBFF). Their token values live in the CSS files, not in the table below.
 
 | Token | Use it for | Dusk light | Dusk dark | Ember light | Ember dark |
 | --- | --- | --- | --- | --- | --- |

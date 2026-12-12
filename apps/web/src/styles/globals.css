@@ -6,6 +6,12 @@
 @import "./palettes/dusk-dark.css";
 @import "./palettes/ember-light.css";
 @import "./palettes/ember-dark.css";
+@import "./palettes/catppuccin-light.css";
+@import "./palettes/catppuccin-dark.css";
+@import "./palettes/frappe-light.css";
+@import "./palettes/frappe-dark.css";
+@import "./palettes/gruvbox-light.css";
+@import "./palettes/gruvbox-dark.css";
 /* cn's generated merge tables list every utility name; scanning them would ship unused CSS. */
 @source not "../lib/cn-tables.gen.ts";
 

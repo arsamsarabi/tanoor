@@ -103,3 +103,21 @@ test.each(PALETTES.map((p) => [p.id]))('palette %s meets WCAG contrast', (id) =>
     .filter((r) => !(r.ratio >= r.min));
   expect(failures).toEqual([]);
 });
+
+// The destructive button is `text-destructive` on a 10-20% wash of itself over the card (shadcn's variant).
+const mixHex = (a: string, b: string, t: number): string =>
+  `#${[1, 3, 5]
+    .map((i) =>
+      Math.round(Number.parseInt(a.slice(i, i + 2), 16) * (1 - t) + Number.parseInt(b.slice(i, i + 2), 16) * t)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+
+test.each(PALETTES.map((p) => [p.id]))('palette %s: destructive text is readable on its own wash', (id) => {
+  const t = tokens(read(`palettes/${id}.css`));
+  for (const wash of [0.1, 0.2]) {
+    const bg = mixHex(t.card ?? '', t.destructive ?? '', wash);
+    expect(contrast(t.destructive ?? '', bg)).toBeGreaterThanOrEqual(4.5);
+  }
+});

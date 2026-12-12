@@ -31,6 +31,8 @@ const loaded = (img: Locator): Promise<boolean> =>
   img.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0);
 
 test('@media cover, step and gallery photos: upload, crop, show, share, and hide again', async ({ page, browser }) => {
+  // Axe runs in ten palettes at each of its checkpoints, so the journey needs more than the default 30 s.
+  test.setTimeout(180_000);
   const name = `Photo soup ${Date.now()}`;
   await signIn(page);
 

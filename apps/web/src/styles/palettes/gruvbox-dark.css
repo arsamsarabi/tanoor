@@ -1,0 +1,44 @@
+/* Gruvbox dark: the Gruvbox palette (as in the Typora Gruvbox theme). bg0_h #1d2021 page, bg0 #282828 cards,
+   fg1 #ebdbb2 text, bright green #b8bb26 as the primary fill with bg0-coloured text. Every text pair meets
+   WCAG AA; checked in palettes.test.ts. */
+[data-palette="gruvbox-dark"] {
+  color-scheme: dark;
+  --background: #1d2021;
+  --foreground: #ebdbb2;
+  --card: #282828;
+  --card-foreground: #ebdbb2;
+  --popover: #282828;
+  --popover-foreground: #ebdbb2;
+  --primary: #b8bb26;
+  --primary-foreground: #282828;
+  --primary-hover: #c2c544;
+  --secondary: #504945;
+  --secondary-foreground: #ebdbb2;
+  --muted: #3c3836;
+  --muted-foreground: #bdae93;
+  --accent: #3c3836;
+  --accent-foreground: #ebdbb2;
+  --destructive: #fd8e81;
+  --border: #504945;
+  --input: #928374;
+  --ring: #b8bb26;
+  --chart-1: #b8bb26;
+  --chart-2: #fe8019;
+  --chart-3: #8ec07c;
+  --chart-4: #83a598;
+  --chart-5: #fabd2f;
+  --dock: #3c3836;
+  --dock-foreground: #ebdbb2;
+  --dock-border: #7c6f64;
+  --dock-ring: #b8bb26;
+  --dock-hover: #fabd2f;
+  --dock-hover-foreground: #282828;
+  --sidebar: #282828;
+  --sidebar-foreground: #ebdbb2;
+  --sidebar-primary: #b8bb26;
+  --sidebar-primary-foreground: #282828;
+  --sidebar-accent: #3c3836;
+  --sidebar-accent-foreground: #ebdbb2;
+  --sidebar-border: #504945;
+  --sidebar-ring: #b8bb26;
+}
