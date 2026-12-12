@@ -26,8 +26,8 @@ export const FAMILIES: readonly Family[] = [
   {
     id: 'dusk',
     swatches: {
-      light: ['#fcf9ec', '#00105b', '#0d7c76', '#c9b5e0'],
-      dark: ['#03051a', '#fcf9ec', '#5fd0c5', '#6061b6'],
+      light: ['#fcf9ec', '#00105b', '#e8a823', '#c9b5e0'],
+      dark: ['#03051a', '#fcf9ec', '#f0b84a', '#6061b6'],
     },
   },
   {

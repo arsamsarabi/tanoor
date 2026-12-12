@@ -1,6 +1,6 @@
 /* Dusk dark: the default dark palette. The background #03051A is a near-black shade of navy, text is
-   the cream, surfaces are a muted navy (not saturated, so photos stay the loudest thing). Teal
-   #5FD0C5 is the primary fill with near-black text, indigo #6061B6 the secondary.
+   the cream, surfaces are a muted navy (not saturated, so photos stay the loudest thing). Marigold
+   #F0B84A is the primary fill with navy text, indigo #6061B6 the secondary.
    Every text pair meets WCAG AA; checked in palettes.test.ts. */
 [data-palette="dusk-dark"] {
   color-scheme: dark;
@@ -10,9 +10,9 @@
   --card-foreground: #fcf9ec;
   --popover: #151937;
   --popover-foreground: #fcf9ec;
-  --primary: #5fd0c5;
-  --primary-foreground: #04201e;
-  --primary-hover: #84e0d7;
+  --primary: #f0b84a;
+  --primary-foreground: #00105b;
+  --primary-hover: #f5c866;
   --secondary: #6061b6;
   --secondary-foreground: #fcf9ec;
   --muted: #1d2247; /* a step above the card, so tiles and chips on it stay distinct */
@@ -22,8 +22,8 @@
   --destructive: #f28b8b;
   --border: #2a3060;
   --input: #7378ad;
-  --ring: #5fd0c5;
-  --chart-1: #5fd0c5;
+  --ring: #f0b84a;
+  --chart-1: #f0b84a;
   --chart-2: #8a8bda;
   --chart-3: #fcf9ec;
   --chart-4: #6061b6;
@@ -32,16 +32,16 @@
   --dock: #232a66;
   --dock-foreground: #fcf9ec;
   --dock-border: #7378ad;
-  --dock-ring: #5fd0c5; /* focus rings on the dock: the page ring would vanish on it */
-  /* A dock tile under the pointer or keyboard focus: a periwinkle pill with navy icons, so it isn't mistaken for the teal New. */
+  --dock-ring: #f0b84a; /* focus rings on the dock: the page ring would vanish on it */
+  /* A dock tile under the pointer or keyboard focus: a periwinkle pill with navy icons, so it isn't mistaken for the marigold New. */
   --dock-hover: #8a8bda;
   --dock-hover-foreground: #00105b;
   --sidebar: #151937;
   --sidebar-foreground: #fcf9ec;
-  --sidebar-primary: #5fd0c5;
-  --sidebar-primary-foreground: #04201e;
+  --sidebar-primary: #f0b84a;
+  --sidebar-primary-foreground: #00105b;
   --sidebar-accent: #262b55;
   --sidebar-accent-foreground: #fcf9ec;
   --sidebar-border: #2a3060;
-  --sidebar-ring: #5fd0c5;
+  --sidebar-ring: #f0b84a;
 }
