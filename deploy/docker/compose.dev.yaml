@@ -51,12 +51,14 @@ services:
       TANOOR_MAIL_FROM: "Tanoor (dev) <tanoor@localhost>"
       # The dev stack pins the setup code. Never pin it in the self-host stack.
       TANOOR_SETUP_CODE: "0000"
+      TANOOR_MEDIA_DIR: /data/media
       # Docker Desktop file watching
       CHOKIDAR_USEPOLLING: "true"
     volumes:
       - ../..:/app
       # Keep Linux node_modules off the macOS/Windows bind mount.
       - bun_node_modules:/app/node_modules
+      - media:/data/media
     ports:
       - "127.0.0.1:3100:3100"
       - "127.0.0.1:5190:5190"
@@ -70,3 +72,5 @@ volumes:
   pgdata:
     name: tanoor-dev-pgdata
   bun_node_modules:
+  media:
+    name: tanoor-dev-media

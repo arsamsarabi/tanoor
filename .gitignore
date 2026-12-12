@@ -2,6 +2,8 @@ node_modules/
 dist/
 .env
 .env.local
+# Photos from `bun run dev:app` (TANOOR_MEDIA_DIR in .env.example).
+.data/
 .DS_Store
 .idea
 .vscode

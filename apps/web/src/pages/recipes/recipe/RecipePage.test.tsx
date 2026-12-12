@@ -15,6 +15,7 @@ const recipe = (over: Record<string, unknown> = {}): Record<string, unknown> => 
   name: 'Pancakes',
   description: 'Thin ones.',
   image: null,
+  gallery: [],
   recipeIngredient: [
     {
       name: null,
@@ -41,8 +42,8 @@ const recipe = (over: Record<string, unknown> = {}): Record<string, unknown> => 
     },
   ],
   recipeInstructions: [
-    { name: null, itemListElement: [{ id: crypto.randomUUID(), text: 'Whisk.' }] },
-    { name: 'Cooking', itemListElement: [{ id: crypto.randomUUID(), text: 'Fry.' }] },
+    { name: null, itemListElement: [{ id: crypto.randomUUID(), text: 'Whisk.', image: null }] },
+    { name: 'Cooking', itemListElement: [{ id: crypto.randomUUID(), text: 'Fry.', image: null }] },
   ],
   recipeYield: { value: 4, unitText: 'servings' },
   prepTime: 'PT10M',
@@ -258,4 +259,56 @@ test('JSON-LD stays one script even when the name tries to close it', async () =
   const scripts = document.querySelectorAll('script[type="application/ld+json"]');
   expect(scripts).toHaveLength(1);
   expect(JSON.parse(scripts[0]?.textContent ?? '{}').name).toBe(name);
+});
+
+const [COVER, STEP_PHOTO, G1, G2] = [
+  '11111111-1111-4111-8111-111111111111',
+  '22222222-2222-4222-8222-222222222222',
+  '33333333-3333-4333-8333-333333333333',
+  '44444444-4444-4444-8444-444444444444',
+];
+
+test('the cover fills the hero band; without one the band stays plain', async () => {
+  show({ image: COVER });
+  const { unmount } = renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  const cover = (await screen.findByRole('img', { name: 'Pancakes' })) as HTMLImageElement;
+  expect(cover.getAttribute('src')).toBe(`/api/media/${COVER}/display`);
+  expect(cover.getAttribute('srcset')).toBe(`/api/media/${COVER}/thumb 480w, /api/media/${COVER}/display 1600w`);
+  unmount();
+  show();
+  renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  await screen.findByRole('heading', { level: 1, name: 'Pancakes' });
+  expect(screen.queryByRole('img', { name: 'Pancakes' })).toBeNull();
+});
+
+test('a step photo sits with its step; the gallery follows in order and opens larger', async () => {
+  show({
+    gallery: [G1, G2],
+    recipeInstructions: [
+      { name: null, itemListElement: [{ id: crypto.randomUUID(), text: 'Whisk.', image: STEP_PHOTO }] },
+    ],
+  });
+  renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  const step = (await screen.findByText('Whisk.')).closest('li');
+  expect(step && within(step).getByRole('img', { name: 'Step 1 of Pancakes' }).getAttribute('src')).toBe(
+    `/api/media/${STEP_PHOTO}/display`,
+  );
+  const gallery = screen.getByRole('region', { name: 'More photos' });
+  expect(
+    within(gallery)
+      .getAllByRole('img')
+      .map((i) => i.getAttribute('src')),
+  ).toEqual([`/api/media/${G1}/display`, `/api/media/${G2}/display`]);
+  await userEvent.click(within(gallery).getByRole('button', { name: 'View photo 2 larger' }));
+  expect(await screen.findByRole('heading', { name: 'Pancakes, photo 2' })).toBeTruthy();
+});
+
+test('JSON-LD lists the cover, then the gallery, as absolute URLs', async () => {
+  show({ visibility: 'public', image: COVER, gallery: [G1] });
+  renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
+  await waitFor(() => expect(jsonLd()).not.toBeNull());
+  expect(JSON.parse(jsonLd()?.textContent ?? '{}').image).toEqual([
+    `http://localhost:3000/api/media/${COVER}/display`,
+    `http://localhost:3000/api/media/${G1}/display`,
+  ]);
 });

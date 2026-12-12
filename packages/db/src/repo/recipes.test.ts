@@ -17,6 +17,7 @@ const doc = (over: Partial<RecipeDocument> = {}): RecipeDocument => ({
   name: 'Soup',
   description: null,
   image: null,
+  gallery: [],
   recipeIngredient: [],
   recipeInstructions: [],
   recipeYield: null,
@@ -83,7 +84,7 @@ describe.skipIf(!testDatabaseUrl)('recipe repositories', () => {
       [2, 'ann'],
       [1, 'ann'],
     ]);
-    expect((await findVersion(t.db, r.id, 1))?.snapshot.schemaVersion).toBe(1);
+    expect((await findVersion(t.db, r.id, 1))?.snapshot.schemaVersion).toBe(2);
     expect(await findVersion(t.db, r.id, 3)).toBeUndefined();
     await expect(
       insertVersion(t.db, {

@@ -49,8 +49,10 @@ const IngredientSection = z
   .strict()
   .refine(namedOrFilled, 'A group needs a name or at least one line.')
   .openapi('IngredientSection');
+/** A photo: a media id from POST /media. */
+const MediaId = z.uuid();
 const HowToStep = z
-  .object({ id: z.uuid(), text: required(L.longText) })
+  .object({ id: z.uuid(), text: required(L.longText), image: MediaId.nullable() })
   .strict()
   .openapi('HowToStep');
 const HowToSection = z
@@ -65,11 +67,15 @@ const HowToSection = z
 const Diet = z.enum(RESTRICTED_DIETS).openapi('RestrictedDiet');
 const Allergen = z.enum(ALLERGENS).openapi('Allergen');
 
-/** The RecipeDocument without `image`: the cover changes only through the media flow (E03). */
+/** The RecipeDocument. Photos are saved with the rest of it, so a cover added mid-edit can't make the save stale. */
 export const RecipeInput = z
   .object({
     name: required(L.name),
     description: optional(L.longText),
+    /** The cover. */
+    image: MediaId.nullable(),
+    /** Extension: the extra photos, in order. */
+    gallery: z.array(MediaId).max(L.gallery),
     recipeIngredient: z.array(IngredientSection).max(L.sections),
     recipeInstructions: z.array(HowToSection).max(L.sections),
     recipeYield: z
@@ -102,8 +108,6 @@ const Person = z.object({ name: z.string() }).openapi('Person');
 
 export const Recipe = RecipeInput.extend({
   id: z.uuid(),
-  /** Media id of the cover; null until P1-E03. */
-  image: z.string().nullable(),
   author: Person,
   // Extension: schema.org has no visibility, version or viewer-relative terms.
   visibility: z.enum(VISIBILITIES),

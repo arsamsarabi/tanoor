@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
 import { FormError, LoadError, Page } from '@/components';
 import { type Recipe, useRecipe } from '@/hooks';
+import { photoUrl } from '@/services';
 import { RecipeActions } from './RecipeActions';
 import { RecipeContent } from './RecipeContent';
 import { RecipeSkeleton } from './RecipeSkeleton';
@@ -15,7 +16,9 @@ function JsonLd({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
   const original = recipe.isBasedOn?.recipe;
   const json = toSchemaOrgRecipe({
     document: recipe,
-    imageUrl: null,
+    imageUrls: [recipe.image, ...recipe.gallery].flatMap((id: string | null) =>
+      id ? [`${window.location.origin}${photoUrl(id, 'display')}`] : [],
+    ),
     author: recipe.author.name,
     isBasedOn: original ? `${window.location.origin}/recipes/${original.id}` : null,
     dateCreated: new Date(recipe.dateCreated),

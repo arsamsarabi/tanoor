@@ -185,10 +185,11 @@ How the signed-in app is put together. The look and the rules for each piece are
 
 ### 7.6 Media
 
-- `MediaAsset`: original + variants (cover, thumbnail, step, extras).
-- Processing state: `pending → processing → ready | failed`.
-- Strip sensitive EXIF (especially GPS) before durable storage.
-- Storage **port**: local FS default; S3-compatible optional.
+- `MediaAsset`: the stored original plus variants (`thumb` 480 px, `display` 1600 px, WebP). A recipe uses photos as its cover (`image`), a step's `image` and an ordered `gallery` (up to 12), all ids in the version snapshot.
+- The browser crops and uploads; the API checks the format by content (JPEG, PNG, WebP, AVIF), refuses over 40 MP before decoding, rotates upright, scales to at most 3200 px and stores WebP q90 with no metadata (EXIF, GPS gone) before anything is durable.
+- Processing state: `pending → processing → ready | failed`; the worker makes the variants (retries 2, concurrency 2). No sync fast-path.
+- A photo belongs to its uploader and attaches to one recipe on save; one left unattached for 24 h is swept daily.
+- Storage **port**: local FS (`TANOOR_MEDIA_DIR`, the `media` volume) default; S3-compatible optional.
 
 ### 7.7 Measurements
 
@@ -294,10 +295,10 @@ Documented build order (implementation is a separate plan):
 Resolve during scaffolding or first vertical slices; do not block architecture approval:
 
 1. ~~Exact static asset serving pattern~~ — **Resolved (P1-E00):** the API serves the built web app (`TANOOR_WEB_DIR`) with an SPA fallback, as Homa does; one image runs the API, and the worker with another command. No nginx.
-2. Image library on Bun (e.g. sharp) and CPU limits in container.
-3. Media URL strategy (signed URLs vs auth-gated streaming).
+2. ~~Image library on Bun~~ — **Resolved (P1-E03):** sharp 0.35.6 (libvips 8.18.8) runs under Bun 1.4.3 on macOS and in the Alpine image on arm64 and amd64, from its prebuilt musl binaries; no extra system packages. CPU is bounded by worker concurrency (2), not container limits.
+3. ~~Media URL strategy~~ — **Resolved (P1-E03):** auth-gated streaming through the API, `/api/media/{id}/{thumb|display}`. The uploader can always read it; anyone else only when they can read a recipe whose current version uses it, else 404. `Cache-Control` is `public, max-age=31536000, immutable` for Public recipes and `private` otherwise (variant files are immutable: a new pipeline version gets a new key). No signed URLs.
 4. PWA toolkit (Vite PWA plugin vs custom SW).
-5. Backup format details (pg_dump + media volume vs logical export).
+5. Backup format details (pg_dump + media volume vs logical export). Whatever is chosen must take the `media` volume with the database: photo ids live in recipe snapshots, the files only on the volume.
 6. Soft-limit metering storage (instance_settings vs metrics table).
 
 ---

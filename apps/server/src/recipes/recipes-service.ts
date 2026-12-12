@@ -12,6 +12,7 @@ import {
   canRead,
   changedFields,
   documentProblems,
+  mediaIdsOf,
   publishedAt,
   type RecipeDocument,
   toSnapshot,
@@ -27,6 +28,14 @@ const NOT_FOUND = 'Recipe not found';
 export const STALE = 'This recipe changed since you opened it. Reload to see the latest version.';
 
 const notFound = (): NotFoundError => new NotFoundError(NOT_FOUND);
+export const PHOTO_UNAVAILABLE = "One of these photos can't be used here. Upload it again.";
+
+/** Attaches every photo the document names to the recipe: each must be the user's own, and not on another recipe. */
+async function attachPhotos(tx: Executor, recipeId: string, userId: string, doc: RecipeDocument): Promise<void> {
+  const ids = mediaIdsOf(doc);
+  const attached = await repo.attachAssets(tx, recipeId, userId, ids);
+  if (attached.length !== ids.length) throw new ValidationError(PHOTO_UNAVAILABLE);
+}
 
 function assertSound(doc: RecipeDocument): void {
   const problems = documentProblems(doc);
@@ -69,9 +78,13 @@ export async function insertNew(
 }
 
 export async function createRecipe(db: Db, userId: string, input: Input): Promise<Row> {
-  const doc: RecipeDocument = { ...input, image: null };
+  const doc: RecipeDocument = input;
   assertSound(doc);
-  return db.transaction((tx) => insertNew(tx, userId, doc));
+  return db.transaction(async (tx) => {
+    const row = await insertNew(tx, userId, doc);
+    await attachPhotos(tx, row.id, userId, doc);
+    return row;
+  });
 }
 
 /** Readable by the viewer (canRead), else not found. */
@@ -111,8 +124,11 @@ export async function editRecipe(db: Db, id: string, userId: string, edit: z.inf
   return db.transaction(async (tx) => {
     const row = await lockOwn(tx, id, userId);
     if (row.version !== version) throw new ConflictError(STALE);
-    const after: RecipeDocument = { ...input, image: row.image };
+    const after: RecipeDocument = input;
     assertSound(after);
+    // A shared recipe keeps a cover.
+    assertCoverFor(row.visibility, after.image);
+    await attachPhotos(tx, id, userId, after);
     return saveDocument(tx, row, after, userId);
   });
 }
@@ -134,15 +150,6 @@ export async function setVisibility(db: Db, id: string, userId: string, visibili
     const updated = await repo.updateRecipe(tx, id, userId, { visibility, datePublished });
     if (!updated) throw notFound();
     return updated;
-  });
-}
-
-/** Sets or clears the cover (a media id), as a new version. P1-E03's upload route calls it. */
-export async function setRecipeImage(db: Db, id: string, userId: string, image: string | null): Promise<Row> {
-  return db.transaction(async (tx) => {
-    const row = await lockOwn(tx, id, userId);
-    assertCoverFor(row.visibility, image);
-    return saveDocument(tx, row, { ...documentOf(row), image }, userId);
   });
 }
 

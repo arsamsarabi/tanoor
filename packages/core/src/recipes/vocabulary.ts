@@ -42,5 +42,6 @@ export const RECIPE_LIMITS = {
   sections: 20,
   alternatives: 5,
   additionalProperties: 20,
+  gallery: 12,
   longText: 5000,
 } as const;

@@ -248,6 +248,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a photo; it is processed in the background */
+        post: operations["uploadMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your photo and its processing state */
+        get: operations["getMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/{id}/{variant}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A photo at a size: yours, or on a recipe you can read */
+        get: operations["getMediaVariant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -346,7 +397,6 @@ export interface components {
         Recipe: components["schemas"]["RecipeInput"] & {
             /** Format: uuid */
             id: string;
-            image: string | null;
             author: components["schemas"]["Person"];
             /** @enum {string} */
             visibility: "private" | "unlisted" | "public";
@@ -399,6 +449,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             text: string;
+            /** Format: uuid */
+            image: string | null;
         };
         Person: {
             name: string;
@@ -406,6 +458,9 @@ export interface components {
         RecipeInput: {
             name: string;
             description: string | null;
+            /** Format: uuid */
+            image: string | null;
+            gallery: string[];
             recipeIngredient: components["schemas"]["IngredientSection"][];
             recipeInstructions: components["schemas"]["HowToSection"][];
             recipeYield: {
@@ -439,16 +494,25 @@ export interface components {
             editor: components["schemas"]["Person"] & unknown;
             /** Format: date-time */
             dateCreated: string;
-            changedFields: ("name" | "description" | "image" | "recipeIngredient" | "recipeInstructions" | "recipeYield" | "prepTime" | "cookTime" | "totalTime" | "recipeCuisine" | "suitableForDiet" | "allergens" | "difficulty" | "notes" | "citation" | "additionalProperty")[];
+            changedFields: ("name" | "description" | "image" | "gallery" | "recipeIngredient" | "recipeInstructions" | "recipeYield" | "prepTime" | "cookTime" | "totalTime" | "recipeCuisine" | "suitableForDiet" | "allergens" | "difficulty" | "notes" | "citation" | "additionalProperty")[];
         };
         RecipeVersion: components["schemas"]["RecipeVersionSummary"] & {
             document: components["schemas"]["RecipeInput"] & {
-                image: string | null;
+                image?: string | null;
             };
         };
         Preferences: {
             suitableForDiet: ("GlutenFreeDiet" | "HalalDiet" | "HinduDiet" | "KosherDiet" | "LowLactoseDiet" | "VeganDiet" | "VegetarianDiet")[];
             allergens: ("celery" | "cereals_containing_gluten" | "crustaceans" | "eggs" | "fish" | "lupin" | "milk" | "molluscs" | "mustard" | "tree_nuts" | "peanuts" | "sesame" | "soya" | "sulphites")[];
+        };
+        MediaAsset: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            state: "pending" | "processing" | "ready" | "failed";
+            width: number;
+            height: number;
+            failure: string | null;
         };
     };
     responses: never;
@@ -1421,6 +1485,171 @@ export interface operations {
             };
             /** @description The body is over 256 KB */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    uploadMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description JPEG, PNG, WebP or AVIF
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The photo, pending until its variants are made */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAsset"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The photo is over 10 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAsset"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getMediaVariant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                variant: "thumb" | "display";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": string;
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,0 +1,118 @@
+// Media rows. Thin data access: who may read an asset is the server's rule (recipe visibility).
+import type { MediaKind, MediaState } from '@tanoor/core/media';
+import { and, eq, inArray, isNull, lt, or } from 'drizzle-orm';
+import type { Executor } from '../client';
+import { mediaAssets, mediaVariants } from '../schema';
+
+export type MediaAssetRow = typeof mediaAssets.$inferSelect;
+export type MediaVariantRow = typeof mediaVariants.$inferSelect;
+
+export async function insertAsset(
+  db: Executor,
+  values: Pick<typeof mediaAssets.$inferInsert, 'id' | 'ownerUserId' | 'width' | 'height'>,
+): Promise<MediaAssetRow> {
+  const [row] = await db.insert(mediaAssets).values(values).returning();
+  if (!row) throw new Error('insert returned nothing');
+  return row;
+}
+
+export async function findAsset(db: Executor, id: string): Promise<MediaAssetRow | undefined> {
+  return (await db.select().from(mediaAssets).where(eq(mediaAssets.id, id)))[0];
+}
+
+export async function setAssetState(
+  db: Executor,
+  id: string,
+  state: MediaState,
+  failure: string | null = null,
+): Promise<void> {
+  await db.update(mediaAssets).set({ state, failure }).where(eq(mediaAssets.id, id));
+}
+
+/** Insert or replace one stored file of an asset; running it twice leaves one row. */
+export async function upsertVariant(db: Executor, values: MediaVariantRow): Promise<void> {
+  const { assetId, kind, ...rest } = values;
+  await db
+    .insert(mediaVariants)
+    .values(values)
+    .onConflictDoUpdate({ target: [mediaVariants.assetId, mediaVariants.kind], set: rest });
+}
+
+export async function findVariant(
+  db: Executor,
+  assetId: string,
+  kind: MediaKind,
+): Promise<MediaVariantRow | undefined> {
+  return (
+    await db
+      .select()
+      .from(mediaVariants)
+      .where(and(eq(mediaVariants.assetId, assetId), eq(mediaVariants.kind, kind)))
+  )[0];
+}
+
+/**
+ * Attaches the owner's assets to a recipe: those not attached yet, or already on this recipe.
+ * Returns the ids that are now on the recipe; any id missing from it may not be used there.
+ */
+export async function attachAssets(
+  db: Executor,
+  recipeId: string,
+  ownerUserId: string,
+  ids: readonly string[],
+): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const rows = await db
+    .update(mediaAssets)
+    .set({ recipeId })
+    .where(
+      and(
+        inArray(mediaAssets.id, [...ids]),
+        eq(mediaAssets.ownerUserId, ownerUserId),
+        or(isNull(mediaAssets.recipeId), eq(mediaAssets.recipeId, recipeId)),
+      ),
+    )
+    .returning({ id: mediaAssets.id });
+  return rows.map((r) => r.id);
+}
+
+/** Unattached assets created before `before`, oldest first, with the storage keys of their files. */
+export async function listUnattachedBefore(
+  db: Executor,
+  before: Date,
+  limit: number,
+): Promise<{ id: string; storageKeys: string[] }[]> {
+  const assets = await db
+    .select({ id: mediaAssets.id })
+    .from(mediaAssets)
+    .where(and(isNull(mediaAssets.recipeId), lt(mediaAssets.dateCreated, before)))
+    .orderBy(mediaAssets.dateCreated)
+    .limit(limit);
+  if (assets.length === 0) return [];
+  const files = await db
+    .select({ assetId: mediaVariants.assetId, storageKey: mediaVariants.storageKey })
+    .from(mediaVariants)
+    .where(
+      inArray(
+        mediaVariants.assetId,
+        assets.map((a) => a.id),
+      ),
+    );
+  return assets.map((a) => ({
+    id: a.id,
+    storageKeys: files.filter((f) => f.assetId === a.id).map((f) => f.storageKey),
+  }));
+}
+
+/**
+ * Deletes those of `ids` that are still unattached (their variant rows go with them) and returns
+ * their ids. Delete the files only for these: an asset a save attached meanwhile keeps its files.
+ */
+export async function deleteUnattached(db: Executor, ids: readonly string[]): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const rows = await db
+    .delete(mediaAssets)
+    .where(and(inArray(mediaAssets.id, [...ids]), isNull(mediaAssets.recipeId)))
+    .returning({ id: mediaAssets.id });
+  return rows.map((r) => r.id);
+}

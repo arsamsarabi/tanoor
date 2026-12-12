@@ -2,10 +2,12 @@ import type { Schemas } from '@tanoor/api-client';
 import { formatQuantity, lineText, totalTime } from '@tanoor/core/recipes';
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Photo } from '@/components';
 import { AnimatedListItem } from '@/components/smoothui/animated-list';
 import type { RecipeInput } from '@/hooks';
 import { duration } from '@/lib/duration';
 import { firstNumbers } from '@/services';
+import { RecipeGallery } from './RecipeGallery';
 
 type Line = Schemas['IngredientAlternative'];
 type Ingredient = Schemas['IngredientItem'];
@@ -99,8 +101,19 @@ export function RecipeContent({
   return (
     <div className="flex flex-col gap-12">
       <div className="flex flex-col gap-6">
-        {/* The hero band. E03 puts the cover photo here; without one it stays a modest muted band. */}
-        <div className="-mx-4 h-28 bg-muted md:mx-0 md:h-40 md:rounded-xl" />
+        {/* The hero band: the cover photo, or a modest muted band without one (or while it can't load). */}
+        {recipe.image ? (
+          <Photo
+            id={recipe.image}
+            alt={t('photos.alt.cover', { name: recipe.name })}
+            sizes="(min-width: 1200px) 1136px, 100vw"
+            eager
+            className="-mx-4 h-64 w-[calc(100%+2rem)] max-w-none object-cover md:mx-0 md:h-96 md:w-full md:rounded-xl"
+            fallback={<div className="-mx-4 h-28 bg-muted md:mx-0 md:h-40 md:rounded-xl" />}
+          />
+        ) : (
+          <div className="-mx-4 h-28 bg-muted md:mx-0 md:h-40 md:rounded-xl" />
+        )}
         <div className="relative -mt-18 flex flex-col gap-4 rounded-xl bg-card p-5 shadow-float md:mx-6 md:p-8">
           {recipe.suitableForDiet.length ? (
             <ul className="flex flex-wrap gap-2">
@@ -175,6 +188,14 @@ export function RecipeContent({
                     className="ps-1"
                   >
                     {step.text}
+                    {step.image ? (
+                      <Photo
+                        id={step.image}
+                        alt={t('photos.alt.step', { n: (stepStarts[i] ?? 1) + j, name: recipe.name })}
+                        sizes="(min-width: 768px) 28rem, 100vw"
+                        className="mt-3 aspect-[4/3] w-full max-w-md rounded-xl object-cover"
+                      />
+                    ) : null}
                   </AnimatedListItem>
                 ))}
               </ol>
@@ -184,6 +205,7 @@ export function RecipeContent({
       </div>
 
       <div className="flex max-w-[72ch] flex-col gap-12">
+        {recipe.gallery.length ? <RecipeGallery name={recipe.name} gallery={recipe.gallery} /> : null}
         <section aria-labelledby="labels" className="flex flex-col gap-2">
           <h2 id="labels" className={SECTION}>
             {t('recipes.view.labels')}

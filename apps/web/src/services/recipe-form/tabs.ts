@@ -1,7 +1,7 @@
 // Which editor tab holds a field, so a failed save can open the tab with the first error.
 
 /** The editor's form tabs, in page order. Preview has no fields, so it isn't one of them. */
-export const EDITOR_TABS = ['basics', 'ingredients', 'method', 'details'] as const;
+export const EDITOR_TABS = ['basics', 'ingredients', 'method', 'details', 'photos'] as const;
 export type EditorTab = (typeof EDITOR_TABS)[number];
 
 const BASICS = new Set([
@@ -20,5 +20,6 @@ export function tabOf(field: string): EditorTab {
   const root = field.split('.')[0] ?? '';
   if (root === 'recipeIngredient') return 'ingredients';
   if (root === 'recipeInstructions') return 'method';
+  if (root === 'image' || root === 'gallery') return 'photos';
   return BASICS.has(root) ? 'basics' : 'details';
 }

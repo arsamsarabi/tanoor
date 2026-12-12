@@ -1,7 +1,7 @@
 // Maps recipe rows to the API's response shapes. Who may see the original is decided by the caller
 // (canLinkOriginal); this only shapes what it is given.
 import type { z } from '@hono/zod-openapi';
-import { DOCUMENT_FIELDS, type RecipeDocument, totalTime } from '@tanoor/core/recipes';
+import { DOCUMENT_FIELDS, type RecipeDocument, totalTime, withPhotoFields } from '@tanoor/core/recipes';
 import type { repo } from '@tanoor/db';
 import type { Recipe, RecipeSummary, RecipeVersion, RecipeVersionSummary } from './schemas';
 
@@ -9,7 +9,7 @@ type Row = repo.RecipeRow;
 
 /** The document fields of a row. Columns map one-to-one onto RecipeDocument, so the cast holds. */
 export const documentOf = (row: Row): RecipeDocument =>
-  Object.fromEntries(DOCUMENT_FIELDS.map((k) => [k, row[k]])) as unknown as RecipeDocument;
+  withPhotoFields(Object.fromEntries(DOCUMENT_FIELDS.map((k) => [k, row[k]])) as unknown as RecipeDocument);
 
 export interface Original {
   row: Row;
@@ -61,5 +61,5 @@ export const versionSummaryView = (v: repo.VersionListRow): z.infer<typeof Recip
 
 export const versionView = (v: repo.VersionListRow): z.infer<typeof RecipeVersion> => ({
   ...versionSummaryView(v),
-  document: v.snapshot.document,
+  document: withPhotoFields(v.snapshot.document),
 });

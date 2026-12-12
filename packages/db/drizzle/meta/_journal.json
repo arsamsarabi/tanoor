@@ -22,6 +22,20 @@
       "when": 1796597379633,
       "tag": "0002_recipe_versions_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797039597789,
+      "tag": "0003_recipe_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797039904343,
+      "tag": "0004_media",
+      "breakpoints": true
     }
   ]
 }

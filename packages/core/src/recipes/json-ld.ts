@@ -5,8 +5,8 @@ import { totalTime } from './durations';
 
 export interface JsonLdInput {
   document: RecipeDocument;
-  /** Absolute URL of the cover; null until P1-E03. */
-  imageUrl: string | null;
+  /** Absolute URLs of the cover, then the gallery; empty when the recipe has no photos. */
+  imageUrls: string[];
   author: string | null;
   /** Absolute URL of the original recipe, only when canLinkOriginal allows it. */
   isBasedOn: string | null;
@@ -22,7 +22,7 @@ export function toSchemaOrgRecipe(i: JsonLdInput): Record<string, unknown> {
     ['@type', 'Recipe'],
     ['name', d.name],
     ['description', d.description],
-    ['image', i.imageUrl],
+    ['image', i.imageUrls],
     ['author', i.author && { '@type': 'Person', name: i.author }],
     ['recipeIngredient', d.recipeIngredient.flatMap((s) => s.items.map(ingredientText))],
     [

@@ -12,9 +12,14 @@
     "@hono/zod-openapi": "1.6.3",
     "@tanoor/core": "workspace:*",
     "@tanoor/db": "workspace:*",
+    "@tanoor/media": "workspace:*",
     "better-auth": "1.7.29",
     "hono": "4.13.23",
     "nodemailer": "10.5.0",
+    "pg-boss": "12.40.0",
     "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "sharp": "0.35.6"
   }
 }

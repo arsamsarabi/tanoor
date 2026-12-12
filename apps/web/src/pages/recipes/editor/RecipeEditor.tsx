@@ -3,7 +3,7 @@ import { RECIPE_LIMITS } from '@tanoor/core/recipes';
 import { useBlocker } from '@tanstack/react-router';
 import type { ChangeEvent, FormEvent, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LabelFields, TextField } from '@/components';
+import { LabelFields, PhotoPicker, TextField } from '@/components';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,6 +20,7 @@ import type { RecipeInput } from '@/hooks';
 import { cn } from '@/lib/utils';
 import { type IngredientDraft, newIngredient, newStep, type RecipeDraft, type StepDraft, updateItem } from '@/services';
 import { EditorBasics } from './EditorBasics';
+import { EditorPhotos } from './EditorPhotos';
 import { EditorPreview } from './EditorPreview';
 import { ListError, TextAreaField } from './fields';
 import { IngredientFields } from './IngredientFields';
@@ -35,7 +36,7 @@ interface Props {
   readonly saveError?: ReactNode;
 }
 
-const TABS: readonly EditorView[] = ['basics', 'ingredients', 'method', 'details', 'preview'];
+const TABS: readonly EditorView[] = ['basics', 'ingredients', 'method', 'details', 'photos', 'preview'];
 
 /**
  * A tab that stays mounted while hidden, so the draft, field ids and error focus survive a tab change.
@@ -183,14 +184,25 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
             newItem={newStep}
             copy="recipes.editor.steps"
             renderItem={(step: StepDraft, n: number): ReactNode => (
-              <TextAreaField
-                label={t('recipes.editor.steps.text', { n })}
-                value={step.text}
-                maxLength={LONG}
-                onChange={(e: ChangeEvent<HTMLTextAreaElement>): void =>
-                  update({ steps: updateItem(draft.steps, step.id, { text: e.currentTarget.value }) })
-                }
-              />
+              <div className="flex flex-col gap-3">
+                <TextAreaField
+                  label={t('recipes.editor.steps.text', { n })}
+                  value={step.text}
+                  maxLength={LONG}
+                  onChange={(e: ChangeEvent<HTMLTextAreaElement>): void =>
+                    update({ steps: updateItem(draft.steps, step.id, { text: e.currentTarget.value }) })
+                  }
+                />
+                <PhotoPicker
+                  compact
+                  value={step.image}
+                  onChange={(image: string | null): void =>
+                    update({ steps: updateItem(draft.steps, step.id, { image }) })
+                  }
+                  label={t('photos.step.add', { n })}
+                  alt={t('photos.step.label', { n })}
+                />
+              </div>
             )}
           />
         </Panel>
@@ -221,6 +233,10 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
               onChange={text('citation')}
             />
           </Group>
+        </Panel>
+
+        <Panel value="photos" tab={tab}>
+          <EditorPhotos draft={draft} update={update} err={err} />
         </Panel>
 
         <Panel value="preview" tab={tab}>

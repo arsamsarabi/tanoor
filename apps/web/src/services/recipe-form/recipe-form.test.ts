@@ -22,6 +22,8 @@ const id = (): string => crypto.randomUUID();
 const stored: Schemas['RecipeInput'] = {
   name: 'Pilau',
   description: null,
+  image: null,
+  gallery: [],
   recipeIngredient: [
     {
       name: null,
@@ -50,7 +52,7 @@ const stored: Schemas['RecipeInput'] = {
       ],
     },
   ],
-  recipeInstructions: [{ name: 'Rice', itemListElement: [{ id: id(), text: 'Rinse the rice.' }] }],
+  recipeInstructions: [{ name: 'Rice', itemListElement: [{ id: id(), text: 'Rinse the rice.', image: null }] }],
   recipeYield: { value: 2.5, unitText: 'servings' },
   prepTime: 'P1D',
   cookTime: 'PT90M',
@@ -139,13 +141,13 @@ test('blank lines and unnamed empty groups are dropped, and blank text becomes n
     name: '  Toast ',
     description: '   ',
     ingredients: [...d.ingredients, newSection(newIngredient())],
-    steps: [{ ...newSection(newStep()), name: '  ' }, newSection({ id: id(), text: ' Toast it. ' })],
+    steps: [{ ...newSection(newStep()), name: '  ' }, newSection({ id: id(), text: ' Toast it. ', image: null })],
   });
   expect(doc.name).toBe('Toast');
   expect(doc.description).toBeNull();
   expect(doc.recipeIngredient).toEqual([]);
   expect(doc.recipeInstructions).toEqual([
-    { name: null, itemListElement: [{ id: expect.any(String), text: 'Toast it.' }] },
+    { name: null, itemListElement: [{ id: expect.any(String), text: 'Toast it.', image: null }] },
   ]);
   expect([doc.recipeYield, doc.prepTime, doc.totalTime]).toEqual([null, null, null]);
 });
@@ -155,7 +157,7 @@ test('problems come back as field errors with i18n keys', () => {
   const item = { ...firstIngredient(d), name: 'eggs', quantity: { text: 'a few' } };
   const tooMany = Array.from({ length: 21 }, () => ({
     ...newSection(newStep()),
-    items: [{ id: id(), text: 'Stir.' }],
+    items: [{ id: id(), text: 'Stir.', image: null }],
   }));
   const found = errors({
     ...d,
@@ -193,4 +195,6 @@ test('each field error maps to the editor tab that holds its field', () => {
   expect(tabOf('recipeInstructions')).toBe('method');
   expect(tabOf('additionalProperty')).toBe('details');
   expect(tabOf('notes')).toBe('details');
+  expect(tabOf('gallery')).toBe('photos');
+  expect(tabOf('image')).toBe('photos');
 });

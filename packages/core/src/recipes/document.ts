@@ -23,6 +23,8 @@ export interface IngredientSection {
 export interface HowToStep {
   id: string;
   text: string;
+  /** Media id of the step's photo (schema.org HowToStep.image). */
+  image: string | null;
 }
 export interface HowToSection {
   name: string | null;
@@ -32,8 +34,11 @@ export interface HowToSection {
 export interface RecipeDocument {
   name: string;
   description: string | null;
-  /** Media id; set by P1-E03. */
+  /** Media id of the cover. */
   image: string | null;
+  /** Extension: media ids of the extra photos, in order. schema.org has one multi-valued image; JSON-LD
+   * lists the cover first, then these. */
+  gallery: string[];
   recipeIngredient: IngredientSection[];
   recipeInstructions: HowToSection[];
   recipeYield: { value: number; unitText: string } | null;
@@ -59,6 +64,7 @@ const FIELD_SET: Record<keyof RecipeDocument, true> = {
   name: true,
   description: true,
   image: true,
+  gallery: true,
   recipeIngredient: true,
   recipeInstructions: true,
   recipeYield: true,
@@ -75,14 +81,36 @@ const FIELD_SET: Record<keyof RecipeDocument, true> = {
 };
 export const DOCUMENT_FIELDS: readonly (keyof RecipeDocument)[] = Object.keys(FIELD_SET) as (keyof RecipeDocument)[];
 
-/** What a version row stores. Extension: schema.org has no version history. */
+/** What a version row stores. Extension: schema.org has no version history. Version 2 added photos. */
 export interface RecipeSnapshot {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   document: RecipeDocument;
 }
 
 export function toSnapshot(document: RecipeDocument): RecipeSnapshot {
-  return { schemaVersion: 1, document };
+  return { schemaVersion: 2, document };
+}
+
+/**
+ * A stored document with the photo fields a version-1 snapshot (or a row from before P1-E03) lacks:
+ * no step photos and an empty gallery. Without this an old step's missing `image` would differ from
+ * `null` and an untouched save would write a version.
+ */
+export function withPhotoFields(doc: RecipeDocument): RecipeDocument {
+  return {
+    ...doc,
+    gallery: doc.gallery ?? [],
+    recipeInstructions: doc.recipeInstructions.map((s) => ({
+      ...s,
+      itemListElement: s.itemListElement.map((x) => ({ ...x, image: x.image ?? null })),
+    })),
+  };
+}
+
+/** Every media id the document names (cover, step photos, gallery), each once. */
+export function mediaIdsOf(doc: RecipeDocument): string[] {
+  const steps = doc.recipeInstructions.flatMap((s) => s.itemListElement.map((x) => x.image));
+  return [...new Set([doc.image, ...steps, ...doc.gallery].filter((id): id is string => id !== null))];
 }
 
 // Deep equality where key order is irrelevant and an absent key equals undefined.
@@ -149,9 +177,11 @@ export function documentProblems(doc: RecipeDocument): DocumentProblem[] {
     steps.length > RECIPE_LIMITS.steps || doc.recipeInstructions.length > RECIPE_LIMITS.sections,
   );
   add('additionalProperty', 'too_many', doc.additionalProperty.length > RECIPE_LIMITS.additionalProperties);
+  add('gallery', 'too_many', doc.gallery.length > RECIPE_LIMITS.gallery);
 
   add('recipeIngredient', 'duplicate_id', hasDuplicates(items.map((x) => x.id)));
   add('recipeInstructions', 'duplicate_id', hasDuplicates(steps.map((x) => x.id)));
+  add('gallery', 'duplicate_id', hasDuplicates(doc.gallery));
   add('recipeIngredient', 'duplicate_label', hasDuplicates(doc.recipeIngredient.flatMap((s) => label(s.name))));
   add('recipeInstructions', 'duplicate_label', hasDuplicates(doc.recipeInstructions.flatMap((s) => label(s.name))));
   add('additionalProperty', 'duplicate_label', hasDuplicates(doc.additionalProperty.flatMap((p) => label(p.name))));

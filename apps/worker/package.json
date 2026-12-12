@@ -5,10 +5,16 @@
   "scripts": {
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "test": "bun test"
   },
   "dependencies": {
     "@tanoor/core": "workspace:*",
+    "@tanoor/db": "workspace:*",
+    "@tanoor/media": "workspace:*",
     "pg-boss": "12.40.0"
+  },
+  "devDependencies": {
+    "sharp": "0.35.6"
   }
 }

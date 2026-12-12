@@ -6,6 +6,7 @@ const document: RecipeDocument = {
   name: 'Bread',
   description: 'Crusty',
   image: 'cover-1',
+  gallery: [],
   recipeIngredient: [
     {
       name: 'Dough',
@@ -29,8 +30,8 @@ const document: RecipeDocument = {
     },
   ],
   recipeInstructions: [
-    { name: 'Make', itemListElement: [{ id: 's1', text: 'Mix.' }] },
-    { name: null, itemListElement: [{ id: 's2', text: 'Bake.' }] },
+    { name: 'Make', itemListElement: [{ id: 's1', text: 'Mix.', image: null }] },
+    { name: null, itemListElement: [{ id: 's2', text: 'Bake.', image: null }] },
   ],
   recipeYield: { value: 8, unitText: 'slices' },
   prepTime: 'PT10M',
@@ -46,7 +47,7 @@ const document: RecipeDocument = {
 };
 const base = {
   document,
-  imageUrl: 'https://example.com/m/cover-1',
+  imageUrls: ['https://example.com/m/cover-1'],
   author: 'Sam',
   isBasedOn: null,
   dateCreated: new Date('2026-01-01T00:00:00Z'),
@@ -96,7 +97,7 @@ test('every key is a schema.org Recipe property, and extensions stay out', () =>
 test("Google's required properties are present with a cover URL", () => {
   const ld = toSchemaOrgRecipe(base);
   expect(ld.name).toBe('Bread');
-  expect(ld.image).toBe('https://example.com/m/cover-1');
+  expect(ld.image).toEqual(['https://example.com/m/cover-1']);
 });
 
 test('named step groups become HowToSections, unnamed steps stay flat', () => {
@@ -115,7 +116,7 @@ test('an adaptation links its original by URL', () => {
 test('missing fields are left out', () => {
   const ld = toSchemaOrgRecipe({
     ...base,
-    imageUrl: null,
+    imageUrls: [],
     author: null,
     document: {
       ...document,
@@ -142,4 +143,9 @@ test('missing fields are left out', () => {
     'datePublished',
   ])
     expect(k in ld).toBe(false);
+});
+
+test('image lists the cover first, then the gallery', () => {
+  const ld = toSchemaOrgRecipe({ ...base, imageUrls: ['https://example.com/c', 'https://example.com/g1'] });
+  expect(ld.image).toEqual(['https://example.com/c', 'https://example.com/g1']);
 });

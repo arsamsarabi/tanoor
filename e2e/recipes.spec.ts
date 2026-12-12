@@ -109,7 +109,7 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
   });
 
   await test.step('share sheet: no cover, so only Private', async () => {
-    // Covers come with media (P1-E03); until then Unlisted and Public are offered but disabled, with the reason.
+    // Without a cover, Unlisted and Public are offered but disabled, with the reason (media.spec shares one with a cover).
     await page.getByRole('button', { name: 'Share' }).click();
     const sheet = page.getByRole('dialog');
     await expect(sheet.getByRole('radio', { name: 'Private' })).toBeChecked();
@@ -122,7 +122,7 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
   });
 
   await test.step('adapt', async () => {
-    // Without covers nothing can be shared with a second user yet, so the admin adapts their own recipe
+    // This recipe has no cover, so it can't be shared with a second user: the admin adapts their own recipe
     // (allowed, Product decision 3). The page offers Adapt only to non-owners, so this goes through the API.
     const res = await page.request.post(`/api/recipes/${recipeId}/adaptations`);
     expect(res.status()).toBe(201);
