@@ -84,7 +84,9 @@ test('a blank name shows an error and keeps Save disabled even when another fiel
   expect(screen.getByText('Give this Tanoor a name.')).toBeTruthy();
   expect(name.getAttribute('aria-invalid')).toBe('true');
   await userEvent.click(screen.getByRole('switch', { name: 'Show the Report button on recipes' }));
-  expect((screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(true);
+  const save = screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement;
+  expect(save.disabled).toBe(true);
+  expect(screen.getByText('Save is off until this Tanoor has a name.')).toBeTruthy();
   expect(mock.requests.some((r) => r.method === 'PATCH')).toBe(false);
   await userEvent.type(name, 'Back');
   expect(screen.queryByText('Give this Tanoor a name.')).toBeNull();
@@ -109,4 +111,16 @@ test('while the settings and the invites load, each shows a skeleton with a Load
   await screen.findByRole('heading', { name: 'Invite links' });
   const loading = (await screen.findAllByRole('status')).find((s: HTMLElement) => s.textContent === 'Loading…');
   expect(loading?.closest('[aria-busy="true"]')?.querySelector('[data-slot="content-skeleton"]')).toBeTruthy();
+});
+
+test('Save says why it is off, then flags unsaved changes', async () => {
+  api();
+  renderWithProviders(<InstanceSettingsPage />);
+  const save = (await screen.findByRole('button', { name: 'Save changes' })) as HTMLButtonElement;
+  expect(save.disabled).toBe(true);
+  expect(screen.getByText('No changes to save')).toBeTruthy();
+  await userEvent.click(screen.getByRole('switch', { name: 'Show the Report button on recipes' }));
+  expect(save.disabled).toBe(false);
+  expect(screen.getByText('Unsaved changes')).toBeTruthy();
+  expect(screen.queryByText('No changes to save')).toBeNull();
 });

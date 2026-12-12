@@ -163,6 +163,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 - **Empty:** one sentence saying what goes here, plus the one action that fills it. "No recipes yet. Add your first one." → **New recipe**. When that action already sits just above the list (Create invite link), the empty state is the sentence alone.
 - **Error:** what happened and what to do, with a Retry where it helps. Never show raw server text.
 - **Toasts:** for confirmations that need no action, such as "Saved Red lentil dal." Errors that need action go inline. Sonner shows them at the bottom centre, above the dock.
+- **Saving:** a form's Save button is off until something changed, and one line beside it says why or what is going on: "No changes to save", the field problem in words, "Unsaved changes" (a dot and text, never colour alone) or "Saved". `SaveBar` does this for Preferences and Admin; the recipe editor shows the same tag beside Save and keeps Save on, since validation runs on submit.
 - **Confirm:** an AlertDialog only for deleting or irreversible actions, naming the thing: "Delete 'Red lentil dal'?"
 
 ## Voice

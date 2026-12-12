@@ -1,14 +1,16 @@
 import { type FormEvent, type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError, LabelFields, LoadError, Page, PalettePicker } from '@/components';
+import { FormError, LabelFields, LoadError, Page, PalettePicker, SaveBar } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
-import { Button } from '@/components/ui/button';
 import { type Preferences, usePreferences, useSavePreferences } from '@/hooks';
 
 function PreferencesForm({ saved }: { readonly saved: Preferences }): ReactElement {
   const { t } = useTranslation();
   const save = useSavePreferences();
   const [draft, setDraft] = useState<Preferences>(saved);
+  const same = (a: readonly string[], b: readonly string[]): boolean =>
+    a.length === b.length && [...a].sort().join() === [...b].sort().join();
+  const dirty = !same(draft.suitableForDiet, saved.suitableForDiet) || !same(draft.allergens, saved.allergens);
   const submit = (e: FormEvent): void => {
     e.preventDefault();
     save.mutate(draft);
@@ -31,14 +33,13 @@ function PreferencesForm({ saved }: { readonly saved: Preferences }): ReactEleme
           setDraft((d: Preferences): Preferences => ({ ...d, allergens }));
         }}
       />
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" className="h-11 px-6" disabled={save.isPending}>
-          {save.isPending ? t('preferences.saving') : t('preferences.save')}
-        </Button>
-        <p role="status" className="text-small text-muted-foreground">
-          {save.isSuccess ? t('preferences.saved') : null}
-        </p>
-      </div>
+      <SaveBar
+        dirty={dirty}
+        pending={save.isPending}
+        savedMessage={save.isSuccess ? t('preferences.saved') : null}
+        label={t('preferences.save')}
+        pendingLabel={t('preferences.saving')}
+      />
     </form>
   );
 }

@@ -48,3 +48,14 @@ test('choosing Ember switches the palette at once and keeps it for this browser'
   localStorage.clear();
   document.documentElement.removeAttribute('data-palette');
 });
+
+test('Save stays off with a reason until a choice changes, then flags it as unsaved', async () => {
+  fakeApi({ '/api/me/preferences': () => Response.json({ suitableForDiet: [], allergens: [] }) });
+  renderWithProviders(<PreferencesPage />);
+  const save = (await screen.findByRole('button', { name: 'Save preferences' })) as HTMLButtonElement;
+  expect(save.disabled).toBe(true);
+  expect(screen.getByText('No changes to save')).toBeTruthy();
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Vegan' }));
+  expect(save.disabled).toBe(false);
+  expect(screen.getByText('Unsaved changes')).toBeTruthy();
+});

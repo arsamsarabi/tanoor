@@ -339,3 +339,11 @@ test('signing out from an editor with unsaved changes leaves without asking', as
   await waitFor(() => expect(router.state.location.pathname).toBe('/'));
   expect(screen.queryByRole('alertdialog')).toBeNull();
 });
+
+test('the editor flags unsaved changes beside Save, and only once something changed', async () => {
+  renderWithProviders(<NewRecipePage />, { route: '/recipes/new' });
+  await screen.findByRole('textbox', { name: 'Recipe name' });
+  expect(screen.queryByText('Unsaved changes')).toBeNull();
+  await userEvent.type(screen.getByRole('textbox', { name: 'Recipe name' }), 'B');
+  expect(screen.getByText('Unsaved changes')).toBeTruthy();
+});
