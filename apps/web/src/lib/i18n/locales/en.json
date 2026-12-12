@@ -59,6 +59,75 @@
     "loadMoreError": "Couldn't load more recipes."
   },
   "organisation": {
+    "title": "Categories and tags",
+    "nameRequired": "Enter a name.",
+    "saveError": "Couldn't save that. Try again.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "keep": "Keep",
+    "rename": "Rename",
+    "renameNamed": "Rename {{name}}",
+    "delete": "Delete",
+    "deleteNamed": "Delete {{name}}",
+    "recipeCountOne": "{{count}} recipe",
+    "recipeCountOther": "{{count}} recipes",
+    "view": {
+      "category": "Category: {{name}}",
+      "tags": "Tags: {{names}}"
+    },
+    "sheet": {
+      "open": "Organise",
+      "close": "Close",
+      "title": "Organise",
+      "intro": "Changes save as you make them.",
+      "labels": "Your filing",
+      "labelsHint": "Only you see a recipe's category and tags.",
+      "category": "Category",
+      "noCategory": "None",
+      "tags": "Tags",
+      "collections": "Collections"
+    },
+    "categories": {
+      "title": "Categories",
+      "hint": "A recipe sits in one category, such as Dinner or Baking. Only you see them.",
+      "nameLabel": "Category name",
+      "newLabel": "New category",
+      "add": "Add category",
+      "duplicate": "You already have a category with this name.",
+      "empty": "No categories yet. Add your first one.",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteBody": "Your recipes stay. They just lose this category.",
+      "loadError": "Couldn't load your categories."
+    },
+    "tags": {
+      "title": "Tags",
+      "hint": "Tag a recipe with as many words as you like, such as quick or freezable. Only you see them.",
+      "nameLabel": "Tag name",
+      "newLabel": "New tag",
+      "add": "Add tag",
+      "duplicate": "You already have a tag with this name.",
+      "empty": "No tags yet. Add your first one.",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteBody": "Your recipes stay. They just lose this tag.",
+      "loadError": "Couldn't load your tags."
+    },
+    "collections": {
+      "title": "Collections",
+      "nameLabel": "Collection name",
+      "newLabel": "New collection",
+      "add": "Add collection",
+      "duplicate": "You already have a collection with this name.",
+      "empty": "No collections yet. Add your first one.",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteBody": "Your recipes stay. Only this collection is deleted.",
+      "loadError": "Couldn't load your collections.",
+      "one": "Collection",
+      "back": "All collections",
+      "notFoundTitle": "Collection not found",
+      "notFound": "This collection doesn't exist, or it isn't yours.",
+      "emptyRecipes": "No recipes here yet. Use Organise on a recipe to save it to this collection.",
+      "recipesError": "Couldn't load this collection's recipes."
+    },
     "favourite": {
       "add": "Add to favourites",
       "remove": "Remove from favourites",
@@ -133,6 +202,8 @@
     "new": "New",
     "account": "Your account",
     "preferences": "Preferences",
+    "collections": "Collections",
+    "organisation": "Categories and tags",
     "admin": "Admin"
   },
   "setup": {

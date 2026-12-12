@@ -6,6 +6,7 @@ import { ApiError } from '@/api';
 import { FormError, LoadError, Page } from '@/components';
 import { type Recipe, useRecipe } from '@/hooks';
 import { photoUrl } from '@/services';
+import { OwnLabels } from './OrganiseActions';
 import { RecipeActions } from './RecipeActions';
 import { RecipeContent } from './RecipeContent';
 import { RecipeSkeleton } from './RecipeSkeleton';
@@ -67,6 +68,7 @@ function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
               {recipe.isOwner ? ` · ${t(`recipes.visibility.${recipe.visibility}`)}` : ''}
             </p>
             <Attribution recipe={recipe} />
+            <OwnLabels recipe={recipe} />
           </>
         }
         actions={<RecipeActions recipe={recipe} />}

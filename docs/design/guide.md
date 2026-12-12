@@ -178,6 +178,10 @@ Library and Explore share one bar (`components/recipe-filters`), above the grid.
 
 A heart on the photo's top-end corner of a card, shown only when signed in. It is a 44 px round `card` button beside the card's link (a button can't sit inside a link), a toggle with `aria-pressed`, named by what it does next: "Add to favourites" or "Remove from favourites". The filled heart is the state; colour never carries it alone.
 
+### Organise sheet
+
+A signed-in viewer's recipe page has a **favourite toggle** (outline button, `aria-pressed`, filled heart when on) and **Organise**, which opens a **Sheet** from the inline-end edge. There is no Save button: every change applies at once. The owner sees their private filing first (a Category select with None, tag checkboxes) and a "New category" or "New tag" field each; everyone signed in sees **Collections**, a checkbox per collection, and a "New collection" field that creates it and adds the recipe. The owner's category and tags also show as plain text under the byline; nobody else sees them. A signed-out visitor sees none of this. A name already in use (409) is a field error under that field. `/collections` and `/settings/organisation` list names with counts, rename in place and delete behind an AlertDialog that says the recipes stay.
+
 ### Explore card
 
 The library card plus one line under the metadata: "By {author}". Explore opens at `/`, with a sort select (Newest, Recently updated, Most favourited, Most adapted) above the filter bar. A visitor turned away (401) is asked to sign in; a rate-limited one (429) is told to wait.

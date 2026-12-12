@@ -6,6 +6,7 @@ export { FormError } from './form-error';
 export { InstanceGate } from './instance-gate';
 export { LabelFields } from './label-fields';
 export { LoadError } from './load-error';
+export { LabelManager, NameForm } from './organisation';
 export { Page } from './page';
 export { PalettePicker } from './palette-picker';
 export { Photo, RecipePlaceholder } from './photo';
