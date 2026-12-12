@@ -9,9 +9,12 @@ import { useTranslation } from 'react-i18next';
 export function FavouriteButton({
   isFavourite,
   onToggle,
+  pending = false,
 }: {
   readonly isFavourite: boolean;
   readonly onToggle: () => void;
+  /** This recipe's toggle is saving; it can't be pressed again meanwhile. */
+  readonly pending?: boolean;
 }): ReactElement {
   const { t } = useTranslation();
   return (
@@ -19,8 +22,9 @@ export function FavouriteButton({
       type="button"
       aria-pressed={isFavourite}
       aria-label={t(isFavourite ? 'organisation.favourite.remove' : 'organisation.favourite.add')}
+      disabled={pending}
       onClick={onToggle}
-      className="absolute end-2 top-2 flex size-11 items-center justify-center rounded-full border bg-card text-foreground shadow-card outline-none transition-[scale] duration-150 hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring active:scale-95 motion-reduce:active:scale-100"
+      className="absolute end-2 top-2 flex size-11 items-center justify-center rounded-full border bg-card text-foreground shadow-card outline-none transition-[scale] duration-150 hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring active:scale-95 disabled:opacity-60 motion-reduce:active:scale-100"
     >
       {isFavourite ? <IconHeartFilled aria-hidden /> : <IconHeart aria-hidden />}
     </button>

@@ -5,7 +5,7 @@ import { Direction } from 'radix-ui';
 import { lazy, type ReactElement, Suspense } from 'react';
 import { AppHeader } from '@/components';
 import { useDocumentDirection, useSession } from '@/hooks';
-import { setupGuard } from '@/lib';
+import { LiveRegion, setupGuard } from '@/lib';
 
 // Kept out of the first bundle: the dock and its animation code are for signed-in cooks only.
 const AppDock = lazy(() => import('@/components/app-dock').then((module) => ({ default: module.AppDock })));
@@ -48,6 +48,7 @@ function Root(): ReactElement {
               <AppDock />
             </Suspense>
           ) : null}
+          <LiveRegion />
           <Suspense fallback={null}>
             <Toaster />
           </Suspense>

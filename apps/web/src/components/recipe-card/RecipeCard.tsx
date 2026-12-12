@@ -21,12 +21,15 @@ export function RecipeCard({
   recipe,
   showAuthor = false,
   onToggleFavourite,
+  favouritePending = false,
 }: {
   readonly recipe: RecipeSummary;
   /** Explore shows who wrote it; the library is all your own. */
   readonly showAuthor?: boolean;
   /** Given only to a signed-in viewer: shows the heart, which reads `recipe.isFavourite`. */
   readonly onToggleFavourite?: () => void;
+  /** The heart is saving: it is disabled until the server answers. */
+  readonly favouritePending?: boolean;
 }): ReactElement {
   const { t } = useTranslation();
   const id = useId();
@@ -109,7 +112,9 @@ export function RecipeCard({
           </div>
         </m.div>
       </Link>
-      {onToggleFavourite ? <FavouriteButton isFavourite={recipe.isFavourite} onToggle={onToggleFavourite} /> : null}
+      {onToggleFavourite ? (
+        <FavouriteButton isFavourite={recipe.isFavourite} onToggle={onToggleFavourite} pending={favouritePending} />
+      ) : null}
     </div>
   );
 }

@@ -13,7 +13,12 @@ const text = (max: number) =>
     .catch(undefined);
 
 // biome-ignore lint/nursery/useExplicitType: the inferred Zod type is what keeps the keys optional.
-const list = <T extends z.ZodType>(item: T, max: number) => z.array(item).min(1).max(max).optional().catch(undefined);
+const list = <T extends z.ZodType>(item: T, max: number) =>
+  // A lone value (`?diet=VeganDiet`) is one entry, not a bad list.
+  z
+    .preprocess((v: unknown): unknown => (v === undefined || Array.isArray(v) ? v : [v]), z.array(item).min(1).max(max))
+    .optional()
+    .catch(undefined);
 
 const base = {
   q: text(200),
@@ -27,6 +32,10 @@ const base = {
 
 export const EXPLORE_SORTS = ['newest', 'updated', 'favourited', 'adapted'] as const;
 export type ExploreSort = (typeof EXPLORE_SORTS)[number];
+
+/** A collection's filters: the shared ones only (a collection has no labels of its own to filter by). */
+export const collectionSearchSchema = z.object(base);
+export type CollectionFilters = z.infer<typeof collectionSearchSchema>;
 
 /** The library's filters: the shared ones plus the cook's own labels and favourites. */
 export const librarySearchSchema = z.object({

@@ -1,3 +1,4 @@
+export { announce, LiveRegion } from './announce';
 export { beep, unlockAudio } from './beep';
 export { duration } from './duration';
 export { i18n } from './i18n';

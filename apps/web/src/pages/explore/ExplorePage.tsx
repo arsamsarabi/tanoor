@@ -21,9 +21,9 @@ import {
   pagesItems,
   useExplore,
   useExploreSearch,
+  useFavouriteToggle,
   useLoadMore,
   useSession,
-  useToggleFavourite,
 } from '@/hooks';
 import { EXPLORE_SORTS, type ExploreSort, type RecipeFilters as Filters } from '@/schemas';
 import { clearFilters, hasFilters } from '@/services/recipe-search';
@@ -55,7 +55,7 @@ export function ExplorePage(): ReactElement {
   const { sort = 'newest', ...filters } = search;
   const recipes = useExplore(search);
   const signedIn = Boolean(useSession().data);
-  const favourite = useToggleFavourite();
+  const favourite = useFavouriteToggle();
   const list = useRef<HTMLUListElement>(null);
   const items = pagesItems<ExploreRecipe>(recipes.data);
   const loadMore = useLoadMore(list, items.length, recipes.fetchNextPage);
@@ -97,7 +97,10 @@ export function ExplorePage(): ReactElement {
                     recipe={r}
                     showAuthor
                     {...(signedIn
-                      ? { onToggleFavourite: (): void => favourite.mutate({ id: r.id, favourite: !r.isFavourite }) }
+                      ? {
+                          onToggleFavourite: (): void => favourite.toggle(r),
+                          favouritePending: favourite.isPending(r.id),
+                        }
                       : {})}
                   />
                 </li>

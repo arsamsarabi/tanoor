@@ -1,8 +1,8 @@
 import { IconFolders } from '@tabler/icons-react';
 import { Direction } from 'radix-ui';
-import type { ReactElement } from 'react';
+import { type ReactElement, useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError, NameForm } from '@/components';
+import { FormError, LoadError, NameForm } from '@/components';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -17,12 +17,31 @@ import {
   useCreateCategory,
   useCreateCollection,
   useCreateTag,
+  useLabelEditor,
   useRemoveFromCollection,
-  useSetRecipeLabels,
   useTags,
 } from '@/hooks';
+import { announce } from '@/lib';
 
 const NONE = 'none';
+
+/** What a list section shows until its list has loaded: a quiet line, or the failure with a retry. */
+function Pending({
+  query,
+  errorMessage,
+}: {
+  readonly query: { isError: boolean; refetch: () => unknown };
+  readonly errorMessage: string;
+}): ReactElement {
+  const { t } = useTranslation();
+  return query.isError ? (
+    <LoadError message={errorMessage} onRetry={(): void => void query.refetch()} />
+  ) : (
+    <p role="status" className="text-small text-muted-foreground">
+      {t('organisation.sheet.loading')}
+    </p>
+  );
+}
 
 /** The owner's private filing: one category (or none) and any tags, saved as each changes. */
 function LabelsSection({
@@ -33,66 +52,77 @@ function LabelsSection({
   readonly org: RecipeOrganisation;
 }): ReactElement {
   const { t } = useTranslation();
-  const categories = useCategories().data ?? [];
-  const tags = useTags().data ?? [];
-  const setLabels = useSetRecipeLabels(recipeId);
+  const id = useId();
+  const categories = useCategories();
+  const tags = useTags();
+  const editor = useLabelEditor(recipeId);
   const createCategory = useCreateCategory();
   const createTag = useCreateTag();
   const categoryId = org.category?.id ?? null;
   const tagIds = org.tags.map((x: { id: string }) => x.id);
-  const save = (next: { categoryId?: string | null; tagIds?: string[] }): Promise<unknown> =>
-    setLabels.mutateAsync({ categoryId, tagIds, ...next });
+  const failed = (): void => undefined;
   return (
-    <section aria-labelledby="org-labels" className="flex flex-col gap-4">
-      <h3 id="org-labels" className="font-heading text-base font-medium">
+    <section aria-labelledby={`${id}-labels`} className="flex flex-col gap-4">
+      <h3 id={`${id}-labels`} className="font-heading text-base font-medium">
         {t('organisation.sheet.labels')}
       </h3>
       <p className="text-small text-muted-foreground">{t('organisation.sheet.labelsHint')}</p>
-      {setLabels.isError ? <FormError message={t('organisation.saveError')} /> : null}
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="org-category">{t('organisation.sheet.category')}</Label>
-        <Select
-          value={categoryId ?? NONE}
-          onValueChange={(v: string): void => void save({ categoryId: v === NONE ? null : v }).catch(() => undefined)}
-        >
-          <SelectTrigger id="org-category" className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent position="popper">
-            <SelectItem value={NONE}>{t('organisation.sheet.noCategory')}</SelectItem>
-            {categories.map((c: Named) => (
-              <SelectItem key={c.id} value={c.id}>
-                {c.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      {editor.isError ? <FormError message={t('organisation.saveError')} /> : null}
+      {categories.data ? (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${id}-category`}>{t('organisation.sheet.category')}</Label>
+          <Select
+            value={categoryId ?? NONE}
+            onValueChange={(v: string): void => void editor.setCategory(v === NONE ? null : v).catch(failed)}
+          >
+            <SelectTrigger id={`${id}-category`} className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper">
+              <SelectItem value={NONE}>{t('organisation.sheet.noCategory')}</SelectItem>
+              {categories.data.map((c: Named) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ) : (
+        <Pending query={categories} errorMessage={t('organisation.categories.loadError')} />
+      )}
       <NameForm
         kind="categories"
         label={t('organisation.categories.newLabel')}
         submitLabel={t('organisation.categories.add')}
         onSubmit={async (name: string): Promise<void> => {
           const created = await createCategory.mutateAsync(name);
-          await save({ categoryId: created.id });
+          await editor.setCategory(created.id);
+          announce(t('organisation.created', { name }));
         }}
       />
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 text-sm font-medium">{t('organisation.sheet.tags')}</legend>
-        {tags.length ? null : <p className="text-small text-muted-foreground">{t('organisation.tags.empty')}</p>}
-        {tags.map((tag: Named) => (
-          <Label key={tag.id} className="min-h-11 gap-3 font-normal">
-            <Checkbox
-              checked={tagIds.includes(tag.id)}
-              onCheckedChange={(on: boolean | 'indeterminate'): void =>
-                void save({
-                  tagIds: on === true ? [...tagIds, tag.id] : tagIds.filter((i: string) => i !== tag.id),
-                }).catch(() => undefined)
-              }
-            />
-            {tag.name}
-          </Label>
-        ))}
+        {tags.data ? (
+          <>
+            {tags.data.length ? null : (
+              <p className="text-small text-muted-foreground">{t('organisation.tags.empty')}</p>
+            )}
+            {tags.data.map((tag: Named) => (
+              <Label key={tag.id} className="min-h-11 gap-3 font-normal">
+                <Checkbox
+                  checked={tagIds.includes(tag.id)}
+                  onCheckedChange={(on: boolean | 'indeterminate'): void =>
+                    void editor.setTag(tag.id, on === true).catch(failed)
+                  }
+                />
+                {tag.name}
+              </Label>
+            ))}
+          </>
+        ) : (
+          <Pending query={tags} errorMessage={t('organisation.tags.loadError')} />
+        )}
       </fieldset>
       <NameForm
         kind="tags"
@@ -100,7 +130,8 @@ function LabelsSection({
         submitLabel={t('organisation.tags.add')}
         onSubmit={async (name: string): Promise<void> => {
           const created = await createTag.mutateAsync(name);
-          await save({ tagIds: [...tagIds, created.id] });
+          await editor.setTag(created.id, true);
+          announce(t('organisation.created', { name }));
         }}
       />
     </section>
@@ -116,33 +147,40 @@ function CollectionsSection({
   readonly org: RecipeOrganisation;
 }): ReactElement {
   const { t } = useTranslation();
-  const collections = useCollections().data ?? [];
+  const id = useId();
+  const collections = useCollections();
   const add = useAddToCollection();
   const remove = useRemoveFromCollection();
   const create = useCreateCollection();
   const member = new Set(org.collections.map((c: { id: string }) => c.id));
   return (
-    <section aria-labelledby="org-collections" className="flex flex-col gap-3">
-      <h3 id="org-collections" className="font-heading text-base font-medium">
+    <section aria-labelledby={`${id}-collections`} className="flex flex-col gap-3">
+      <h3 id={`${id}-collections`} className="font-heading text-base font-medium">
         {t('organisation.sheet.collections')}
       </h3>
       {add.isError || remove.isError ? <FormError message={t('organisation.saveError')} /> : null}
-      {collections.length ? null : (
-        <p className="text-small text-muted-foreground">{t('organisation.collections.empty')}</p>
+      {collections.data ? (
+        <>
+          {collections.data.length ? null : (
+            <p className="text-small text-muted-foreground">{t('organisation.collections.empty')}</p>
+          )}
+          <div className="flex flex-col gap-1">
+            {collections.data.map((c: Named) => (
+              <Label key={c.id} className="min-h-11 gap-3 font-normal">
+                <Checkbox
+                  checked={member.has(c.id)}
+                  onCheckedChange={(on: boolean | 'indeterminate'): void =>
+                    (on === true ? add : remove).mutate({ collectionId: c.id, recipeId })
+                  }
+                />
+                {c.name}
+              </Label>
+            ))}
+          </div>
+        </>
+      ) : (
+        <Pending query={collections} errorMessage={t('organisation.collections.loadError')} />
       )}
-      <div className="flex flex-col gap-1">
-        {collections.map((c: Named) => (
-          <Label key={c.id} className="min-h-11 gap-3 font-normal">
-            <Checkbox
-              checked={member.has(c.id)}
-              onCheckedChange={(on: boolean | 'indeterminate'): void =>
-                (on === true ? add : remove).mutate({ collectionId: c.id, recipeId })
-              }
-            />
-            {c.name}
-          </Label>
-        ))}
-      </div>
       <NameForm
         kind="collections"
         label={t('organisation.collections.newLabel')}
@@ -150,6 +188,7 @@ function CollectionsSection({
         onSubmit={async (name: string): Promise<void> => {
           const created = await create.mutateAsync(name);
           await add.mutateAsync({ collectionId: created.id, recipeId });
+          announce(t('organisation.created', { name }));
         }}
       />
     </section>

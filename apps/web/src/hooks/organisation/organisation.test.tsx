@@ -6,6 +6,7 @@ import { fakeApi } from '@/testing';
 import { useCategories, useCreateTag, useDeleteCollection, useRenameCategory } from './organisation';
 import {
   useAddToCollection,
+  useLabelEditor,
   useRecipeOrganisation,
   useSetRecipeLabels,
   useToggleFavourite,
@@ -86,12 +87,12 @@ test("a recipe's organisation loads, and setting labels refreshes it", async () 
   expect(await put?.json()).toEqual({ categoryId: CAT, tagIds: [] });
 });
 
-test('favouriting and collection membership send PUT or DELETE and refresh the recipe lists', async () => {
+test('favouriting flips the heart in cached lists at once and sends PUT or DELETE; collection membership refreshes lists', async () => {
   let library = 0;
   const api = fakeApi({
     '/api/recipes': () => {
       library++;
-      return Response.json({ items: [], nextOffset: null });
+      return Response.json({ items: [{ id: ID, isFavourite: false }], nextOffset: null });
     },
     [`/api/recipes/${ID}/favourite`]: () => new Response(null, { status: 204 }),
     [`/api/collections/${CAT}/recipes/${ID}`]: () => new Response(null, { status: 204 }),
@@ -103,14 +104,66 @@ test('favouriting and collection membership send PUT or DELETE and refresh the r
   });
   await waitFor(() => expect(library).toBe(1));
   result.current.fav.mutate({ id: ID, favourite: true });
-  await waitFor(() => expect(library).toBe(2));
+  await waitFor(() => expect(result.current.list.data?.pages[0]?.items[0]).toMatchObject({ isFavourite: true }));
+  await waitFor(() => expect(result.current.fav.isSuccess).toBe(true));
+  // A heart doesn't change which recipes a plain library lists, so it is not refetched.
+  expect(library).toBe(1);
   result.current.fav.mutate({ id: ID, favourite: false });
   result.current.add.mutate({ collectionId: CAT, recipeId: ID });
-  await waitFor(() => expect(library).toBeGreaterThanOrEqual(3));
+  await waitFor(() => expect(library).toBeGreaterThanOrEqual(2));
   const sent = api.requests
     .filter((r) => r.method !== 'GET')
     .map((r) => `${r.method} ${new URL(r.url).pathname.replace(ID, ':r').replace(CAT, ':c')}`);
   expect(sent).toContain('PUT /api/recipes/:r/favourite');
   expect(sent).toContain('DELETE /api/recipes/:r/favourite');
   expect(sent).toContain('PUT /api/collections/:c/recipes/:r');
+});
+
+test('a failed favourite rolls the heart back', async () => {
+  fakeApi({
+    '/api/recipes': () => Response.json({ items: [{ id: ID, isFavourite: false }], nextOffset: null }),
+    [`/api/recipes/${ID}/favourite`]: () => Response.json({ error: 'gone' }, { status: 404 }),
+  });
+  const client = qc();
+  const { useRecipes } = await import('@/hooks/recipes');
+  const { result } = renderHook(() => ({ list: useRecipes(), fav: useToggleFavourite() }), { wrapper: wrap(client) });
+  await waitFor(() => expect(result.current.list.isSuccess).toBe(true));
+  result.current.fav.mutate({ id: ID, favourite: true });
+  await waitFor(() => expect(result.current.fav.isError).toBe(true));
+  expect(result.current.list.data?.pages[0]?.items[0]).toMatchObject({ isFavourite: false });
+});
+
+test('two quick label changes both land: each starts from the filing as it stands when its turn comes', async () => {
+  const T2 = '44444444-4444-4444-8444-444444444444';
+  let saved = { categoryId: null as string | null, tagIds: [] as string[] };
+  const bodies: unknown[] = [];
+  fakeApi({
+    [`/api/recipes/${ID}/organisation`]: () =>
+      Response.json({
+        category: saved.categoryId && { id: saved.categoryId, name: 'C' },
+        tags: saved.tagIds.map((id) => ({ id, name: id })),
+        collections: [],
+        isFavourite: false,
+      }),
+    [`/api/recipes/${ID}/labels`]: async (req) => {
+      const body = (await req.json()) as typeof saved;
+      bodies.push(body);
+      await new Promise((r) => setTimeout(r, 30));
+      saved = body;
+      return Response.json({ category: null, tags: [], collections: [], isFavourite: false });
+    },
+  });
+  const client = qc();
+  const { result } = renderHook(() => ({ org: useRecipeOrganisation(ID), edit: useLabelEditor(ID) }), {
+    wrapper: wrap(client),
+  });
+  await waitFor(() => expect(result.current.org.isSuccess).toBe(true));
+  // Both clicks happen before the first save has returned.
+  const first = result.current.edit.setTag(CAT, true);
+  const second = result.current.edit.setTag(T2, true);
+  await Promise.all([first, second]);
+  expect(bodies).toEqual([
+    { categoryId: null, tagIds: [CAT] },
+    { categoryId: null, tagIds: [CAT, T2] },
+  ]);
 });

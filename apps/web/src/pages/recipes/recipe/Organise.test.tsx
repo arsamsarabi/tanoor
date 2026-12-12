@@ -44,6 +44,8 @@ function show(
   isOwner: boolean,
   session = signedIn,
   collectionPost?: (req: Request) => Response,
+  tags: () => Response = () =>
+    Response.json([label(T1, 'quick'), label('44444444-4444-4444-8444-444444444444', 'slow')]),
 ): ReturnType<typeof fakeApi> {
   return fakeApi({
     '/api/auth/get-session': session,
@@ -58,7 +60,7 @@ function show(
     [`/api/recipes/${ID}/labels`]: () => Response.json({}),
     [`/api/recipes/${ID}/favourite`]: () => new Response(null, { status: 204 }),
     '/api/categories': (req: Request) => (collectionPost ? collectionPost(req) : Response.json([label(C1, 'Dinner')])),
-    '/api/tags': () => Response.json([label(T1, 'quick'), label('44444444-4444-4444-8444-444444444444', 'slow')]),
+    '/api/tags': tags,
     '/api/collections': (req: Request) =>
       collectionPost && req.method === 'POST' ? collectionPost(req) : Response.json([label(K1, 'Weeknights')]),
     [`/api/collections/${K1}/recipes/${ID}`]: () => new Response(null, { status: 204 }),
@@ -119,4 +121,20 @@ test('a duplicate new-collection name is a field error', async () => {
   await userEvent.type(within(sheet).getByRole('textbox', { name: 'New collection' }), 'Weeknights');
   await userEvent.click(within(sheet).getByRole('button', { name: 'Add collection' }));
   expect(await within(sheet).findByText('You already have a collection with this name.')).toBeTruthy();
+});
+
+test('each section waits for its list, then shows its empty copy; a failed list offers a retry', async () => {
+  let tagCalls = 0;
+  show(true, signedIn, undefined, (): Response => {
+    tagCalls++;
+    return tagCalls === 1 ? jsonError(500, 'down') : Response.json([]);
+  });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Organise' }));
+  const sheet = await screen.findByRole('dialog');
+  // The tags list failed: no "No tags yet" claim, a retry instead.
+  expect(await within(sheet).findByText("Couldn't load your tags.")).toBeTruthy();
+  expect(within(sheet).queryByText(/No tags yet/)).toBeNull();
+  await userEvent.click(within(sheet).getByRole('button', { name: 'Try again' }));
+  expect(await within(sheet).findByText(/No tags yet/)).toBeTruthy();
 });

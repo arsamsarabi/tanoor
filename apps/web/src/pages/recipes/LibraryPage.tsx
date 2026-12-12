@@ -18,11 +18,11 @@ import {
   pagesItems,
   type RecipeSummary,
   useCategories,
+  useFavouriteToggle,
   useLoadMore,
   useRecipeFilters,
   useRecipes,
   useTags,
-  useToggleFavourite,
 } from '@/hooks';
 import { clearFilters, hasFilters } from '@/services/recipe-search';
 
@@ -33,7 +33,7 @@ export function LibraryPage(): ReactElement {
   const recipes = useRecipes(filters);
   const categories = useCategories().data ?? [];
   const tags = useTags().data ?? [];
-  const favourite = useToggleFavourite();
+  const favourite = useFavouriteToggle();
   const list = useRef<HTMLUListElement>(null);
   const items = pagesItems<RecipeSummary>(recipes.data);
   const loadMore = useLoadMore(list, items.length, recipes.fetchNextPage);
@@ -58,7 +58,8 @@ export function LibraryPage(): ReactElement {
                 <li key={r.id}>
                   <RecipeCard
                     recipe={r}
-                    onToggleFavourite={(): void => favourite.mutate({ id: r.id, favourite: !r.isFavourite })}
+                    onToggleFavourite={(): void => favourite.toggle(r)}
+                    favouritePending={favourite.isPending(r.id)}
                   />
                 </li>
               ))}

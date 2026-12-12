@@ -1,6 +1,13 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useCallback, useMemo } from 'react';
-import { type ExploreSearch, exploreSearchSchema, librarySearchSchema, type RecipeFilters } from '@/schemas';
+import {
+  type CollectionFilters,
+  collectionSearchSchema,
+  type ExploreSearch,
+  exploreSearchSchema,
+  librarySearchSchema,
+  type RecipeFilters,
+} from '@/schemas';
 import { cleanFilters } from '@/services/recipe-search';
 
 /**
@@ -44,4 +51,21 @@ export function useExploreSearch(): {
     [navigate],
   );
   return { search, setSearch };
+}
+
+/** A collection page's filters from the URL: only the shared ones, so a pasted `?favourite=true` is dropped. */
+export function useCollectionFilters(): {
+  readonly filters: CollectionFilters;
+  readonly setFilters: (next: CollectionFilters) => void;
+} {
+  const raw: unknown = useSearch({ strict: false });
+  const navigate = useNavigate();
+  const filters = useMemo(() => cleanFilters(collectionSearchSchema.parse(raw)), [raw]);
+  const setFilters = useCallback(
+    (next: CollectionFilters): void => {
+      void navigate({ to: '.', search: (() => cleanFilters(next)) as never, replace: true });
+    },
+    [navigate],
+  );
+  return { filters, setFilters };
 }

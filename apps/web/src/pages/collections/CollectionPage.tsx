@@ -18,21 +18,21 @@ import { Button } from '@/components/ui/button';
 import {
   pagesItems,
   type RecipeSummary,
+  useCollectionFilters,
   useCollectionRecipes,
   useCollections,
+  useFavouriteToggle,
   useLoadMore,
-  useRecipeFilters,
-  useToggleFavourite,
 } from '@/hooks';
 import { clearFilters, hasFilters } from '@/services/recipe-search';
 
 /** The recipes saved in one collection (those you can still read), with the library's filters. */
 export function CollectionPage({ collectionId }: { readonly collectionId: string }): ReactElement {
   const { t } = useTranslation();
-  const { filters, setFilters } = useRecipeFilters();
+  const { filters, setFilters } = useCollectionFilters();
   const recipes = useCollectionRecipes(collectionId, filters);
   const name = useCollections().data?.find((c) => c.id === collectionId)?.name;
-  const favourite = useToggleFavourite();
+  const favourite = useFavouriteToggle();
   const list = useRef<HTMLUListElement>(null);
   const items = pagesItems<RecipeSummary>(recipes.data);
   const loadMore = useLoadMore(list, items.length, recipes.fetchNextPage);
@@ -73,7 +73,8 @@ export function CollectionPage({ collectionId }: { readonly collectionId: string
                       <RecipeCard
                         recipe={r}
                         showAuthor
-                        onToggleFavourite={(): void => favourite.mutate({ id: r.id, favourite: !r.isFavourite })}
+                        onToggleFavourite={(): void => favourite.toggle(r)}
+                        favouritePending={favourite.isPending(r.id)}
                       />
                     </li>
                   ))}

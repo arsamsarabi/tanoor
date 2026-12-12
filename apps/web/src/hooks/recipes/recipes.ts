@@ -64,10 +64,15 @@ export const useRecipeVersion = (id: string, version: number): UseQueryResult<Re
 /** A recipe changed: drop every cached list and view of it, and keep the fresh copy we got back. */
 const saved = (qc: QueryClient, recipe: Recipe): Promise<void> => {
   qc.setQueryData(recipeKey(recipe.id), recipe);
-  return qc.invalidateQueries({
-    queryKey: ['recipes'],
-    predicate: (q: Query): boolean => q.queryKey[1] !== recipe.id || q.queryKey.length > 2,
-  });
+  // Explore and the filing lists show visibility, counts and labels too.
+  return Promise.all([
+    qc.invalidateQueries({
+      queryKey: ['recipes'],
+      predicate: (q: Query): boolean => q.queryKey[1] !== recipe.id || q.queryKey.length > 2,
+    }),
+    qc.invalidateQueries({ queryKey: ['explore'] }),
+    qc.invalidateQueries({ queryKey: ['organisation'] }),
+  ]).then((): void => undefined);
 };
 
 // biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
@@ -118,7 +123,11 @@ export function useDeleteRecipe(id: string) {
     },
     onSuccess: () => {
       qc.removeQueries({ queryKey: ['recipes', id] });
-      return qc.invalidateQueries({ queryKey: ['recipes'] });
+      return Promise.all([
+        qc.invalidateQueries({ queryKey: ['recipes'] }),
+        qc.invalidateQueries({ queryKey: ['explore'] }),
+        qc.invalidateQueries({ queryKey: ['organisation'] }),
+      ]);
     },
   });
 }

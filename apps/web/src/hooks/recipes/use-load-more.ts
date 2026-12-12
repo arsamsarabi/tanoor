@@ -18,6 +18,8 @@ export function useLoadMore(
   }, [count, list]);
   return useCallback(async (): Promise<void> => {
     from.current = count;
-    await fetchNextPage();
+    // A failed fetch must not leave the focus move armed: it would fire on some later, unrelated growth.
+    const result = await fetchNextPage().catch((): null => null);
+    if (!result || result.isError) from.current = null;
   }, [count, fetchNextPage]);
 }

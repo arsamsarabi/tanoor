@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { defaultParseSearch, defaultStringifySearch } from '@tanstack/react-router';
-import { exploreSearchSchema, librarySearchSchema, type RecipeFilters } from '@/schemas';
+import { collectionSearchSchema, exploreSearchSchema, librarySearchSchema, type RecipeFilters } from '@/schemas';
 import { cleanFilters, filterChips, filterCount, hasFilters, removeFilter, toApiQuery } from './recipe-search';
 
 const CAT = '0b6f3a52-6f1e-4c55-9d43-2f0d1f6f9a10';
@@ -61,4 +61,13 @@ test('the API query repeats lists and sends favourite as text; empties are left 
   expect('diet' in toApiQuery({ diet: [] })).toBe(false);
   expect(hasFilters({})).toBe(false);
   expect(hasFilters({ q: 'x' })).toBe(true);
+});
+
+test('a single list value in a link is a one-entry list', () => {
+  const parsed = librarySearchSchema.parse(defaultParseSearch('?diet=VeganDiet&ingredient=rice&allergenFree=peanuts'));
+  expect(parsed).toEqual({ diet: ['VeganDiet'], ingredient: ['rice'], allergenFree: ['peanuts'] });
+});
+
+test('a collection takes the shared filters and drops the library-only ones', () => {
+  expect(collectionSearchSchema.parse({ q: 'dal', category: CAT, tag: CAT, favourite: true })).toEqual({ q: 'dal' });
 });

@@ -85,7 +85,8 @@
       "category": "Category",
       "noCategory": "None",
       "tags": "Tags",
-      "collections": "Collections"
+      "collections": "Collections",
+      "loading": "Loading…"
     },
     "categories": {
       "title": "Categories",
@@ -131,8 +132,11 @@
     "favourite": {
       "add": "Add to favourites",
       "remove": "Remove from favourites",
-      "error": "Couldn't update your favourites. Try again."
-    }
+      "error": "Couldn't update your favourites. Try again.",
+      "added": "Added to favourites.",
+      "removed": "Removed from favourites."
+    },
+    "created": "Created {{name}}."
   },
   "auth": {
     "email": "Email",

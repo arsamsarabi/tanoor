@@ -2,14 +2,14 @@ import { IconHeart, IconHeartFilled } from '@tabler/icons-react';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { type Recipe, useRecipeOrganisation, useToggleFavourite } from '@/hooks';
+import { type Recipe, useFavouriteToggle, useRecipeOrganisation } from '@/hooks';
 import { OrganiseSheet } from './OrganiseSheet';
 
 /** Signed-in viewers only: the favourite toggle and the Organise Sheet. Shown once the viewer's filing has loaded. */
 export function OrganiseActions({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
   const { t } = useTranslation();
   const org = useRecipeOrganisation(recipe.id);
-  const favourite = useToggleFavourite();
+  const favourite = useFavouriteToggle();
   if (!org.data) return null;
   const on = org.data.isFavourite;
   return (
@@ -19,8 +19,8 @@ export function OrganiseActions({ recipe }: { readonly recipe: Recipe }): ReactE
         variant="outline"
         className="h-11 px-4"
         aria-pressed={on}
-        disabled={favourite.isPending}
-        onClick={(): void => favourite.mutate({ id: recipe.id, favourite: !on })}
+        disabled={favourite.isPending(recipe.id)}
+        onClick={(): void => favourite.toggle({ id: recipe.id, isFavourite: on })}
       >
         {on ? <IconHeartFilled aria-hidden /> : <IconHeart aria-hidden />}
         {t(on ? 'organisation.favourite.remove' : 'organisation.favourite.add')}

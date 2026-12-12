@@ -4,7 +4,15 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { ApiError } from '@/api';
 import { fakeApi } from '@/testing';
-import { pagesItems, type RecipeEdit, useEditRecipe, useRecipe, useRecipes, useSetRecipeVisibility } from './recipes';
+import {
+  pagesItems,
+  type RecipeEdit,
+  useDeleteRecipe,
+  useEditRecipe,
+  useRecipe,
+  useRecipes,
+  useSetRecipeVisibility,
+} from './recipes';
 
 const ID = '7b0c9a52-3f1e-4c55-9d8e-2f7a1b6c4d10';
 const STALE = 'This recipe changed since you opened it. Reload to see the latest version.';
@@ -80,4 +88,36 @@ test('a failed library load is an ApiError with the status', async () => {
   const { result } = renderHook(() => useRecipes(), { wrapper });
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(result.current.error).toMatchObject({ status: 500 });
+});
+
+test('a visibility change or a delete also refreshes Explore and the filing lists', async () => {
+  let explore = 0;
+  let filing = 0;
+  fakeApi({
+    '/api/explore': () => {
+      explore++;
+      return Response.json({ items: [], nextOffset: null });
+    },
+    '/api/tags': () => {
+      filing++;
+      return Response.json([]);
+    },
+    [`/api/recipes/${ID}/visibility`]: () => Response.json({ id: ID, visibility: 'private' }),
+    [`/api/recipes/${ID}`]: () => new Response(null, { status: 204 }),
+  });
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const shared = ({ children }: { children: ReactNode }): ReactNode => (
+    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+  );
+  const { useExplore } = await import('@/hooks/explore');
+  const { useTags } = await import('@/hooks/organisation');
+  const { result } = renderHook(
+    () => ({ ex: useExplore({}), tags: useTags(), share: useSetRecipeVisibility(ID), del: useDeleteRecipe(ID) }),
+    { wrapper: shared },
+  );
+  await waitFor(() => expect([explore, filing]).toEqual([1, 1]));
+  result.current.share.mutate('private');
+  await waitFor(() => expect([explore, filing]).toEqual([2, 2]));
+  result.current.del.mutate();
+  await waitFor(() => expect([explore, filing]).toEqual([3, 3]));
 });
