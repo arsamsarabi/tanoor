@@ -37,9 +37,10 @@ test('formats common fractions and parses back to the same value', () => {
 });
 
 test('rounded decimals close to a common fraction show as that fraction', () => {
-  expect(formatQuantity({ value: 0.33 })).toBe('⅓');
-  expect(formatQuantity({ value: 1.67 })).toBe('1⅔');
-  expect(formatQuantity({ value: 0.125 })).toBe('⅛');
+  // Only ½ ¼ ¾ are in the bundled font; the rest print as plain fractions.
+  expect(formatQuantity({ value: 0.33 })).toBe('1/3');
+  expect(formatQuantity({ value: 1.67 })).toBe('1 2/3');
+  expect(formatQuantity({ value: 0.125 })).toBe('1/8');
   expect(formatQuantity({ value: 0.3 })).toBe('0.3');
   expect(formatQuantity({ value: 2.75 })).toBe('2¾');
 });
