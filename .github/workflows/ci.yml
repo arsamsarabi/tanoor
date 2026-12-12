@@ -87,6 +87,10 @@ jobs:
       - run: bun run e2e:cooking
         env:
           BASE_URL: http://localhost:3000
+      # After onboarding too: it keeps a recipe offline as the admin, then signs out.
+      - run: bun run e2e:offline
+        env:
+          BASE_URL: http://localhost:3000
       - name: Container logs
         if: failure()
         run: docker compose -f deploy/docker/compose.yaml logs --no-color
