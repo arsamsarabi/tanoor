@@ -2,7 +2,7 @@ import type { Schemas } from '@tanoor/api-client';
 import { formatQuantity, lineText, totalTime } from '@tanoor/core/recipes';
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Photo } from '@/components';
+import { Photo, RecipePlaceholder } from '@/components';
 import { AnimatedListItem } from '@/components/smoothui/animated-list';
 import type { RecipeInput } from '@/hooks';
 import { duration } from '@/lib/duration';
@@ -14,6 +14,8 @@ type Ingredient = Schemas['IngredientItem'];
 
 const SECTION = 'font-heading text-section';
 const GROUP = 'text-group';
+const HERO = '-mx-4 h-64 w-[calc(100%+2rem)] max-w-none object-cover md:mx-0 md:h-96 md:w-full md:rounded-xl';
+const HERO_SIZES = '(min-width: 1200px) 1136px, 100vw';
 
 /** Amount and unit bold, the name muted, the preparation italic and muted (docs/design/guide.md, Type). */
 function IngredientLine({
@@ -101,18 +103,18 @@ export function RecipeContent({
   return (
     <div className="flex flex-col gap-12">
       <div className="flex flex-col gap-6">
-        {/* The hero band: the cover photo, or a modest muted band without one (or while it can't load). */}
+        {/* The hero band: the cover photo, or a watercolour placeholder without one (or while it can't load). */}
         {recipe.image ? (
           <Photo
             id={recipe.image}
             alt={t('photos.alt.cover', { name: recipe.name })}
-            sizes="(min-width: 1200px) 1136px, 100vw"
+            sizes={HERO_SIZES}
             eager
-            className="-mx-4 h-64 w-[calc(100%+2rem)] max-w-none object-cover md:mx-0 md:h-96 md:w-full md:rounded-xl"
-            fallback={<div className="-mx-4 h-28 bg-muted md:mx-0 md:h-40 md:rounded-xl" />}
+            className={HERO}
+            fallback={<RecipePlaceholder seed={recipe.name} shape="wide" sizes={HERO_SIZES} className={HERO} />}
           />
         ) : (
-          <div className="-mx-4 h-28 bg-muted md:mx-0 md:h-40 md:rounded-xl" />
+          <RecipePlaceholder seed={recipe.name} shape="wide" sizes={HERO_SIZES} className={HERO} />
         )}
         <div className="relative -mt-18 flex flex-col gap-4 rounded-xl bg-card p-5 shadow-float md:mx-6 md:p-8">
           {recipe.suitableForDiet.length ? (

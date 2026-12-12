@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { m } from 'motion/react';
 import { type ReactElement, useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Photo } from '@/components/photo';
+import { Photo, RecipePlaceholder } from '@/components/photo';
 import type { RecipeSummary } from '@/hooks';
 import { duration } from '@/lib/duration';
 import { easeOut, springSoft } from '@/lib/motion';
@@ -10,19 +10,11 @@ import { easeOut, springSoft } from '@/lib/motion';
 /** The library grid's columns: 1 below sm, 2 from sm, 3 from lg, 4 from xl (docs/design/guide.md, Library). */
 export const GRID = 'grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4';
 
-const graphemes = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
-
-/** The tile's letter: the first character a reader sees (a whole emoji or accented letter), upper-cased. */
-export function initial(name: string): string {
-  const trimmed = name.trim();
-  if (!graphemes) return [...trimmed][0]?.toLocaleUpperCase() ?? '';
-  const [first] = graphemes.segment(trimmed);
-  return first ? first.segment.toLocaleUpperCase() : '';
-}
+const SIZES = '(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw';
 
 /**
  * One recipe in the library grid: one link named by the title, with the metadata and visibility as its description.
- * The tile shows the cover, or the recipe's first letter without one. It lifts on hover (spring) and the tile zooms (ease-out).
+ * The tile shows the cover, or a watercolour placeholder without one. It lifts on hover (spring) and the tile zooms (ease-out).
  */
 export function RecipeCard({ recipe }: { readonly recipe: RecipeSummary }): ReactElement {
   const { t } = useTranslation();
@@ -53,19 +45,19 @@ export function RecipeCard({ recipe }: { readonly recipe: RecipeSummary }): Reac
             aria-hidden="true"
             variants={{ rest: { scale: 1 }, lift: { scale: 1.05 } }}
             transition={easeOut}
-            className="flex size-full items-center justify-center font-heading text-[4.5rem] leading-none text-muted-foreground"
+            className="size-full"
           >
-            {/* Decorative: the link is named by the title. Without a cover (or while it can't load), the letter tile. */}
+            {/* Decorative: the link is named by the title. Without a cover (or while it can't load), the placeholder. */}
             {recipe.image ? (
               <Photo
                 id={recipe.image}
                 alt=""
-                sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                sizes={SIZES}
                 className="size-full object-cover"
-                fallback={initial(recipe.name)}
+                fallback={<RecipePlaceholder seed={recipe.name} shape="tile" sizes={SIZES} className="size-full" />}
               />
             ) : (
-              initial(recipe.name)
+              <RecipePlaceholder seed={recipe.name} shape="tile" sizes={SIZES} className="size-full" />
             )}
           </m.div>
           <span

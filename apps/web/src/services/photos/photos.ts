@@ -61,3 +61,13 @@ export function moveAt<T>(list: readonly T[], index: number, by: -1 | 1): readon
   [next[index], next[to]] = [next[to] as T, next[index] as T];
   return next;
 }
+
+/**
+ * Which of `count` placeholder pictures a recipe without a cover shows. Stable per recipe, so a card
+ * and its page agree, and spread across recipes so a library isn't one repeated picture.
+ */
+export function placeholderIndex(seed: string, count: number): number {
+  let sum = 0;
+  for (const ch of seed) sum += ch.codePointAt(0) ?? 0;
+  return count > 0 ? sum % count : 0;
+}
