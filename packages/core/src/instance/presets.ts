@@ -9,6 +9,10 @@ export const INSTANCE_NAME_MAX = 60;
 export const REGISTRATIONS = ['single_user', 'invite_only', 'open'] as const;
 export type Registration = (typeof REGISTRATIONS)[number];
 
+/** How quantities are shown: converted to metric or US customary, or exactly as the author wrote them. */
+export const MEASUREMENTS = ['metric', 'imperial', 'as_authored'] as const;
+export type Measurement = (typeof MEASUREMENTS)[number];
+
 export const VISIBILITIES = ['private', 'unlisted', 'public'] as const;
 export type Visibility = (typeof VISIBILITIES)[number];
 
