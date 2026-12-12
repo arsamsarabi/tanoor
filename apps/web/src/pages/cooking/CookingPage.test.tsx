@@ -92,6 +92,12 @@ afterEach(() => setSystemTime());
 const open = (stepNo?: unknown): ReturnType<typeof renderWithProviders> =>
   renderWithProviders(<CookingPage recipeId={ID} step={stepNo} />, { route: `/recipes/${ID}/cook` });
 
+/** The note is loaded once its request has answered; opening the sheet earlier would be replaced as it arrives. */
+const noteLoaded = async (api: ReturnType<typeof fakeApi>): Promise<void> => {
+  await waitFor(() => expect(api.requests.some((r) => r.url.includes('cooking-note'))).toBe(true));
+  await new Promise((r) => setTimeout(r, 60));
+};
+
 test('shows the first step large, with progress, a disabled Previous and a link to the next step', async () => {
   show();
   open();
@@ -162,7 +168,7 @@ test('a time in the step offers a timer; it counts from the clock and rings afte
   // The countdown itself is not a live region.
   expect(screen.getByRole('timer').closest('[aria-live]')).toBeNull();
 
-  await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+  await user.click(screen.getByRole('button', { name: /^Dismiss/ }));
   expect(screen.queryByRole('timer')).toBeNull();
 });
 
@@ -179,12 +185,12 @@ test('a timer can be paused and carries on from what was left; a custom timer st
   expect(screen.getByText('Rice')).toBeTruthy();
 
   setSystemTime(new Date(Date.now() + 60_000));
-  await user.click(screen.getByRole('button', { name: 'Pause' }));
+  await user.click(screen.getByRole('button', { name: /^Pause/ }));
   expect(screen.getByRole('timer').textContent).toBe('4:00');
   setSystemTime(new Date(Date.now() + 10 * 60_000));
   act(() => void document.dispatchEvent(new Event('visibilitychange')));
   expect(screen.getByRole('timer').textContent).toBe('4:00');
-  await user.click(screen.getByRole('button', { name: 'Resume' }));
+  await user.click(screen.getByRole('button', { name: /^Resume/ }));
   expect(screen.getByText('Running · 5 min')).toBeTruthy();
 });
 
@@ -248,7 +254,9 @@ test('a note loads, saves after typing stops, and reloads', async () => {
   const api = show({}, signedIn, { text: 'Less salt.', dateModified: 'x' });
   open();
   const user = userEvent.setup();
-  await user.click(await screen.findByRole('button', { name: 'Notes' }));
+  await screen.findByRole('button', { name: 'Notes' });
+  await noteLoaded(api);
+  await user.click(screen.getByRole('button', { name: 'Notes' }));
   const box = await screen.findByRole('textbox', { name: 'Your notes on this recipe' });
   await waitFor(() => expect((box as HTMLTextAreaElement).value).toBe('Less salt.'));
   fireEvent.change(box, { target: { value: 'Less salt. More lemon.' } });
@@ -261,7 +269,7 @@ test('a note loads, saves after typing stops, and reloads', async () => {
 
 test('a failed save shows an error and Try again, and keeps the text', async () => {
   let fail = true;
-  fakeApi({
+  const api = fakeApi({
     '/api/auth/get-session': signedIn,
     [`/api/recipes/${ID}`]: () => Response.json(recipe()),
     [`/api/recipes/${ID}/cooking-note`]: (req: Request) =>
@@ -273,7 +281,9 @@ test('a failed save shows an error and Try again, and keeps the text', async () 
   });
   open();
   const user = userEvent.setup();
-  await user.click(await screen.findByRole('button', { name: 'Notes' }));
+  await screen.findByRole('button', { name: 'Notes' });
+  await noteLoaded(api);
+  await user.click(screen.getByRole('button', { name: 'Notes' }));
   const box = await screen.findByRole('textbox', { name: 'Your notes on this recipe' });
   fireEvent.change(box, { target: { value: 'x' } });
   fireEvent.blur(box);
@@ -291,4 +301,40 @@ test('signed out, notes ask you to sign in and make no note request', async () =
   await user.click(await screen.findByRole('button', { name: 'Notes' }));
   expect(await screen.findByRole('link', { name: /Sign in to keep your own notes/ })).toBeTruthy();
   expect(api.requests.some((r) => r.url.includes('cooking-note'))).toBe(false);
+});
+
+test('timers finished before the page opened show Done but stay quiet; a timer that ends while open rings once', async () => {
+  const gone = { id: 'old', label: 'Rice', durationMs: 60_000, endsAt: Date.now() - 5000, remainingMs: 60_000 };
+  sessionStorage.setItem(`tanoor.cook.${ID}`, JSON.stringify({ version: 1, checked: [], factor: 1, timers: [gone] }));
+  show();
+  open();
+  expect(await screen.findByText('Done · 1 min')).toBeTruthy();
+  expect(screen.getByRole('alert').textContent?.trim()).toBe('');
+
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: 'Add a timer' }));
+  const sheet = await screen.findByRole('dialog');
+  await user.type(within(sheet).getByLabelText('Seconds'), '30');
+  await user.click(within(sheet).getByRole('button', { name: 'Start timer' }));
+  await screen.findAllByRole('timer');
+  setSystemTime(new Date(Date.now() + 60_000));
+  act(() => void document.dispatchEvent(new Event('visibilitychange')));
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Timer finished: Timer'));
+  expect(screen.getByRole('alert').textContent).not.toContain('Rice');
+});
+
+test('timer buttons name their timer', async () => {
+  show();
+  open();
+  const user = userEvent.setup();
+  for (const label of ['Rice', 'Pasta']) {
+    await user.click(await screen.findByRole('button', { name: 'Add a timer' }));
+    const sheet = await screen.findByRole('dialog');
+    await user.type(within(sheet).getByLabelText('Minutes'), '3');
+    await user.type(within(sheet).getByLabelText('Name (optional)'), label);
+    await user.click(within(sheet).getByRole('button', { name: 'Start timer' }));
+    await screen.findByText(label);
+  }
+  expect(screen.getByRole('button', { name: 'Pause: Rice' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Pause: Pasta' })).toBeTruthy();
 });

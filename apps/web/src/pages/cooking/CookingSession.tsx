@@ -21,6 +21,14 @@ import {
   sessionReducer,
 } from '@/services';
 
+interface Said {
+  readonly text: string;
+  readonly n: number;
+}
+// A repeated sentence ends in a non-breaking space on alternate calls, so the live region sees a change and reads it again.
+const said = (prev: Said, text: string): Said => ({ text, n: prev.n + 1 });
+const shown = (s: Said): string => (s.n % 2 ? `${s.text}\u00A0` : s.text);
+
 interface SessionModel {
   readonly session: CookingSession;
   readonly dispatch: (action: SessionAction) => void;
@@ -55,8 +63,12 @@ export function CookingSessionProvider({
 }): ReactElement {
   const { t } = useTranslation();
   const [session, dispatch] = useReducer(sessionReducer, recipeId, load);
-  const [spoken, setSpoken] = useState<{ polite: string; urgent: string; n: number }>({ polite: '', urgent: '', n: 0 });
-  const now = useNow(session.timers.some((x) => x.endsAt !== null));
+  const [spoken, setSpoken] = useState<{ polite: Said; urgent: Said }>({
+    polite: { text: '', n: 0 },
+    urgent: { text: '', n: 0 },
+  });
+  // Ticks only while a timer is still counting down; one that has rung needs no clock.
+  const now = useNow(session.timers.some((x) => x.endsAt !== null && x.endsAt > Date.now()));
 
   useEffect(() => {
     try {
@@ -67,8 +79,7 @@ export function CookingSessionProvider({
   }, [recipeId, session]);
 
   const announce = useCallback((text: string, urgent = false): void => {
-    // A trailing non-breaking space makes a repeated sentence a change, so it is read again.
-    setSpoken((s) => ({ ...s, [urgent ? 'urgent' : 'polite']: s.n % 2 ? text : `${text} `, n: s.n + 1 }));
+    setSpoken((s) => (urgent ? { ...s, urgent: said(s.urgent, text) } : { ...s, polite: said(s.polite, text) }));
   }, []);
 
   const startTimer = useCallback(
@@ -92,10 +103,10 @@ export function CookingSessionProvider({
     <Context value={model}>
       {children}
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-        {spoken.polite}
+        {shown(spoken.polite)}
       </div>
       <div className="sr-only" role="alert" aria-live="assertive" aria-atomic="true">
-        {spoken.urgent}
+        {shown(spoken.urgent)}
       </div>
     </Context>
   );

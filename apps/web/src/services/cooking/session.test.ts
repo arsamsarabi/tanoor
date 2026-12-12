@@ -93,3 +93,23 @@ test('a stored session round-trips; corrupt, foreign or odd storage is ignored',
     expect(parseSession(raw)).toEqual(emptySession());
   }
 });
+
+test('a stored session keeps its good timers and drops broken, repeated or impossible ones', () => {
+  const good = { id: 'a', label: 'x', durationMs: 1000, endsAt: null, remainingMs: 1000 };
+  const raw = JSON.stringify({
+    version: 1,
+    checked: ['i', 'i'],
+    factor: 2,
+    timers: [
+      good,
+      good,
+      { ...good, id: 'b', remainingMs: -1 },
+      { ...good, id: 'c', durationMs: 0 },
+      { ...good, id: 'd', endsAt: 'soon' },
+    ],
+  });
+  const s = parseSession(raw);
+  expect(s.timers.map((t) => t.id)).toEqual(['a']);
+  expect(s.checked).toEqual(['i']);
+  expect(parseSession(JSON.stringify({ version: 1, checked: [], factor: null, timers: [] }))).toEqual(emptySession());
+});

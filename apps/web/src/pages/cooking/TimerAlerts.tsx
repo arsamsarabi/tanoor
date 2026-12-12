@@ -9,10 +9,15 @@ export function TimerAlerts(): ReactElement | null {
   const { t } = useTranslation();
   const { session, now, announce } = useCookingSession();
   const rung = useRef<Set<string>>(new Set());
+  const seeded = useRef(false);
   useEffect(() => {
+    // Timers already done when the page opened (a reload, or back from the recipe) rang before: show Done, stay quiet.
+    const quiet = !seeded.current;
+    seeded.current = true;
     for (const timer of session.timers) {
       if (timerStatus(timer, now) !== 'done' || rung.current.has(timer.id)) continue;
       rung.current.add(timer.id);
+      if (quiet) continue;
       announce(t('cooking.timers.finished', { label: timer.label }), true);
       navigator.vibrate?.([300, 150, 300]);
       beep();

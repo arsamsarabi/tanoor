@@ -9,9 +9,13 @@ export interface StepDuration {
   seconds: number;
 }
 
-const NUMBER: string = String.raw`\d+(?:[.,]\d+)?(?:\s?\d\/\d)?|\d*\s?[½⅓⅔¼¾⅛]`;
+// A mixed or bare fraction, a decimal (a comma counts only with one or two digits after it, so "1,000" is no decimal), or glyphs.
+const NUMBER: string = String.raw`\d+\s\d\/\d|\d\/\d|\d+(?:[.,]\d{1,2})?(?!\d)|\d*\s?[½⅓⅔¼¾⅛]`;
 const UNIT: string = '(hours?|hrs?|h|minutes?|mins?|min|seconds?|secs?|sec)';
-const PATTERN = new RegExp(String.raw`(?<![\w.])(${NUMBER})(?:\s?[-–]\s?(${NUMBER}))?\s?${UNIT}(?![a-z])`, 'giu');
+const PATTERN = new RegExp(
+  String.raw`(?<![\w./,])(${NUMBER})(?:(?:\s?[-–]\s?|\s+to\s+)(${NUMBER}))?\s?${UNIT}(?![a-z])`,
+  'giu',
+);
 
 const SECONDS_PER = (unit: string): number => (unit.startsWith('h') ? 3600 : unit.startsWith('m') ? 60 : 1);
 

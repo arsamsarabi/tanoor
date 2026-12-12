@@ -13,6 +13,18 @@ test('finds common phrasings', () => {
   expect(secs('Boil 25 minute')).toEqual([1500]);
 });
 
+test('fractions read whole: 1/2 hour is half an hour, and a thousands comma is no decimal', () => {
+  expect(secs('Simmer 1/2 hour')).toEqual([1800]);
+  expect(secs('Rest 3/4 hour')).toEqual([2700]);
+  expect(secs('Cook 1 1/2 hours')).toEqual([5400]);
+  expect(secs('Wait 1,000 min')).toEqual([]);
+  expect(secs('Chill 2.5 hours')).toEqual([9000]);
+});
+
+test('"5 to 10 minutes" starts the shorter end', () => {
+  expect(findStepDurations('Bake 5 to 10 minutes')).toEqual([{ text: '5 to 10 minutes', seconds: 300 }]);
+});
+
 test('a range starts the shorter end and keeps its label', () => {
   expect(findStepDurations('Fry 10-12 minutes')).toEqual([{ text: '10-12 minutes', seconds: 600 }]);
   expect(secs('Fry 10–12 minutes')).toEqual([600]);

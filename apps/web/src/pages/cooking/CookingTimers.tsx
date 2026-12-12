@@ -32,12 +32,24 @@ function TimerRow({ timer }: { readonly timer: Timer }): ReactElement {
       </p>
       <div className="flex gap-2">
         {status === 'running' ? (
-          <Button type="button" variant="outline" className="h-12 px-4" onClick={() => act('pauseTimer')}>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-12 px-4"
+            aria-label={`${t('cooking.timers.pause')}: ${timer.label}`}
+            onClick={() => act('pauseTimer')}
+          >
             <IconPlayerPause aria-hidden />
             {t('cooking.timers.pause')}
           </Button>
         ) : status === 'paused' || status === 'idle' ? (
-          <Button type="button" variant="outline" className="h-12 px-4" onClick={() => act('resumeTimer')}>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-12 px-4"
+            aria-label={`${t(status === 'idle' ? 'cooking.timers.startIdle' : 'cooking.timers.resume')}: ${timer.label}`}
+            onClick={() => act('resumeTimer')}
+          >
             <IconPlayerPlay aria-hidden />
             {t(status === 'idle' ? 'cooking.timers.startIdle' : 'cooking.timers.resume')}
           </Button>
@@ -47,6 +59,7 @@ function TimerRow({ timer }: { readonly timer: Timer }): ReactElement {
             type="button"
             variant="outline"
             className="h-12 px-4"
+            aria-label={`${t('cooking.timers.reset')}: ${timer.label}`}
             onClick={() => dispatch({ type: 'resetTimer', id })}
           >
             <IconRefresh aria-hidden />
@@ -57,6 +70,7 @@ function TimerRow({ timer }: { readonly timer: Timer }): ReactElement {
           type="button"
           variant={status === 'done' ? 'default' : 'outline'}
           className="h-12 px-4"
+          aria-label={`${t(status === 'done' ? 'cooking.timers.dismiss' : 'cooking.timers.remove')}: ${timer.label}`}
           onClick={() => dispatch({ type: 'removeTimer', id })}
         >
           <IconX aria-hidden />

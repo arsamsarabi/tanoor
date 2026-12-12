@@ -20,11 +20,14 @@ export function useNoteEditor(
   const latest = useRef<string>(saved);
   const stored = useRef<string>(saved);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // One save at a time, so two requests can't land out of order; edits made meanwhile go in the next one.
+  const inFlight = useRef<boolean>(false);
 
   const flush = useCallback((): void => {
     clearTimeout(timer.current);
     const value = latest.current;
-    if (value === stored.current) return;
+    if (value === stored.current || inFlight.current) return;
+    inFlight.current = true;
     setStatus('saving');
     mutate(value, {
       onSuccess: (): void => {
@@ -32,6 +35,10 @@ export function useNoteEditor(
         setStatus(latest.current === value ? 'saved' : 'saving');
       },
       onError: (): void => setStatus('error'),
+      onSettled: (): void => {
+        inFlight.current = false;
+        if (latest.current !== stored.current && stored.current === value) flush();
+      },
     });
   }, [mutate]);
 
@@ -45,7 +52,13 @@ export function useNoteEditor(
     [flush],
   );
 
-  // Closing the note, or leaving the page, saves what is pending.
-  useEffect(() => flush, [flush]);
+  // Leaving the page saves what is pending.
+  useEffect(() => {
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, [flush]);
   return { text, status, change, flush };
 }

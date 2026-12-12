@@ -38,7 +38,8 @@ function Cooking({ recipe, step }: { readonly recipe: Schemas['Recipe']; readonl
       <title>{t('cooking.title', { name: recipe.name })}</title>
       <div className="flex min-h-dvh flex-col pb-32">
         <CookingHeader recipeId={recipe.id} name={recipe.name} />
-        <div role="toolbar" aria-label={t('cooking.tools')} className="flex flex-wrap gap-2 px-4 py-3 md:px-8">
+        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset is for form controls; this groups buttons. */}
+        <div role="group" aria-label={t('cooking.tools')} className="flex flex-wrap gap-2 px-4 py-3 md:px-8">
           <IngredientsSheet recipe={recipe} />
           <AddTimerSheet />
           <CookingNotes recipeId={recipe.id} />

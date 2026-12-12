@@ -99,13 +99,14 @@ export function steppedFactor(factor: number, yieldValue: number | null, directi
   return servings / yieldValue;
 }
 
-/** A stored session, or an empty one when the text is missing, corrupt or from another version. */
+/** A stored session; anything missing, corrupt or from another version gives an empty one, and bad timers are dropped. */
 export function parseSession(raw: string | null): CookingSession {
   try {
     const v: unknown = JSON.parse(raw ?? 'null');
     if (typeof v !== 'object' || v === null) return emptySession();
     const o = v as Record<string, unknown>;
     const strings = (x: unknown): x is string[] => Array.isArray(x) && x.every((i) => typeof i === 'string');
+    const num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0;
     const timer = (x: unknown): x is Timer => {
       const t = x as Record<string, unknown> | null;
       return (
@@ -113,15 +114,19 @@ export function parseSession(raw: string | null): CookingSession {
         t !== null &&
         typeof t.id === 'string' &&
         typeof t.label === 'string' &&
-        typeof t.durationMs === 'number' &&
-        (t.endsAt === null || typeof t.endsAt === 'number') &&
-        typeof t.remainingMs === 'number'
+        num(t.durationMs) &&
+        t.durationMs > 0 &&
+        (t.endsAt === null || num(t.endsAt)) &&
+        num(t.remainingMs) &&
+        t.remainingMs <= t.durationMs
       );
     };
-    if (o.version !== 1 || !strings(o.checked) || typeof o.factor !== 'number' || !(o.factor > 0))
-      return emptySession();
-    if (!Array.isArray(o.timers) || !o.timers.every(timer)) return emptySession();
-    return { version: 1, checked: o.checked, factor: o.factor, timers: o.timers.slice(0, MAX_TIMERS) };
+    const factor = o.factor;
+    if (o.version !== 1 || !strings(o.checked) || !Array.isArray(o.timers)) return emptySession();
+    if (typeof factor !== 'number' || !Number.isFinite(factor) || factor <= 0) return emptySession();
+    const seen = new Set<string>();
+    const timers = o.timers.filter(timer).filter((t) => !seen.has(t.id) && seen.add(t.id));
+    return { version: 1, checked: [...new Set(o.checked)], factor, timers: timers.slice(0, MAX_TIMERS) };
   } catch {
     return emptySession();
   }

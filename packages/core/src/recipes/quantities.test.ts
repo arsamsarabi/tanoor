@@ -61,3 +61,10 @@ test('scaleQuantity scales both ends of a range, and collapses one that rounds t
   expect(scaleQuantity({ value: 2, maxValue: 3 }, 1.5)).toEqual({ value: 3, maxValue: 4.5 });
   expect(scaleQuantity({ value: 200, maxValue: 200.1 }, 2)).toEqual({ value: 400 });
 });
+
+test('scaleQuantity leaves amounts alone for a factor that is 1 within float noise', () => {
+  expect(scaleQuantity({ value: 0.7 }, 1.0000000001)).toEqual({ value: 0.7 });
+  expect(scaleQuantity({ value: 0.7 }, 3 * (1 / 3))).toEqual({ value: 0.7 });
+  expect(formatQuantity(scaleQuantity({ value: 99.9 }, 1.5))).toBe('150');
+  expect(formatQuantity(scaleQuantity({ value: 9.99 }, 2))).toBe('20');
+});

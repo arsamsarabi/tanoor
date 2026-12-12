@@ -45,3 +45,6 @@ export const RECIPE_LIMITS = {
   gallery: 12,
   longText: 5000,
 } as const;
+
+/** The longest cooking note, in characters. */
+export const COOKING_NOTE_MAX = 10_000;

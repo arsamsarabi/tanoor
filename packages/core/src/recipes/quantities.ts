@@ -95,9 +95,10 @@ function roundForKitchen(v: number): number {
   return whole + best;
 }
 
-/** A quantity times a factor, rounded for the kitchen; a factor of 1 returns it untouched. A range scales both ends. */
+/** A quantity times a factor, rounded for the kitchen; a factor of 1 (or within float noise of it) returns it untouched. A range scales both ends. */
 export function scaleQuantity(q: Quantity, factor: number): Quantity {
-  if (factor === 1) return q;
+  // Within float noise of 1 (servings/yield of a repeating ratio) is unscaled: no rounding drift on the original amounts.
+  if (Math.abs(factor - 1) < 1e-9) return q;
   const value = roundForKitchen(q.value * factor);
   if (q.maxValue === undefined) return { value };
   const maxValue = roundForKitchen(q.maxValue * factor);
