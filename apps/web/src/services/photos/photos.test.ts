@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { CROP_PRESETS, clampArea, exportSize, MAX_EDGE, photoSrcSet } from './photos';
+import { CROP_PRESETS, clampArea, exportSize, MAX_EDGE, moveAt, photoSrcSet } from './photos';
 
 test('presets: 4:3 like the cards, square, wide and the photo’s own shape', () => {
   expect(CROP_PRESETS.map((p) => [p.id, p.aspect])).toEqual([
@@ -37,4 +37,12 @@ test('the export is scaled down to 3200 px on the long edge, never up', () => {
 
 test('srcset offers the thumb and the display size', () => {
   expect(photoSrcSet('p1')).toBe('/api/media/p1/thumb 480w, /api/media/p1/display 1600w');
+});
+
+test('moveAt swaps neighbours and ignores moves off either end', () => {
+  expect(moveAt(['a', 'b', 'c'], 0, 1)).toEqual(['b', 'a', 'c']);
+  expect(moveAt(['a', 'b', 'c'], 2, -1)).toEqual(['a', 'c', 'b']);
+  const list = ['a', 'b'];
+  expect(moveAt(list, 0, -1)).toBe(list);
+  expect(moveAt(list, 1, 1)).toBe(list);
 });

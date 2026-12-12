@@ -195,4 +195,6 @@ test('each field error maps to the editor tab that holds its field', () => {
   expect(tabOf('recipeInstructions')).toBe('method');
   expect(tabOf('additionalProperty')).toBe('details');
   expect(tabOf('notes')).toBe('details');
+  expect(tabOf('gallery')).toBe('photos');
+  expect(tabOf('image')).toBe('photos');
 });

@@ -52,3 +52,12 @@ export function exportSize(area: Size, maxEdge: number = MAX_EDGE): Size {
 export const photoUrl = (id: string, size: 'thumb' | 'display'): string => `/api/media/${id}/${size}`;
 /** `srcset` for a photo: the thumb is 480 px wide, the display 1600 px (smaller photos are never enlarged). */
 export const photoSrcSet = (id: string): string => `${photoUrl(id, 'thumb')} 480w, ${photoUrl(id, 'display')} 1600w`;
+
+/** Moves the entry at `index` up (-1) or down (1); a move off either end returns the list unchanged. */
+export function moveAt<T>(list: readonly T[], index: number, by: -1 | 1): readonly T[] {
+  const to = index + by;
+  if (index < 0 || index >= list.length || to < 0 || to >= list.length) return list;
+  const next = [...list];
+  [next[index], next[to]] = [next[to] as T, next[index] as T];
+  return next;
+}

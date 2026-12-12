@@ -263,7 +263,8 @@
         "body": "You've changed this recipe since you opened it. Leaving now throws those changes away.",
         "keep": "Keep editing",
         "confirm": "Discard changes"
-      }
+      },
+      "untitled": "This recipe"
     },
     "notFound": "This recipe doesn't exist, or it isn't shared with you.",
     "loadError": "Couldn't load this recipe.",
