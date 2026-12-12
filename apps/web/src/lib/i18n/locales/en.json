@@ -208,7 +208,8 @@
     "preferences": "Preferences",
     "collections": "Collections",
     "organisation": "Categories and tags",
-    "admin": "Admin"
+    "admin": "Admin",
+    "moderation": "Moderation"
   },
   "setup": {
     "title": "Set up Tanoor",
@@ -240,12 +241,21 @@
     "pending": "Setting up…",
     "finish": "Finish setup"
   },
+  "measurement": {
+    "metric": "Metric (g, ml)",
+    "imperial": "US customary (oz, lb, cups, spoons)",
+    "as_authored": "As the author wrote them",
+    "hint": "Only changes how amounts look. Recipes are never rewritten. Converted amounts are approximate, cups and spoons use US sizes, and weight and volume are never swapped.",
+    "legend": "Measurements",
+    "followInstance": "Use this Tanoor's default ({{value}})"
+  },
   "admin": {
     "title": "Instance settings",
     "sections": {
       "general": "General",
       "registration": "Registration",
-      "community": "Recipes and community"
+      "community": "Recipes and community",
+      "measurement": "Measurements"
     },
     "name": "Name",
     "nameRequired": "Give this Tanoor a name.",
@@ -257,6 +267,7 @@
     },
     "exploreSignedOut": "Signed-out visitors can open Explore",
     "reportButton": "Show the Report button on recipes",
+    "measurementLegend": "Default measurements for new accounts",
     "subscriptions": "Subscriptions (not available yet)",
     "save": "Save changes",
     "saving": "Saving…",
@@ -465,7 +476,9 @@
       "totalTime": "Total",
       "ingredients": "Ingredients",
       "method": "Method",
-      "or": "or {{line}}",
+      "or": "or",
+      "about": "about",
+      "writtenAs": "Written as {{amount}}",
       "optional": "(optional)",
       "labels": "Diets and allergens",
       "suitableFor": "Suitable for: {{list}}",
@@ -486,7 +499,9 @@
       "signInToAdapt": "Sign in to adapt",
       "history": "History",
       "more": "More actions",
-      "cook": "Cook"
+      "cook": "Cook",
+      "hiddenTitle": "An admin has hidden this recipe",
+      "hiddenBody": "Only you can see it. It is out of Explore and search, and shared links no longer work. Contact the admin of this Tanoor if you think this is a mistake."
     },
     "share": {
       "open": "Share",
@@ -716,5 +731,75 @@
       "loading": "Loading your note…"
     },
     "close": "Close"
+  },
+  "usage": {
+    "title": "Usage",
+    "intro": "Tanoor warns you as the instance grows. These are soft limits: nothing stops working when you pass one.",
+    "accounts": "Accounts",
+    "storage": "Photo storage",
+    "of": "{{used}} of {{limit}}",
+    "noLimit": "{{used}} (no limit set)",
+    "near": "Getting close to the soft limit.",
+    "over": "Past the soft limit.",
+    "limitsHint": "Change the limits with TANOOR_SOFT_LIMIT_USERS and TANOOR_SOFT_LIMIT_STORAGE_GB, then restart. 0 turns one off.",
+    "lock": "Lock sign-ups",
+    "lockError": "Couldn't lock sign-ups. Try again.",
+    "loadError": "Couldn't load the usage figures.",
+    "noticeTitle": "This Tanoor is growing",
+    "notice": {
+      "accounts": {
+        "near": "Accounts are close to the soft limit.",
+        "over": "Accounts have passed the soft limit."
+      },
+      "storage": {
+        "near": "Photo storage is close to the soft limit.",
+        "over": "Photo storage has passed the soft limit."
+      }
+    },
+    "openSettings": "Open instance settings"
+  },
+  "moderation": {
+    "title": "Moderation",
+    "intro": "Recipes people reported, and recipes you hid. A hidden recipe stays with its owner but disappears for everyone else. You can open a hidden recipe to judge it, but its photos stay hidden.",
+    "empty": "Nothing to review.",
+    "loadError": "Couldn't load the moderation queue.",
+    "by": "By {{name}}",
+    "hidden": "Hidden",
+    "reasons": {
+      "spam": "Spam",
+      "offensive": "Offensive",
+      "copyright": "Copyright",
+      "other": "Something else"
+    },
+    "hide": "Hide",
+    "unhide": "Show again",
+    "dismiss": "Dismiss reports",
+    "remove": "Remove",
+    "keep": "Keep it",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "This deletes the recipe and its history for good, and its reports. {{name}} is not told. This can't be undone.",
+    "actionError": "Couldn't do that. Try again.",
+    "reports": "Open reports: {{count}}"
+  },
+  "report": {
+    "open": "Report",
+    "close": "Close",
+    "title": "Report {{name}}",
+    "intro": "Tell the admin what is wrong with this recipe. They see your reason and note, but not your name.",
+    "reason": "What is wrong?",
+    "note": "Anything else the admin should know (optional)",
+    "noteHint": "{{count}} of {{max}} characters",
+    "send": "Send report",
+    "sending": "Sending…",
+    "sent": "Thanks. An admin will take a look.",
+    "error": "Couldn't send the report. Try again.",
+    "tooMany": "You've sent a lot of reports. Try again later.",
+    "off": "Reports are turned off on this Tanoor.",
+    "reasons": {
+      "spam": "Spam or advertising",
+      "offensive": "Offensive or harmful",
+      "copyright": "Copied without credit",
+      "other": "Something else"
+    }
   }
 }

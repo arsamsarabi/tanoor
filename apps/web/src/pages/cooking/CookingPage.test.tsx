@@ -1,9 +1,15 @@
 import { afterEach, beforeEach, expect, setSystemTime, test } from 'bun:test';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { fakeApi, jsonError, renderWithProviders, signedOut } from '@/testing';
+import { fakeApi, instanceBody, jsonError, renderWithProviders, signedOut } from '@/testing';
 import { CookingPage } from './CookingPage';
 
+/** The unit system the fake instance and cook choose; tests that are not about units show amounts as written. */
+const units: { default: string; own: string | null } = { default: 'as_authored', own: null };
+beforeEach(() => {
+  units.default = 'as_authored';
+  units.own = null;
+});
 const ID = '7b0c9a52-3f1e-4c55-9d8e-2f7a1b6c4d10';
 const FLOUR = 'item-flour';
 const signedIn = (): Response => Response.json({ user: { id: '2', name: 'Bo', emailVerified: true }, session: {} });
@@ -77,6 +83,8 @@ function show(
 ): ReturnType<typeof fakeApi> {
   let saved = note;
   return fakeApi({
+    '/api/instance': () => Response.json(instanceBody({ defaultMeasurement: units.default })),
+    '/api/me/preferences': () => Response.json({ suitableForDiet: [], allergens: [], measurement: units.own }),
     '/api/auth/get-session': session,
     [`/api/recipes/${ID}`]: () => Response.json(recipe(over)),
     [`/api/recipes/${ID}/cooking-note`]: async (req: Request) => {
@@ -86,7 +94,11 @@ function show(
   });
 }
 
-beforeEach(() => sessionStorage.clear());
+beforeEach(() => {
+  sessionStorage.clear();
+  units.default = 'as_authored';
+  units.own = null;
+});
 afterEach(() => setSystemTime());
 
 const open = (stepNo?: unknown): ReturnType<typeof renderWithProviders> =>
@@ -337,4 +349,19 @@ test('timer buttons name their timer', async () => {
   }
   expect(screen.getByRole('button', { name: 'Pause: Rice' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Pause: Pasta' })).toBeTruthy();
+});
+
+test('cooking mode scales first, then converts to your unit system, and marks the figures as approximate', async () => {
+  units.own = 'metric';
+  show();
+  open();
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole('button', { name: 'Ingredients' }));
+  const sheet = await screen.findByRole('dialog');
+  await waitFor(() => expect(within(sheet).getByText(/350 ml/)).toBeTruthy());
+  expect(within(sheet).getByText(/Written as 1½ cups/)).toBeTruthy();
+  for (let i = 0; i < 4; i += 1) await user.click(within(sheet).getByRole('button', { name: 'Scale up' }));
+  // Twice the flour is 3 cups, about 710 ml.
+  expect(within(sheet).getByText(/710 ml/)).toBeTruthy();
+  expect(sheet.textContent).toContain('950 ml oat flour (Written as 4 cups)');
 });

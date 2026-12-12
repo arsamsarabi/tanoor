@@ -101,6 +101,21 @@ export async function getRecipe(db: Executor, id: string, viewerId: string | nul
   return row;
 }
 
+/** An admin judging a report may also open a shared recipe that is hidden (never a Private one). */
+export async function adminMayReview(db: Executor, row: Row, viewerId: string | null): Promise<boolean> {
+  return Boolean(
+    row.hiddenAt && row.visibility !== 'private' && viewerId && (await repo.findUserRole(db, viewerId)) === 'admin',
+  );
+}
+
+/** For GET /recipes/{id} only: getRecipe, plus the admin's review allowance. */
+export async function getRecipeForReading(db: Executor, id: string, viewerId: string | null): Promise<Row> {
+  const row = await repo.findRecipe(db, id);
+  if (!row) throw notFound();
+  if (canRead(row, viewerId) || (await adminMayReview(db, row, viewerId))) return row;
+  throw notFound();
+}
+
 /** The locked row, when the user owns it. Call inside a transaction. */
 async function lockOwn(tx: Executor, id: string, userId: string): Promise<Row> {
   const row = await repo.lockRecipe(tx, id);

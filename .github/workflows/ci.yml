@@ -87,6 +87,10 @@ jobs:
       - run: bun run e2e:cooking
         env:
           BASE_URL: http://localhost:3000
+      # Last on purpose: it locks sign-ups on the stack.
+      - run: bun run e2e:moderation
+        env:
+          BASE_URL: http://localhost:3000
       - name: Container logs
         if: failure()
         run: docker compose -f deploy/docker/compose.yaml logs --no-color

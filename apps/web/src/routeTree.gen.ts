@@ -18,6 +18,7 @@ import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as StyleguideRouteImport } from './routes/styleguide'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AdminInstanceRouteImport } from './routes/admin/instance'
+import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
 import { Route as CollectionsIndexRouteImport } from './routes/collections/index'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections/$collectionId'
 import { Route as RecipesIndexRouteImport } from './routes/recipes/index'
@@ -73,6 +74,11 @@ const VerifyEmailRoute = VerifyEmailRouteImport.update({
 const AdminInstanceRoute = AdminInstanceRouteImport.update({
   id: '/admin/instance',
   path: '/admin/instance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminModerationRoute = AdminModerationRouteImport.update({
+  id: '/admin/moderation',
+  path: '/admin/moderation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CollectionsIndexRoute = CollectionsIndexRouteImport.update({
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/instance': typeof AdminInstanceRoute
+  '/admin/moderation': typeof AdminModerationRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/recipes/new': typeof RecipesNewRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
@@ -165,6 +172,7 @@ export interface FileRoutesByTo {
   '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/instance': typeof AdminInstanceRoute
+  '/admin/moderation': typeof AdminModerationRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/recipes/new': typeof RecipesNewRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
@@ -188,6 +196,7 @@ export interface FileRoutesById {
   '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/instance': typeof AdminInstanceRoute
+  '/admin/moderation': typeof AdminModerationRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/recipes/new': typeof RecipesNewRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
@@ -212,6 +221,7 @@ export interface FileRouteTypes {
     | '/styleguide'
     | '/verify-email'
     | '/admin/instance'
+    | '/admin/moderation'
     | '/collections/$collectionId'
     | '/recipes/new'
     | '/settings/organisation'
@@ -234,6 +244,7 @@ export interface FileRouteTypes {
     | '/styleguide'
     | '/verify-email'
     | '/admin/instance'
+    | '/admin/moderation'
     | '/collections/$collectionId'
     | '/recipes/new'
     | '/settings/organisation'
@@ -256,6 +267,7 @@ export interface FileRouteTypes {
     | '/styleguide'
     | '/verify-email'
     | '/admin/instance'
+    | '/admin/moderation'
     | '/collections/$collectionId'
     | '/recipes/new'
     | '/settings/organisation'
@@ -279,6 +291,7 @@ export interface RootRouteChildren {
   StyleguideRoute: typeof StyleguideRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   AdminInstanceRoute: typeof AdminInstanceRoute
+  AdminModerationRoute: typeof AdminModerationRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
   RecipesNewRoute: typeof RecipesNewRoute
   SettingsOrganisationRoute: typeof SettingsOrganisationRoute
@@ -355,6 +368,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/instance'
       fullPath: '/admin/instance'
       preLoaderRoute: typeof AdminInstanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/moderation': {
+      id: '/admin/moderation'
+      path: '/admin/moderation'
+      fullPath: '/admin/moderation'
+      preLoaderRoute: typeof AdminModerationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/collections/': {
@@ -447,6 +467,7 @@ const rootRouteChildren: RootRouteChildren = {
   StyleguideRoute: StyleguideRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   AdminInstanceRoute: AdminInstanceRoute,
+  AdminModerationRoute: AdminModerationRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
   RecipesNewRoute: RecipesNewRoute,
   SettingsOrganisationRoute: SettingsOrganisationRoute,

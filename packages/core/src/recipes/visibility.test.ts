@@ -57,3 +57,12 @@ test('canLinkOriginal: only a Public original, or its owner, so an Unlisted link
     canLinkOriginal(recipe('private'), 'other'),
   ]).toEqual([true, false, true, false]);
 });
+
+test('a hidden recipe is readable by its owner only, whatever its visibility', () => {
+  for (const v of ['private', 'unlisted', 'public'] as const) {
+    const hidden = { ...recipe(v), hiddenAt: new Date() };
+    expect([canRead(hidden, 'owner'), canRead(hidden, 'other'), canRead(hidden, null)]).toEqual([true, false, false]);
+  }
+  const hiddenOriginal = { ...recipe('public'), hiddenAt: new Date() };
+  expect([canLinkOriginal(hiddenOriginal, 'other'), canLinkOriginal(hiddenOriginal, 'owner')]).toEqual([false, true]);
+});

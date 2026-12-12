@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { type FreshDb, freshDb, testDatabaseUrl } from '@tanoor/db/testing';
-import { type RecipeApi, recipeApi } from '@/testing';
+import { type RecipeApi, recipeApi, recipeBody } from '@/testing';
 
 describe.skipIf(!testDatabaseUrl)('preferences API', () => {
   let t: FreshDb;
@@ -19,31 +19,42 @@ describe.skipIf(!testDatabaseUrl)('preferences API', () => {
   afterAll(() => t.drop());
 
   test('preferences start empty', async () => {
-    expect(await read(ann)).toEqual({ suitableForDiet: [], allergens: [] });
+    expect(await read(ann)).toEqual({ suitableForDiet: [], allergens: [], measurement: null });
   });
 
   test('they save in the recipe vocabulary and belong to one user', async () => {
-    const saved = { suitableForDiet: ['VeganDiet', 'GlutenFreeDiet'], allergens: ['peanuts'] };
+    const saved = { suitableForDiet: ['VeganDiet', 'GlutenFreeDiet'], allergens: ['peanuts'], measurement: 'imperial' };
     const res = await api.call('PUT', '/me/preferences', ann, saved);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(saved);
     expect(await read(ann)).toEqual(saved);
-    expect(await read(bob)).toEqual({ suitableForDiet: [], allergens: [] });
+    expect(await read(bob)).toEqual({ suitableForDiet: [], allergens: [], measurement: null });
+  });
+
+  test('changing the unit system never touches a stored recipe', async () => {
+    const { id } = (await (await api.call('POST', '/recipes', ann, recipeBody())).json()) as { id: string };
+    const before = await (await api.call('GET', `/recipes/${id}`, ann)).text();
+    const prefs = { suitableForDiet: [], allergens: [], measurement: 'metric' };
+    expect((await api.call('PUT', '/me/preferences', ann, prefs)).status).toBe(200);
+    expect(await (await api.call('GET', `/recipes/${id}`, ann)).text()).toBe(before);
   });
 
   test('words outside the vocabulary and unknown keys are refused', async () => {
     for (const body of [
-      { suitableForDiet: ['LowSaltDiet'], allergens: [] },
-      { suitableForDiet: [], allergens: ['gluten'] },
-      { suitableForDiet: [], allergens: [], userId: 'someone' },
+      { suitableForDiet: ['LowSaltDiet'], allergens: [], measurement: null },
+      { suitableForDiet: [], allergens: ['gluten'], measurement: null },
+      { suitableForDiet: [], allergens: [], measurement: 'cubits' },
+      { suitableForDiet: [], allergens: [], measurement: null, userId: 'someone' },
     ]) {
       expect((await api.call('PUT', '/me/preferences', bob, body)).status).toBe(400);
     }
-    expect(await read(bob)).toEqual({ suitableForDiet: [], allergens: [] });
+    expect(await read(bob)).toEqual({ suitableForDiet: [], allergens: [], measurement: null });
   });
 
   test('signed-out callers are refused', async () => {
     expect((await api.call('GET', '/me/preferences')).status).toBe(401);
-    expect((await api.call('PUT', '/me/preferences', '', { suitableForDiet: [], allergens: [] })).status).toBe(401);
+    expect(
+      (await api.call('PUT', '/me/preferences', '', { suitableForDiet: [], allergens: [], measurement: null })).status,
+    ).toBe(401);
   });
 });

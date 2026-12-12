@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
 import { FormError, LoadError, Page } from '@/components';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { type Recipe, useRecipe } from '@/hooks';
 import { photoUrl } from '@/services';
 import { OwnLabels } from './OrganiseActions';
@@ -59,6 +60,12 @@ function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
       <title>{recipe.name}</title>
       {recipe.visibility === 'unlisted' ? <meta name="robots" content="noindex" /> : null}
       <JsonLd recipe={recipe} />
+      {recipe.hidden ? (
+        <Alert className="mb-4">
+          <AlertTitle>{t('recipes.view.hiddenTitle')}</AlertTitle>
+          <AlertDescription>{t('recipes.view.hiddenBody')}</AlertDescription>
+        </Alert>
+      ) : null}
       <RecipeContent
         recipe={recipe}
         byline={

@@ -53,6 +53,7 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
       registration: 'open',
       exploreSignedOut: true,
       reportButton: true,
+      defaultMeasurement: 'metric',
       features: { subscriptions: false },
     });
     expect(await (await app.request('/api/instance')).json()).toMatchObject({ needsSetup: false, onboarded: true });

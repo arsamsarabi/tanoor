@@ -6,6 +6,7 @@ import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-sk
 import { useInstanceSettings, useUpdateInstanceSettings } from '@/hooks';
 import { InstanceSettingsForm } from './InstanceSettingsForm';
 import { InvitesPanel } from './InvitesPanel';
+import { UsagePanel } from './UsagePanel';
 
 type InstanceSettingsPatch = Schemas['InstanceSettingsPatch'];
 
@@ -47,6 +48,7 @@ export function InstanceSettingsPage(): ReactElement {
         <SettingsSkeleton />
       )}
       {registration === 'invite_only' ? <InvitesPanel /> : null}
+      {settings.data ? <UsagePanel /> : null}
     </Page>
   );
 }

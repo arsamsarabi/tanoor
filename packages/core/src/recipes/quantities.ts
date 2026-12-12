@@ -1,4 +1,4 @@
-// Ingredient amounts typed as "1 1/2", "½" or "2-3" (a range). Units are free text; conversion is P1-E07.
+// Ingredient amounts typed as "1 1/2", "½" or "2-3" (a range). Units are free text; display conversion is units.ts.
 export interface Quantity {
   value: number;
   maxValue?: number;
@@ -84,7 +84,7 @@ export function formatQuantity(q: Quantity): string {
 const KITCHEN_FRACTIONS: readonly number[] = [0, 1 / 8, 1 / 4, 1 / 3, 3 / 8, 1 / 2, 5 / 8, 2 / 3, 3 / 4, 7 / 8, 1];
 
 /** Rounds by the value alone (units are free text): fine below 10, halves to 100, whole beyond. */
-function roundForKitchen(v: number): number {
+export function roundForKitchen(v: number): number {
   if (v < 1 / 8) return Math.max(0.01, Math.round(v * 100) / 100);
   if (v >= 100) return Math.round(v);
   if (v >= 10) return Math.round(v * 2) / 2;

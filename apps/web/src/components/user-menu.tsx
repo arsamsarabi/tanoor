@@ -1,4 +1,11 @@
-import { IconAdjustmentsHorizontal, IconFolders, IconLogout, IconShield, IconTags } from '@tabler/icons-react';
+import {
+  IconAdjustmentsHorizontal,
+  IconFlag,
+  IconFolders,
+  IconLogout,
+  IconShield,
+  IconTags,
+} from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -72,6 +79,14 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
             <Link to="/admin/instance">
               <IconShield aria-hidden />
               {t('nav.admin')}
+            </Link>
+          </DropdownMenuItem>
+        ) : null}
+        {isAdmin(session) ? (
+          <DropdownMenuItem asChild>
+            <Link to="/admin/moderation">
+              <IconFlag aria-hidden />
+              {t('nav.moderation')}
             </Link>
           </DropdownMenuItem>
         ) : null}

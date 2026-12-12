@@ -5,5 +5,6 @@ export * from './lineage';
 export * from './quantities';
 export * from './search';
 export * from './step-durations';
+export * from './units';
 export * from './visibility';
 export * from './vocabulary';
