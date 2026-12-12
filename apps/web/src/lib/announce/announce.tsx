@@ -21,7 +21,7 @@ const subscribe = (l: () => void): (() => void) => {
 export function LiveRegion(): ReactElement {
   const text = useSyncExternalStore(subscribe, () => message);
   return (
-    <div role="status" aria-live="polite" className="sr-only">
+    <div aria-live="polite" className="sr-only" data-testid="live-region">
       {text}
     </div>
   );
