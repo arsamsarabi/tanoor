@@ -40,7 +40,8 @@ test.describe
 
       await page.getByRole('button', { name: 'Your account' }).click();
       await page.getByRole('menuitem', { name: 'Sign out' }).click();
-      await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+      // Explore is closed to visitors here, so signing out lands on sign-in.
+      await expect(page).toHaveURL(/\/sign-in$/);
       await expect(page.getByRole('button', { name: 'Your account' })).toBeHidden();
       await page.goto('/sign-in');
       await expectNoAxeViolations(page, 'sign in');
