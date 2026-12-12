@@ -164,13 +164,26 @@ describe.skipIf(!testDatabaseUrl)('recipe repositories', () => {
   });
 
   test('preferences start empty and save per user', async () => {
-    expect(await findPreferences(t.db, 'ann')).toEqual({ suitableForDiet: [], allergens: [] });
-    await upsertPreferences(t.db, 'ann', { suitableForDiet: ['VeganDiet'], allergens: ['milk'] });
-    const saved = await upsertPreferences(t.db, 'ann', { suitableForDiet: ['HalalDiet'], allergens: [] });
-    expect(saved).toEqual({ suitableForDiet: ['HalalDiet'], allergens: [] });
-    expect(await findPreferences(t.db, 'bob')).toEqual({ suitableForDiet: [], allergens: [] });
+    expect(await findPreferences(t.db, 'ann')).toEqual({ suitableForDiet: [], allergens: [], measurement: null });
+    await upsertPreferences(t.db, 'ann', { suitableForDiet: ['VeganDiet'], allergens: ['milk'], measurement: null });
+    const saved = await upsertPreferences(t.db, 'ann', {
+      suitableForDiet: ['HalalDiet'],
+      allergens: [],
+      measurement: null,
+    });
+    expect(saved).toEqual({ suitableForDiet: ['HalalDiet'], allergens: [], measurement: null });
+    const imperial = await upsertPreferences(t.db, 'ann', {
+      suitableForDiet: [],
+      allergens: [],
+      measurement: 'imperial',
+    });
+    expect(imperial.measurement).toBe('imperial');
     await expect(
-      upsertPreferences(t.db, 'ann', { suitableForDiet: [], allergens: ['kale' as never] }),
+      upsertPreferences(t.db, 'ann', { suitableForDiet: [], allergens: [], measurement: 'cubits' as never }),
+    ).rejects.toThrow();
+    expect(await findPreferences(t.db, 'bob')).toEqual({ suitableForDiet: [], allergens: [], measurement: null });
+    await expect(
+      upsertPreferences(t.db, 'ann', { suitableForDiet: [], allergens: ['kale' as never], measurement: null }),
     ).rejects.toThrow();
   });
 });

@@ -60,3 +60,9 @@ export function presetFor(purpose: Purpose): InstancePolicy {
   const p = PRESETS[purpose];
   return { ...p, features: { ...p.features } };
 }
+
+/** Why a recipe was reported, and where a report stands (it is resolved when an admin acts on it). */
+export const REPORT_REASONS = ['spam', 'offensive', 'copyright', 'other'] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+export const REPORT_STATUSES = ['open', 'resolved'] as const;
+export const REPORT_NOTE_MAX = 500;

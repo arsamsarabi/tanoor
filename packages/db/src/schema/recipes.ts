@@ -1,6 +1,6 @@
 // Recipes, their version history and each user's dietary preferences (ADR-008).
 // Columns map one-to-one onto the RecipeDocument fields in packages/core/src/recipes/document.ts.
-import { VISIBILITIES } from '@tanoor/core/instance';
+import { MEASUREMENTS, VISIBILITIES } from '@tanoor/core/instance';
 import {
   ALLERGENS,
   DIFFICULTIES,
@@ -52,6 +52,8 @@ export const recipes = pgTable(
     dateCreated: timestamp('date_created', { withTimezone: true }).notNull().defaultNow(),
     dateModified: timestamp('date_modified', { withTimezone: true }).notNull().defaultNow(),
     datePublished: timestamp('date_published', { withTimezone: true }),
+    // Extension: schema.org has no moderation term. Set when an admin hides the recipe; only its owner can read it then.
+    hiddenAt: timestamp('hidden_at', { withTimezone: true }),
     // Derived from the document by the service on every write, so search needs no JSON digging.
     ingredientText: text('ingredient_text').notNull().default(''),
     totalMinutes: integer('total_minutes'),
@@ -106,8 +108,14 @@ export const userPreferences = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     suitableForDiet: text('suitable_for_diet').array().$type<RecipeDocument['suitableForDiet']>().notNull(),
     allergens: text('allergens').array().$type<RecipeDocument['allergens']>().notNull(),
+    /** Extension: how this cook wants quantities shown; null follows the instance default. */
+    measurement: text('measurement', { enum: MEASUREMENTS }),
   },
   (t) => [
+    check(
+      'user_preferences_measurement_vocab',
+      sql`${t.measurement} is null or ${t.measurement} in ('metric','imperial','as_authored')`,
+    ),
     check('user_preferences_suitable_for_diet_vocab', sql`${t.suitableForDiet} <@ ${list(RESTRICTED_DIETS)}`),
     check('user_preferences_allergens_vocab', sql`${t.allergens} <@ ${list(ALLERGENS)}`),
   ],
