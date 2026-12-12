@@ -95,7 +95,8 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
   });
 
   await test.step('history', async () => {
-    await page.getByRole('link', { name: 'History' }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'History' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Version history' })).toBeVisible();
     await expect(page.getByRole('link', { name: /^Version \d$/ })).toHaveText(['Version 2', 'Version 1']);
     await expect(page.getByText('Changed: Name')).toBeVisible();

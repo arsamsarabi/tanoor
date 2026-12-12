@@ -1,6 +1,6 @@
-import { IconCopyPlus, IconHistory, IconLogin2, IconPencil, IconTrash } from '@tabler/icons-react';
+import { IconCopyPlus, IconDots, IconHistory, IconLogin2, IconPencil, IconTrash } from '@tabler/icons-react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import type { ReactElement } from 'react';
+import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError } from '@/components';
 import {
@@ -12,9 +12,15 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { type Recipe, useAdaptRecipe, useDeleteRecipe, useSession } from '@/hooks';
 import { toastSuccess } from '@/lib';
 import { ShareSheet } from './ShareSheet';
@@ -23,28 +29,39 @@ function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const remove = useDeleteRecipe(recipe.id);
+  // The menu opens the confirmation; the dialog is controlled so it outlives the menu closing.
+  const [confirming, setConfirming] = useState(false);
   return (
     <>
-      <Button asChild className="h-11 px-4">
+      <Button asChild variant="outline" className="h-11 px-4">
         <Link to="/recipes/$recipeId/edit" params={{ recipeId: recipe.id }}>
           <IconPencil aria-hidden />
           {t('recipes.view.edit')}
         </Link>
       </Button>
       <ShareSheet recipe={recipe} />
-      <Button asChild variant="outline" className="h-11 px-4">
-        <Link to="/recipes/$recipeId/history" params={{ recipeId: recipe.id }}>
-          <IconHistory aria-hidden />
-          {t('recipes.view.history')}
-        </Link>
-      </Button>
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button type="button" variant="ghost" className="h-11 px-4">
+      {/* Less frequent actions, so the row stays three buttons and fits a 375 px phone. */}
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="outline" className="size-11" aria-label={t('recipes.view.more')}>
+            <IconDots aria-hidden />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-48">
+          <DropdownMenuItem asChild>
+            <Link to="/recipes/$recipeId/history" params={{ recipeId: recipe.id }}>
+              <IconHistory aria-hidden />
+              {t('recipes.view.history')}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onSelect={(): void => setConfirming(true)}>
             <IconTrash aria-hidden />
             {t('recipes.view.delete')}
-          </Button>
-        </AlertDialogTrigger>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('recipes.view.deleteTitle', { name: recipe.name })}</AlertDialogTitle>
@@ -87,6 +104,7 @@ function AdaptAction({ recipe }: { readonly recipe: Recipe }): ReactElement {
     <>
       <Button
         type="button"
+        variant="outline"
         className="h-11 px-4"
         disabled={adapt.isPending}
         onClick={() =>
@@ -107,7 +125,11 @@ function AdaptAction({ recipe }: { readonly recipe: Recipe }): ReactElement {
   );
 }
 
-/** No Cook until E05. The owner edits (primary), shares, sees history or deletes; anyone else signed in adapts; a visitor is offered sign-in to adapt. */
+/**
+ * No Cook until E05, which becomes this page's one primary; until then every action here is outline, so none competes
+ * with the dock's + New. The owner edits, shares, and finds history and delete under More; anyone else signed in
+ * adapts; a visitor is offered sign-in to adapt.
+ */
 export function RecipeActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
   const session = useSession();
@@ -118,7 +140,7 @@ export function RecipeActions({ recipe }: { readonly recipe: Recipe }): ReactEle
       ) : session.data ? (
         <AdaptAction recipe={recipe} />
       ) : session.isSuccess ? (
-        <Button asChild className="h-11 px-4">
+        <Button asChild variant="outline" className="h-11 px-4">
           <Link to="/sign-in">
             <IconLogin2 aria-hidden className="rtl:-scale-x-100" />
             {t('recipes.view.signInToAdapt')}

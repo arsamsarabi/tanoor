@@ -137,20 +137,19 @@ test('headings: the title is the h1, Ingredients and Method h2s, named groups h3
   ]);
 });
 
-test("Edit is the owner's primary action and Adapt everyone else's; there is no Cook yet", async () => {
+test("no action competes with the dock's + New until Cook exists: Edit, Share, More and Adapt are outline", async () => {
   show({ isOwner: true });
   const { unmount } = renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
-  expect((await screen.findByRole('link', { name: 'Edit' })).dataset.variant).toBe('default');
-  for (const name of ['Share', 'Delete'])
-    expect(screen.getByRole('button', { name }).dataset.variant).not.toBe('default');
-  expect(screen.getByRole('link', { name: 'History' }).dataset.variant).not.toBe('default');
+  expect((await screen.findByRole('link', { name: 'Edit' })).dataset.variant).toBe('outline');
+  for (const name of ['Share', 'More actions'])
+    expect(screen.getByRole('button', { name }).dataset.variant).toBe('outline');
   expect(screen.queryByRole('button', { name: /cook/i })).toBeNull();
   expect(screen.queryByRole('link', { name: /cook/i })).toBeNull();
   unmount();
 
   show({ visibility: 'public' });
   renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
-  expect((await screen.findByRole('button', { name: 'Adapt' })).dataset.variant).toBe('default');
+  expect((await screen.findByRole('button', { name: 'Adapt' })).dataset.variant).toBe('outline');
   expect(screen.queryByRole('link', { name: /cook/i })).toBeNull();
 });
 
@@ -163,7 +162,7 @@ test("an action's icon is hidden from screen readers and leaves its name alone",
   expect(icon?.querySelector('title')).toBeNull();
 });
 
-test('the owner gets Edit and Delete; Delete confirms, announces it, then goes to the library', async () => {
+test('the owner gets Edit, and History and Delete under More; Delete confirms, announces it, then goes to the library', async () => {
   const fake = show({ isOwner: true });
   const { router } = renderWithProviders(
     <>
@@ -173,9 +172,12 @@ test('the owner gets Edit and Delete; Delete confirms, announces it, then goes t
     { route: `/recipes/${ID}` },
   );
   expect((await screen.findByRole('link', { name: 'Edit' })).getAttribute('href')).toBe(`/recipes/${ID}/edit`);
-  expect(screen.getByRole('link', { name: 'History' }).getAttribute('href')).toBe(`/recipes/${ID}/history`);
   expect(screen.queryByRole('button', { name: 'Adapt' })).toBeNull();
-  await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+  await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+  expect((await screen.findByRole('menuitem', { name: 'History' })).getAttribute('href')).toBe(
+    `/recipes/${ID}/history`,
+  );
+  await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
   const dialog = await screen.findByRole('alertdialog', { name: 'Delete Pancakes?' });
   expect(fake.requests.some((r) => r.method === 'DELETE')).toBe(false);
   await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));

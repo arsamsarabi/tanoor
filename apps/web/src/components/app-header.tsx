@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,11 @@ export function AppHeader(): ReactElement {
   const instance = useInstance().data;
   const session = useSession().data;
   const signOut = useSignOut();
+  // These pages already lead with sign-in, so a second Sign in beside them is noise.
+  const onEntryPage = useRouterState({
+    select: (s: { location: { pathname: string } }): boolean =>
+      ['/', '/sign-in', '/sign-up'].includes(s.location.pathname),
+  });
 
   return (
     <header className="border-b">
@@ -27,7 +32,7 @@ export function AppHeader(): ReactElement {
         </Link>
         {session ? (
           <UserMenu session={session} onSignOut={() => signOut.mutate()} signingOut={signOut.isPending} />
-        ) : (
+        ) : onEntryPage ? null : (
           <Button asChild variant="ghost" className="h-11 px-3">
             <Link to="/sign-in">{t('auth.signIn.title')}</Link>
           </Button>

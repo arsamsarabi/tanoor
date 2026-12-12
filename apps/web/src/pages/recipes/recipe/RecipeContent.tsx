@@ -180,7 +180,7 @@ export function RecipeContent({
               {s.name ? <h3 className={GROUP}>{s.name}</h3> : null}
               <ol
                 start={stepStarts[i]}
-                className="flex list-decimal flex-col gap-4 ps-8 text-step marker:text-muted-foreground/50 marker:tabular-nums"
+                className="flex list-decimal flex-col gap-4 ps-8 text-step marker:text-muted-foreground marker:tabular-nums"
               >
                 {s.itemListElement.map((step, j: number) => (
                   <AnimatedListItem

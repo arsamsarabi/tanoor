@@ -35,3 +35,11 @@ test('formats common fractions and parses back to the same value', () => {
   ])
     expect(parseQuantity(formatQuantity(q))).toEqual(q);
 });
+
+test('rounded decimals close to a common fraction show as that fraction', () => {
+  expect(formatQuantity({ value: 0.33 })).toBe('⅓');
+  expect(formatQuantity({ value: 1.67 })).toBe('1⅔');
+  expect(formatQuantity({ value: 0.125 })).toBe('⅛');
+  expect(formatQuantity({ value: 0.3 })).toBe('0.3');
+  expect(formatQuantity({ value: 2.75 })).toBe('2¾');
+});

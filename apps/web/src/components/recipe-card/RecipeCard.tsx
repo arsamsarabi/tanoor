@@ -23,12 +23,15 @@ export function RecipeCard({ recipe }: { readonly recipe: RecipeSummary }): Reac
   const meta = [recipe.totalTime && duration(recipe.totalTime, t), diet && t(`recipes.diets.${diet}`)]
     .filter(Boolean)
     .join(' · ');
+  // Private is the default: only a shared recipe gets a chip, so the photos aren't covered by noise.
+  const shared = recipe.visibility !== 'private';
+  const describedBy = [meta ? `${id}-meta` : null, shared ? `${id}-visibility` : null].filter(Boolean).join(' ');
   return (
     <Link
       to="/recipes/$recipeId"
       params={{ recipeId: recipe.id }}
       aria-labelledby={`${id}-title`}
-      aria-describedby={meta ? `${id}-meta ${id}-visibility` : `${id}-visibility`}
+      aria-describedby={describedBy || undefined}
       className="group block h-full rounded-xl outline-none"
     >
       <m.div
@@ -37,8 +40,9 @@ export function RecipeCard({ recipe }: { readonly recipe: RecipeSummary }): Reac
         whileHover="lift"
         variants={{ rest: { y: 0 }, lift: { y: -4 } }}
         transition={springSoft}
-        // The ring sits on the card, not the link, so it moves with the lift.
-        className="flex h-full flex-col overflow-hidden rounded-xl border bg-card group-focus-visible:ring-3 group-focus-visible:ring-ring"
+        // The ring sits on the card, not the link, so it moves with the lift. The press is CSS `scale`, which
+        // composes with Motion's lift (a separate property), and a whileTap here would give the div a tab stop.
+        className="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-[scale] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group-active:scale-[0.98] group-focus-visible:ring-3 group-focus-visible:ring-ring motion-reduce:group-active:scale-100"
       >
         <div className="relative aspect-[4/3] overflow-hidden bg-muted">
           <m.div
@@ -60,12 +64,14 @@ export function RecipeCard({ recipe }: { readonly recipe: RecipeSummary }): Reac
               <RecipePlaceholder seed={recipe.name} shape="tile" sizes={SIZES} className="size-full" />
             )}
           </m.div>
-          <span
-            id={`${id}-visibility`}
-            className="absolute start-3 top-3 rounded-full border bg-card px-2.5 py-0.5 text-small"
-          >
-            {t(`recipes.visibility.${recipe.visibility}`)}
-          </span>
+          {shared ? (
+            <span
+              id={`${id}-visibility`}
+              className="absolute start-3 top-3 rounded-full border bg-card px-2.5 py-0.5 text-small"
+            >
+              {t(`recipes.visibility.${recipe.visibility}`)}
+            </span>
+          ) : null}
         </div>
         <div className="flex flex-col gap-1 p-4">
           <h2 id={`${id}-title`} className="font-heading text-card-title break-words">

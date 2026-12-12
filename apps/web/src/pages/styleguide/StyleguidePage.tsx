@@ -89,7 +89,7 @@ function AnimatedListDemo(): ReactElement {
   const [run, setRun] = useState(0);
   return (
     <div className="flex flex-col items-start gap-4">
-      <ol key={run} className="flex list-decimal flex-col gap-3 ps-8 text-step marker:text-muted-foreground/50">
+      <ol key={run} className="flex list-decimal flex-col gap-3 ps-8 text-step marker:text-muted-foreground">
         {SAMPLE_STEPS.map((step: string, i: number) => (
           <AnimatedListItem key={step} index={i}>
             {step}

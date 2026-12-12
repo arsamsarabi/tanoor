@@ -1,9 +1,11 @@
+import { IconArrowLeft } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
 import { FormError, LoadError, Page } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
+import { Button } from '@/components/ui/button';
 import { type RecipeVersionSummary, useRecipeVersion, useRecipeVersions } from '@/hooks';
 import { RecipeContent, RecipeSkeleton } from '@/pages/recipes/recipe';
 
@@ -31,9 +33,12 @@ function HistoryShell({
       title={title}
       width={wide ? 'recipe' : 'reading'}
       before={
-        <Link to="/recipes/$recipeId" params={{ recipeId }} className={`self-start text-small ${linkClass}`}>
-          {t('recipes.history.back')}
-        </Link>
+        <Button asChild variant="ghost" className="-ms-3 h-11 self-start px-3">
+          <Link to="/recipes/$recipeId" params={{ recipeId }}>
+            <IconArrowLeft aria-hidden className="rtl:-scale-x-100" />
+            {t('recipes.history.back')}
+          </Link>
+        </Button>
       }
     >
       {children}

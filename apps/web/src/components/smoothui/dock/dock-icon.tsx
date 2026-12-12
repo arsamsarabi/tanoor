@@ -1,4 +1,5 @@
-// One dock tile: a router link that lifts 4 px onto the dock-hover pill on hover and keyboard focus, with its name above.
+// One dock tile: a router link that lifts 4 px onto the dock-hover pill on hover, with its name above. Keyboard
+// focus shows the pill and name at once (the parent passes shouldReduceMotion for it).
 import { Link, type LinkProps } from '@tanstack/react-router';
 import { AnimatePresence, m } from 'motion/react';
 import type { ReactElement, FocusEvent as ReactFocusEvent, ReactNode } from 'react';

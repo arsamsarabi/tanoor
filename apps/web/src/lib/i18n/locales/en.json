@@ -336,7 +336,8 @@
       "adapting": "Adapting…",
       "adaptError": "Couldn't adapt this recipe. Try again.",
       "signInToAdapt": "Sign in to adapt",
-      "history": "History"
+      "history": "History",
+      "more": "More actions"
     },
     "share": {
       "open": "Share",

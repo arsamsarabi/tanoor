@@ -39,8 +39,8 @@ export function RecipePlaceholder({ seed, shape, sizes, className }: RecipePlace
       data-placeholder
       loading="lazy"
       decoding="async"
-      // The watercolours are bright; dimmed on dark palettes so they don't glare.
-      className={cn('object-cover dark:brightness-75', className)}
+      // The watercolours are bright; dimmed and muted on dark palettes so they don't glare.
+      className={cn('object-cover dark:brightness-[.6] dark:saturate-75', className)}
     />
   );
 }

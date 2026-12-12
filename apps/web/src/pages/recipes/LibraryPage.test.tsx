@@ -20,7 +20,9 @@ test('shows my recipes as a grid of card links, with no page-level New recipe bu
   renderWithProviders(<LibraryPage />, { route: '/recipes' });
   const items = await screen.findAllByRole('listitem');
   expect(items).toHaveLength(2);
-  expect(within(items[0] as HTMLElement).getByRole('link', { name: 'Pilau', description: /Private/ })).toBeTruthy();
+  // Private is the default and shows no chip; a shared recipe does.
+  expect(within(items[0] as HTMLElement).getByRole('link', { name: 'Pilau' })).toBeTruthy();
+  expect(within(items[0] as HTMLElement).queryByText('Private')).toBeNull();
   expect(within(items[1] as HTMLElement).getByRole('link', { name: 'Dal', description: /Public/ })).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'New recipe' })).toBeNull();
   expect(screen.getByRole('heading', { level: 1, name: 'My recipes' })).toBeTruthy();

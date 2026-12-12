@@ -46,7 +46,8 @@ function formatOne(v: number): string {
   const whole = Math.floor(v + 1e-9);
   const rest = v - whole;
   if (rest < 1e-9) return String(whole);
-  const glyph = Object.entries(GLYPHS).find(([, f]) => Math.abs(f - rest) < 1e-9)?.[0];
+  // A typed 0.33 or 0.67 means a third: show it as one. Close enough is within 0.007, below the gap between any two glyphs.
+  const glyph = Object.entries(GLYPHS).find(([, f]) => Math.abs(f - rest) < 0.007)?.[0];
   // Rounded text may not parse back to the stored value; the editor keeps stored values (Decision 3).
   return glyph ? `${whole || ''}${glyph}` : String(Math.round(v * 1e4) / 1e4);
 }

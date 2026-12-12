@@ -81,8 +81,9 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
 
 - **Do:**
   - cards lift 4 px on hover, and the photo zooms to 1.05
-  - buttons nudge down 1 px when pressed (shadcn's `active:translate-y-px`); only the dock's tiles scale, to 0.97
-  - dock tiles lift 4 px on hover and keyboard focus
+  - buttons and dock tiles scale to 0.97 when pressed (150 ms ease-out), and recipe cards to 0.98, so every press is acknowledged (none with Reduce Motion)
+  - disabled buttons use `muted` and `muted-foreground`, never a faded opacity: faded text fails contrast and looks broken
+  - dock tiles lift 4 px on hover (not on keyboard focus)
   - lists stagger in
   - numbers roll when they change (servings)
   - skeletons stand in for loading content
@@ -96,7 +97,7 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
 ## Layout
 
 - **Header:** logo on the start side, on the page gutter (16 px, 32 px from `md`). On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Admin (admins only), Appearance (System, Light or Dark) and Sign out. No navigation lives in the header.
-- **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is dark in light palettes; in dark palettes a dark bar would vanish, so it is a lighter surface with a hairline edge. On hover and keyboard focus a tile lifts 4 px (spring-soft) onto a `dock-hover` pill with a soft glow, and its name slides in above it (ease-out, 150 ms). Tiles never change size and neighbours never move. Pressing scales the tile to 0.97. With Reduce Motion there is no lift or slide; the pill still shows. Touch screens get no hover state, so nothing stays lit after a tap. The current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
+- **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is dark in light palettes; in dark palettes a dark bar would vanish, so it is a lighter surface with a hairline edge. On hover a tile lifts 4 px (spring-soft) onto a `dock-hover` pill with a soft glow, and its name slides in above it (ease-out, 150 ms). Keyboard focus shows the pill and name at once, without the lift or slide: keyboard moves want instant state. Tiles never change size and neighbours never move. Pressing scales the tile to 0.97. With Reduce Motion there is no lift or slide; the pill still shows. Touch screens get no hover state, so nothing stays lit after a tap. The current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
 - **Page:** signed-in pages use the `Page` shell (`components/page.tsx`): the gutter, 32 px above the H1, and 24 px between the H1 and each block below it. Its widths are reading (`max-w-2xl`, forms and lists), recipe (`max-w-5xl`, the recipe page, its preview and snapshots) and grid (1200 px).
 - **Width:** reading content is at most 72ch. Grids are at most 1200 px.
 - **Breakpoints:** Tailwind defaults (`sm` 640, `md` 768, `lg` 1024). Design at 375 px, check at 768 and 1280.
@@ -136,9 +137,9 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 1. A full-width cover photo, about 40% of the viewport height on phones.
 2. A **title card** on `card` overlapping the photo's bottom edge by 48 px. It holds diet chips, the title (Display), a description, then the info row: serves, prep, cook and total. Each has a value and a label-caps caption, separated by hairline dividers.
-3. Actions under the card: **Cook** (primary), then Edit, Share and History (outline).
+3. Actions under the card: **Cook** (primary, from E05), then Edit and Share (outline), then a ⋯ More menu with History and Delete, so the row fits a 375 px phone. Until Cook exists every action here is outline, so none competes with the dock's + New.
 4. From `md`: **Ingredients** (1 part) and **Method** (1.6 parts) side by side, with ingredients sticky. On phones they stack, ingredients first.
-5. Steps have faint numbers (`muted-foreground` at 50%) and a group heading per section.
+5. Steps have `muted-foreground` numbers (solid, never faded: a cook glancing back at the counter finds their place by them) and a group heading per section.
 6. With no cover photo, the title card sits at the top with a `muted` band behind it, not an empty photo frame.
 
 ### Editor
@@ -153,7 +154,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 - A grid of recipe cards: photo, title (Card title, Newsreader 19/24), and one metadata line (total time, then the main diet). Cards without a photo show a watercolour chef's-hat placeholder (`components/photo/RecipePlaceholder`), picked from the recipe's name so its card and page match; the recipe page's hero uses the same picture uncropped. Dimmed on dark palettes.
 - Columns: 1 below `sm`, 2 from `sm`, 3 from `lg`, 4 from `xl`.
-- Each card is one link, named by the title. The cook's own cards show their visibility as a chip on the tile.
+- Each card is one link, named by the title. A shared recipe (Unlisted or Public) shows its visibility as a chip on the tile; Private, the default, shows none.
 - The page has no New button of its own: the dock's **+ New** is the primary. The empty state keeps its **New recipe**.
 
 ### States
