@@ -18,7 +18,7 @@ All tokens are CSS variables in `apps/web/src/styles/`. Components use the Tailw
 
 ### Colour: palette families
 
-Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick the family under Preferences, Colours (per browser), and light, dark or system in the account menu. `palettes.test.ts` checks every text pair for AA contrast.
+Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick one palette under Preferences, Colours (per browser), from a Light section and a Dark section; each lists the families in the same order. Until they choose, Tanoor follows the device's light or dark setting and shows the first palette of that section (Dusk). `palettes.test.ts` checks every text pair for AA contrast.
 
 - **Dusk** (the default): cream #FCF9EC and navy #00105B, marigold #E8A823 as the primary with navy text (warm, near-opposite the logo's violet so the main action is the first thing you see, food-like, and apart from the red of destructive actions), lavender #C9B5E0 for chips and highlights.
 - **Ember**: built from the tanoor oven. Flatbread #F7F1E6, charred brown #2A1D17, ember terracotta #A8432A as the primary, saffron #E8B04B for chips and highlights.
@@ -101,7 +101,7 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
 
 ## Layout
 
-- **Header:** logo on the start side, on the page gutter (16 px, 32 px from `md`). On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Admin (admins only), Appearance (System, Light or Dark) and Sign out. No navigation lives in the header.
+- **Header:** logo on the start side, on the page gutter (16 px, 32 px from `md`). On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Admin (admins only) and Sign out. No navigation lives in the header.
 - **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is dark in light palettes; in dark palettes a dark bar would vanish, so it is a lighter surface with a hairline edge. On hover a tile lifts 4 px (spring-soft) onto a `dock-hover` pill with a soft glow, and its name slides in above it (ease-out, 150 ms). Keyboard focus shows the pill and name at once, without the lift or slide: keyboard moves want instant state. Tiles never change size and neighbours never move. Pressing scales the tile to 0.97. With Reduce Motion there is no lift or slide; the pill still shows. Touch screens get no hover state, so nothing stays lit after a tap. The current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
 - **Page:** signed-in pages use the `Page` shell (`components/page.tsx`): the gutter, 32 px above the H1, and 24 px between the H1 and each block below it. Its widths are reading (`max-w-2xl`, forms and lists), recipe (`max-w-5xl`, the recipe page, its preview and snapshots) and grid (1200 px).
 - **Width:** reading content is at most 72ch. Grids are at most 1200 px.
@@ -121,7 +121,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 | Editor text fields | SmoothUI **Float Input**, or shadcn Input |
 | Cover upload (E03) | SmoothUI **Animated File Upload** |
 | Copy a link (share sheet, invite links) | `CopyLinkField`: SmoothUI **Button Copy**'s pattern on a shadcn Button. The label turns to Copied with a tick for 2 s, the button's name stays Copy link, and a status line announces it. If the clipboard refuses, it says so and selects the link |
-| Light / dark / system | shadcn Dropdown Menu radio items (Appearance) in the user menu |
+| Palette (light and dark sections) | shadcn Radio Group cards under Preferences, Colours |
 | Hover details, user menu | SmoothUI **Rich Popover**, or shadcn Dropdown Menu |
 | Everything else | shadcn/ui |
 

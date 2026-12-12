@@ -1,13 +1,6 @@
-import {
-  IconAdjustmentsHorizontal,
-  IconDeviceDesktop,
-  IconLogout,
-  IconMoon,
-  IconShield,
-  IconSun,
-} from '@tabler/icons-react';
+import { IconAdjustmentsHorizontal, IconLogout, IconShield } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
-import { type ReactElement, useId, useState } from 'react';
+import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Session } from '@/api';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -16,18 +9,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { isAdmin } from '@/hooks';
-import { getPalettePreference, setPaletteMode } from '@/lib/palette';
-import type { Mode } from '@/services/palettes';
-
-const MODES: readonly Mode[] = ['system', 'light', 'dark'];
-const MODE_ICONS: Record<Mode, typeof IconSun> = { system: IconDeviceDesktop, light: IconSun, dark: IconMoon };
-const isMode = (value: string): value is Mode => MODES.some((m) => m === value);
 
 /** Up to two initials from the cook's name: "Ada Lovelace" → "AL". */
 function initials(name: string): string {
@@ -45,17 +30,9 @@ interface UserMenuProps {
   readonly signingOut: boolean;
 }
 
-/** The avatar in the header: account links, the colour palette and sign out. */
+/** The avatar in the header: account links and sign out. The colour palette is under Preferences. */
 export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): ReactElement {
   const { t } = useTranslation();
-  const [mode, setMode] = useState((): Mode => getPalettePreference().mode);
-  const appearanceId = useId();
-  const chooseMode = (value: string): void => {
-    if (!isMode(value)) return;
-    setPaletteMode(value);
-    setMode(value);
-  };
-
   return (
     // Not modal: a modal menu aria-hides the page around it while its links stay focusable (axe aria-hidden-focus).
     <DropdownMenu modal={false}>
@@ -86,19 +63,6 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
             </Link>
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuSeparator />
-        <DropdownMenuLabel id={appearanceId}>{t('nav.appearance')}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup aria-labelledby={appearanceId} value={mode} onValueChange={chooseMode}>
-          {MODES.map((choice) => {
-            const Icon = MODE_ICONS[choice];
-            return (
-              <DropdownMenuRadioItem key={choice} value={choice}>
-                <Icon aria-hidden />
-                {t(`nav.palette.${choice}`)}
-              </DropdownMenuRadioItem>
-            );
-          })}
-        </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={signingOut} onSelect={onSignOut}>
           <IconLogout aria-hidden className="rtl:-scale-x-100" />

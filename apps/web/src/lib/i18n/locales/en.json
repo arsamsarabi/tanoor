@@ -70,13 +70,7 @@
     "new": "New",
     "account": "Your account",
     "preferences": "Preferences",
-    "admin": "Admin",
-    "appearance": "Appearance",
-    "palette": {
-      "system": "System",
-      "light": "Light",
-      "dark": "Dark"
-    }
+    "admin": "Admin"
   },
   "setup": {
     "title": "Set up Tanoor",
@@ -412,29 +406,26 @@
     "loadError": "Couldn't load your preferences.",
     "colours": {
       "title": "Colours",
-      "hint": "Applies straight away, on this device only. Light or dark follows your choice in the account menu.",
+      "hint": "Applies straight away, on this device only. Until you choose, Tanoor follows your device's light or dark setting.",
       "families": {
         "dusk": {
-          "name": "Dusk",
-          "body": "Cream and navy, with marigold buttons. The default."
+          "name": "Dusk"
         },
         "ember": {
-          "name": "Ember",
-          "body": "Flatbread, clay and saffron, like the oven Tanoor is named after."
+          "name": "Ember"
         },
         "catppuccin": {
-          "name": "Catppuccin",
-          "body": "Soft pastels: Latte by day, Mocha by night, with a mauve accent."
+          "name": "Catppuccin"
         },
         "frappe": {
-          "name": "Frappé",
-          "body": "Catppuccin's bluer, quieter pairing: Latte by day, Frappé by night."
+          "name": "Frappé"
         },
         "gruvbox": {
-          "name": "Gruvbox",
-          "body": "Retro paper and charcoal with an olive green accent."
+          "name": "Gruvbox"
         }
-      }
+      },
+      "light": "Light",
+      "dark": "Dark"
     },
     "diet": "Diet and allergens"
   },
