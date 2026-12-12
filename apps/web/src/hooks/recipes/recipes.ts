@@ -2,15 +2,19 @@
 // (404 for a recipe you can't see, 409 for a stale edit) and the server's message.
 import type { Schemas } from '@tanoor/api-client';
 import {
+  type InfiniteData,
   type Query,
   type QueryClient,
-  queryOptions,
+  type UseInfiniteQueryResult,
   type UseQueryResult,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
 import { type ApiError, api, unwrap } from '@/api';
+import type { RecipeFilters } from '@/schemas';
+import { cleanFilters, toApiQuery } from '@/services/recipe-search';
 
 export type Recipe = Schemas['Recipe'];
 export type RecipeSummary = Schemas['RecipeSummary'];
@@ -20,11 +24,21 @@ export type RecipeVersionSummary = Schemas['RecipeVersionSummary'];
 export type RecipeVersion = Schemas['RecipeVersion'];
 export type Visibility = Recipe['visibility'];
 
-export const recipesQuery = queryOptions({
-  queryKey: ['recipes', 'library'],
-  queryFn: async (): Promise<RecipeSummary[]> => unwrap(await api.GET('/recipes')),
-});
-export const useRecipes = (): UseQueryResult<RecipeSummary[]> => useQuery(recipesQuery);
+export type RecipePage = Schemas['RecipeSummaryPage'];
+
+/** The cook's library for these filters, a page at a time: `fetchNextPage` is "Load more", `hasNextPage` shows it. */
+export const useRecipes = (filters: RecipeFilters = {}): UseInfiniteQueryResult<InfiniteData<RecipePage>, ApiError> =>
+  useInfiniteQuery<RecipePage, ApiError, InfiniteData<RecipePage>, unknown[], number>({
+    queryKey: ['recipes', 'library', cleanFilters(filters)],
+    queryFn: async ({ pageParam }: { pageParam: number }): Promise<RecipePage> =>
+      unwrap(await api.GET('/recipes', { params: { query: { ...toApiQuery(filters), offset: pageParam } } })),
+    initialPageParam: 0,
+    getNextPageParam: (last: RecipePage): number | undefined => last.nextOffset ?? undefined,
+  });
+
+/** Every recipe loaded so far, in order. */
+export const pagesItems = <T>(data: InfiniteData<{ items: T[] }> | undefined): T[] =>
+  data?.pages.flatMap((p: { items: T[] }) => p.items) ?? [];
 
 export const recipeKey = (id: string): string[] => ['recipes', id];
 export const useRecipe = (id: string): UseQueryResult<Recipe> =>

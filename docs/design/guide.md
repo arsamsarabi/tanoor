@@ -163,6 +163,25 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 - Each card is one link, named by the title. A shared recipe (Unlisted or Public) shows its visibility as a chip on the tile; Private, the default, shows none.
 - The page has no New button of its own: the dock's **+ New** is the primary. The empty state keeps its **New recipe**.
 
+### Filter bar
+
+Library and Explore share one bar (`components/recipe-filters`), above the grid.
+
+- A labelled search box (applied after a 300 ms pause or on Enter), then a **Filters** button that opens a **Sheet** from the inline-end edge. The button shows how many filters are on: "Filters (2)".
+- The Sheet edits a draft and applies it with **Show recipes**, so typing a cuisine doesn't reload the list per letter. It holds time (up to 15 to 120 min), difficulty, cuisine, ingredients (add and remove as chips; every one must appear), diet and free-from checkboxes. Library adds category, tag and a Favourites only switch; Explore doesn't, since those are the viewer's private labels.
+- Active filters sit under the bar as removable chips (the remove button is a 44 px target named "Remove filter: Vegan"), then **Clear all**, which also empties the search box.
+- A polite status line says "Recipes shown: 12" (or "so far, more to load") so screen-reader users hear the result change.
+- Filters are URL state, so a view is linkable and Back works. An empty result says "No recipes match these filters." with **Clear all**; an empty library keeps "No recipes yet" with **New recipe**.
+- The grid pages 24 at a time with a **Load more** button. It stays in place while loading (`aria-disabled`, so focus stays on it), and when the page arrives focus moves to the first new card.
+
+### Favourite button
+
+A heart on the photo's top-end corner of a card, shown only when signed in. It is a 44 px round `card` button beside the card's link (a button can't sit inside a link), a toggle with `aria-pressed`, named by what it does next: "Add to favourites" or "Remove from favourites". The filled heart is the state; colour never carries it alone.
+
+### Explore card
+
+The library card plus one line under the metadata: "By {author}". Explore opens at `/`, with a sort select (Newest, Recently updated, Most favourited, Most adapted) above the filter bar. A visitor turned away (401) is asked to sign in; a rate-limited one (429) is told to wait.
+
 ### States
 
 - **Loading:** a Content Skeleton with the same shape as the content. No spinners for content. The skeleton fades in once and never pulses; it is hidden from screen readers, which hear a busy container and a "Loading…" status instead.

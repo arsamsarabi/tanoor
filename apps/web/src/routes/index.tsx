@@ -1,9 +1,12 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import { homeGuard } from '@/lib';
-import { HomePage } from '@/pages';
+import { exploreGuard } from '@/lib';
+import { ExplorePage } from '@/pages';
+import { exploreSearchSchema } from '@/schemas';
 
 export const Route = createFileRoute('/')({
-  beforeLoad: ({ context }: { context: { queryClient: QueryClient } }): Promise<void> => homeGuard(context.queryClient),
-  component: HomePage,
+  validateSearch: exploreSearchSchema,
+  beforeLoad: ({ context }: { context: { queryClient: QueryClient } }): Promise<void> =>
+    exploreGuard(context.queryClient),
+  component: ExplorePage,
 });

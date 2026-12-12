@@ -14,8 +14,7 @@ export function AppHeader(): ReactElement {
   const signOut = useSignOut();
   // These pages already lead with sign-in, so a second Sign in beside them is noise.
   const onEntryPage = useRouterState({
-    select: (s: { location: { pathname: string } }): boolean =>
-      ['/', '/sign-in', '/sign-up'].includes(s.location.pathname),
+    select: (s: { location: { pathname: string } }): boolean => ['/sign-in', '/sign-up'].includes(s.location.pathname),
   });
 
   return (

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { RecipeSummary } from '@/hooks';
 import { renderWithProviders } from '@/testing';
 import { RecipeCard } from './RecipeCard';
@@ -12,6 +13,8 @@ const recipe = (over: Partial<RecipeSummary>): RecipeSummary => ({
   totalTime: null,
   suitableForDiet: [],
   allergens: [],
+  author: { name: 'Ada Lovelace' },
+  isFavourite: false,
   dateModified: '2026-12-06T10:00:00.000Z',
   ...over,
 });
@@ -76,4 +79,34 @@ test('a cover fills the tile, decorative beside the title; a placeholder only wi
   unmount();
   const plain = await card({});
   expect(plain.querySelector('img[data-placeholder]')).not.toBeNull();
+});
+
+test('the heart shows only with a toggle; it is a button beside the link, named by what it does', async () => {
+  const link = await card({});
+  expect(screen.queryByRole('button')).toBeNull();
+  expect(link.querySelector('button')).toBeNull();
+});
+
+test('the heart toggles, reports its state and flips its name', async () => {
+  const toggles: number[] = [];
+  const view = renderWithProviders(<RecipeCard recipe={recipe({})} onToggleFavourite={() => toggles.push(1)} />, {
+    route: '/',
+  });
+  const heart = await screen.findByRole('button', { name: 'Add to favourites' });
+  expect(heart.getAttribute('aria-pressed')).toBe('false');
+  expect(heart.closest('a')).toBeNull();
+  await userEvent.click(heart);
+  expect(toggles).toHaveLength(1);
+  view.unmount();
+  renderWithProviders(<RecipeCard recipe={recipe({ isFavourite: true })} onToggleFavourite={() => undefined} />, {
+    route: '/',
+  });
+  const on = await screen.findByRole('button', { name: 'Remove from favourites' });
+  expect(on.getAttribute('aria-pressed')).toBe('true');
+});
+
+test('Explore shows the author', async () => {
+  renderWithProviders(<RecipeCard recipe={recipe({})} showAuthor />, { route: '/' });
+  const link = await screen.findByRole('link', { name: 'Red lentil dal', description: /By Ada Lovelace/ });
+  expect(link).toBeTruthy();
 });

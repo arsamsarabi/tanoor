@@ -1,7 +1,69 @@
 {
-  "home": {
-    "title": "Tanoor",
-    "tagline": "Your recipes, ready to cook."
+  "explore": {
+    "title": "Explore",
+    "by": "By {{name}}",
+    "sortLabel": "Sort by",
+    "sort": {
+      "newest": "Newest",
+      "updated": "Recently updated",
+      "favourited": "Most favourited",
+      "adapted": "Most adapted"
+    },
+    "empty": "No public recipes yet. When a cook shares one publicly, it shows up here.",
+    "loadError": "Couldn't load Explore.",
+    "signedOut": "Sign in to see Explore.",
+    "signIn": "Sign in",
+    "rateLimited": "Too many requests from your network. Wait a minute, then try again."
+  },
+  "filters": {
+    "searchLabel": "Search recipes",
+    "searchPlaceholder": "Search by name or ingredient",
+    "open": "Filters",
+    "openWithCount": "Filters ({{count}})",
+    "title": "Filter recipes",
+    "intro": "Show only the recipes that match everything you choose.",
+    "close": "Close filters",
+    "apply": "Show recipes",
+    "clear": "Clear all",
+    "time": "Total time",
+    "timeAny": "Any time",
+    "timeUpTo": "Up to {{minutes}} min",
+    "difficulty": "Difficulty",
+    "difficultyAny": "Any difficulty",
+    "cuisine": "Cuisine",
+    "ingredient": "Ingredient",
+    "ingredientHint": "Recipes must include every ingredient you add.",
+    "ingredientAdd": "Add ingredient",
+    "ingredientRemove": "Remove {{name}}",
+    "ingredientLimit": "You can add up to 8 ingredients.",
+    "diet": "Diet",
+    "allergenFree": "Free from",
+    "category": "Category",
+    "categoryAny": "Any category",
+    "tag": "Tag",
+    "tagAny": "Any tag",
+    "favourites": "Favourites only",
+    "active": "Active filters",
+    "remove": "Remove filter: {{label}}",
+    "chip": {
+      "maxMinutes": "Up to {{minutes}} min",
+      "ingredient": "With {{name}}",
+      "allergenFree": "Free from {{name}}",
+      "favourite": "Favourites"
+    },
+    "shown": "Recipes shown: {{count}}",
+    "shownSoFar": "Recipes shown so far: {{count}}, more to load",
+    "noMatch": "No recipes match these filters.",
+    "loadMore": "Load more",
+    "loadingMore": "Loading more recipes",
+    "loadMoreError": "Couldn't load more recipes."
+  },
+  "organisation": {
+    "favourite": {
+      "add": "Add to favourites",
+      "remove": "Remove from favourites",
+      "error": "Couldn't update your favourites. Try again."
+    }
   },
   "auth": {
     "email": "Email",
@@ -67,6 +129,7 @@
     "home": "Tanoor",
     "dock": "Main",
     "library": "Library",
+    "explore": "Explore",
     "new": "New",
     "account": "Your account",
     "preferences": "Preferences",

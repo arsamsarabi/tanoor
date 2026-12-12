@@ -14,6 +14,13 @@ test('the dock is a labelled nav whose links mark the current page', async () =>
   expect(library.getAttribute('aria-current')).toBe('page');
   expect(create.getAttribute('href')).toBe('/recipes/new');
   expect(create.getAttribute('aria-current')).toBeNull();
+  expect(screen.getByRole('link', { name: 'Explore' }).getAttribute('href')).toBe('/');
+});
+
+test('on Explore, only Explore is current', async () => {
+  renderWithProviders(<AppDock />, { route: '/' });
+  expect((await screen.findByRole('link', { name: 'Explore' })).getAttribute('aria-current')).toBe('page');
+  expect(screen.getByRole('link', { name: 'Library' }).getAttribute('aria-current')).toBeNull();
 });
 
 test('on New, only New is current', async () => {
@@ -28,6 +35,8 @@ test('every dock item is reachable with Tab', async () => {
   await userEvent.tab();
   expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Library' }));
   await userEvent.tab();
+  expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Explore' }));
+  await userEvent.tab();
   expect(document.activeElement).toBe(screen.getByRole('link', { name: 'New' }));
 });
 
@@ -37,6 +46,7 @@ test('keyboard focus shows the tile name; a tap focus does not, so it cannot sti
   await userEvent.tab();
   expect(screen.getByText('Library').getAttribute('aria-hidden')).toBe('true');
 
+  await userEvent.tab();
   await userEvent.tab();
   await userEvent.tab(); // focus leaves the dock
   expect(screen.queryByText('New')).toBeNull();

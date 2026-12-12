@@ -26,7 +26,7 @@ test('a visitor gets a Sign in link and no account menu', async () => {
   expect(screen.queryByRole('button', { name: 'Your account' })).toBeNull();
 });
 
-test.each(['/', '/sign-in', '/sign-up'])(
+test.each(['/sign-in', '/sign-up'])(
   '%s leads with sign-in itself, so the header adds no second Sign in',
   async (route) => {
     fakeApi(base(signedOut));
@@ -35,6 +35,12 @@ test.each(['/', '/sign-in', '/sign-up'])(
     expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
   },
 );
+
+test('a visitor on Explore still gets a Sign in link', async () => {
+  fakeApi(base(signedOut));
+  renderWithProviders(<AppHeader />, { route: '/' });
+  expect((await screen.findByRole('link', { name: 'Sign in' })).getAttribute('href')).toBe('/sign-in');
+});
 
 test('the menu shows the initials, Preferences, and Admin only to admins', async () => {
   fakeApi(base(sessionOf('user')));

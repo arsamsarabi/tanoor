@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { ApiError } from '@/api';
 import { fakeApi } from '@/testing';
-import { type RecipeEdit, useEditRecipe, useRecipe, useRecipes, useSetRecipeVisibility } from './recipes';
+import { pagesItems, type RecipeEdit, useEditRecipe, useRecipe, useRecipes, useSetRecipeVisibility } from './recipes';
 
 const ID = '7b0c9a52-3f1e-4c55-9d8e-2f7a1b6c4d10';
 const STALE = 'This recipe changed since you opened it. Reload to see the latest version.';
@@ -35,7 +35,7 @@ test('a visibility change refreshes the library', async () => {
   fakeApi({
     '/api/recipes': () => {
       library++;
-      return Response.json([]);
+      return Response.json({ items: [], nextOffset: null });
     },
     [`/api/recipes/${ID}/visibility`]: () => Response.json({ id: ID, visibility: 'unlisted' }),
   });
@@ -49,4 +49,35 @@ test('a visibility change refreshes the library', async () => {
   await waitFor(() => expect(result.current.list.isSuccess).toBe(true));
   result.current.share.mutate('unlisted');
   await waitFor(() => expect(library).toBe(2));
+});
+
+test('the library asks for each page by offset and sends the filters', async () => {
+  const api = fakeApi({
+    '/api/recipes': (req) => {
+      const offset = new URL(req.url).searchParams.get('offset');
+      return Response.json(
+        offset === '0' ? { items: [{ id: 'a' }], nextOffset: 24 } : { items: [{ id: 'b' }], nextOffset: null },
+      );
+    },
+  });
+  const { result } = renderHook(() => useRecipes({ q: 'dal', ingredient: ['rice', 'peas'], favourite: true }), {
+    wrapper,
+  });
+  await waitFor(() => expect(result.current.hasNextPage).toBe(true));
+  await act(async () => {
+    await result.current.fetchNextPage();
+  });
+  await waitFor(() => expect(pagesItems(result.current.data).map((r) => r.id)).toEqual(['a', 'b']));
+  expect(result.current.hasNextPage).toBe(false);
+  const first = new URL(api.requests[0]?.url ?? '').searchParams;
+  expect(first.get('q')).toBe('dal');
+  expect(first.getAll('ingredient')).toEqual(['rice', 'peas']);
+  expect(first.get('favourite')).toBe('true');
+});
+
+test('a failed library load is an ApiError with the status', async () => {
+  fakeApi({ '/api/recipes': () => Response.json({ error: 'down' }, { status: 500 }) });
+  const { result } = renderHook(() => useRecipes(), { wrapper });
+  await waitFor(() => expect(result.current.isError).toBe(true));
+  expect(result.current.error).toMatchObject({ status: 500 });
 });

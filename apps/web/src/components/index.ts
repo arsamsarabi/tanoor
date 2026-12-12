@@ -10,6 +10,7 @@ export { Page } from './page';
 export { PalettePicker } from './palette-picker';
 export { Photo, RecipePlaceholder } from './photo';
 export { PhotoPicker } from './photo-picker';
-export { GRID, RecipeCard } from './recipe-card';
+export { FavouriteButton, GRID, LoadMoreButton, RecipeCard, RecipeGridSkeleton } from './recipe-card';
+export { type FilterOption, RecipeFilters } from './recipe-filters';
 export { SaveBar, UnsavedTag } from './save-bar';
 export { TextField } from './text-field';
