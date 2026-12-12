@@ -1,0 +1,169 @@
+// What a backup archive may contain: strict zod schemas for the manifest and for every table's rows, so
+// a restore refuses anything it does not recognise before it changes anything. Rows use the Drizzle
+// property names; timestamps arrive as ISO strings and leave as Dates for the insert.
+
+import { PURPOSES, REGISTRATIONS, VISIBILITIES } from '@tanoor/core/instance';
+import { MEDIA_KINDS, MEDIA_STATES } from '@tanoor/core/media';
+import { ALLERGENS, DOCUMENT_FIELDS, RESTRICTED_DIETS } from '@tanoor/core/recipes';
+import { repo } from '@tanoor/db';
+import { z } from 'zod';
+import { RecipeInput } from '@/recipes/schemas';
+
+export const BACKUP_FORMAT = 'tanoor-backup';
+export const BACKUP_FORMAT_VERSION = 1;
+
+const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
+const date = z.iso.datetime({ offset: true }).transform((s) => new Date(s));
+const nullableDate = date.nullable();
+const id = z.guid();
+const text = z.string();
+const nullableText = z.string().nullable();
+const int = z.int();
+
+export const BackupManifest = z
+  .object({
+    format: z.literal(BACKUP_FORMAT),
+    formatVersion: z.literal(BACKUP_FORMAT_VERSION),
+    createdAt: z.iso.datetime({ offset: true }),
+    appVersion: z.string().max(64),
+    schemaMigrations: z.int().min(0),
+    tables: z
+      .object(
+        Object.fromEntries(
+          repo.BACKUP_TABLES.map((t) => [t, z.object({ rows: z.int().min(0), sha256 }).strict()]),
+        ) as Record<repo.BackupTable, z.ZodObject<{ rows: z.ZodInt; sha256: z.ZodString }, z.core.$strict>>,
+      )
+      .strict(),
+    media: z.array(z.object({ key: z.string().max(90), bytes: z.int().min(0), sha256 }).strict()),
+  })
+  .strict();
+export type BackupManifest = z.infer<typeof BackupManifest>;
+
+// Steps saved before photos existed have no image key; the API reads them as null.
+const withStepImages = (v: unknown): unknown => {
+  if (typeof v !== 'object' || v === null || !('recipeInstructions' in v) || !Array.isArray(v.recipeInstructions)) {
+    return v;
+  }
+  return {
+    ...v,
+    recipeInstructions: v.recipeInstructions.map((s: Record<string, unknown>) =>
+      Array.isArray(s.itemListElement)
+        ? { ...s, itemListElement: s.itemListElement.map((x: Record<string, unknown>) => ({ image: null, ...x })) }
+        : s,
+    ),
+  };
+};
+
+const recipeRow = z.preprocess(
+  withStepImages,
+  RecipeInput.extend({
+    id,
+    ownerUserId: text,
+    visibility: z.enum(VISIBILITIES),
+    parentRecipeId: id.nullable(),
+    adaptedFromVersionId: id.nullable(),
+    version: int.positive(),
+    dateCreated: date,
+    dateModified: date,
+    datePublished: nullableDate,
+  }),
+);
+
+// Older versions lack fields later ones added, so a snapshot's document is checked loosely.
+const snapshot = z
+  .object({
+    schemaVersion: z.union([z.literal(1), z.literal(2)]),
+    document: z.looseObject({
+      name: text,
+      recipeIngredient: z.array(z.unknown()),
+      recipeInstructions: z.array(z.unknown()),
+    }),
+  })
+  .strict();
+
+const diet = z.array(z.enum(RESTRICTED_DIETS));
+const allergens = z.array(z.enum(ALLERGENS));
+
+export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unknown>>> = {
+  users: z
+    .object({
+      id: text,
+      name: text,
+      email: text,
+      emailVerified: z.boolean(),
+      image: nullableText,
+      role: z.enum(['admin', 'user']),
+      banned: z.boolean(),
+      banReason: nullableText,
+      banExpires: nullableDate,
+      createdAt: date,
+      updatedAt: date,
+    })
+    .strict(),
+  accounts: z
+    .object({
+      id: text,
+      userId: text,
+      accountId: text,
+      providerId: text,
+      accessToken: nullableText,
+      refreshToken: nullableText,
+      accessTokenExpiresAt: nullableDate,
+      refreshTokenExpiresAt: nullableDate,
+      scope: nullableText,
+      idToken: nullableText,
+      password: nullableText,
+      createdAt: date,
+      updatedAt: date,
+    })
+    .strict(),
+  instance_settings: z
+    .object({
+      id: z.literal(1),
+      instanceName: text,
+      purpose: z.enum(PURPOSES).nullable(),
+      registration: z.enum(REGISTRATIONS),
+      exploreSignedOut: z.boolean(),
+      reportButton: z.boolean(),
+      features: z.object({ subscriptions: z.boolean() }).strict(),
+      updatedAt: date,
+    })
+    .strict(),
+  user_preferences: z.object({ userId: text, suitableForDiet: diet, allergens }).strict(),
+  recipes: recipeRow as z.ZodType<Record<string, unknown>>,
+  recipe_versions: z
+    .object({
+      id,
+      recipeId: id,
+      version: int.positive(),
+      snapshot,
+      changedFields: z.array(z.enum(DOCUMENT_FIELDS as [string, ...string[]])),
+      editorUserId: nullableText,
+      dateCreated: date,
+    })
+    .strict(),
+  media_assets: z
+    .object({
+      id,
+      ownerUserId: text,
+      recipeId: id.nullable(),
+      state: z.enum(MEDIA_STATES),
+      failure: nullableText,
+      width: int,
+      height: int,
+      dateCreated: date,
+    })
+    .strict(),
+  media_variants: z
+    .object({
+      assetId: id,
+      kind: z.enum(MEDIA_KINDS),
+      storageKey: z.string().max(90),
+      width: int,
+      height: int,
+      bytes: int,
+      pipelineVersion: int,
+    })
+    .strict(),
+  cooking_notes: z.object({ userId: text, recipeId: id, text, dateModified: date }).strict(),
+};
