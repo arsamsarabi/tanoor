@@ -7,6 +7,7 @@
     "./errors": "./src/errors/index.ts",
     "./instance": "./src/instance/index.ts",
     "./log": "./src/log/index.ts",
+    "./media": "./src/media/index.ts",
     "./recipes": "./src/recipes/index.ts"
   },
   "scripts": {

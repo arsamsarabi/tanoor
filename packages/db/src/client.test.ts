@@ -12,7 +12,7 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
   test('a fresh database is migrated and answers', async () => {
     await ping(t.db);
     const { rows } = await t.pool.query('select count(*)::int as n from drizzle.__drizzle_migrations');
-    expect(rows[0].n).toBe(4);
+    expect(rows[0].n).toBe(5);
   });
 
   test('the migration creates the settings row as the Personal preset, not yet onboarded', async () => {

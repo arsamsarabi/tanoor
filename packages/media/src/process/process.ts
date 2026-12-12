@@ -2,6 +2,7 @@
 // Uploads are hostile (apps/server/AGENTS.md §5): the header is checked before any pixels are decoded,
 // and every output is re-encoded with no metadata, which drops EXIF (GPS included), XMP and IPTC.
 import { ValidationError } from '@tanoor/core/errors';
+import type { VariantKind } from '@tanoor/core/media';
 import sharp, { type Metadata } from 'sharp';
 
 /** Bump when the variant algorithm changes, so stored variants can be remade (ARCH §8.12). */
@@ -10,8 +11,7 @@ export const PIPELINE_VERSION = 1;
 export const MAX_INPUT_PIXELS = 40_000_000;
 /** The stored original is scaled down to this on its long edge. */
 export const MAX_EDGE = 3200;
-export const VARIANT_WIDTHS = { thumb: 480, display: 1600 } as const;
-export type VariantKind = keyof typeof VARIANT_WIDTHS;
+export const VARIANT_WIDTHS: Readonly<Record<VariantKind, number>> = { thumb: 480, display: 1600 };
 
 // Quality 90 is visually lossless for photos; the variants pages load trade a little more for size.
 const ORIGINAL_WEBP = { quality: 90, smartSubsample: true, effort: 4 } as const;
