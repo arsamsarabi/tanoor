@@ -48,17 +48,17 @@ Rules:
 
 | Role | Font | Size / line height | Weight |
 | --- | --- | --- | --- |
-| Display (recipe title) | Newsreader | 40/44 on phone, 56/60 from `md` | 600 |
-| H1 page title | Newsreader | 32/38 | 600 |
-| H2 section (Ingredients, Method) | Newsreader | 22/28 | 600 |
-| Card title (library cards) | Newsreader | 17/22 | 600 |
-| H3 group (The tarka) | Inter | 15/22 | 600 |
-| Body | Inter | 16/26 | 400 |
-| Step text | Inter | 18/30 | 400 |
-| Small (`text-small`): hints, metadata, status lines | Inter | 13/18 | 400 |
-| Label caps (PREP, COOK) | Inter | 11/14, +0.08em tracking, uppercase | 500 |
+| Display (recipe title) | Newsreader | 40/44 on phone, 56/60 from `md`, -0.01em tracking | 500 |
+| H1 page title | Newsreader | 32/38 | 500 |
+| H2 section (Ingredients, Method) | Newsreader | 26/32 | 600 |
+| Card title (library cards) | Newsreader | 19/24 | 600 |
+| H3 group (The tarka) | Atkinson Hyperlegible Next | 15/22 | 600 |
+| Body | Atkinson Hyperlegible Next | 16/26 | 400 |
+| Step text | Atkinson Hyperlegible Next | 18/30 | 400 |
+| Small (`text-small`): hints, metadata, status lines | Atkinson Hyperlegible Next | 13/18 | 400 |
+| Label caps (PREP, COOK) | Atkinson Hyperlegible Next | 12/16, +0.08em tracking, uppercase | 500 |
 
-- Newsreader is for headings only. Inter is for everything people read in bulk or interact with.
+- Newsreader is for headings only. Atkinson Hyperlegible Next is for everything people read in bulk or interact with: its letters (1, l, I; 0, O) stay distinct at arm's length, which matters at the stove. Large Newsreader sizes use weight 500; 600 looks heavy above 32 px.
 - Ingredient lines use **bold `foreground`** for amount and unit, `muted-foreground` for the name, and *italic muted* for the note.
 - Use tabular numbers (`tabular-nums`) for amounts, timings and anything that animates.
 - Both fonts are bundled and cover Latin only. Persian and Arabic text falls back to the system font.
@@ -151,7 +151,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 ### Library
 
-- A grid of recipe cards: photo, title (Card title, Newsreader 17/22), and one metadata line (total time, then the main diet). Cards without a photo show a watercolour chef's-hat placeholder (`components/photo/RecipePlaceholder`), picked from the recipe's name so its card and page match; the recipe page's hero uses the same picture uncropped. Dimmed on dark palettes.
+- A grid of recipe cards: photo, title (Card title, Newsreader 19/24), and one metadata line (total time, then the main diet). Cards without a photo show a watercolour chef's-hat placeholder (`components/photo/RecipePlaceholder`), picked from the recipe's name so its card and page match; the recipe page's hero uses the same picture uncropped. Dimmed on dark palettes.
 - Columns: 1 below `sm`, 2 from `sm`, 3 from `lg`, 4 from `xl`.
 - Each card is one link, named by the title. The cook's own cards show their visibility as a chip on the tile.
 - The page has no New button of its own: the dock's **+ New** is the primary. The empty state keeps its **New recipe**.
