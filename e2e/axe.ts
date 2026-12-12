@@ -6,6 +6,8 @@ const palettes = [
   { scheme: 'dark', id: 'dusk-dark' },
 ] as const;
 
+const otherPalettes = ['ember', 'catppuccin', 'frappe', 'gruvbox'].flatMap((f) => [`${f}-light`, `${f}-dark`]);
+
 /** Runs axe on the page as it is now, in each colour palette (the app follows the system scheme). */
 export async function expectNoAxeViolations(page: Page, name: string): Promise<void> {
   for (const { scheme, id } of palettes) {
@@ -21,8 +23,8 @@ export async function expectNoAxeViolations(page: Page, name: string): Promise<v
     expect(found, `${name} in ${id}`).toEqual([]);
   }
   await page.emulateMedia({ colorScheme: 'light' });
-  // Ember is a choice stored in the browser; set its palette directly, so the tokens (not the picker) are what axe sees.
-  for (const id of ['ember-light', 'ember-dark']) {
+  // The other families are a choice stored in the browser; set their palettes directly, so the tokens (not the picker) are what axe sees.
+  for (const id of otherPalettes) {
     await page.evaluate((palette) => document.documentElement.setAttribute('data-palette', palette), id);
     // Transitions start at the next frame and last 150 ms: let them run, then settle any that remain.
     await page.waitForTimeout(300);

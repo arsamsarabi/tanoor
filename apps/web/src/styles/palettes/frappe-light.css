@@ -1,0 +1,43 @@
+/* Frappé light: Catppuccin Latte (catppuccin.com/palette). Mantle #e6e9ef page, base #eff1f5 cards, text #4c4f69, blue #1e66f5 as the primary fill
+   with #f9fbff text. Every text pair meets WCAG AA; checked in palettes.test.ts. */
+[data-palette="frappe-light"] {
+  color-scheme: light;
+  --background: #e6e9ef;
+  --foreground: #4c4f69;
+  --card: #eff1f5;
+  --card-foreground: #4c4f69;
+  --popover: #eff1f5;
+  --popover-foreground: #4c4f69;
+  --primary: #1e66f5;
+  --primary-foreground: #f9fbff;
+  --primary-hover: #1a58d3;
+  --secondary: #ccd0da;
+  --secondary-foreground: #4c4f69;
+  --muted: #dce0e8;
+  --muted-foreground: #5c5f77;
+  --accent: #ccd0da;
+  --accent-foreground: #4c4f69;
+  --destructive: #ac0c2f;
+  --border: #bcc0cc;
+  --input: #7c7f93;
+  --ring: #1e66f5;
+  --chart-1: #1e66f5;
+  --chart-2: #fe640b;
+  --chart-3: #179299;
+  --chart-4: #1e66f5;
+  --chart-5: #df8e1d;
+  --dock: #4c4f69;
+  --dock-foreground: #eff1f5;
+  --dock-border: #4c4f69;
+  --dock-ring: #b4befe;
+  --dock-hover: #cba6f7;
+  --dock-hover-foreground: #1e1e2e;
+  --sidebar: #eff1f5;
+  --sidebar-foreground: #4c4f69;
+  --sidebar-primary: #1e66f5;
+  --sidebar-primary-foreground: #f9fbff;
+  --sidebar-accent: #ccd0da;
+  --sidebar-accent-foreground: #4c4f69;
+  --sidebar-border: #bcc0cc;
+  --sidebar-ring: #1e66f5;
+}

@@ -421,6 +421,18 @@
         "ember": {
           "name": "Ember",
           "body": "Flatbread, clay and saffron, like the oven Tanoor is named after."
+        },
+        "catppuccin": {
+          "name": "Catppuccin",
+          "body": "Soft pastels: Latte by day, Mocha by night, with a mauve accent."
+        },
+        "frappe": {
+          "name": "Frappé",
+          "body": "Catppuccin's bluer, quieter pairing: Latte by day, Frappé by night."
+        },
+        "gruvbox": {
+          "name": "Gruvbox",
+          "body": "Retro paper and charcoal with an olive green accent."
         }
       }
     },

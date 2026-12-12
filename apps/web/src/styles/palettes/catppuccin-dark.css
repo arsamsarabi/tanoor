@@ -1,0 +1,43 @@
+/* Catppuccin dark: Catppuccin Mocha (catppuccin.com/palette). Mantle #181825 page, base #1e1e2e cards, text #cdd6f4,
+   mauve #cba6f7 as the primary fill with base-coloured text. Every text pair meets WCAG AA; checked in palettes.test.ts. */
+[data-palette="catppuccin-dark"] {
+  color-scheme: dark;
+  --background: #181825;
+  --foreground: #cdd6f4;
+  --card: #1e1e2e;
+  --card-foreground: #cdd6f4;
+  --popover: #1e1e2e;
+  --popover-foreground: #cdd6f4;
+  --primary: #cba6f7;
+  --primary-foreground: #1e1e2e;
+  --primary-hover: #d2b2f8;
+  --secondary: #45475a;
+  --secondary-foreground: #cdd6f4;
+  --muted: #313244;
+  --muted-foreground: #a6adc8;
+  --accent: #313244;
+  --accent-foreground: #cdd6f4;
+  --destructive: #f38ba8;
+  --border: #45475a;
+  --input: #7f849c;
+  --ring: #cba6f7;
+  --chart-1: #cba6f7;
+  --chart-2: #fab387;
+  --chart-3: #94e2d5;
+  --chart-4: #89b4fa;
+  --chart-5: #f9e2af;
+  --dock: #313244;
+  --dock-foreground: #cdd6f4;
+  --dock-border: #6c7086;
+  --dock-ring: #cba6f7;
+  --dock-hover: #f5c2e7;
+  --dock-hover-foreground: #1e1e2e;
+  --sidebar: #1e1e2e;
+  --sidebar-foreground: #cdd6f4;
+  --sidebar-primary: #cba6f7;
+  --sidebar-primary-foreground: #1e1e2e;
+  --sidebar-accent: #313244;
+  --sidebar-accent-foreground: #cdd6f4;
+  --sidebar-border: #45475a;
+  --sidebar-ring: #cba6f7;
+}
