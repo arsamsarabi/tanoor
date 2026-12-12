@@ -122,3 +122,12 @@ test('a flipped bit in a body changes its sha256', async () => {
 test('bad gzip is a ValidationError', async () => {
   await expect(bytesOf(gunzip(once(text('definitely not gzip'))))).rejects.toBeInstanceOf(ValidationError);
 });
+
+test('a name that is not valid UTF-8 is a damaged header, not a crash', async () => {
+  const h = tarHeader('a.txt', 0);
+  h[1] = 0xff;
+  h.fill(0x20, 148, 156);
+  const sum = h.reduce((a, b) => a + b, 0);
+  h.set(text(`${sum.toString(8).padStart(6, '0')}\0 `), 148);
+  await expect(readAll(once(Uint8Array.from([...h, ...new Uint8Array(1024)])))).rejects.toThrow('bad header');
+});

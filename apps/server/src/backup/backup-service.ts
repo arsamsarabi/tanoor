@@ -29,11 +29,13 @@ export async function createBackup(
 
   // Hash every file first (the manifest comes first in the archive), then read them again to stream.
   const media: BackupManifest['media'] = [];
-  let missing = 0;
   for (const key of new Set(rows.media_variants.map((v) => String(v.storageKey)))) {
     const file = await storage.get(key);
-    if (file) media.push({ key, bytes: file.length, sha256: sha256Hex(file) });
-    else missing++;
+    if (!file) {
+      log.error('backup failed: a photo file is missing from storage', { key });
+      throw new Error(`photo file ${key} is missing from storage; the backup would not restore`);
+    }
+    media.push({ key, bytes: file.length, sha256: sha256Hex(file) });
   }
 
   const manifest: BackupManifest = {
@@ -64,8 +66,6 @@ export async function createBackup(
   log.info('backup created', {
     rows: Object.fromEntries(repo.BACKUP_TABLES.map((t) => [t, rows[t].length])),
     mediaFiles: media.length,
-    missingMediaFiles: missing,
   });
-  if (missing > 0) log.warn('backup skipped media files missing from storage', { missing });
   return { filename: `tanoor-backup-${now.toISOString().slice(0, 10)}.tar.gz`, body };
 }

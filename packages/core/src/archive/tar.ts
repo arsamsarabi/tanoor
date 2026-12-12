@@ -123,7 +123,11 @@ class Reader {
 const field = (h: Uint8Array, from: number, len: number): string => {
   const raw = h.subarray(from, from + len);
   const end = raw.indexOf(0);
-  return dec.decode(end === -1 ? raw : raw.subarray(0, end));
+  try {
+    return dec.decode(end === -1 ? raw : raw.subarray(0, end));
+  } catch {
+    throw new ValidationError('The archive is damaged (bad header).');
+  }
 };
 
 function parseHeader(h: Uint8Array): { name: string; size: number } {

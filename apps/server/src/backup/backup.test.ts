@@ -127,6 +127,17 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
       }
     });
 
+    test('a photo file missing from storage fails the backup instead of skipping it', async () => {
+      const key = manifestOf(backup).media[0]?.key ?? '';
+      const bytes = await api.storage.get(key);
+      await api.storage.delete(key);
+      try {
+        expect((await api.call('GET', '/admin/backup', ann)).status).toBe(500);
+      } finally {
+        if (bytes) await api.storage.put(key, bytes);
+      }
+    });
+
     test('the response is a no-store attachment', async () => {
       const res = await api.call('GET', '/admin/backup', ann);
       expect(res.headers.get('cache-control')).toBe('no-store');
@@ -211,6 +222,35 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
       bytes[10] = (bytes[10] ?? 0) ^ 1;
       flipped.set(`media/${media?.key}`, bytes);
       await refused(flipped, 400, /checksum/);
+    });
+
+    test('a media entry whose size differs from the manifest, and a variant row with no file', async () => {
+      const media = manifestOf(backup).media[0];
+      await refused(
+        setManifest(backup, (m) => {
+          if (m.media[0]) m.media[0].bytes += 1;
+        }),
+        400,
+        /declared size/,
+      );
+      const without = setManifest(backup, (m) => {
+        m.media = m.media.filter((f) => f.key !== media?.key);
+      });
+      without.delete(`media/${media?.key}`);
+      await refused(without, 400, /no file for/);
+    });
+
+    test('a restore that fails before it starts does not leave the lock held', async () => {
+      const saved = process.env.TMPDIR;
+      process.env.TMPDIR = '/nonexistent-tanoor-tmp';
+      try {
+        expect((await post(ann, await pack(backup))).status).toBe(500);
+      } finally {
+        if (saved === undefined) delete process.env.TMPDIR;
+        else process.env.TMPDIR = saved;
+      }
+      const res = await post(ann, enc.encode('not a gzip file'));
+      expect(res.status).toBe(400); // not 409: the lock was released
     });
 
     test('a listed file that is missing, and an unlisted one', async () => {

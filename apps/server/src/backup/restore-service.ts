@@ -107,6 +107,10 @@ async function validate(path: string, migrations: number): Promise<Checked> {
     const want = expected.get(entry.name);
     if (!want) throw new ValidationError(`The backup holds an unlisted file: ${entry.name}.`);
     seen.add(entry.name);
+    // The declared size is checked before any byte is read or hashed.
+    if (want.table ? entry.size > MAX_TABLE_BYTES : entry.size !== want.bytes) {
+      throw new ValidationError(`${entry.name} does not match its declared size.`);
+    }
     if (want.table) {
       const bytes = await collect(entry.body, MAX_TABLE_BYTES);
       if (sha256Hex(bytes) !== want.sha256) throw new ValidationError(`${entry.name} does not match its checksum.`);
@@ -139,6 +143,11 @@ async function validate(path: string, migrations: number): Promise<Checked> {
 
   const mediaKeys = manifest.media.map((m) => m.key);
   checkRelations(rows, mediaKeys);
+  const have = new Set(mediaKeys);
+  for (const v of rows.media_variants) {
+    if (!have.has(String(v.storageKey)))
+      throw new ValidationError(`The backup has no file for ${String(v.storageKey)}.`);
+  }
   return { rows, mediaKeys };
 }
 
@@ -174,8 +183,9 @@ export function createRestorer({ db, storage, maxBytes = MAX_RESTORE_BYTES }: Re
     ): Promise<RestoreResult> {
       if (busy) throw new ConflictError('A restore is already running. Wait for it to finish.');
       busy = true;
-      const dir = await mkdtemp(join(tmpdir(), 'tanoor-restore-'));
+      let dir: string | undefined;
       try {
+        dir = await mkdtemp(join(tmpdir(), 'tanoor-restore-'));
         if (!body) throw new ValidationError('Send the backup file as the request body.');
         if (contentLength !== null && contentLength > maxBytes) throw tooLarge(maxBytes);
         const path = join(dir, 'upload.tar.gz');
@@ -192,7 +202,7 @@ export function createRestorer({ db, storage, maxBytes = MAX_RESTORE_BYTES }: Re
         throw err;
       } finally {
         busy = false;
-        await rm(dir, { recursive: true, force: true });
+        if (dir) await rm(dir, { recursive: true, force: true });
       }
     },
   };
