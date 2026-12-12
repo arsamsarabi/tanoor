@@ -6,9 +6,11 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "test": "bun test"
   },
   "dependencies": {
+    "@tanoor/core": "workspace:*",
     "sharp": "0.35.6"
   }
 }

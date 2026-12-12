@@ -98,6 +98,7 @@
     "packages/media": {
       "name": "@tanoor/media",
       "dependencies": {
+        "@tanoor/core": "workspace:*",
         "sharp": "0.35.6",
       },
     },
