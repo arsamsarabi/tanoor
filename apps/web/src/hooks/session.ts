@@ -1,11 +1,14 @@
 import { queryOptions, type UseQueryResult, useQuery } from '@tanstack/react-query';
 import { authClient, type Session } from '@/api';
+import { offline } from '@/services';
 
 export const sessionQuery = queryOptions({
   queryKey: ['session'],
   queryFn: async (): Promise<Session | null> => {
     const { data, error } = await authClient.getSession();
     if (error) throw new Error(error.message ?? 'Could not load the session');
+    // Another user than this device's wipes the snapshots before anything reads them.
+    if (data) await offline.noteSession(data.user.id).catch((e: unknown) => console.error('offline session', e));
     return data ?? null;
   },
   staleTime: 30_000,

@@ -4,6 +4,7 @@ import { type UseMutationResult, useMutation, useQueryClient } from '@tanstack/r
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { authClient } from '@/api';
+import { offline } from '@/services';
 import { sessionQuery } from './session';
 
 export class AuthError extends Error {
@@ -81,7 +82,11 @@ export function useSignOut(): UseMutationResult<unknown, Error, void> {
   const qc = useQueryClient();
   const navigate = useNavigate();
   return useMutation({
-    mutationFn: async (): Promise<unknown> => unwrap(await authClient.signOut()),
+    mutationFn: async (): Promise<unknown> => {
+      // Before signing out, so nothing of this account's stays on a shared device even if the request fails.
+      await offline.wipe();
+      return unwrap(await authClient.signOut());
+    },
     onSuccess: async (): Promise<void> => {
       // Set, don't just invalidate: route guards read the cache with ensureQueryData and would see the old session.
       // Clear first, so nothing user-scoped (invites, settings) lingers on a shared device; then the session is known to be gone.
