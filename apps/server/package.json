@@ -12,6 +12,7 @@
     "@hono/zod-openapi": "1.6.3",
     "@tanoor/core": "workspace:*",
     "@tanoor/db": "workspace:*",
+    "@tanoor/media": "workspace:*",
     "better-auth": "1.7.29",
     "hono": "4.13.23",
     "nodemailer": "10.5.0",

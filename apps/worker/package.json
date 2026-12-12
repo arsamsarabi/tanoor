@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@tanoor/core": "workspace:*",
+    "@tanoor/media": "workspace:*",
     "pg-boss": "12.40.0"
   }
 }

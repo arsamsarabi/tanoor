@@ -294,7 +294,7 @@ Documented build order (implementation is a separate plan):
 Resolve during scaffolding or first vertical slices; do not block architecture approval:
 
 1. ~~Exact static asset serving pattern~~ — **Resolved (P1-E00):** the API serves the built web app (`TANOOR_WEB_DIR`) with an SPA fallback, as Homa does; one image runs the API, and the worker with another command. No nginx.
-2. Image library on Bun (e.g. sharp) and CPU limits in container.
+2. ~~Image library on Bun~~ — **Resolved (P1-E03):** sharp 0.35.6 (libvips 8.18.8) runs under Bun 1.4.3 on macOS and in the Alpine image on arm64 and amd64, from its prebuilt musl binaries; no extra system packages. CPU is bounded by worker concurrency (2), not container limits.
 3. Media URL strategy (signed URLs vs auth-gated streaming).
 4. PWA toolkit (Vite PWA plugin vs custom SW).
 5. Backup format details (pg_dump + media volume vs logical export).
