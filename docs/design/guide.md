@@ -152,7 +152,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 ### Library
 
-- A grid of recipe cards: photo, title (Card title, Newsreader 19/24), and one metadata line (total time, then the main diet). Cards without a photo show a watercolour chef's-hat placeholder (`components/photo/RecipePlaceholder`), picked from the recipe's name so its card and page match; the recipe page's hero uses the same picture uncropped. Dimmed on dark palettes.
+- A grid of recipe cards: photo, title (Card title, Newsreader 19/24), and one metadata line (total time, then the main diet). Cards without a photo show a watercolour chef's-hat placeholder (`components/photo/RecipePlaceholder`), picked from the recipe's name so its card and page match. Two paintings give many looks: the name also decides a mirror, a 1.25× zoom into one of five corners or the centre, and a hue shift of up to ±18°, so a library of cover-less recipes doesn't repeat one picture. The recipe page's hero uses the same look. Dimmed on dark palettes.
 - Columns: 1 below `sm`, 2 from `sm`, 3 from `lg`, 4 from `xl`.
 - Each card is one link, named by the title. A shared recipe (Unlisted or Public) shows its visibility as a chip on the tile; Private, the default, shows none.
 - The page has no New button of its own: the dock's **+ New** is the primary. The empty state keeps its **New recipe**.
