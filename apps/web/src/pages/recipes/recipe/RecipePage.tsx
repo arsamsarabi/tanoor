@@ -6,6 +6,7 @@ import { ApiError } from '@/api';
 import { FormError, LoadError, Page } from '@/components';
 import { type Recipe, useRecipe } from '@/hooks';
 import { photoUrl } from '@/services';
+import { OwnLabels } from './OrganiseActions';
 import { RecipeActions } from './RecipeActions';
 import { RecipeContent } from './RecipeContent';
 import { RecipeSkeleton } from './RecipeSkeleton';
@@ -13,6 +14,8 @@ import { RecipeSkeleton } from './RecipeSkeleton';
 /** schema.org JSON-LD, only for shared recipes. `<` is escaped so a recipe's text can't end the script. */
 function JsonLd({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
   if (recipe.visibility === 'private') return null;
+  // The server already put this recipe's JSON-LD in the page it served (for crawlers); don't add a second.
+  if (document.head.querySelector(`script[data-recipe-id="${recipe.id}"]`)) return null;
   const original = recipe.isBasedOn?.recipe;
   const json = toSchemaOrgRecipe({
     document: recipe,
@@ -65,6 +68,7 @@ function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
               {recipe.isOwner ? ` · ${t(`recipes.visibility.${recipe.visibility}`)}` : ''}
             </p>
             <Attribution recipe={recipe} />
+            <OwnLabels recipe={recipe} />
           </>
         }
         actions={<RecipeActions recipe={recipe} />}

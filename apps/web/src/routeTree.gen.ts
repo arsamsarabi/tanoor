@@ -19,8 +19,11 @@ import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as StyleguideRouteImport } from './routes/styleguide'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AdminInstanceRouteImport } from './routes/admin/instance'
+import { Route as CollectionsIndexRouteImport } from './routes/collections/index'
+import { Route as CollectionsCollectionIdRouteImport } from './routes/collections/$collectionId'
 import { Route as RecipesIndexRouteImport } from './routes/recipes/index'
 import { Route as RecipesNewRouteImport } from './routes/recipes/new'
+import { Route as SettingsOrganisationRouteImport } from './routes/settings/organisation'
 import { Route as SettingsPreferencesRouteImport } from './routes/settings/preferences'
 import { Route as RecipesRecipeIdIndexRouteImport } from './routes/recipes/$recipeId/index'
 import { Route as RecipesRecipeIdCookRouteImport } from './routes/recipes/$recipeId/cook'
@@ -78,6 +81,16 @@ const AdminInstanceRoute = AdminInstanceRouteImport.update({
   path: '/admin/instance',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CollectionsIndexRoute = CollectionsIndexRouteImport.update({
+  id: '/collections/',
+  path: '/collections/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionsCollectionIdRoute = CollectionsCollectionIdRouteImport.update({
+  id: '/collections/$collectionId',
+  path: '/collections/$collectionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecipesIndexRoute = RecipesIndexRouteImport.update({
   id: '/recipes/',
   path: '/recipes/',
@@ -86,6 +99,11 @@ const RecipesIndexRoute = RecipesIndexRouteImport.update({
 const RecipesNewRoute = RecipesNewRouteImport.update({
   id: '/recipes/new',
   path: '/recipes/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsOrganisationRoute = SettingsOrganisationRouteImport.update({
+  id: '/settings/organisation',
+  path: '/settings/organisation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsPreferencesRoute = SettingsPreferencesRouteImport.update({
@@ -132,8 +150,11 @@ export interface FileRoutesByFullPath {
   '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/instance': typeof AdminInstanceRoute
+  '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/recipes/new': typeof RecipesNewRoute
+  '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
+  '/collections/': typeof CollectionsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
@@ -152,8 +173,11 @@ export interface FileRoutesByTo {
   '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/instance': typeof AdminInstanceRoute
+  '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/recipes/new': typeof RecipesNewRoute
+  '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
+  '/collections': typeof CollectionsIndexRoute
   '/recipes': typeof RecipesIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
@@ -173,8 +197,11 @@ export interface FileRoutesById {
   '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/instance': typeof AdminInstanceRoute
+  '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/recipes/new': typeof RecipesNewRoute
+  '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
+  '/collections/': typeof CollectionsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
@@ -195,8 +222,11 @@ export interface FileRouteTypes {
     | '/styleguide'
     | '/verify-email'
     | '/admin/instance'
+    | '/collections/$collectionId'
     | '/recipes/new'
+    | '/settings/organisation'
     | '/settings/preferences'
+    | '/collections/'
     | '/recipes/'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
@@ -215,8 +245,11 @@ export interface FileRouteTypes {
     | '/styleguide'
     | '/verify-email'
     | '/admin/instance'
+    | '/collections/$collectionId'
     | '/recipes/new'
+    | '/settings/organisation'
     | '/settings/preferences'
+    | '/collections'
     | '/recipes'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
@@ -235,8 +268,11 @@ export interface FileRouteTypes {
     | '/styleguide'
     | '/verify-email'
     | '/admin/instance'
+    | '/collections/$collectionId'
     | '/recipes/new'
+    | '/settings/organisation'
     | '/settings/preferences'
+    | '/collections/'
     | '/recipes/'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
@@ -256,8 +292,11 @@ export interface RootRouteChildren {
   StyleguideRoute: typeof StyleguideRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   AdminInstanceRoute: typeof AdminInstanceRoute
+  CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
   RecipesNewRoute: typeof RecipesNewRoute
+  SettingsOrganisationRoute: typeof SettingsOrganisationRoute
   SettingsPreferencesRoute: typeof SettingsPreferencesRoute
+  CollectionsIndexRoute: typeof CollectionsIndexRoute
   RecipesIndexRoute: typeof RecipesIndexRoute
   RecipesRecipeIdCookRoute: typeof RecipesRecipeIdCookRoute
   RecipesRecipeIdEditRoute: typeof RecipesRecipeIdEditRoute
@@ -338,6 +377,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminInstanceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/collections/': {
+      id: '/collections/'
+      path: '/collections'
+      fullPath: '/collections/'
+      preLoaderRoute: typeof CollectionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collections/$collectionId': {
+      id: '/collections/$collectionId'
+      path: '/collections/$collectionId'
+      fullPath: '/collections/$collectionId'
+      preLoaderRoute: typeof CollectionsCollectionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recipes/': {
       id: '/recipes/'
       path: '/recipes'
@@ -350,6 +403,13 @@ declare module '@tanstack/react-router' {
       path: '/recipes/new'
       fullPath: '/recipes/new'
       preLoaderRoute: typeof RecipesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/organisation': {
+      id: '/settings/organisation'
+      path: '/settings/organisation'
+      fullPath: '/settings/organisation'
+      preLoaderRoute: typeof SettingsOrganisationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings/preferences': {
@@ -408,8 +468,11 @@ const rootRouteChildren: RootRouteChildren = {
   StyleguideRoute: StyleguideRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   AdminInstanceRoute: AdminInstanceRoute,
+  CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
   RecipesNewRoute: RecipesNewRoute,
+  SettingsOrganisationRoute: SettingsOrganisationRoute,
   SettingsPreferencesRoute: SettingsPreferencesRoute,
+  CollectionsIndexRoute: CollectionsIndexRoute,
   RecipesIndexRoute: RecipesIndexRoute,
   RecipesRecipeIdCookRoute: RecipesRecipeIdCookRoute,
   RecipesRecipeIdEditRoute: RecipesRecipeIdEditRoute,

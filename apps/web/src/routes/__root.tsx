@@ -5,7 +5,7 @@ import { Direction } from 'radix-ui';
 import { lazy, type ReactElement, Suspense } from 'react';
 import { AppHeader, NeedsConnection, OfflineBanner } from '@/components';
 import { useDocumentDirection, useOnline, useSession } from '@/hooks';
-import { setupGuard } from '@/lib';
+import { LiveRegion, setupGuard } from '@/lib';
 import { needsConnection } from '@/services';
 
 // Kept out of the first bundle: the dock and its animation code are for signed-in cooks only.
@@ -51,6 +51,7 @@ function Root(): ReactElement {
               <AppDock />
             </Suspense>
           ) : null}
+          <LiveRegion />
           <Suspense fallback={null}>
             <Toaster />
           </Suspense>

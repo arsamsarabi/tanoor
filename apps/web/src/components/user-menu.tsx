@@ -1,4 +1,11 @@
-import { IconAdjustmentsHorizontal, IconCloudDownload, IconLogout, IconShield } from '@tabler/icons-react';
+import {
+  IconAdjustmentsHorizontal,
+  IconCloudDownload,
+  IconFolders,
+  IconLogout,
+  IconShield,
+  IconTags,
+} from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -53,6 +60,18 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
           <Link to="/settings/preferences">
             <IconAdjustmentsHorizontal aria-hidden />
             {t('nav.preferences')}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/collections">
+            <IconFolders aria-hidden />
+            {t('nav.collections')}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/settings/organisation">
+            <IconTags aria-hidden />
+            {t('nav.organisation')}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

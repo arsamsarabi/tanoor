@@ -24,6 +24,7 @@
     "e2e:cooking": "playwright test --grep @cooking",
     "e2e:offline": "playwright test --grep @offline",
     "e2e:portability": "playwright test --grep @portability",
+    "e2e:organisation": "playwright test --grep @organisation",
     "prepare": "husky",
     "api:generate": "bun run --filter @tanoor/api-client generate"
   },

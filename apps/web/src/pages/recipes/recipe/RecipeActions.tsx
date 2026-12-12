@@ -33,6 +33,7 @@ import {
 import { type Recipe, useAdaptRecipe, useDeleteRecipe, useOnline, useSession } from '@/hooks';
 import { toastSuccess } from '@/lib';
 import { KeepOffline } from './KeepOffline';
+import { OrganiseActions } from './OrganiseActions';
 import { ShareSheet } from './ShareSheet';
 
 function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
@@ -50,6 +51,7 @@ function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
         </Link>
       </Button>
       <ShareSheet recipe={recipe} />
+      <OrganiseActions recipe={recipe} />
       {/* Less frequent actions, so the row stays three buttons and fits a 375 px phone. */}
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
@@ -178,6 +180,7 @@ function AdaptAction({ recipe }: { readonly recipe: Recipe }): ReactElement {
 /**
  * Cook is this page's one primary, for anyone who can read the recipe. The owner also edits, shares, and finds
  * history and delete under More; anyone else signed in adapts; a visitor is offered sign-in to adapt.
+ * Signed-in viewers also get the favourite toggle and Organise.
  */
 export function RecipeActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
@@ -197,7 +200,10 @@ export function RecipeActions({ recipe }: { readonly recipe: Recipe }): ReactEle
       ) : recipe.isOwner ? (
         <OwnerActions recipe={recipe} />
       ) : session.data ? (
-        <AdaptAction recipe={recipe} />
+        <>
+          <AdaptAction recipe={recipe} />
+          <OrganiseActions recipe={recipe} />
+        </>
       ) : session.isSuccess ? (
         <Button asChild variant="outline" className="h-11 px-4">
           <Link to="/sign-in">

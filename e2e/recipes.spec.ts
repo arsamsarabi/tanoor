@@ -27,7 +27,8 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
   await test.step('library', async () => {
     // The first-recipe journey runs on a phone: library, the dock's New, the editor, Preview, Save.
     await page.setViewportSize({ width: 375, height: 812 });
-    // Signing in lands on the library; the dock marks it as the current page.
+    // Signing in lands on Explore; the dock's Library is one tap away and marks the current page.
+    await dock.getByRole('link', { name: 'Library' }).click();
     await expect(dock.getByRole('link', { name: 'Library' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { level: 1, name: 'My recipes' })).toBeVisible();
     await expectNoAxeViolations(page, 'library');

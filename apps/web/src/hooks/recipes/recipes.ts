@@ -2,17 +2,21 @@
 // (404 for a recipe you can't see, 409 for a stale edit) and the server's message.
 import type { Schemas } from '@tanoor/api-client';
 import {
+  type InfiniteData,
   type Query,
   type QueryClient,
-  queryOptions,
+  type UseInfiniteQueryResult,
   type UseQueryResult,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
 import { type ApiError, api, unwrap } from '@/api';
 import { keepOffline, readerId } from '@/hooks/offline/snapshots';
+import type { RecipeFilters } from '@/schemas';
 import { offline, readThrough } from '@/services';
+import { cleanFilters, toApiQuery } from '@/services/recipe-search';
 
 export type Recipe = Schemas['Recipe'];
 export type RecipeSummary = Schemas['RecipeSummary'];
@@ -22,11 +26,21 @@ export type RecipeVersionSummary = Schemas['RecipeVersionSummary'];
 export type RecipeVersion = Schemas['RecipeVersion'];
 export type Visibility = Recipe['visibility'];
 
-export const recipesQuery = queryOptions({
-  queryKey: ['recipes', 'library'],
-  queryFn: async (): Promise<RecipeSummary[]> => unwrap(await api.GET('/recipes')),
-});
-export const useRecipes = (): UseQueryResult<RecipeSummary[]> => useQuery(recipesQuery);
+export type RecipePage = Schemas['RecipeSummaryPage'];
+
+/** The cook's library for these filters, a page at a time: `fetchNextPage` is "Load more", `hasNextPage` shows it. */
+export const useRecipes = (filters: RecipeFilters = {}): UseInfiniteQueryResult<InfiniteData<RecipePage>, ApiError> =>
+  useInfiniteQuery<RecipePage, ApiError, InfiniteData<RecipePage>, unknown[], number>({
+    queryKey: ['recipes', 'library', cleanFilters(filters)],
+    queryFn: async ({ pageParam }: { pageParam: number }): Promise<RecipePage> =>
+      unwrap(await api.GET('/recipes', { params: { query: { ...toApiQuery(filters), offset: pageParam } } })),
+    initialPageParam: 0,
+    getNextPageParam: (last: RecipePage): number | undefined => last.nextOffset ?? undefined,
+  });
+
+/** Every recipe loaded so far, in order. */
+export const pagesItems = <T>(data: InfiniteData<{ items: T[] }> | undefined): T[] =>
+  data?.pages.flatMap((p: { items: T[] }) => p.items) ?? [];
 
 export const recipeKey = (id: string): string[] => ['recipes', id];
 /** The recipe from the server; when the network fails, the device's snapshot of it (see services/offline). */
@@ -62,10 +76,15 @@ export const useRecipeVersion = (id: string, version: number): UseQueryResult<Re
 /** A recipe changed: drop every cached list and view of it, and keep the fresh copy we got back. */
 const saved = (qc: QueryClient, recipe: Recipe): Promise<void> => {
   qc.setQueryData(recipeKey(recipe.id), recipe);
-  return qc.invalidateQueries({
-    queryKey: ['recipes'],
-    predicate: (q: Query): boolean => q.queryKey[1] !== recipe.id || q.queryKey.length > 2,
-  });
+  // Explore and the filing lists show visibility, counts and labels too.
+  return Promise.all([
+    qc.invalidateQueries({
+      queryKey: ['recipes'],
+      predicate: (q: Query): boolean => q.queryKey[1] !== recipe.id || q.queryKey.length > 2,
+    }),
+    qc.invalidateQueries({ queryKey: ['explore'] }),
+    qc.invalidateQueries({ queryKey: ['organisation'] }),
+  ]).then((): void => undefined);
 };
 
 // biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
@@ -116,7 +135,11 @@ export function useDeleteRecipe(id: string) {
     },
     onSuccess: () => {
       qc.removeQueries({ queryKey: ['recipes', id] });
-      return qc.invalidateQueries({ queryKey: ['recipes'] });
+      return Promise.all([
+        qc.invalidateQueries({ queryKey: ['recipes'] }),
+        qc.invalidateQueries({ queryKey: ['explore'] }),
+        qc.invalidateQueries({ queryKey: ['organisation'] }),
+      ]);
     },
   });
 }

@@ -47,7 +47,7 @@ describe.skipIf(!testDatabaseUrl)('recipe API', () => {
     const { rows } = await t.pool.query('select owner_user_id from recipes where id = $1', [r.id]);
     const { rows: me } = await t.pool.query("select id from users where name = 'Ann'");
     expect(rows[0].owner_user_id).toBe(me[0].id);
-    const library = (await (await api.call('GET', '/recipes', ann)).json()) as Recipe[];
+    const library = ((await (await api.call('GET', '/recipes', ann)).json()) as { items: Recipe[] }).items;
     expect(library.find((x) => x.id === r.id)?.totalTime).toBe('PT30M');
   });
 
@@ -100,7 +100,7 @@ describe.skipIf(!testDatabaseUrl)('recipe API', () => {
       version: 1,
     });
     const names = async (q = ''): Promise<string[]> =>
-      ((await (await api.call('GET', `/recipes${q}`, cook)).json()) as Recipe[]).map((x) => x.name);
+      ((await (await api.call('GET', `/recipes${q}`, cook)).json()) as { items: Recipe[] }).items.map((x) => x.name);
     expect(await names()).toEqual(['A2', 'B']);
     expect(await names('?diet=VeganDiet&diet=GlutenFreeDiet')).toEqual(['A2']);
     expect(await names('?diet=VeganDiet&allergenFree=sesame')).toEqual(['A2']);

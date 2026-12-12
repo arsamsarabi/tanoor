@@ -3,4 +3,5 @@ export * from './auth';
 export * from './cooking';
 export * from './instance';
 export * from './media';
+export * from './organisation';
 export * from './recipes';

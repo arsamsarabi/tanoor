@@ -23,6 +23,7 @@ export const errorResponses = {
   404: jsonContent(ApiError, 'Not found'),
   409: jsonContent(ApiError, 'Conflicts with the current state'),
   413: jsonContent(ApiError, 'The body is over 256 KB'),
+  429: jsonContent(ApiError, 'Too many requests'),
 } as const;
 
 export const jsonBody = <T extends z.ZodType>(

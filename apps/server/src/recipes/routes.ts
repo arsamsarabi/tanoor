@@ -3,20 +3,19 @@ import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Db } from '@tanoor/db';
 import { type Auth, optionalUser, requireUser, type UserVars, type ViewerVars } from '@/auth';
 import { errorResponses as errors, jsonBody, jsonContent, newApi, writeLimit } from '@/http/openapi';
+import { LibraryQuery, RecipeSummaryPage, searchOwn } from '@/search';
 import * as recipes from './recipes-service';
 import {
-  LibraryQuery,
   Recipe,
   RecipeEdit,
   RecipeId,
   RecipeInput,
-  RecipeSummary,
   RecipeVersion,
   RecipeVersionSummary,
   VersionParams,
   VisibilityInput,
 } from './schemas';
-import { summaryView, versionSummaryView, versionView } from './view';
+import { versionSummaryView, versionView } from './view';
 
 const tags: string[] = ['Recipes'];
 const tooLarge = { 413: errors[413] } as const;
@@ -28,9 +27,10 @@ const r = {
     path: '/recipes',
     operationId: 'listRecipes',
     tags,
-    summary: 'Your recipes, most recently changed first (up to 50)',
+    summary:
+      'Search your recipes: by text, ingredients, time, difficulty, cuisine, diet, allergens, labels and favourites',
     request: { query: LibraryQuery },
-    responses: { 200: jsonContent(z.array(RecipeSummary), 'Your recipes'), 400: errors[400], ...signedIn },
+    responses: { 200: jsonContent(RecipeSummaryPage, 'A page of your recipes'), 400: errors[400], ...signedIn },
   }),
   create: createRoute({
     method: 'post',
@@ -145,9 +145,7 @@ export function recipesApi(deps?: {
   app.on(['POST', 'PUT'], ['/recipes', '/recipes/*'], writeLimit);
   return app
     .openapi(r.list, async (c) => {
-      const q = c.req.valid('query');
-      const rows = await recipes.listLibrary(db(), c.var.userId, q);
-      return c.json(rows.map(summaryView), 200);
+      return c.json(await searchOwn(db(), { kind: 'library', userId: c.var.userId }, c.req.valid('query')), 200);
     })
     .openapi(r.create, async (c) => {
       const row = await recipes.createRecipe(db(), c.var.userId, c.req.valid('json'));
