@@ -73,7 +73,8 @@ test('using the crop uploads one photo, says it is preparing, then shows it', as
   expect(screen.getByRole('button', { name: 'Remove photo' })).toBeTruthy();
   await userEvent.click(screen.getByRole('button', { name: 'Remove photo' }));
   expect(changes).toEqual([ID, null]);
-});
+  // Waits out one real 1.5 s poll, which can pass bun's 5 s default on a slow CI runner.
+}, 10_000);
 
 test('a photo that failed to process shows why and offers another', async () => {
   fakeApi({
