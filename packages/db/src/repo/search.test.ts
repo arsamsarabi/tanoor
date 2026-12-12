@@ -178,7 +178,7 @@ describe.skipIf(!testDatabaseUrl)('recipe search', () => {
     expect(await search(ann, { categoryId: cat.id })).toEqual(['Lentil soup']);
     await setFavourite(t.db, 'ann', ids['Public salad'] as string, true);
     await setFavourite(t.db, 'bob', ids['Public salad'] as string, true);
-    expect(await search(ann, { favourite: true })).toEqual([]);
+    expect(await search(ann, { favourite: true })).toEqual(['Public salad']);
     const withCounts = (await searchRecipes(t.db)({ kind: 'explore', viewerId: 'ann' }, none, page())).rows.find(
       (r) => r.name === 'Public salad',
     );
