@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { CROP_PRESETS, clampArea, exportSize, MAX_EDGE, moveAt, photoSrcSet } from './photos';
+import { CROP_PRESETS, clampArea, exportSize, MAX_EDGE, moveAt, photoSrcSet, placeholderIndex } from './photos';
 
 test('presets: 4:3 like the cards, square, wide and the photo’s own shape', () => {
   expect(CROP_PRESETS.map((p) => [p.id, p.aspect])).toEqual([
@@ -45,4 +45,14 @@ test('moveAt swaps neighbours and ignores moves off either end', () => {
   const list = ['a', 'b'];
   expect(moveAt(list, 0, -1)).toBe(list);
   expect(moveAt(list, 1, 1)).toBe(list);
+});
+
+test('placeholderIndex is stable per seed, in range, and spreads across seeds', () => {
+  const ids = Array.from({ length: 40 }, () => crypto.randomUUID());
+  for (const id of ids) {
+    expect(placeholderIndex(id, 2)).toBe(placeholderIndex(id, 2));
+    expect([0, 1]).toContain(placeholderIndex(id, 2));
+  }
+  expect(new Set(ids.map((id) => placeholderIndex(id, 2))).size).toBe(2);
+  expect(placeholderIndex('anything', 0)).toBe(0);
 });

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { screen, within } from '@testing-library/react';
 import type { RecipeSummary } from '@/hooks';
 import { renderWithProviders } from '@/testing';
-import { initial, RecipeCard } from './RecipeCard';
+import { RecipeCard } from './RecipeCard';
 
 const recipe = (over: Partial<RecipeSummary>): RecipeSummary => ({
   id: '0b6f3a52-6f1e-4c55-9d43-2f0d1f6f9a10',
@@ -51,30 +51,23 @@ test('the owner sees the visibility as a chip', async () => {
   expect(within(link).getByText('Unlisted')).toBeTruthy();
 });
 
-test('the tile letter is the upper-cased first character of the trimmed title', () => {
-  expect(initial('  dal')).toBe('D');
-  expect(initial('éclair')).toBe('É');
-  expect(initial('🇮🇷 kebab')).toBe('🇮🇷');
-  expect(initial('   ')).toBe('');
-});
-
-test('the tile shows the letter and is hidden from screen readers', async () => {
+test('without a cover the tile is a decorative placeholder, the same one for the same recipe', async () => {
   const link = await card({ name: 'pilau' });
-  const tile = within(link).getByText('P');
-  expect(tile.getAttribute('aria-hidden')).toBe('true');
+  const img = link.querySelector('img[data-placeholder]');
+  expect(img?.getAttribute('alt')).toBe('');
+  expect(img?.getAttribute('aria-hidden')).toBe('true');
+  expect(img?.getAttribute('srcset')).toContain('480w');
 });
 
-test('a cover fills the tile, decorative beside the title; without one the tile shows the letter', async () => {
+test('a cover fills the tile, decorative beside the title; a placeholder only without one', async () => {
   const id = '11111111-1111-4111-8111-111111111111';
   const { unmount } = renderWithProviders(<RecipeCard recipe={recipe({ image: id })} />, { route: '/recipes' });
   const link = await screen.findByRole('link', { name: 'Red lentil dal' });
   const img = link.querySelector('img');
   expect(img?.getAttribute('src')).toBe(`/api/media/${id}/display`);
   expect(img?.getAttribute('alt')).toBe('');
-  const tile = (el: HTMLElement): string | null | undefined => el.querySelector('[aria-hidden="true"]')?.textContent;
-  expect(tile(link)).toBe('');
+  expect(link.querySelector('[data-placeholder]')).toBeNull();
   unmount();
   const plain = await card({});
-  expect(plain.querySelector('img')).toBeNull();
-  expect(tile(plain)).toBe('R');
+  expect(plain.querySelector('img[data-placeholder]')).not.toBeNull();
 });
