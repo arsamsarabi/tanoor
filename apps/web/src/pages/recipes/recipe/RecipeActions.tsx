@@ -1,4 +1,12 @@
-import { IconCopyPlus, IconDots, IconHistory, IconLogin2, IconPencil, IconTrash } from '@tabler/icons-react';
+import {
+  IconChefHat,
+  IconCopyPlus,
+  IconDots,
+  IconHistory,
+  IconLogin2,
+  IconPencil,
+  IconTrash,
+} from '@tabler/icons-react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -126,15 +134,20 @@ function AdaptAction({ recipe }: { readonly recipe: Recipe }): ReactElement {
 }
 
 /**
- * No Cook until E05, which becomes this page's one primary; until then every action here is outline, so none competes
- * with the dock's + New. The owner edits, shares, and finds history and delete under More; anyone else signed in
- * adapts; a visitor is offered sign-in to adapt.
+ * Cook is this page's one primary, for anyone who can read the recipe. The owner also edits, shares, and finds
+ * history and delete under More; anyone else signed in adapts; a visitor is offered sign-in to adapt.
  */
 export function RecipeActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
   const session = useSession();
   return (
     <div className="flex flex-wrap gap-2 md:px-6">
+      <Button asChild className="h-11 px-5">
+        <Link to="/recipes/$recipeId/cook" params={{ recipeId: recipe.id }} search={{}}>
+          <IconChefHat aria-hidden />
+          {t('recipes.view.cook')}
+        </Link>
+      </Button>
       {recipe.isOwner ? (
         <OwnerActions recipe={recipe} />
       ) : session.data ? (

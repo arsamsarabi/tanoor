@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { formatQuantity, parseQuantity } from './quantities';
+import { formatQuantity, parseQuantity, scaleQuantity } from './quantities';
 
 test('parses whole numbers, decimals, fractions, mixed numbers and ranges', () => {
   expect(parseQuantity('2')).toEqual({ value: 2 });
@@ -43,4 +43,28 @@ test('rounded decimals close to a common fraction show as that fraction', () => 
   expect(formatQuantity({ value: 0.125 })).toBe('1/8');
   expect(formatQuantity({ value: 0.3 })).toBe('0.3');
   expect(formatQuantity({ value: 2.75 })).toBe('2¾');
+});
+
+test('scaleQuantity multiplies and rounds for the kitchen', () => {
+  const f = (v: number, k: number): string => formatQuantity(scaleQuantity({ value: v }, k));
+  expect(f(1.5, 2)).toBe('3');
+  expect(f(0.75, 2 / 3)).toBe('½');
+  expect(f(1, 1 / 3)).toBe('1/3');
+  expect(f(0.04, 1)).toBe('0.04');
+  expect(f(0.04, 1.2)).toBe('0.05');
+  expect(f(6.15, 2)).toBe('12½');
+  expect(f(237, 1.01)).toBe('239');
+  expect(scaleQuantity({ value: 1.3333 }, 1)).toEqual({ value: 1.3333 });
+});
+
+test('scaleQuantity scales both ends of a range, and collapses one that rounds to a point', () => {
+  expect(scaleQuantity({ value: 2, maxValue: 3 }, 1.5)).toEqual({ value: 3, maxValue: 4.5 });
+  expect(scaleQuantity({ value: 200, maxValue: 200.1 }, 2)).toEqual({ value: 400 });
+});
+
+test('scaleQuantity leaves amounts alone for a factor that is 1 within float noise', () => {
+  expect(scaleQuantity({ value: 0.7 }, 1.0000000001)).toEqual({ value: 0.7 });
+  expect(scaleQuantity({ value: 0.7 }, 3 * (1 / 3))).toEqual({ value: 0.7 });
+  expect(formatQuantity(scaleQuantity({ value: 99.9 }, 1.5))).toBe('150');
+  expect(formatQuantity(scaleQuantity({ value: 9.99 }, 2))).toBe('20');
 });

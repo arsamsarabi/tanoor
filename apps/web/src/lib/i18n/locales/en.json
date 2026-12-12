@@ -347,7 +347,8 @@
       "adaptError": "Couldn't adapt this recipe. Try again.",
       "signInToAdapt": "Sign in to adapt",
       "history": "History",
-      "more": "More actions"
+      "more": "More actions",
+      "cook": "Cook"
     },
     "share": {
       "open": "Share",
@@ -496,5 +497,86 @@
   "form": {
     "unsaved": "Unsaved changes",
     "noChanges": "No changes to save"
+  },
+  "cooking": {
+    "title": "Cooking {{name}}",
+    "exit": "Back to recipe",
+    "step": "Step {{n}}",
+    "progress": "Step {{n}} of {{total}}",
+    "previous": "Previous step",
+    "next": "Next step",
+    "finish": "Finish",
+    "empty": "This recipe has no steps yet.",
+    "loadError": "Couldn't load this recipe.",
+    "stepPhoto": "Step {{n}} of {{name}}",
+    "tools": "Cooking tools",
+    "stepNav": "Step navigation",
+    "span": {
+      "hours": "{{n}} h",
+      "minutes": "{{n}} min",
+      "seconds": "{{n}} sec"
+    },
+    "awake": {
+      "active": "Your screen stays on while you cook.",
+      "unavailable": "Your screen may switch off while you cook."
+    },
+    "ingredients": {
+      "title": "Ingredients",
+      "open": "Ingredients",
+      "empty": "This recipe lists no ingredients.",
+      "multiplier": "×{{n}}",
+      "more": "Scale up",
+      "less": "Scale down",
+      "reset": "Reset scale",
+      "scaledMultiplier": "Scaled to ×{{n}}",
+      "resetDone": "Scale reset to the recipe's own amounts",
+      "scaledNote": "Amounts are rounded to what you can measure.",
+      "servings": "{{count}} {{unit}}",
+      "scaledServings": "Scaled to {{count}} {{unit}}",
+      "defaultUnit": "servings"
+    },
+    "timers": {
+      "title": "Timers",
+      "start": "Start {{time}} timer",
+      "suggested": "Timers for this step",
+      "add": "Add a timer",
+      "name": "Name (optional)",
+      "minutes": "Minutes",
+      "seconds": "Seconds",
+      "create": "Start timer",
+      "defaultName": "Timer",
+      "invalid": "Enter a length of time.",
+      "full": "You have the most timers you can run at once.",
+      "pause": "Pause",
+      "resume": "Resume",
+      "reset": "Reset",
+      "remove": "Remove",
+      "dismiss": "Dismiss",
+      "status": {
+        "idle": "Ready",
+        "running": "Running",
+        "paused": "Paused",
+        "done": "Done"
+      },
+      "started": "Timer started: {{label}}, {{time}}",
+      "finished": "Timer finished: {{label}}",
+      "startIdle": "Start",
+      "addHelp": "Set a length of time and it starts straight away."
+    },
+    "notes": {
+      "title": "My notes",
+      "open": "Notes",
+      "label": "Your notes on this recipe",
+      "placeholder": "Less salt next time, swapped the thyme…",
+      "help": "Only you can see these. They save as you type.",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "saveError": "Couldn't save your note.",
+      "retry": "Try again",
+      "loadError": "Couldn't load your note.",
+      "signIn": "Sign in to keep your own notes on this recipe.",
+      "loading": "Loading your note…"
+    },
+    "close": "Close"
   }
 }

@@ -1,3 +1,4 @@
+export * from './cooking';
 export * from './instance-settings';
 export * from './palettes';
 export * from './photos';
