@@ -1,0 +1,72 @@
+// Checks across tables that a single table's schema cannot see. Everything here runs before a restore
+// changes anything, so the database never has to refuse a half-applied backup.
+import { ValidationError } from '@tanoor/core/errors';
+import type { repo } from '@tanoor/db';
+
+const fail = (message: string): never => {
+  throw new ValidationError(`This backup is inconsistent: ${message}`);
+};
+
+const ids = (rows: Record<string, unknown>[], key: string): Set<unknown> => new Set(rows.map((r) => r[key]));
+
+/** `rows[key]` must name a member of `target` (a null stays allowed when `nullable`). */
+function refers(
+  what: string,
+  rows: Record<string, unknown>[],
+  key: string,
+  target: Set<unknown>,
+  nullable = false,
+): void {
+  for (const r of rows) {
+    const v = r[key];
+    if (v === null && nullable) continue;
+    if (!target.has(v)) fail(`${what}: ${key} is not in the backup`);
+  }
+}
+
+function unique(what: string, rows: Record<string, unknown>[], key: string): void {
+  if (ids(rows, key).size !== rows.length) fail(`${what} repeats a ${key}`);
+}
+
+/** `mediaKeys` are the photo files the archive carries; each must be one a variant row names. */
+export function checkRelations(t: repo.BackupRows, mediaKeys: readonly string[]): void {
+  if (t.instance_settings.length !== 1) fail('it needs exactly one instance settings row');
+  if (!t.users.some((u) => u.role === 'admin')) fail('it has no admin account');
+  unique('users', t.users, 'id');
+  unique('users', t.users, 'email');
+  unique('recipes', t.recipes, 'id');
+  unique('media assets', t.media_assets, 'id');
+  unique('recipe versions', t.recipe_versions, 'id');
+  unique('user preferences', t.user_preferences, 'userId');
+
+  const users = ids(t.users, 'id');
+  const recipes = ids(t.recipes, 'id');
+  const assets = ids(t.media_assets, 'id');
+  const categories = ids(t.categories, 'id');
+  const tags = ids(t.tags, 'id');
+  const collections = ids(t.collections, 'id');
+  refers('a category', t.categories, 'ownerUserId', users);
+  refers('a tag', t.tags, 'ownerUserId', users);
+  refers('a collection', t.collections, 'ownerUserId', users);
+  refers('a recipe', t.recipes, 'categoryId', categories, true);
+  refers('a recipe tag', t.recipe_tags, 'recipeId', recipes);
+  refers('a recipe tag', t.recipe_tags, 'tagId', tags);
+  refers('a collection entry', t.collection_recipes, 'collectionId', collections);
+  refers('a collection entry', t.collection_recipes, 'recipeId', recipes);
+  refers('a favourite', t.recipe_favourites, 'userId', users);
+  refers('a favourite', t.recipe_favourites, 'recipeId', recipes);
+  refers('an account', t.accounts, 'userId', users);
+  refers('a preference row', t.user_preferences, 'userId', users);
+  refers('a recipe', t.recipes, 'ownerUserId', users);
+  refers('a recipe version', t.recipe_versions, 'recipeId', recipes);
+  refers('a recipe version', t.recipe_versions, 'editorUserId', users, true);
+  refers('a photo', t.media_assets, 'ownerUserId', users);
+  refers('a photo', t.media_assets, 'recipeId', recipes, true);
+  refers('a photo file', t.media_variants, 'assetId', assets);
+  refers('a cooking note', t.cooking_notes, 'userId', users);
+  refers('a cooking note', t.cooking_notes, 'recipeId', recipes);
+
+  const variantKeys = new Set(t.media_variants.map((v) => v.storageKey));
+  if (variantKeys.size !== t.media_variants.length) fail('two photo files share one storage key');
+  for (const key of mediaKeys) if (!variantKeys.has(key)) fail(`the file ${key} belongs to no photo`);
+}

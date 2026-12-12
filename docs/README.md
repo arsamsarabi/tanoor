@@ -11,6 +11,7 @@ The docs in this repository, for people running Tanoor and people working on it.
 ## Product
 
 - [Architecture](./product/architecture.md): stack, topology and key designs.
+- [Export format](./product/export-format.md): the per-user export bundle and the instance backup archive.
 - [Design guide](./design/guide.md): look, motion, components and patterns for every UI change.
 
 ## Changes

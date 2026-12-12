@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./archive": "./src/archive/index.ts",
     "./errors": "./src/errors/index.ts",
     "./instance": "./src/instance/index.ts",
     "./log": "./src/log/index.ts",

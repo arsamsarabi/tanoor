@@ -20,6 +20,7 @@ import {
   useCategories,
   useFavouriteToggle,
   useLoadMore,
+  useOnline,
   useRecipeFilters,
   useRecipes,
   useTags,
@@ -31,6 +32,7 @@ export function LibraryPage(): ReactElement {
   const { t } = useTranslation();
   const { filters, setFilters } = useRecipeFilters();
   const recipes = useRecipes(filters);
+  const online = useOnline();
   const categories = useCategories().data ?? [];
   const tags = useTags().data ?? [];
   const favourite = useFavouriteToggle();
@@ -100,7 +102,14 @@ export function LibraryPage(): ReactElement {
           />
         )
       ) : recipes.isError ? (
-        <LoadError message={t('recipes.library.loadError')} onRetry={() => void recipes.refetch()} />
+        <>
+          <LoadError message={t('recipes.library.loadError')} onRetry={() => void recipes.refetch()} />
+          {online ? null : (
+            <Button asChild variant="outline" className="h-11 self-start px-4">
+              <Link to="/offline">{t('offline.bannerLink')}</Link>
+            </Button>
+          )}
+        </>
       ) : (
         <RecipeGridSkeleton />
       )}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { LoadError, Page } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { useInstanceSettings, useUpdateInstanceSettings } from '@/hooks';
+import { BackupPanel } from './BackupPanel';
 import { InstanceSettingsForm } from './InstanceSettingsForm';
 import { InvitesPanel } from './InvitesPanel';
 
@@ -47,6 +48,7 @@ export function InstanceSettingsPage(): ReactElement {
         <SettingsSkeleton />
       )}
       {registration === 'invite_only' ? <InvitesPanel /> : null}
+      <BackupPanel />
     </Page>
   );
 }

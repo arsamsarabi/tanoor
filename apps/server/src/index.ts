@@ -5,6 +5,7 @@ import { createDb, type Executor, ping, rawSql, repo, runMigrations } from '@tan
 import { LocalStorage } from '@tanoor/media';
 import { PgBoss } from 'pg-boss';
 import { createAuth } from './auth';
+import { MAX_RESTORE_BYTES } from './backup';
 import { loadConfig } from './config';
 import { createMailer } from './email';
 import { createApp } from './http';
@@ -53,7 +54,14 @@ const app = createApp({
     },
   },
 });
-const server = Bun.serve({ port: config.PORT, fetch: app.fetch });
+// Bun's defaults (128 MiB bodies, 10 s idle) would cut a large restore or a slow backup download; routes
+// with their own limits (JSON writes, photo uploads) still enforce them.
+const server = Bun.serve({
+  port: config.PORT,
+  fetch: app.fetch,
+  maxRequestBodySize: MAX_RESTORE_BYTES + 1024 * 1024,
+  idleTimeout: 255,
+});
 log.info('api listening', { port: server.port, email: Boolean(sendMail) });
 
 async function stop(): Promise<void> {
