@@ -1,6 +1,9 @@
 // Entry point: validates config, migrates, then serves the API and auth (and the built web app in production).
-import { log } from '@tanoor/core/log';
-import { createDb, ping, repo, runMigrations } from '@tanoor/db';
+import { errorFields, log } from '@tanoor/core/log';
+import { MEDIA_VARIANTS_JOB, MEDIA_VARIANTS_QUEUE, type MediaVariantsPayload } from '@tanoor/core/media';
+import { createDb, type Executor, ping, rawSql, repo, runMigrations } from '@tanoor/db';
+import { LocalStorage } from '@tanoor/media';
+import { PgBoss } from 'pg-boss';
 import { createAuth } from './auth';
 import { loadConfig } from './config';
 import { createMailer } from './email';
@@ -10,6 +13,12 @@ import { createSetupGate } from './instance';
 const config = loadConfig();
 const { db, pool } = createDb(config.DATABASE_URL);
 await runMigrations(db);
+
+// The API only enqueues: the worker runs the jobs, maintenance and schedules.
+const boss = new PgBoss({ connectionString: config.DATABASE_URL, supervise: false, schedule: false });
+boss.on('error', (err) => log.error('pg-boss error', errorFields(err)));
+await boss.start();
+await boss.createQueue(MEDIA_VARIANTS_JOB, MEDIA_VARIANTS_QUEUE);
 
 const setupGate = createSetupGate({
   fixed: config.TANOOR_SETUP_CODE,
@@ -36,6 +45,13 @@ const app = createApp({
   emailEnabled: Boolean(sendMail),
   requireEmailVerification: config.requireEmailVerification,
   trustedProxy: config.trustedProxy,
+  media: {
+    storage: new LocalStorage(config.TANOOR_MEDIA_DIR),
+    enqueueVariants: async (tx: Executor, assetId: string): Promise<void> => {
+      const payload: MediaVariantsPayload = { assetId };
+      await boss.send(MEDIA_VARIANTS_JOB, payload, { db: rawSql(tx) });
+    },
+  },
 });
 const server = Bun.serve({ port: config.PORT, fetch: app.fetch });
 log.info('api listening', { port: server.port, email: Boolean(sendMail) });
@@ -43,6 +59,7 @@ log.info('api listening', { port: server.port, email: Boolean(sendMail) });
 async function stop(): Promise<void> {
   log.info('api stopping');
   await server.stop();
+  await boss.stop();
   await pool.end();
   process.exit(0);
 }

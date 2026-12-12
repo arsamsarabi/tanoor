@@ -13,6 +13,10 @@ x-tanoor: &tanoor
   restart: unless-stopped
   environment: &tanoor-env
     DATABASE_URL: postgres://tanoor:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/docker/.env}@postgres:5432/tanoor
+    TANOOR_MEDIA_DIR: /data/media
+  # Photos, shared by the API (uploads, reads) and the worker (variants). Back it up with Postgres.
+  volumes:
+    - media:/data/media
   depends_on:
     postgres:
       condition: service_healthy
@@ -66,3 +70,4 @@ services:
 
 volumes:
   postgres:
+  media:

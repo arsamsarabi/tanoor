@@ -6,6 +6,7 @@ import { serveStatic } from 'hono/bun';
 import { secureHeaders } from 'hono/secure-headers';
 import { type Auth, CLIENT_IP_HEADER } from '@/auth';
 import { instanceApi } from '@/instance';
+import { type MediaDeps, mediaApi } from '@/media';
 import { preferencesApi } from '@/preferences';
 import { recipesApi } from '@/recipes';
 import { clientIp } from './client-ip';
@@ -29,6 +30,8 @@ export interface AppDeps {
   readonly requireEmailVerification?: boolean;
   /** TANOOR_TRUSTED_PROXY. */
   readonly trustedProxy?: boolean;
+  /** Photo storage and the variants queue. */
+  readonly media?: MediaDeps;
 }
 
 export function createApp(deps: AppDeps): OpenAPIHono {
@@ -55,6 +58,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
       : undefined;
   api.route('/', recipesApi(userDeps));
   api.route('/', preferencesApi(userDeps));
+  api.route('/', mediaApi(userDeps && deps.media ? { ...userDeps, media: deps.media } : undefined));
   api.doc('/openapi.json', { openapi: '3.1.0', info: { title: 'Tanoor API', version } });
 
   const app = new OpenAPIHono();

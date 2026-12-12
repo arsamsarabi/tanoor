@@ -9,6 +9,8 @@ const Env = z
   .object({
     DATABASE_URL: z.url(),
     PORT: z.preprocess(blankIsUnset, z.coerce.number().int().min(1).max(65535).default(3000)),
+    // Where photos are stored (a volume in Compose). Back it up with the database.
+    TANOOR_MEDIA_DIR: z.preprocess(blankIsUnset, z.string().min(1).default('/data/media')),
     // The built web app to serve, relative to the working directory. Unset in development (Vite serves it).
     TANOOR_WEB_DIR: z.preprocess(blankIsUnset, z.string().min(1).optional()),
     // Signs sessions and email links. openssl rand -hex 32

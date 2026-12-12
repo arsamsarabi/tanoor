@@ -46,6 +46,8 @@ COPY packages/media packages/media
 COPY --from=build /app/apps/web/dist apps/web/dist
 ARG TANOOR_VERSION=0.0.0
 ENV TANOOR_VERSION=${TANOOR_VERSION}
+# Photos (TANOOR_MEDIA_DIR); a named volume mounted here starts with this owner.
+RUN mkdir -p /data/media && chown bun:bun /data/media
 USER bun
 EXPOSE 3000
 CMD ["bun", "apps/server/src/index.ts"]
