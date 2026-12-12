@@ -1,0 +1,79 @@
+// Searching recipes: the port the database implements and the pure helpers around it.
+import type { IngredientSection, RecipeDocument } from './document';
+import { durationMinutes, totalTime } from './durations';
+import type { Allergen, Difficulty, RestrictedDiet } from './vocabulary';
+
+/**
+ * Where a search looks. Library is the viewer's own recipes; Explore is Public recipes only, the same
+ * rule as isListedOn; a collection is the recipes the user saved to it that they can still read. The
+ * server picks the scope from the route, never from client input.
+ */
+export type SearchScope =
+  | { kind: 'library'; userId: string }
+  | { kind: 'collection'; userId: string; collectionId: string }
+  | { kind: 'explore'; viewerId: string | null };
+
+export const EXPLORE_SORTS = ['newest', 'updated', 'favourited', 'adapted'] as const;
+export type ExploreSort = (typeof EXPLORE_SORTS)[number];
+
+export interface RecipeFilters {
+  /** Already run through parseSearchText. */
+  terms: readonly string[];
+  /** Every one must appear in an ingredient name. */
+  ingredients: readonly string[];
+  maxMinutes?: number;
+  difficulty?: Difficulty;
+  cuisine?: string;
+  diet: readonly RestrictedDiet[];
+  allergenFree: readonly Allergen[];
+  /** The viewer's own labels and favourites: ignored in Explore. */
+  categoryId?: string;
+  tagId?: string;
+  favourite?: boolean;
+}
+
+export interface SearchPage {
+  limit: number;
+  offset: number;
+  /** Explore only; the library orders by relevance when there is text, else by last change. */
+  sort: ExploreSort;
+}
+
+export interface SearchResult<Row> {
+  rows: Row[];
+  nextOffset: number | null;
+}
+
+/** The port: the db package implements it, the server builds the scope and filters. */
+export type SearchRecipesQuery<Row> = (
+  scope: SearchScope,
+  filters: RecipeFilters,
+  page: SearchPage,
+) => Promise<SearchResult<Row>>;
+
+export const SEARCH_LIMITS = { terms: 8, termLength: 40, maxPage: 48, maxOffset: 10_000 } as const;
+
+/**
+ * The words of what the cook typed: lower-case runs of letters and digits, so no operator or quote
+ * survives to become query syntax. At most 8 words of 40 characters.
+ */
+export function parseSearchText(text: string): string[] {
+  const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  return words.slice(0, SEARCH_LIMITS.terms).map((w) => w.slice(0, SEARCH_LIMITS.termLength));
+}
+
+/** Ingredient names (and their alternatives') for the searchable ingredient column. */
+export function ingredientNamesOf(sections: readonly IngredientSection[]): string {
+  return sections.flatMap((s) => s.items.flatMap((i) => [i.name, ...i.alternatives.map((a) => a.name)])).join(' ');
+}
+
+/** The author's total time, else prep plus cook, in minutes; null when the recipe has no time. */
+export function totalMinutes(doc: Pick<RecipeDocument, 'prepTime' | 'cookTime' | 'totalTime'>): number | null {
+  const t = totalTime(doc);
+  return t === null ? null : durationMinutes(t);
+}
+
+/** The columns derived from the document, kept in step with it by the service on every write. */
+export function searchColumnsOf(doc: RecipeDocument): { ingredientText: string; totalMinutes: number | null } {
+  return { ingredientText: ingredientNamesOf(doc.recipeIngredient), totalMinutes: totalMinutes(doc) };
+}

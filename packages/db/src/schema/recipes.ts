@@ -9,10 +9,13 @@ import {
   type RecipeSnapshot,
 } from '@tanoor/core/recipes';
 import { type SQL, sql } from 'drizzle-orm';
-import { check, index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { check, customType, index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 import { users } from './auth';
+import { categories } from './organisation';
 
 const list = (values: readonly string[]): SQL => sql.raw(`ARRAY[${values.map((v) => `'${v}'`).join(',')}]::text[]`);
+
+const tsvector = customType<{ data: string }>({ dataType: () => 'tsvector' });
 
 export const recipes = pgTable(
   'recipes',
@@ -49,11 +52,30 @@ export const recipes = pgTable(
     dateCreated: timestamp('date_created', { withTimezone: true }).notNull().defaultNow(),
     dateModified: timestamp('date_modified', { withTimezone: true }).notNull().defaultNow(),
     datePublished: timestamp('date_published', { withTimezone: true }),
+    // Derived from the document by the service on every write, so search needs no JSON digging.
+    ingredientText: text('ingredient_text').notNull().default(''),
+    totalMinutes: integer('total_minutes'),
+    // Extension: the owner's private category (see organisation.ts); set null when it is deleted.
+    categoryId: uuid('category_id').references(() => categories.id, { onDelete: 'set null' }),
+    // Full-text vector: name (A), description (B), ingredient names (C). 'simple' keeps every language usable.
+    searchVector: tsvector('search_vector').generatedAlwaysAs(
+      sql`setweight(to_tsvector('simple', coalesce(name, '')), 'A') || setweight(to_tsvector('simple', coalesce(description, '')), 'B') || setweight(to_tsvector('simple', coalesce(ingredient_text, '')), 'C')`,
+    ),
   },
   (t) => [
     index('recipes_owner_modified_idx').on(t.ownerUserId, t.dateModified),
     index('recipes_suitable_for_diet_idx').using('gin', t.suitableForDiet),
     index('recipes_allergens_idx').using('gin', t.allergens),
+    index('recipes_search_idx').using('gin', t.searchVector),
+    // Explore: Public recipes only, newest and recently updated first.
+    index('recipes_public_published_idx')
+      .on(sql`${t.datePublished} desc`, sql`${t.id} desc`)
+      .where(sql`${t.visibility} = 'public'`),
+    index('recipes_public_modified_idx')
+      .on(sql`${t.dateModified} desc`, sql`${t.id} desc`)
+      .where(sql`${t.visibility} = 'public'`),
+    index('recipes_parent_idx').on(t.parentRecipeId),
+    index('recipes_category_idx').on(t.categoryId),
     check('recipes_suitable_for_diet_vocab', sql`${t.suitableForDiet} <@ ${list(RESTRICTED_DIETS)}`),
     check('recipes_allergens_vocab', sql`${t.allergens} <@ ${list(ALLERGENS)}`),
   ],
