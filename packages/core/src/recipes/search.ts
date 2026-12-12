@@ -58,7 +58,11 @@ export const SEARCH_LIMITS = { terms: 8, termLength: 40, maxPage: 48, maxOffset:
  * survives to become query syntax. At most 8 words of 40 characters.
  */
 export function parseSearchText(text: string): string[] {
-  const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const words =
+    text
+      .normalize('NFC')
+      .toLowerCase()
+      .match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
   return words.slice(0, SEARCH_LIMITS.terms).map((w) => w.slice(0, SEARCH_LIMITS.termLength));
 }
 

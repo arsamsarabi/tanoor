@@ -31,10 +31,13 @@ export const likeLiteral = (term: string): string => term.replace(/[\\%_]/g, (c)
 const tsquery = (terms: readonly string[]): SQL => sql`to_tsquery('simple', ${terms.map((t) => `${t}:*`).join(' & ')})`;
 
 /** Who may be listed: the same rule as isListedOn, plus a collection's readable members. */
-function scopeCondition(scope: SearchScope): SQL {
+function scopeCondition(scope: SearchScope, favourite: boolean): SQL {
   switch (scope.kind) {
     case 'library':
-      return eq(recipes.ownerUserId, scope.userId);
+      // Favourites may be someone else's recipes, listed only while the user can still read them.
+      return favourite
+        ? (or(ne(recipes.visibility, 'private'), eq(recipes.ownerUserId, scope.userId)) as SQL)
+        : eq(recipes.ownerUserId, scope.userId);
     case 'explore':
       return eq(recipes.visibility, 'public');
     case 'collection':
@@ -53,7 +56,7 @@ function conditions(scope: SearchScope, f: RecipeFilters): (SQL | undefined)[] {
   // The library also matches the owner's own tag names; Explore never sees anyone's labels.
   const ownTags = sql`(select to_tsvector('simple', coalesce(string_agg(${tags.name}, ' '), '')) from ${recipeTags} join ${tags} on ${tags.id} = ${recipeTags.tagId} where ${recipeTags.recipeId} = ${recipes.id} and ${tags.ownerUserId} = ${userId})`;
   return [
-    scopeCondition(scope),
+    scopeCondition(scope, Boolean(f.favourite)),
     text
       ? userId
         ? sql`(${recipes.searchVector} || ${ownTags}) @@ ${text}`

@@ -25,8 +25,9 @@ const explore = createRoute({
   },
 });
 
-/** Visitors get 60 requests a minute per address. Signed-in users aren't limited here. */
+/** Visitors get 60 requests a minute per address; signed-in users 300 per account (the queries are the costly part). */
 export const VISITOR_LIMIT = { limit: 60, windowMs: 60_000 } as const;
+export const USER_LIMIT = { limit: 300, windowMs: 60_000 } as const;
 
 export function searchApi(deps?: {
   db: Db;
@@ -39,11 +40,14 @@ export function searchApi(deps?: {
     return deps.db;
   };
   const limiter = createLimiter(VISITOR_LIMIT);
+  const userLimiter = createLimiter(USER_LIMIT);
   const app = newApi<ViewerVars>();
   app.use('/explore', optionalUser(deps?.auth, { requireVerified: Boolean(deps?.requireEmailVerification) }));
   // Checked before validation and the database: a flood costs a map lookup.
   app.use('/explore', async (c: Context<{ Variables: ViewerVars['Variables'] }>, next) => {
-    if (c.var.viewerId === null && !limiter.allow(clientIp(c, deps?.trustedProxy))) {
+    const { viewerId } = c.var;
+    const allowed = viewerId === null ? limiter.allow(clientIp(c, deps?.trustedProxy)) : userLimiter.allow(viewerId);
+    if (!allowed) {
       return c.json({ error: 'Too many requests. Try again in a minute.' }, 429);
     }
     await next();

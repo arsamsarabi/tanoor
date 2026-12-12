@@ -48,7 +48,8 @@ describe.skipIf(!testDatabaseUrl)('JSON-LD in the served recipe page', () => {
       const html = await get(`/recipes/${ids[key]}`);
       expect(html.match(/application\/ld\+json/g)).toHaveLength(1);
       expect(ld(html)).toMatchObject({ '@type': 'Recipe', author: { name: 'Ann' } });
-      expect(String(((ld(html) ?? {}).image as string[])[0])).toStartWith('https://tanoor.test/api/media/');
+      const images = ld(html)?.image as string[] | undefined;
+      expect(images?.[0]).toStartWith('https://tanoor.test/api/media/');
     }
   });
 

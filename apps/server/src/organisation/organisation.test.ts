@@ -151,6 +151,19 @@ describe.skipIf(!testDatabaseUrl)('categories, tags, collections and favourites'
     expect((await api.call('PUT', `/recipes/${id}/favourite`)).status).toBe(401);
   });
 
+  test("favouriting someone else's readable recipe lists it, until they make it Private", async () => {
+    const id = await mine(ann);
+    await share(id, ann, 'public');
+    await api.call('PUT', `/recipes/${id}/favourite`, bob);
+    const list = async (): Promise<string[]> =>
+      ((await (await api.call('GET', '/recipes?favourite=true', bob)).json()) as { items: { id: string }[] }).items.map(
+        (i) => i.id,
+      );
+    expect(await list()).toContain(id);
+    await api.call('PUT', `/recipes/${id}/visibility`, ann, { visibility: 'private' });
+    expect(await list()).not.toContain(id);
+  });
+
   test("a collection saves a link to anyone's readable recipe, never a copy, and hides it again when it goes Private", async () => {
     const id = await mine(ann);
     await share(id, ann, 'unlisted');
