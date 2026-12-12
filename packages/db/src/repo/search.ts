@@ -1,7 +1,21 @@
 // The SearchRecipesQuery port (packages/core/src/recipes/search.ts), implemented on Postgres full-text
 // search and plain predicates. The scope decides who may be listed; nothing the client sends can widen it.
 import type { RecipeFilters, SearchPage, SearchRecipesQuery, SearchResult, SearchScope } from '@tanoor/core/recipes';
-import { and, arrayContains, arrayOverlaps, desc, eq, exists, ilike, ne, not, or, type SQL, sql } from 'drizzle-orm';
+import {
+  and,
+  arrayContains,
+  arrayOverlaps,
+  desc,
+  eq,
+  exists,
+  ilike,
+  isNull,
+  ne,
+  not,
+  or,
+  type SQL,
+  sql,
+} from 'drizzle-orm';
 import type { Executor } from '../client';
 import { collectionRecipes, collections, recipeFavourites, recipes, recipeTags, tags, users } from '../schema';
 
@@ -30,19 +44,24 @@ export const likeLiteral = (term: string): string => term.replace(/[\\%_]/g, (c)
 /** `a:* & b:*`. The terms come from parseSearchText (letters and digits only), and it is bound as a parameter. */
 const tsquery = (terms: readonly string[]): SQL => sql`to_tsquery('simple', ${terms.map((t) => `${t}:*`).join(' & ')})`;
 
+/** What canRead allows for someone else's recipe: not Private, and not hidden by an admin. */
+const readableBy = (userId: string): SQL =>
+  and(
+    or(ne(recipes.visibility, 'private'), eq(recipes.ownerUserId, userId)),
+    or(isNull(recipes.hiddenAt), eq(recipes.ownerUserId, userId)),
+  ) as SQL;
+
 /** Who may be listed: the same rule as isListedOn, plus a collection's readable members. */
 function scopeCondition(scope: SearchScope, favourite: boolean): SQL {
   switch (scope.kind) {
     case 'library':
       // Favourites may be someone else's recipes, listed only while the user can still read them.
-      return favourite
-        ? (or(ne(recipes.visibility, 'private'), eq(recipes.ownerUserId, scope.userId)) as SQL)
-        : eq(recipes.ownerUserId, scope.userId);
+      return favourite ? readableBy(scope.userId) : eq(recipes.ownerUserId, scope.userId);
     case 'explore':
-      return eq(recipes.visibility, 'public');
+      return and(eq(recipes.visibility, 'public'), isNull(recipes.hiddenAt)) as SQL;
     case 'collection':
       return and(
-        or(ne(recipes.visibility, 'private'), eq(recipes.ownerUserId, scope.userId)),
+        readableBy(scope.userId),
         exists(
           sql`(select 1 from ${collectionRecipes} join ${collections} on ${collections.id} = ${collectionRecipes.collectionId} where ${collectionRecipes.recipeId} = ${recipes.id} and ${collections.id} = ${scope.collectionId} and ${collections.ownerUserId} = ${scope.userId})`,
         ),
@@ -111,7 +130,7 @@ export function searchRecipes(db: Executor): SearchRecipesQuery<SearchRow> {
   return async (scope: SearchScope, filters: RecipeFilters, page: SearchPage): Promise<SearchResult<SearchRow>> => {
     const viewerId = scope.kind === 'explore' ? scope.viewerId : scope.userId;
     const favouriteCount = sql<number>`(select count(*)::int from ${recipeFavourites} where ${recipeFavourites.recipeId} = ${recipes.id})`;
-    const adaptationCount = sql<number>`(select count(*)::int from recipes as child where child.parent_recipe_id = ${recipes.id})`;
+    const adaptationCount = sql<number>`(select count(*)::int from recipes as child where child.parent_recipe_id = ${recipes.id} and child.hidden_at is null)`;
     const rows = await db
       .select({
         id: recipes.id,

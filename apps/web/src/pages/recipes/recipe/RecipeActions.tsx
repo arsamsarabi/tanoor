@@ -34,6 +34,7 @@ import { type Recipe, useAdaptRecipe, useDeleteRecipe, useOnline, useSession } f
 import { toastSuccess } from '@/lib';
 import { KeepOffline } from './KeepOffline';
 import { OrganiseActions } from './OrganiseActions';
+import { ReportAction } from './ReportAction';
 import { ShareSheet } from './ShareSheet';
 
 function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
@@ -203,6 +204,7 @@ export function RecipeActions({ recipe }: { readonly recipe: Recipe }): ReactEle
         <>
           <AdaptAction recipe={recipe} />
           <OrganiseActions recipe={recipe} />
+          <ReportAction recipe={recipe} />
         </>
       ) : session.isSuccess ? (
         <Button asChild variant="outline" className="h-11 px-4">

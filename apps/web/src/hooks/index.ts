@@ -6,6 +6,7 @@ export * from './explore';
 export * from './instance';
 export * from './invites';
 export * from './media';
+export * from './moderation';
 export * from './offline';
 export * from './organisation';
 export * from './preferences';

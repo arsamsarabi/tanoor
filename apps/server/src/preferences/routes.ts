@@ -45,9 +45,13 @@ export function preferencesApi(deps?: {
   return app
     .openapi(r.get, async (c) => c.json(await repo.findPreferences(db(), c.var.userId), 200))
     .openapi(r.put, async (c) => {
-      const { suitableForDiet, allergens } = c.req.valid('json');
+      const { suitableForDiet, allergens, measurement } = c.req.valid('json');
       // Saved without repeats, so a list never holds the same label twice.
-      const values = { suitableForDiet: [...new Set(suitableForDiet)], allergens: [...new Set(allergens)] };
+      const values = {
+        suitableForDiet: [...new Set(suitableForDiet)],
+        allergens: [...new Set(allergens)],
+        measurement,
+      };
       return c.json(await repo.upsertPreferences(db(), c.var.userId, values), 200);
     });
 }

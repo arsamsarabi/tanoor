@@ -4,7 +4,8 @@ The docs in this repository, for people running Tanoor and people working on it.
 
 ## Self-hosting
 
-- [Quick start](./self-hosting/quick-start.md): run Tanoor with Docker Compose.
+- [From zero to your first recipe](./self-hosting/thirty-minutes.md): the 30-minute path, then reverse proxy, email, moderation, backups and upgrades.
+- [Quick start](./self-hosting/quick-start.md): the shortest way to run Tanoor with Docker Compose.
 - [Environment variables](./self-hosting/environment.md): every setting, its default, and which ones are required.
 - [Email and accounts](./self-hosting/email-and-accounts.md): the first-run setup code, registration, email and confirmation.
 

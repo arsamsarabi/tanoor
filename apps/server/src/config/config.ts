@@ -32,6 +32,9 @@ const Env = z
     TANOOR_REQUIRE_EMAIL_VERIFICATION: z.preprocess(blankIsUnset, bool.optional()),
     // Behind your own reverse proxy: take the client address from X-Forwarded-For (for rate limits).
     TANOOR_TRUSTED_PROXY: z.preprocess(blankIsUnset, bool.default(false)),
+    // Soft limits warn the admin; they never block anything. 0 switches a meter off.
+    TANOOR_SOFT_LIMIT_USERS: z.preprocess(blankIsUnset, z.coerce.number().int().min(0).max(1_000_000).default(100)),
+    TANOOR_SOFT_LIMIT_STORAGE_GB: z.preprocess(blankIsUnset, z.coerce.number().min(0).max(1_000_000).default(10)),
     // Pins the first-run setup code. For automated tests only; leave unset in production.
     TANOOR_SETUP_CODE: z.preprocess(
       blankIsUnset,
@@ -54,6 +57,10 @@ const Env = z
     smtp: env.TANOOR_SMTP_URL && env.TANOOR_MAIL_FROM ? { url: env.TANOOR_SMTP_URL, from: env.TANOOR_MAIL_FROM } : null,
     requireEmailVerification: env.TANOOR_REQUIRE_EMAIL_VERIFICATION ?? Boolean(env.TANOOR_SMTP_URL),
     trustedProxy: env.TANOOR_TRUSTED_PROXY,
+    softLimits: {
+      users: env.TANOOR_SOFT_LIMIT_USERS,
+      storageBytes: Math.round(env.TANOOR_SOFT_LIMIT_STORAGE_GB * 1024 ** 3),
+    },
   }));
 
 export type Config = z.infer<typeof Env>;

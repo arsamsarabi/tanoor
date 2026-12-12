@@ -71,7 +71,10 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
     const dockBox = await dock.boundingBox();
     expect((toastBox?.y ?? 0) + (toastBox?.height ?? 0), 'toast above the dock').toBeLessThanOrEqual(dockBox?.y ?? 0);
     await page.setViewportSize({ width: 1280, height: 720 });
-    await expect(page.getByText('1½ cups red lentils')).toBeVisible();
+    // Metric is the instance default, so the cups show converted, with what was written kept.
+    const lentils = page.getByRole('listitem').filter({ hasText: 'red lentils' });
+    await expect(lentils).toContainText('350 ml');
+    await expect(lentils).toContainText('Written as 1½ cups');
     await expectNoAxeViolations(page, 'recipe page');
     return page.url().split('/').pop() ?? '';
   });

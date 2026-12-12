@@ -1,6 +1,7 @@
 import {
   IconAdjustmentsHorizontal,
   IconCloudDownload,
+  IconFlag,
   IconFolders,
   IconLogout,
   IconShield,
@@ -85,6 +86,14 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
             <Link to="/admin/instance">
               <IconShield aria-hidden />
               {t('nav.admin')}
+            </Link>
+          </DropdownMenuItem>
+        ) : null}
+        {isAdmin(session) ? (
+          <DropdownMenuItem asChild>
+            <Link to="/admin/moderation">
+              <IconFlag aria-hidden />
+              {t('nav.moderation')}
             </Link>
           </DropdownMenuItem>
         ) : null}

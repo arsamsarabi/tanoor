@@ -1,6 +1,6 @@
 # Environment variables
 
-Every variable Tanoor reads today. The Compose file reads the four below, plus `TANOOR_URL`, `TANOOR_SMTP_URL`, `TANOOR_MAIL_FROM`, `TANOOR_REQUIRE_EMAIL_VERIFICATION`, `TANOOR_TRUSTED_PROXY` and `TANOOR_SETUP_CODE`, from `deploy/docker/.env` (or your shell); the rest are set for you in the image or in the development setup.
+Every variable Tanoor reads today. The Compose file reads the four below, plus `TANOOR_URL`, `TANOOR_SMTP_URL`, `TANOOR_MAIL_FROM`, `TANOOR_REQUIRE_EMAIL_VERIFICATION`, `TANOOR_TRUSTED_PROXY`, `TANOOR_SOFT_LIMIT_USERS`, `TANOOR_SOFT_LIMIT_STORAGE_GB` and `TANOOR_SETUP_CODE`, from `deploy/docker/.env` (or your shell); the rest are set for you in the image or in the development setup.
 
 ## Compose (`deploy/docker/compose.yaml`)
 
@@ -24,6 +24,8 @@ Every variable Tanoor reads today. The Compose file reads the four below, plus `
 | `TANOOR_MAIL_FROM` | No | unset | Sender, such as `Tanoor <tanoor@example.com>`. Set together with `TANOOR_SMTP_URL`. |
 | `TANOOR_REQUIRE_EMAIL_VERIFICATION` | No | `true` with email, else `false` | New accounts confirm their address before signing in. `true` without email is a configuration error. |
 | `TANOOR_TRUSTED_PROXY` | No | `false` | Set `true` only behind your own reverse proxy that sets `X-Forwarded-For`; sign-in rate limits use the client address. |
+| `TANOOR_SOFT_LIMIT_USERS` | No | `100` | Accounts at which the admin is warned (from 80 %, and again past it). A warning only: nothing is blocked. `0` turns it off. |
+| `TANOOR_SOFT_LIMIT_STORAGE_GB` | No | `10` | Photo storage, in GB, at which the admin is warned (from 80 %). A warning only. `0` turns it off. |
 | `TANOOR_SETUP_CODE` | No | random each start | Pins the 4-digit first-run setup code. For automated tests only; never set it on a real instance. |
 | `TANOOR_VERSION` | No | `0.0.0` | Version reported by `/api/health` and the OpenAPI document. The image bakes in the build argument above. |
 

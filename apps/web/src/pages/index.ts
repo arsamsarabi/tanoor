@@ -1,4 +1,4 @@
-export { InstanceSettingsPage } from './admin';
+export { InstanceSettingsPage, ModerationPage } from './admin';
 export * from './auth';
 export { CollectionPage, CollectionsPage } from './collections';
 export { CookingPage } from './cooking';

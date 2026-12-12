@@ -76,7 +76,7 @@ echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > deploy/docker/.env   # one-ti
 docker compose -f deploy/docker/compose.yaml up -d --build
 ```
 
-Open <http://localhost:3000>. `POSTGRES_PASSWORD` is required and must be URL-safe (it goes into `DATABASE_URL`), hence the hex value. Set `TANOOR_PORT` to change the port. The full guide is in [Quick start](docs/self-hosting/quick-start.md).
+Open <http://localhost:3000>. `POSTGRES_PASSWORD` is required and must be URL-safe (it goes into `DATABASE_URL`), hence the hex value. Set `TANOOR_PORT` to change the port. The step-by-step guide, from zero to your first recipe in about 30 minutes, is [From zero to your first recipe](docs/self-hosting/thirty-minutes.md).
 
 ## Configuration
 

@@ -1,4 +1,5 @@
 // The instance's settings (one row, id 1) and the invite links invite-only registration uses.
+import { MEASUREMENTS } from '@tanoor/core/instance';
 import { sql } from 'drizzle-orm';
 import { boolean, check, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { users } from './auth';
@@ -16,13 +17,18 @@ export const instanceSettings = pgTable(
       .default('single_user'),
     exploreSignedOut: boolean('explore_signed_out').notNull().default(false),
     reportButton: boolean('report_button').notNull().default(false),
+    /** Extension: schema.org has no unit-system term. What users who haven't chosen see. */
+    defaultMeasurement: text('default_measurement', { enum: MEASUREMENTS }).notNull().default('metric'),
     features: jsonb('features').$type<{ subscriptions: boolean }>().notNull().default({ subscriptions: false }),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (t) => [check('instance_settings_single_row', sql`${t.id} = 1`)],
+  (t) => [
+    check('instance_settings_single_row', sql`${t.id} = 1`),
+    check('instance_settings_measurement_vocab', sql`${t.defaultMeasurement} in ('metric','imperial','as_authored')`),
+  ],
 );
 
 export const invites = pgTable(

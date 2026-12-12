@@ -2,7 +2,14 @@
 // a restore refuses anything it does not recognise before it changes anything. Rows use the Drizzle
 // property names; timestamps arrive as ISO strings and leave as Dates for the insert.
 
-import { PURPOSES, REGISTRATIONS, VISIBILITIES } from '@tanoor/core/instance';
+import {
+  MEASUREMENTS,
+  PURPOSES,
+  REGISTRATIONS,
+  REPORT_REASONS,
+  REPORT_STATUSES,
+  VISIBILITIES,
+} from '@tanoor/core/instance';
 import { MEDIA_KINDS, MEDIA_STATES } from '@tanoor/core/media';
 import { ALLERGENS, DOCUMENT_FIELDS, RESTRICTED_DIETS } from '@tanoor/core/recipes';
 import { repo } from '@tanoor/db';
@@ -66,6 +73,7 @@ const recipeRow = z.preprocess(
     dateCreated: date,
     dateModified: date,
     datePublished: nullableDate,
+    hiddenAt: nullableDate,
     // Derived from the document on every write; plain columns, so they are saved as they are.
     ingredientText: text,
     totalMinutes: int.nullable(),
@@ -131,17 +139,32 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       registration: z.enum(REGISTRATIONS),
       exploreSignedOut: z.boolean(),
       reportButton: z.boolean(),
+      defaultMeasurement: z.enum(MEASUREMENTS),
       features: z.object({ subscriptions: z.boolean() }).strict(),
       updatedAt: date,
     })
     .strict(),
-  user_preferences: z.object({ userId: text, suitableForDiet: diet, allergens }).strict(),
+  user_preferences: z
+    .object({ userId: text, suitableForDiet: diet, allergens, measurement: z.enum(MEASUREMENTS).nullable() })
+    .strict(),
   categories: filing,
   tags: filing,
   collections: filing,
   recipe_tags: z.object({ recipeId: id, tagId: id }).strict(),
   collection_recipes: z.object({ collectionId: id, recipeId: id, dateAdded: date }).strict(),
   recipe_favourites: z.object({ userId: text, recipeId: id, dateCreated: date }).strict(),
+  recipe_reports: z
+    .object({
+      id,
+      recipeId: id,
+      reporterUserId: text,
+      reason: z.enum(REPORT_REASONS),
+      note: nullableText,
+      status: z.enum(REPORT_STATUSES),
+      dateCreated: date,
+      dateResolved: nullableDate,
+    })
+    .strict(),
   recipes: recipeRow as z.ZodType<Record<string, unknown>>,
   recipe_versions: z
     .object({

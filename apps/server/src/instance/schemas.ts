@@ -1,5 +1,5 @@
 import { z } from '@hono/zod-openapi';
-import { INSTANCE_NAME_MAX, PURPOSES, REGISTRATIONS } from '@tanoor/core/instance';
+import { INSTANCE_NAME_MAX, MEASUREMENTS, PURPOSES, REGISTRATIONS } from '@tanoor/core/instance';
 
 const Features = z.object({ subscriptions: z.boolean() }).strict().openapi('Features');
 
@@ -10,6 +10,8 @@ export const InstanceSettings = z
     registration: z.enum(REGISTRATIONS),
     exploreSignedOut: z.boolean(),
     reportButton: z.boolean(),
+    /** What users who have not chosen a unit system see. */
+    defaultMeasurement: z.enum(MEASUREMENTS),
     features: Features,
   })
   .openapi('InstanceSettings');
@@ -20,6 +22,7 @@ export const InstanceSettingsPatch = z
     registration: z.enum(REGISTRATIONS),
     exploreSignedOut: z.boolean(),
     reportButton: z.boolean(),
+    defaultMeasurement: z.enum(MEASUREMENTS),
     features: Features,
   })
   .partial()
@@ -41,6 +44,7 @@ export const PublicInstance = z
     registration: z.enum(REGISTRATIONS),
     exploreSignedOut: z.boolean(),
     reportButton: z.boolean(),
+    defaultMeasurement: z.enum(MEASUREMENTS),
     /** Email is set up, so "Forgot password?" works. */
     passwordReset: z.boolean(),
     /** New accounts confirm their email before signing in. */

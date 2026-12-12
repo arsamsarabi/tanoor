@@ -25,6 +25,7 @@ import {
   useRecipes,
   useTags,
 } from '@/hooks';
+import { UsageNotice } from '@/pages/admin';
 import { clearFilters, hasFilters } from '@/services/recipe-search';
 
 /** The signed-in cook's own recipes, newest change first (best match first while searching), 24 at a time. */
@@ -43,6 +44,7 @@ export function LibraryPage(): ReactElement {
 
   return (
     <Page title={t('recipes.library.title')} width="grid">
+      <UsageNotice />
       <RecipeFilters
         mode="library"
         filters={filters}

@@ -84,6 +84,14 @@
           "reportButton": {
             "type": "boolean"
           },
+          "defaultMeasurement": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "imperial",
+              "as_authored"
+            ]
+          },
           "passwordReset": {
             "type": "boolean"
           },
@@ -101,6 +109,7 @@
           "registration",
           "exploreSignedOut",
           "reportButton",
+          "defaultMeasurement",
           "passwordReset",
           "emailVerification",
           "features"
@@ -148,6 +157,14 @@
           "reportButton": {
             "type": "boolean"
           },
+          "defaultMeasurement": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "imperial",
+              "as_authored"
+            ]
+          },
           "features": {
             "$ref": "#/components/schemas/Features"
           }
@@ -158,6 +175,7 @@
           "registration",
           "exploreSignedOut",
           "reportButton",
+          "defaultMeasurement",
           "features"
         ]
       },
@@ -216,6 +234,14 @@
           },
           "reportButton": {
             "type": "boolean"
+          },
+          "defaultMeasurement": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "imperial",
+              "as_authored"
+            ]
           },
           "features": {
             "$ref": "#/components/schemas/Features"
@@ -431,6 +457,9 @@
               "isOwner": {
                 "type": "boolean"
               },
+              "hidden": {
+                "type": "boolean"
+              },
               "isBasedOn": {
                 "type": "object",
                 "nullable": true,
@@ -481,6 +510,7 @@
               "visibility",
               "version",
               "isOwner",
+              "hidden",
               "isBasedOn",
               "dateCreated",
               "dateModified",
@@ -1203,13 +1233,198 @@
               ]
             },
             "maxItems": 14
+          },
+          "measurement": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "metric",
+              "imperial",
+              "as_authored",
+              null
+            ]
           }
         },
         "required": [
           "suitableForDiet",
-          "allergens"
+          "allergens",
+          "measurement"
         ],
         "additionalProperties": false
+      },
+      "ReportRecipe": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spam",
+              "offensive",
+              "copyright",
+              "other"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason",
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationItem": {
+        "type": "object",
+        "properties": {
+          "recipe": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string",
+                "nullable": true
+              },
+              "visibility": {
+                "type": "string",
+                "enum": [
+                  "private",
+                  "unlisted",
+                  "public"
+                ]
+              },
+              "ownerName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description",
+              "visibility",
+              "ownerName"
+            ]
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "openReports": {
+            "type": "integer"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "spam",
+                    "offensive",
+                    "copyright",
+                    "other"
+                  ]
+                },
+                "note": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "reason",
+                "note",
+                "date"
+              ]
+            }
+          }
+        },
+        "required": [
+          "recipe",
+          "hidden",
+          "openReports",
+          "reports"
+        ]
+      },
+      "SetHidden": {
+        "type": "object",
+        "properties": {
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hidden"
+        ],
+        "additionalProperties": false
+      },
+      "Usage": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "object",
+            "properties": {
+              "used": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "near",
+                  "over"
+                ]
+              }
+            },
+            "required": [
+              "used",
+              "limit",
+              "level"
+            ]
+          },
+          "storage": {
+            "type": "object",
+            "properties": {
+              "usedBytes": {
+                "type": "number"
+              },
+              "limitBytes": {
+                "type": "number"
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "near",
+                  "over"
+                ]
+              }
+            },
+            "required": [
+              "usedBytes",
+              "limitBytes",
+              "level"
+            ]
+          }
+        },
+        "required": [
+          "users",
+          "storage"
+        ]
       },
       "CookingNote": {
         "type": "object",
@@ -4311,6 +4526,371 @@
           },
           "413": {
             "description": "The body is over 256 KB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recipes/{id}/report": {
+      "post": {
+        "operationId": "reportRecipe",
+        "tags": [
+          "Moderation"
+        ],
+        "summary": "Report a recipe you can read to the admin. One report per person; a repeat changes nothing.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRecipe"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Reported"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 256 KB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/moderation": {
+      "get": {
+        "operationId": "getModerationQueue",
+        "tags": [
+          "Moderation"
+        ],
+        "summary": "Recipes with open reports or hidden by an admin (admin only)",
+        "responses": {
+          "200": {
+            "description": "The queue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ModerationItem"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/recipes/{id}/hidden": {
+      "put": {
+        "operationId": "setRecipeHidden",
+        "tags": [
+          "Moderation"
+        ],
+        "summary": "Hide a recipe from everyone but its owner, or show it again (admin only)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetHidden"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/recipes/{id}/dismiss": {
+      "post": {
+        "operationId": "dismissRecipeReports",
+        "tags": [
+          "Moderation"
+        ],
+        "summary": "Close a recipe's open reports without acting on it (admin only)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/recipes/{id}": {
+      "delete": {
+        "operationId": "removeRecipeAsAdmin",
+        "tags": [
+          "Moderation"
+        ],
+        "summary": "Delete a recipe whoever owns it (admin only)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "tags": [
+          "Moderation"
+        ],
+        "summary": "Accounts and photo storage against the soft limits (admin only)",
+        "responses": {
+          "200": {
+            "description": "Usage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
             "content": {
               "application/json": {
                 "schema": {

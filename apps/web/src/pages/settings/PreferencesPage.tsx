@@ -1,19 +1,24 @@
 import { type FormEvent, type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError, LabelFields, LoadError, Page, PalettePicker, SaveBar } from '@/components';
+import { MeasurementField } from '@/components/measurement-field';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
-import { type Preferences, usePreferences, useSavePreferences } from '@/hooks';
+import { type Preferences, useInstance, usePreferences, useSavePreferences } from '@/hooks';
 import { ExportSection } from './ExportSection';
 
 function PreferencesForm({ saved }: { readonly saved: Preferences }): ReactElement {
   const { t } = useTranslation();
   const save = useSavePreferences();
+  const instance = useInstance();
   const [draft, setDraft] = useState<Preferences>(saved);
   const same = (a: readonly string[], b: readonly string[]): boolean =>
     a.length === b.length && [...a].sort().join() === [...b].sort().join();
   // Just saved: compare with what was sent, as the refetch that updates `saved` can lag.
   const base = save.isSuccess && save.variables ? save.variables : saved;
-  const dirty = !same(draft.suitableForDiet, base.suitableForDiet) || !same(draft.allergens, base.allergens);
+  const dirty =
+    !same(draft.suitableForDiet, base.suitableForDiet) ||
+    !same(draft.allergens, base.allergens) ||
+    draft.measurement !== base.measurement;
   const submit = (e: FormEvent): void => {
     e.preventDefault();
     save.mutate(draft);
@@ -34,6 +39,17 @@ function PreferencesForm({ saved }: { readonly saved: Preferences }): ReactEleme
         onAllergens={(allergens: Preferences['allergens']): void => {
           save.reset();
           setDraft((d: Preferences): Preferences => ({ ...d, allergens }));
+        }}
+      />
+      <MeasurementField
+        legend={t('measurement.legend')}
+        value={draft.measurement}
+        defaultLabel={t('measurement.followInstance', {
+          value: t(`measurement.${instance.data?.defaultMeasurement ?? 'metric'}`),
+        })}
+        onChange={(measurement: Preferences['measurement']): void => {
+          save.reset();
+          setDraft((d: Preferences): Preferences => ({ ...d, measurement }));
         }}
       />
       <SaveBar

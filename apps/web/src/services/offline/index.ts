@@ -1,4 +1,4 @@
-export { formatBytes, needsConnection } from './connection';
+export { needsConnection } from './connection';
 export { offline } from './device';
 export * from './install';
 export type { Offline } from './offline';

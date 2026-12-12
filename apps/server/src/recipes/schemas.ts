@@ -114,6 +114,8 @@ export const Recipe = RecipeInput.extend({
   version: z.number().int(),
   /** Whether the signed-in viewer owns it (may edit, share and delete). */
   isOwner: z.boolean(),
+  /** An admin hid it: only its owner (and an admin) can open it. Extension: schema.org has no moderation term. */
+  hidden: z.boolean(),
   /** Null unless an adaptation; `recipe` is null when the original is gone or may not be shown. */
   isBasedOn: z.object({ recipe: z.object({ id: z.uuid(), name: z.string(), author: Person }).nullable() }).nullable(),
   dateCreated: z.string().datetime(),

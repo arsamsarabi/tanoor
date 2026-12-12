@@ -10,3 +10,7 @@ export class ValidationError extends Error {
 export class ConflictError extends Error {
   override readonly name = 'ConflictError';
 }
+
+export class ForbiddenError extends Error {
+  override readonly name = 'ForbiddenError';
+}

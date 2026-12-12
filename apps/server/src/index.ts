@@ -46,6 +46,7 @@ const app = createApp({
   emailEnabled: Boolean(sendMail),
   requireEmailVerification: config.requireEmailVerification,
   trustedProxy: config.trustedProxy,
+  softLimits: config.softLimits,
   media: {
     storage: new LocalStorage(config.TANOOR_MEDIA_DIR),
     enqueueVariants: async (tx: Executor, assetId: string): Promise<void> => {

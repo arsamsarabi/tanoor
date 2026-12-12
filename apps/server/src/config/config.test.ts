@@ -84,3 +84,10 @@ test('a blank-looking mail sender is refused', () => {
     /TANOOR_MAIL_FROM/,
   );
 });
+
+test('soft limits default to 100 accounts and 10 GB, and 0 switches one off', () => {
+  expect(loadConfig(base).softLimits).toEqual({ users: 100, storageBytes: 10 * 1024 ** 3 });
+  const env = { ...base, TANOOR_SOFT_LIMIT_USERS: '0', TANOOR_SOFT_LIMIT_STORAGE_GB: '0.5' };
+  expect(loadConfig(env).softLimits).toEqual({ users: 0, storageBytes: 512 * 1024 ** 2 });
+  expect(() => loadConfig({ ...base, TANOOR_SOFT_LIMIT_USERS: '-1' })).toThrow(/TANOOR_SOFT_LIMIT_USERS/);
+});
