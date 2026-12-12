@@ -4,6 +4,8 @@
 /* Colour palettes: one file per palette, registered in src/services/palettes. */
 @import "./palettes/dusk-light.css";
 @import "./palettes/dusk-dark.css";
+@import "./palettes/ember-light.css";
+@import "./palettes/ember-dark.css";
 /* cn's generated merge tables list every utility name; scanning them would ship unused CSS. */
 @source not "../lib/cn-tables.gen.ts";
 
@@ -82,6 +84,7 @@
   --color-dock: var(--dock);
   --color-dock-foreground: var(--dock-foreground);
   --color-dock-border: var(--dock-border);
+  --color-dock-ring: var(--dock-ring);
   --color-dock-hover: var(--dock-hover);
   --color-dock-hover-foreground: var(--dock-hover-foreground);
   --color-sidebar-ring: var(--sidebar-ring);

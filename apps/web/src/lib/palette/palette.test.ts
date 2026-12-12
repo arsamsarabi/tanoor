@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { applyPalette, initPalette, setPalettePreference } from './palette';
+import { applyPalette, initPalette, setPaletteFamily, setPaletteMode } from './palette';
 
 const realMatchMedia = window.matchMedia;
 let listeners: (() => void)[] = [];
@@ -34,22 +34,37 @@ test('with no saved choice, the palette follows the system scheme', () => {
   expect(root.classList.contains('dark')).toBe(true);
 });
 
-test('a saved choice wins over the system and survives a reload', () => {
+test('a saved mode wins over the system and survives a reload', () => {
   systemIs('light');
-  setPalettePreference('dusk-dark');
+  setPaletteMode('dark');
   expect(root.dataset.palette).toBe('dusk-dark');
   root.removeAttribute('data-palette');
   applyPalette();
   expect(root.dataset.palette).toBe('dusk-dark');
 
-  setPalettePreference('system');
+  setPaletteMode('system');
   expect(root.dataset.palette).toBe('dusk-light');
   expect(localStorage.getItem('tanoor-palette')).toBeNull();
+});
+
+test('a family choice keeps the mode, and the mode keeps the family', () => {
+  systemIs('dark');
+  setPaletteFamily('ember');
+  expect(root.dataset.palette).toBe('ember-dark');
+  setPaletteMode('light');
+  expect(root.dataset.palette).toBe('ember-light');
+});
+
+test('a dark choice saved before families existed stays dark', () => {
+  systemIs('light');
+  localStorage.setItem('tanoor-palette', 'dusk-dark');
+  expect(applyPalette().id).toBe('dusk-dark');
 });
 
 test('a stale saved palette falls back to the system choice', () => {
   systemIs('dark');
   localStorage.setItem('tanoor-palette', 'retired-palette');
+  localStorage.setItem('tanoor-palette-family', 'neon');
   expect(applyPalette().id).toBe('dusk-dark');
 });
 

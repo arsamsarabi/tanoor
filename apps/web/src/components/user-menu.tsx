@@ -22,15 +22,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { isAdmin } from '@/hooks';
-import { getPalettePreference, setPalettePreference } from '@/lib/palette';
-import { type PalettePreference, parsePalettePreference } from '@/services/palettes';
+import { getPalettePreference, setPaletteMode } from '@/lib/palette';
+import type { Mode } from '@/services/palettes';
 
-const PALETTE_CHOICES: readonly PalettePreference[] = ['system', 'dusk-light', 'dusk-dark'];
-const PALETTE_ICONS: Record<PalettePreference, typeof IconSun> = {
-  system: IconDeviceDesktop,
-  'dusk-light': IconSun,
-  'dusk-dark': IconMoon,
-};
+const MODES: readonly Mode[] = ['system', 'light', 'dark'];
+const MODE_ICONS: Record<Mode, typeof IconSun> = { system: IconDeviceDesktop, light: IconSun, dark: IconMoon };
+const isMode = (value: string): value is Mode => MODES.some((m) => m === value);
 
 /** Up to two initials from the cook's name: "Ada Lovelace" → "AL". */
 function initials(name: string): string {
@@ -51,12 +48,12 @@ interface UserMenuProps {
 /** The avatar in the header: account links, the colour palette and sign out. */
 export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): ReactElement {
   const { t } = useTranslation();
-  const [palette, setPalette] = useState(getPalettePreference);
+  const [mode, setMode] = useState((): Mode => getPalettePreference().mode);
   const appearanceId = useId();
-  const choosePalette = (value: string): void => {
-    const preference = parsePalettePreference(value);
-    setPalettePreference(preference);
-    setPalette(preference);
+  const chooseMode = (value: string): void => {
+    if (!isMode(value)) return;
+    setPaletteMode(value);
+    setMode(value);
   };
 
   return (
@@ -91,9 +88,9 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
         ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuLabel id={appearanceId}>{t('nav.appearance')}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup aria-labelledby={appearanceId} value={palette} onValueChange={choosePalette}>
-          {PALETTE_CHOICES.map((choice) => {
-            const Icon = PALETTE_ICONS[choice];
+        <DropdownMenuRadioGroup aria-labelledby={appearanceId} value={mode} onValueChange={chooseMode}>
+          {MODES.map((choice) => {
+            const Icon = MODE_ICONS[choice];
             return (
               <DropdownMenuRadioItem key={choice} value={choice}>
                 <Icon aria-hidden />

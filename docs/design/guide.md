@@ -16,29 +16,33 @@ The live reference is the `/styleguide` page. It renders every token and compone
 
 All tokens are CSS variables in `apps/web/src/styles/`. Components use the Tailwind names (`bg-primary`, `text-muted-foreground`), never raw hex.
 
-### Colour: Dusk
+### Colour: palette families
 
-Built from #00105B (navy), #6061B6 (indigo), #C9B5E0 (lavender) and #FCF9EC (cream). Light and dark palettes live in `styles/palettes/`. `palettes.test.ts` checks every text pair for AA contrast.
+Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick the family under Preferences, Colours (per browser), and light, dark or system in the account menu. `palettes.test.ts` checks every text pair for AA contrast.
 
-| Token | Use it for | Light | Dark |
-| --- | --- | --- | --- |
-| `background` | the page | cream | near-black navy #03051A |
-| `card` | raised surfaces: cards, the title card, sheets | #FFFDF6 | #131A4C |
-| `foreground` | text | navy | cream |
-| `muted-foreground` | secondary text: metadata, ingredient names, notes | #4A4F7A | #BCB8D6 |
-| `primary` | the one main action per view, links, focus ring | indigo | lavender |
-| `primary-hover` | primary on hover (solid, never translucent) | #4F50A3 | #D8C9E9 |
-| `secondary` | a second, softer action | lavender | indigo |
-| `accent` | selected and hovered rows, menu items in focus | pale lavender | #232A66 |
-| `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #1B2358 |
-| `destructive` | delete and irreversible actions only | | |
-| `dock`, `dock-foreground`, `dock-border` | the floating dock: its surface, icons and edge | navy, cream, navy | #232A66, cream, #7378AD hairline |
-| `dock-hover`, `dock-hover-foreground` | a dock tile under the pointer or keyboard focus: the pill and its icon | lavender, navy | periwinkle #8A8BDA (lavender is New's primary here), navy |
+- **Dusk** (the default): cream #FCF9EC and navy #00105B, pomegranate #9E2B3D as the primary (warm, so it frames food photos rather than competing with them), lavender #C9B5E0 for chips and highlights.
+- **Ember**: built from the tanoor oven. Flatbread #F7F1E6, charred brown #2A1D17, ember terracotta #A8432A as the primary, saffron #E8B04B for chips and highlights.
+
+| Token | Use it for | Dusk light | Dusk dark | Ember light | Ember dark |
+| --- | --- | --- | --- | --- | --- |
+| `background` | the page | cream | near-black navy #03051A | flatbread | smoke #17110E |
+| `card` | raised surfaces: cards, the title card, sheets | #FFFDF6 | #151937 | #FFFBF4 | #241A15 |
+| `foreground` | text | navy | cream | charred brown | #F3E9DA |
+| `muted-foreground` | secondary text: metadata, ingredient names, notes | #4A4F7A | #BCB8D6 | #6B5547 | #C4B3A2 |
+| `primary` | the one main action per view, focus ring | pomegranate | #F08A9A | terracotta | #E8875C |
+| `primary-hover` | primary on hover (solid, never translucent) | #86202F | #F4A3B0 | #923822 | #F09A73 |
+| `secondary` | chips and a second, softer action | lavender | indigo | saffron | clay #4A3328 |
+| `accent` | selected and hovered rows, menu items in focus | pale lavender | #262B55 | #F3E4CF | #3A2A22 |
+| `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #1D2247 | #EFE5D3 | #2E221C |
+| `destructive` | delete and irreversible actions only: a true red, never the primary | | | | |
+| `dock`, `dock-foreground`, `dock-border` | the floating dock: its surface, icons and edge | navy, cream | #232A66, #7378AD hairline | brown, cream | clay, #7A6454 hairline |
+| `dock-hover`, `dock-hover-foreground` | a dock tile under the pointer or keyboard focus | lavender, navy | periwinkle, navy | saffron, brown | saffron, near-black |
+| `dock-ring` | focus rings on the dock, where the page ring would vanish | lavender | pink | saffron | ember |
 
 Rules:
 - Use one `primary` button per view. Use `secondary` or outline for the rest.
 - Never put text on a translucent fill: the contrast tests can't see it.
-- A new palette means a new file plus one entry in `services/palettes`, and the tests cover it automatically.
+- A new family means two files (light and dark), their `@import`s in `globals.css` and one entry in `FAMILIES` (`services/palettes`); the tests cover it automatically, including its picker swatches.
 
 ### Type
 
@@ -92,7 +96,7 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
 ## Layout
 
 - **Header:** logo on the start side, on the page gutter (16 px, 32 px from `md`). On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Admin (admins only), Appearance (System, Light or Dark) and Sign out. No navigation lives in the header.
-- **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is navy in the light palette; in the dark palette a navy bar would vanish, so it is a lighter indigo with a hairline edge. On hover and keyboard focus a tile lifts 4 px (spring-soft) onto a `dock-hover` pill (lavender in light, periwinkle in dark) with a soft glow, and its name slides in above it (ease-out, 150 ms). Tiles never change size and neighbours never move. Pressing scales the tile to 0.97. With Reduce Motion there is no lift or slide; the pill still shows. Touch screens get no hover state, so nothing stays lit after a tap. The current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
+- **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, then **+ New** as the primary. It is dark in light palettes; in dark palettes a dark bar would vanish, so it is a lighter surface with a hairline edge. On hover and keyboard focus a tile lifts 4 px (spring-soft) onto a `dock-hover` pill with a soft glow, and its name slides in above it (ease-out, 150 ms). Tiles never change size and neighbours never move. Pressing scales the tile to 0.97. With Reduce Motion there is no lift or slide; the pill still shows. Touch screens get no hover state, so nothing stays lit after a tap. The current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
 - **Page:** signed-in pages use the `Page` shell (`components/page.tsx`): the gutter, 32 px above the H1, and 24 px between the H1 and each block below it. Its widths are reading (`max-w-2xl`, forms and lists), recipe (`max-w-5xl`, the recipe page, its preview and snapshots) and grid (1200 px).
 - **Width:** reading content is at most 72ch. Grids are at most 1200 px.
 - **Breakpoints:** Tailwind defaults (`sm` 640, `md` 768, `lg` 1024). Design at 375 px, check at 768 and 1280.

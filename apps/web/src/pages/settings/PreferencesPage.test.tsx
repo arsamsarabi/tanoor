@@ -35,3 +35,16 @@ test('a load failure offers Try again', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByRole('checkbox', { name: 'Vegan' })).toBeTruthy();
 });
+
+test('choosing Ember switches the palette at once and keeps it for this browser', async () => {
+  fakeApi({ '/api/me/preferences': () => Response.json({ suitableForDiet: [], allergens: [] }) });
+  localStorage.setItem('tanoor-palette', 'dark');
+  renderWithProviders(<PreferencesPage />);
+  const dusk = await screen.findByRole('radio', { name: 'Dusk' });
+  expect(dusk.getAttribute('aria-checked')).toBe('true');
+  await userEvent.click(screen.getByRole('radio', { name: 'Ember' }));
+  expect(document.documentElement.dataset.palette).toBe('ember-dark');
+  expect(localStorage.getItem('tanoor-palette-family')).toBe('ember');
+  localStorage.clear();
+  document.documentElement.removeAttribute('data-palette');
+});

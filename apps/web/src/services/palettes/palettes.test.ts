@@ -1,26 +1,33 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { PALETTES, parsePalettePreference, resolvePalette, SYSTEM_PALETTES } from './palettes';
+import { FAMILIES, PALETTES, parsePalettePreference, resolvePalette } from './palettes';
 
 const stylesDir = new URL('../../styles/', import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, stylesDir), 'utf8');
 
-test('"system" follows the system scheme; a chosen palette ignores it', () => {
-  expect(resolvePalette('system', 'light').id).toBe('dusk-light');
-  expect(resolvePalette('system', 'dark').id).toBe('dusk-dark');
-  expect(resolvePalette('dusk-dark', 'light').id).toBe('dusk-dark');
+test('"system" follows the system scheme; a chosen mode ignores it', () => {
+  expect(resolvePalette({ family: 'dusk', mode: 'system' }, 'light').id).toBe('dusk-light');
+  expect(resolvePalette({ family: 'ember', mode: 'system' }, 'dark').id).toBe('ember-dark');
+  expect(resolvePalette({ family: 'dusk', mode: 'dark' }, 'light').id).toBe('dusk-dark');
 });
 
-test('a missing or unknown stored preference falls back to "system"', () => {
-  expect(parsePalettePreference(null)).toBe('system');
-  expect(parsePalettePreference('neon')).toBe('system');
-  expect(parsePalettePreference('dusk-light')).toBe('dusk-light');
+test('missing or unknown stored values fall back to Dusk on "system"; old values still read', () => {
+  expect(parsePalettePreference(null, null)).toEqual({ family: 'dusk', mode: 'system' });
+  expect(parsePalettePreference('neon', 'sepia')).toEqual({ family: 'dusk', mode: 'system' });
+  expect(parsePalettePreference('ember', 'light')).toEqual({ family: 'ember', mode: 'light' });
+  expect(parsePalettePreference(null, 'dusk-dark')).toEqual({ family: 'dusk', mode: 'dark' });
 });
 
-test('palette ids are unique and the system defaults match their scheme', () => {
+test('every family has a light and a dark palette, with unique ids', () => {
   expect(new Set(PALETTES.map((p) => p.id)).size).toBe(PALETTES.length);
-  expect(resolvePalette(SYSTEM_PALETTES.light, 'dark').scheme).toBe('light');
-  expect(resolvePalette(SYSTEM_PALETTES.dark, 'light').scheme).toBe('dark');
+  expect(PALETTES).toHaveLength(FAMILIES.length * 2);
+});
+
+test.each(FAMILIES.map((f) => [f.id, f]))("family %s's picker swatches are colours its palettes use", (id, family) => {
+  for (const scheme of ['light', 'dark'] as const) {
+    const css = read(`palettes/${id}-${scheme}.css`);
+    for (const hex of family.swatches[scheme]) expect(css).toContain(hex);
+  }
 });
 
 // Every colour token the Tailwind theme reads must be set by every palette, or that palette shows gaps.
@@ -81,7 +88,7 @@ const NON_TEXT_PAIRS = [
   ['input', 'card'],
   // The dock floats over the page, so its edge must show, and focus rings sit on it.
   ['dock-border', 'background'],
-  ['ring', 'dock'],
+  ['dock-ring', 'dock'],
   // The hover pill must stand out from the dock it sits on.
   ['dock-hover', 'dock'],
 ] as const;

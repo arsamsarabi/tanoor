@@ -50,7 +50,7 @@ test('choosing Dark saves the palette and applies it; System clears it', async (
   expect((await screen.findByRole('menuitemradio', { name: 'System' })).getAttribute('aria-checked')).toBe('true');
   await userEvent.click(screen.getByRole('menuitemradio', { name: 'Dark' }));
   expect(document.documentElement.dataset.palette).toBe('dusk-dark');
-  expect(localStorage.getItem('tanoor-palette')).toBe('dusk-dark');
+  expect(localStorage.getItem('tanoor-palette')).toBe('dark');
 
   await openMenu();
   expect((await screen.findByRole('menuitemradio', { name: 'Dark' })).getAttribute('aria-checked')).toBe('true');

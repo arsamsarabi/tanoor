@@ -1,6 +1,6 @@
 import { type FormEvent, type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError, LabelFields, LoadError, Page } from '@/components';
+import { FormError, LabelFields, LoadError, Page, PalettePicker } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type Preferences, usePreferences, useSavePreferences } from '@/hooks';
@@ -69,13 +69,25 @@ export function PreferencesPage(): ReactElement {
   const prefs = usePreferences();
   return (
     <Page title={t('preferences.title')}>
-      {prefs.data ? (
-        <PreferencesForm saved={prefs.data} />
-      ) : prefs.isError ? (
-        <LoadError message={t('preferences.loadError')} onRetry={() => void prefs.refetch()} />
-      ) : (
-        <PreferencesSkeleton />
-      )}
+      <section aria-labelledby="colours" className="flex flex-col gap-4">
+        <h2 id="colours" className="font-heading text-section">
+          {t('preferences.colours.title')}
+        </h2>
+        <p className="text-body text-muted-foreground">{t('preferences.colours.hint')}</p>
+        <PalettePicker />
+      </section>
+      <section aria-labelledby="diet" className="flex flex-col gap-4 border-t pt-8">
+        <h2 id="diet" className="font-heading text-section">
+          {t('preferences.diet')}
+        </h2>
+        {prefs.data ? (
+          <PreferencesForm saved={prefs.data} />
+        ) : prefs.isError ? (
+          <LoadError message={t('preferences.loadError')} onRetry={() => void prefs.refetch()} />
+        ) : (
+          <PreferencesSkeleton />
+        )}
+      </section>
     </Page>
   );
 }
