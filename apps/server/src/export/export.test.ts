@@ -25,6 +25,9 @@ interface Exported {
   isBasedOn: { id: string; name: string; author: string; version: number | null } | null;
   versions: { version: number; document: { name: string } }[];
   cookingNote: string | null;
+  category: string | null;
+  tags: string[];
+  collections: string[];
   media: string[];
 }
 
@@ -69,6 +72,16 @@ describe.skipIf(!testDatabaseUrl)('per-user export', () => {
     });
     ids.priv = await create(ann, recipeBody({ name: 'Ann private' }));
     await api.call('PUT', `/recipes/${ids.pub}/cooking-note`, ann, { text: 'Ann note' });
+    const named = async (path: string, cookie: string, name: string): Promise<string> =>
+      ((await (await api.call('POST', path, cookie, { name })).json()) as { id: string }).id;
+    const category = await named('/categories', ann, 'Soups');
+    const tag = await named('/tags', ann, 'weeknight');
+    const collection = await named('/collections', ann, 'Winter');
+    await api.call('PUT', `/recipes/${ids.pub}/labels`, ann, { categoryId: category, tagIds: [tag] });
+    await api.call('PUT', `/collections/${collection}/recipes/${ids.pub}`, ann);
+    // Bob's own collection holding Ann's public recipe is not Ann's to export.
+    const bobCollection = await named('/collections', bob, 'BOBS COLLECTION');
+    await api.call('PUT', `/collections/${bobCollection}/recipes/${ids.pub}`, bob);
     // Bob: a public recipe Ann adapts, a recipe Ann cannot read, and a note on Ann's public recipe.
     ids.bobPub = await create(bob, recipeBody({ name: 'Bob public', image: bobPhoto }));
     await api.call('PUT', `/recipes/${ids.bobPub}/visibility`, bob, { visibility: 'public' });
@@ -137,6 +150,12 @@ describe.skipIf(!testDatabaseUrl)('per-user export', () => {
     expect(everything).not.toContain(bobPhoto2);
     expect(byId(ids.pub).cookingNote).toBe('Ann note');
     expect(byId(ids.priv).cookingNote).toBeNull();
+    expect(everything).not.toContain('BOBS COLLECTION');
+  });
+
+  test("a recipe's category, tags and the user's collections holding it are named, without ids", () => {
+    expect(byId(ids.pub)).toMatchObject({ category: 'Soups', tags: ['weeknight'], collections: ['Winter'] });
+    expect(byId(ids.priv)).toMatchObject({ category: null, tags: [], collections: [] });
   });
 
   test('a private and an unlisted recipe of the caller are still hers to take', async () => {

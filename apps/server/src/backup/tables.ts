@@ -66,6 +66,10 @@ const recipeRow = z.preprocess(
     dateCreated: date,
     dateModified: date,
     datePublished: nullableDate,
+    // Derived from the document on every write; plain columns, so they are saved as they are.
+    ingredientText: text,
+    totalMinutes: int.nullable(),
+    categoryId: id.nullable(),
   }),
 );
 
@@ -83,6 +87,8 @@ const snapshot = z
 
 const diet = z.array(z.enum(RESTRICTED_DIETS));
 const allergens = z.array(z.enum(ALLERGENS));
+
+const filing = z.object({ id, ownerUserId: text, name: text, dateCreated: date }).strict();
 
 export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unknown>>> = {
   users: z
@@ -130,6 +136,12 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
     })
     .strict(),
   user_preferences: z.object({ userId: text, suitableForDiet: diet, allergens }).strict(),
+  categories: filing,
+  tags: filing,
+  collections: filing,
+  recipe_tags: z.object({ recipeId: id, tagId: id }).strict(),
+  collection_recipes: z.object({ collectionId: id, recipeId: id, dateAdded: date }).strict(),
+  recipe_favourites: z.object({ userId: text, recipeId: id, dateCreated: date }).strict(),
   recipes: recipeRow as z.ZodType<Record<string, unknown>>,
   recipe_versions: z
     .object({

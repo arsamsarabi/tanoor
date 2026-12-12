@@ -2,7 +2,18 @@
 // another account can reach the bundle; editor identities are deliberately not selected.
 import { and, asc, eq } from 'drizzle-orm';
 import type { Executor } from '../client';
-import { cookingNotes, mediaAssets, mediaVariants, recipes, recipeVersions } from '../schema';
+import {
+  categories,
+  collectionRecipes,
+  collections,
+  cookingNotes,
+  mediaAssets,
+  mediaVariants,
+  recipes,
+  recipeTags,
+  recipeVersions,
+  tags,
+} from '../schema';
 import type { RecipeRow } from './recipes';
 
 /** All of the user's own recipes (the library list is capped at 50), oldest first. */
@@ -68,4 +79,50 @@ export async function findVersionNumber(db: Executor, versionId: string): Promis
     .from(recipeVersions)
     .where(eq(recipeVersions.id, versionId));
   return row?.version;
+}
+
+/**
+ * How the user filed their own recipes: category name, tag names and the names of the user's collections
+ * holding each. Only the user's own categories, tags and collections on the user's own recipes; no ids.
+ */
+export async function listFilingForExport(
+  db: Executor,
+  userId: string,
+): Promise<{
+  category: Map<string, string>;
+  tags: Map<string, string[]>;
+  collections: Map<string, string[]>;
+}> {
+  const [cats, tagRows, colRows] = await Promise.all([
+    db
+      .select({ recipeId: recipes.id, name: categories.name })
+      .from(recipes)
+      .innerJoin(categories, and(eq(categories.id, recipes.categoryId), eq(categories.ownerUserId, userId)))
+      .where(eq(recipes.ownerUserId, userId)),
+    db
+      .select({ recipeId: recipeTags.recipeId, name: tags.name })
+      .from(recipeTags)
+      .innerJoin(tags, and(eq(tags.id, recipeTags.tagId), eq(tags.ownerUserId, userId)))
+      .innerJoin(recipes, and(eq(recipes.id, recipeTags.recipeId), eq(recipes.ownerUserId, userId)))
+      .orderBy(asc(tags.name)),
+    db
+      .select({ recipeId: collectionRecipes.recipeId, name: collections.name })
+      .from(collectionRecipes)
+      .innerJoin(
+        collections,
+        and(eq(collections.id, collectionRecipes.collectionId), eq(collections.ownerUserId, userId)),
+      )
+      .innerJoin(recipes, and(eq(recipes.id, collectionRecipes.recipeId), eq(recipes.ownerUserId, userId)))
+      .orderBy(asc(collections.name)),
+  ]);
+  const group = (rows: { recipeId: string; name: string }[]): Map<string, string[]> => {
+    const m = new Map<string, string[]>();
+    for (const r of rows) m.set(r.recipeId, [...(m.get(r.recipeId) ?? []), r.name]);
+    return m;
+  };
+  return {
+    category: new Map(cats.map((c) => [c.recipeId, c.name])),
+    tags: group(tagRows),
+    collections: group(colRows),
+  };
 }

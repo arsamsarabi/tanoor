@@ -68,6 +68,14 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
     const res = await api.call('POST', '/recipes', ann, recipeBody({ image: photo }));
     const { id } = (await res.json()) as { id: string };
     await api.call('PUT', `/recipes/${id}/cooking-note`, ann, { text: 'less salt' });
+    const named = async (path: string, cookie: string, name: string): Promise<string> =>
+      ((await (await api.call('POST', path, cookie, { name })).json()) as { id: string }).id;
+    const category = await named('/categories', ann, 'Soups');
+    const tag = await named('/tags', ann, 'weeknight');
+    const collection = await named('/collections', ann, 'Winter');
+    await api.call('PUT', `/recipes/${id}/labels`, ann, { categoryId: category, tagIds: [tag] });
+    await api.call('PUT', `/collections/${collection}/recipes/${id}`, ann);
+    await api.call('PUT', `/recipes/${id}/favourite`, ann);
     await api.call('POST', '/recipes', bob, recipeBody({ name: 'Bob private' }));
     backup = await read(await api.call('GET', '/admin/backup', ann));
   });
@@ -136,6 +144,19 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
       } finally {
         if (bytes) await api.storage.put(key, bytes);
       }
+    });
+
+    test('categories, tags, collections and favourites are saved; the generated search column is not', () => {
+      const rows = (t: string): Record<string, unknown>[] =>
+        JSON.parse(new TextDecoder().decode(backup.get(`data/${t}.json`)));
+      for (const t of ['categories', 'tags', 'collections', 'recipe_tags', 'collection_recipes', 'recipe_favourites']) {
+        expect(rows(t).length, t).toBe(1);
+      }
+      expect(rows('categories')[0]?.name).toBe('Soups');
+      const recipe = rows('recipes').find((r) => r.name === 'Lentil soup');
+      expect(recipe?.categoryId).toBe(rows('categories')[0]?.id);
+      expect(recipe?.ingredientText).toContain('red lentils');
+      expect(recipe && 'searchVector' in recipe).toBe(false);
     });
 
     test('the response is a no-store attachment', async () => {
@@ -300,6 +321,20 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
         400,
         /belongs to no photo/,
       );
+      await refused(
+        editTable(backup, 'recipe_tags', (r) => {
+          r[0] = { ...r[0], tagId: crypto.randomUUID() };
+        }),
+        400,
+        /tagId is not in the backup/,
+      );
+      await refused(
+        editTable(backup, 'recipes', (r) => {
+          r[0] = { ...r[0], categoryId: crypto.randomUUID() };
+        }),
+        400,
+        /categoryId is not in the backup/,
+      );
     });
 
     test('a backup with no admin', async () => {
@@ -379,6 +414,7 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
       expect(body.signedOut).toBe(true);
       expect(body.restored.users).toBe(2);
       expect(body.restored.recipes).toBe(2);
+      expect([body.restored.categories, body.restored.tags, body.restored.collections]).toEqual([1, 1, 1]);
 
       const [a, b] = await Promise.all([repo.dumpTables(t.db), repo.dumpTables(t2.db)]);
       expect(JSON.stringify(b.rows)).toBe(JSON.stringify(a.rows));

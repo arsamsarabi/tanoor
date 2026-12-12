@@ -47,6 +47,9 @@ Each recipe:
 | `dateCreated`, `dateModified`, `datePublished` | ISO 8601; `datePublished` is `null` unless the recipe was Public. |
 | `isBasedOn` | `{ id, name, author, version }` for an adaptation whose original you may still see (Public, or yours); otherwise `null`. Never the id of a recipe you cannot read. |
 | `versions` | `[{ version, dateCreated, changedFields, document }]`: full snapshots, oldest first. Editor identities are left out. A version's photo ids resolve in the bundle only while the recipe still uses that photo. |
+| `category` | The name of the category you filed the recipe under, or `null`. |
+| `tags` | The names of your tags on it. |
+| `collections` | The names of your collections that hold it. Categories, tags and collections are your own filing: names only, no ids, and nothing of anyone else's. |
 | `cookingNote` | Your private cooking note on the recipe, or `null`. |
 | `media` | The asset ids the recipe's current `document` uses that are in the bundle. |
 
@@ -68,7 +71,7 @@ Other people's recipes, their notes and names, editor ids, account ids and email
 
 ## Instance backup (`tanoor-backup`, version 1)
 
-`GET /api/admin/backup` (admin only) and `POST /api/admin/restore`. A gzip tar with `manifest.json` first (`format: "tanoor-backup"`, `formatVersion`, `createdAt`, `appVersion`, `schemaMigrations`, per-table `rows` and `sha256`, and every photo file's `key`, `bytes` and `sha256`), `data/<table>.json` for `users`, `accounts`, `instance_settings`, `user_preferences`, `recipes`, `recipe_versions`, `media_assets`, `media_variants` and `cooking_notes`, and `media/<storageKey>` for every stored photo file. Sessions, verification tokens and invites are not saved.
+`GET /api/admin/backup` (admin only) and `POST /api/admin/restore`. A gzip tar with `manifest.json` first (`format: "tanoor-backup"`, `formatVersion`, `createdAt`, `appVersion`, `schemaMigrations`, per-table `rows` and `sha256`, and every photo file's `key`, `bytes` and `sha256`), `data/<table>.json` for `users`, `accounts`, `instance_settings`, `user_preferences`, `categories`, `tags`, `collections`, `recipes`, `recipe_versions`, `recipe_tags`, `collection_recipes`, `recipe_favourites`, `media_assets`, `media_variants` and `cooking_notes`, and `media/<storageKey>` for every stored photo file. Sessions, verification tokens and invites are not saved, and neither is `recipes.search_vector`, which the database generates.
 
 A backup restores only into a Tanoor with the same number of database migrations (the same version); otherwise the restore is refused with `409` naming both counts. The archive holds every password hash and all private recipes and is not encrypted: store it like a password file, or encrypt it yourself.
 

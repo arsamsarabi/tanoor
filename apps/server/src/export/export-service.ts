@@ -36,12 +36,13 @@ export async function createExport(
   now: Date = new Date(),
 ): Promise<{ filename: string; body: Readable }> {
   const owner = (await repo.findUserName(db, userId)) ?? '';
-  const [rows, versions, notes, originals, preferences] = await Promise.all([
+  const [rows, versions, notes, originals, preferences, filing] = await Promise.all([
     repo.listRecipesForExport(db, userId),
     repo.listVersionsForExport(db, userId),
     repo.listOwnNotesForExport(db, userId),
     repo.listOriginalsForExport(db, userId),
     repo.findPreferences(db, userId),
+    repo.listFilingForExport(db, userId),
   ]);
 
   // Photo files: only the user's own originals that the user's own recipes name, and that storage still has.
@@ -109,6 +110,9 @@ export async function createExport(
           changedFields: v.changedFields,
           document: withPhotoFields(v.snapshot.document),
         })),
+      category: filing.category.get(row.id) ?? null,
+      tags: filing.tags.get(row.id) ?? [],
+      collections: filing.collections.get(row.id) ?? [],
       cookingNote: notes.find((n) => n.recipeId === row.id)?.text ?? null,
       media: ids,
     });
