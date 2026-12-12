@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { EmptyState, GRID, LoadError, Page, RecipeCard } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
-import { type RecipeSummary, useRecipes } from '@/hooks';
+import { type RecipeSummary, useOnline, useRecipes } from '@/hooks';
 
 /** Cards shaped like the library grid: the tile, a title and a metadata line. */
 function LibrarySkeleton(): ReactElement {
@@ -30,6 +30,7 @@ function LibrarySkeleton(): ReactElement {
 export function LibraryPage(): ReactElement {
   const { t } = useTranslation();
   const recipes = useRecipes();
+  const online = useOnline();
   return (
     <Page title={t('recipes.library.title')} width="grid">
       {recipes.data ? (
@@ -55,7 +56,14 @@ export function LibraryPage(): ReactElement {
           />
         )
       ) : recipes.isError ? (
-        <LoadError message={t('recipes.library.loadError')} onRetry={() => void recipes.refetch()} />
+        <>
+          <LoadError message={t('recipes.library.loadError')} onRetry={() => void recipes.refetch()} />
+          {online ? null : (
+            <Button asChild variant="outline" className="h-11 self-start px-4">
+              <Link to="/offline">{t('offline.bannerLink')}</Link>
+            </Button>
+          )}
+        </>
       ) : (
         <LibrarySkeleton />
       )}

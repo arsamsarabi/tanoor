@@ -7,7 +7,7 @@ import { LoadError } from '@/components';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
-import { useCookingNote, useNoteEditor, useSession } from '@/hooks';
+import { useCookingNote, useNoteEditor, useOnline, useSession } from '@/hooks';
 
 function NoteSheet({ children }: { readonly children: ReactNode }): ReactElement {
   const { t } = useTranslation();
@@ -34,6 +34,7 @@ function NoteSheet({ children }: { readonly children: ReactNode }): ReactElement
 function EditableNote({ recipeId, saved }: { readonly recipeId: string; readonly saved: string }): ReactElement {
   const { t } = useTranslation();
   const { text, status, change, flush } = useNoteEditor(recipeId, saved);
+  const online = useOnline();
   return (
     <NoteSheet>
       <div className="flex flex-col gap-2">
@@ -43,10 +44,17 @@ function EditableNote({ recipeId, saved }: { readonly recipeId: string; readonly
           value={text}
           maxLength={COOKING_NOTE_MAX}
           rows={8}
+          readOnly={!online}
+          aria-describedby={online ? undefined : 'note-offline'}
           className="min-h-48 text-body"
           onChange={(e: ChangeEvent<HTMLTextAreaElement>): void => change(e.target.value)}
           onBlur={flush}
         />
+        {online ? null : (
+          <p id="note-offline" className="text-small text-muted-foreground">
+            {t('offline.notesNeedConnection')}
+          </p>
+        )}
         <div className="flex items-center gap-3">
           {/* Polite status: said when the result changes, not on every key. */}
           <p role="status" className="text-small text-muted-foreground">
@@ -69,7 +77,8 @@ function EditableNote({ recipeId, saved }: { readonly recipeId: string; readonly
 export function CookingNotes({ recipeId }: { readonly recipeId: string }): ReactElement {
   const { t } = useTranslation();
   const session = useSession();
-  const note = useCookingNote(recipeId, Boolean(session.data));
+  // A failed session lookup still asks for the note: offline, it comes from the device's snapshot.
+  const note = useCookingNote(recipeId, Boolean(session.data) || session.isError);
   if (note.data) return <EditableNote recipeId={recipeId} saved={note.data.text} />;
   const retry = (): void => void (session.isError ? session.refetch() : note.refetch());
   return (

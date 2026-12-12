@@ -18,3 +18,12 @@ test('a visitor and a failed session lookup go to sign in', async () => {
     await expect(signedInGuard(newClient())).rejects.toMatchObject({ options: { to: '/sign-in' } });
   }
 });
+
+test('offline it lets the page through (which says it needs a connection) instead of sending a cook to sign in', async () => {
+  Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+  try {
+    await expect(signedInGuard(newClient())).resolves.toBeUndefined();
+  } finally {
+    Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+  }
+});

@@ -18,3 +18,12 @@ test('a regular user, a visitor and a failed session lookup are sent home', asyn
     await expect(adminGuard(newClient())).rejects.toMatchObject({ options: { to: '/' } });
   }
 });
+
+test('offline it lets the page through instead of sending the admin home', async () => {
+  Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+  try {
+    await expect(adminGuard(newClient())).resolves.toBeUndefined();
+  } finally {
+    Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+  }
+});

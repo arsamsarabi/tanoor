@@ -17,7 +17,8 @@ export async function readerId(qc: QueryClient): Promise<string> {
 
 /** After an online open: keep the recipe (and the cook's note) on the device. A visitor keeps nothing. */
 export async function keepOffline(qc: QueryClient, recipe: Recipe): Promise<void> {
-  const userId = sessionUserId(qc);
+  // Usually cached already (the root guard reads it); a direct hit may beat it, so ask.
+  const userId = (await qc.fetchQuery(sessionQuery).catch((): null => null))?.user.id;
   if (!userId) return;
   // Best effort: a missing note leaves whatever the snapshot already has.
   const note = await api

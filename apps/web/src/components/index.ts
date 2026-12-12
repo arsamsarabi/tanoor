@@ -6,6 +6,8 @@ export { FormError } from './form-error';
 export { InstanceGate } from './instance-gate';
 export { LabelFields } from './label-fields';
 export { LoadError } from './load-error';
+export { NeedsConnection } from './needs-connection';
+export { OfflineBanner } from './offline-banner';
 export { Page } from './page';
 export { PalettePicker } from './palette-picker';
 export { Photo, RecipePlaceholder } from './photo';

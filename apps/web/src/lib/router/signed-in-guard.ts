@@ -7,6 +7,8 @@ import { sessionQuery } from '@/hooks';
  * does too, rather than showing a page whose every request would fail. The server checks as well.
  */
 export async function signedInGuard(queryClient: QueryClient): Promise<void> {
+  // Offline the session can't be checked; the screen itself then says it needs a connection.
+  if (!navigator.onLine) return;
   const session = await queryClient.fetchQuery(sessionQuery).catch((): null => null);
   if (!session) throw redirect({ to: '/sign-in' });
 }

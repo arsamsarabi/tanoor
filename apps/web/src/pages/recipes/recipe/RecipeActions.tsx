@@ -5,6 +5,7 @@ import {
   IconHistory,
   IconLogin2,
   IconPencil,
+  IconShare,
   IconTrash,
 } from '@tabler/icons-react';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -29,8 +30,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { type Recipe, useAdaptRecipe, useDeleteRecipe, useSession } from '@/hooks';
+import { type Recipe, useAdaptRecipe, useDeleteRecipe, useOnline, useSession } from '@/hooks';
 import { toastSuccess } from '@/lib';
+import { KeepOffline } from './KeepOffline';
 import { ShareSheet } from './ShareSheet';
 
 function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
@@ -104,6 +106,46 @@ function OwnerActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
   );
 }
 
+/** The owner's controls with no connection: shown but disabled, with the reason beside them (never hidden). */
+function OfflineActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
+  const { t } = useTranslation();
+  const why = `offline-why-${recipe.id}`;
+  return (
+    <>
+      {recipe.isOwner ? (
+        <>
+          <Button type="button" variant="outline" disabled aria-describedby={why} className="h-11 px-4">
+            <IconPencil aria-hidden />
+            {t('recipes.view.edit')}
+          </Button>
+          <Button type="button" variant="outline" disabled aria-describedby={why} className="h-11 px-4">
+            <IconShare aria-hidden />
+            {t('recipes.share.open')}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled
+            aria-describedby={why}
+            className="size-11"
+            aria-label={t('recipes.view.more')}
+          >
+            <IconDots aria-hidden />
+          </Button>
+        </>
+      ) : (
+        <Button type="button" variant="outline" disabled aria-describedby={why} className="h-11 px-4">
+          <IconCopyPlus aria-hidden />
+          {t('recipes.view.adapt')}
+        </Button>
+      )}
+      <p id={why} className="w-full text-small text-muted-foreground">
+        {recipe.isOwner ? t('offline.editsNeedConnection') : t('offline.adaptNeedsConnection')}
+      </p>
+    </>
+  );
+}
+
 function AdaptAction({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -140,6 +182,7 @@ function AdaptAction({ recipe }: { readonly recipe: Recipe }): ReactElement {
 export function RecipeActions({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
   const session = useSession();
+  const online = useOnline();
   return (
     <div className="flex flex-wrap gap-2 md:px-6">
       <Button asChild className="h-11 px-5">
@@ -148,7 +191,10 @@ export function RecipeActions({ recipe }: { readonly recipe: Recipe }): ReactEle
           {t('recipes.view.cook')}
         </Link>
       </Button>
-      {recipe.isOwner ? (
+      {session.data ? <KeepOffline recipeId={recipe.id} /> : null}
+      {!online ? (
+        <OfflineActions recipe={recipe} />
+      ) : recipe.isOwner ? (
         <OwnerActions recipe={recipe} />
       ) : session.data ? (
         <AdaptAction recipe={recipe} />
