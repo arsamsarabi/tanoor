@@ -71,11 +71,11 @@ export const DockIcon = ({
         item.primary
           ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
           : 'text-dock-foreground aria-[current=page]:bg-dock-foreground aria-[current=page]:text-dock',
-        // The glow: the dock-hover pill with a soft halo. The current page keeps its own fill.
+        // The glow: the dock-hover pill with a faint halo. The current page keeps its own fill.
         active &&
           !item.primary &&
           'not-aria-[current=page]:bg-dock-hover not-aria-[current=page]:text-dock-hover-foreground',
-        active && 'shadow-[0_0_14px_2px_var(--dock-hover)]',
+        active && 'shadow-[0_0_10px_0_color-mix(in_oklab,var(--dock-hover)_45%,transparent)]',
       )}
     >
       {item.icon}
