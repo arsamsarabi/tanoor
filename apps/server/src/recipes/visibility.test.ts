@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { DOCUMENT_FIELDS } from '@tanoor/core/recipes';
 import { type FreshDb, freshDb, testDatabaseUrl } from '@tanoor/db/testing';
 import { type RecipeApi, recipeApi, recipeBody } from '@/testing';
-import { setRecipeImage } from './recipes-service';
 
 interface Recipe {
   id: string;
@@ -16,16 +16,23 @@ describe.skipIf(!testDatabaseUrl)('recipe visibility and the cover rule', () => 
   let t: FreshDb;
   let api: RecipeApi;
   let ann = '';
-  let annId = '';
   let bob = '';
 
   const create = async (): Promise<Recipe> =>
     (await (await api.call('POST', '/recipes', ann, recipeBody())).json()) as Recipe;
   const share = (id: string, visibility: string, cookie = ann): Promise<Response> =>
     api.call('PUT', `/recipes/${id}/visibility`, cookie, { visibility });
+  /** The recipe's own document with `over` applied, as the editor would send it. */
+  const bodyOf = (r: Recipe, over: Record<string, unknown>): Record<string, unknown> => ({
+    ...Object.fromEntries(DOCUMENT_FIELDS.map((k) => [k, (r as unknown as Record<string, unknown>)[k]])),
+    ...over,
+    version: r.version,
+  });
   const withCover = async (): Promise<Recipe> => {
     const r = await create();
-    await setRecipeImage(t.db, r.id, annId, 'media-1');
+    const image = await api.readyPhoto(ann);
+    const res = await api.call('PUT', `/recipes/${r.id}`, ann, bodyOf(r, { image }));
+    expect(res.status).toBe(200);
     return r;
   };
   const versions = async (id: string): Promise<number> =>
@@ -36,7 +43,6 @@ describe.skipIf(!testDatabaseUrl)('recipe visibility and the cover rule', () => 
     api = recipeApi(t);
     ann = await api.signUp('Ann');
     bob = await api.signUp('Bob');
-    annId = (await t.pool.query("select id from users where name = 'Ann'")).rows[0].id;
   });
   afterAll(() => t.drop());
 
@@ -95,7 +101,9 @@ describe.skipIf(!testDatabaseUrl)('recipe visibility and the cover rule', () => 
   test("clearing a shared recipe's cover is refused", async () => {
     const r = await withCover();
     await share(r.id, 'unlisted');
-    await expect(setRecipeImage(t.db, r.id, annId, null)).rejects.toThrow('Add a cover photo');
+    const res = await api.call('PUT', `/recipes/${r.id}`, ann, bodyOf({ ...r, version: 2 }, { image: null }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'Add a cover photo before sharing this recipe.' });
     expect(await versions(r.id)).toBe(2);
   });
 

@@ -20,9 +20,10 @@ describe.skipIf(!testDatabaseUrl)('adapting a recipe', () => {
 
   const create = async (cookie: string, over: Record<string, unknown> = {}): Promise<Recipe> =>
     (await (await api.call('POST', '/recipes', cookie, recipeBody(over))).json()) as Recipe;
-  const cover = crypto.randomUUID();
-  /** Shares it directly in the database, with a cover. */
+  /** Shares one of Ann's recipes directly in the database, with a cover photo attached to it. */
   const share = async (id: string, visibility: string): Promise<void> => {
+    const cover = await api.readyPhoto(ann);
+    await t.pool.query('update media_assets set recipe_id = $2 where id = $1', [cover, id]);
     await t.pool.query('update recipes set visibility = $2, image = $3 where id = $1', [id, visibility, cover]);
   };
   const adapt = (id: string, cookie: string): Promise<Response> =>
@@ -75,7 +76,7 @@ describe.skipIf(!testDatabaseUrl)('adapting a recipe', () => {
     const copy = await adapted(original.id, bob);
     await api.call('PUT', `/recipes/${copy.id}`, bob, { ...recipeBody({ name: 'Bob stew' }), version: 1 });
     await api.call('PUT', `/recipes/${original.id}`, ann, {
-      ...recipeBody({ name: 'Ann stew', image: cover }),
+      ...recipeBody({ name: 'Ann stew', image: (await get(original.id, ann)).image }),
       version: 1,
     });
     expect((await get(original.id, ann)).name).toBe('Ann stew');
