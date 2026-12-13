@@ -4,6 +4,7 @@ import {
   IconFlag,
   IconFolders,
   IconLogout,
+  IconScale,
   IconShield,
   IconTags,
 } from '@tabler/icons-react';
@@ -73,6 +74,12 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
           <Link to="/settings/organisation">
             <IconTags aria-hidden />
             {t('nav.organisation')}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/convert">
+            <IconScale aria-hidden />
+            {t('nav.converter')}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

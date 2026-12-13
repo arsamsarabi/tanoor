@@ -1,4 +1,4 @@
-import { IconBook2, IconCompass, IconPlus } from '@tabler/icons-react';
+import { IconBook2, IconCompass, IconPlus, IconScale } from '@tabler/icons-react';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import Dock, { type DockItem } from '@/components/smoothui/dock';
@@ -9,6 +9,7 @@ export function AppDock(): ReactElement {
   const items: DockItem[] = [
     { id: 'library', label: t('nav.library'), icon: <IconBook2 aria-hidden />, to: '/recipes' },
     { id: 'explore', label: t('nav.explore'), icon: <IconCompass aria-hidden />, to: '/' },
+    { id: 'convert', label: t('nav.converter'), icon: <IconScale aria-hidden />, to: '/convert' },
     { id: 'new', label: t('nav.new'), icon: <IconPlus aria-hidden />, to: '/recipes/new', primary: true },
   ];
   return (

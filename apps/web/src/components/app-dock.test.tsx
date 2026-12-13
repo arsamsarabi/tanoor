@@ -37,6 +37,8 @@ test('every dock item is reachable with Tab', async () => {
   await userEvent.tab();
   expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Explore' }));
   await userEvent.tab();
+  expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Converter' }));
+  await userEvent.tab();
   expect(document.activeElement).toBe(screen.getByRole('link', { name: 'New' }));
 });
 
@@ -46,6 +48,7 @@ test('keyboard focus shows the tile name; a tap focus does not, so it cannot sti
   await userEvent.tab();
   expect(screen.getByText('Library').getAttribute('aria-hidden')).toBe('true');
 
+  await userEvent.tab();
   await userEvent.tab();
   await userEvent.tab();
   await userEvent.tab(); // focus leaves the dock
