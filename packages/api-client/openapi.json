@@ -1060,6 +1060,10 @@
           "name": {
             "type": "string"
           },
+          "image": {
+            "type": "string",
+            "nullable": true
+          },
           "roleName": {
             "type": "string",
             "enum": [
@@ -1076,6 +1080,7 @@
         "required": [
           "id",
           "name",
+          "image",
           "roleName",
           "memberCount"
         ]
@@ -1140,6 +1145,22 @@
             ]
           }
         ]
+      },
+      "HouseholdPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
       },
       "HouseholdMemberInput": {
         "type": "object",
@@ -3569,11 +3590,11 @@
         }
       },
       "patch": {
-        "operationId": "renameHousehold",
+        "operationId": "updateHousehold",
         "tags": [
           "Households"
         ],
-        "summary": "Rename the household (owner or admin)",
+        "summary": "Change the household's name or picture (owner or admin)",
         "parameters": [
           {
             "schema": {
@@ -3590,7 +3611,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/HouseholdInput"
+                "$ref": "#/components/schemas/HouseholdPatch"
               }
             }
           }

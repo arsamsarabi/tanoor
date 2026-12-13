@@ -8,7 +8,7 @@ import { HouseholdsPage } from './HouseholdsPage';
 import { JoinPage } from './JoinPage';
 
 const signedIn = (): Response => Response.json({ user: { id: 'me', name: 'Ada', emailVerified: true }, session: {} });
-const home = { id: 'h1', name: 'Home', roleName: 'owner', memberCount: 2 };
+const home = { id: 'h1', name: 'Home', image: null, roleName: 'owner', memberCount: 2 };
 const detail = {
   ...home,
   member: [
@@ -70,6 +70,27 @@ test('a new invite shows its code once; the email field appears only with a mail
   fakeApi(handlers(true));
   renderWithProviders(<HouseholdPage householdId="h1" />);
   expect(await screen.findByLabelText('Their email (optional)')).toBeTruthy();
+});
+
+test('an owner can give the household a picture; a member sees it but cannot change it', async () => {
+  const show = (over: object): ReturnType<typeof renderWithProviders> => {
+    fakeApi({
+      '/api/households/h1': () => Response.json({ ...detail, ...over }),
+      '/api/households/h1/shared': () => Response.json([]),
+      '/api/households/h1/invites': () => Response.json([]),
+      '/api/instance': () => Response.json(instanceBody()),
+      '/api/auth/get-session': signedIn,
+    });
+    return renderWithProviders(<HouseholdPage householdId="h1" />);
+  };
+  const owner = show({});
+  expect(await screen.findByText('Add a photo')).toBeTruthy();
+  owner.unmount();
+
+  show({ roleName: 'member', image: 'pic-1' });
+  await screen.findByRole('heading', { level: 1, name: 'Home' });
+  expect(document.querySelector('img')?.getAttribute('src')).toBe('/api/media/pic-1/thumb');
+  expect(screen.queryByText('Change photo')).toBeNull();
 });
 
 test('a household you are not in says so', async () => {

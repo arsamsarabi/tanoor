@@ -2,7 +2,7 @@
 import type { MediaKind, MediaState } from '@tanoor/core/media';
 import { and, eq, inArray, isNull, lt, notExists, or, type SQL, sql } from 'drizzle-orm';
 import type { Executor } from '../client';
-import { mediaAssets, mediaVariants, users } from '../schema';
+import { households, mediaAssets, mediaVariants, users } from '../schema';
 
 export type MediaAssetRow = typeof mediaAssets.$inferSelect;
 export type MediaVariantRow = typeof mediaVariants.$inferSelect;
@@ -76,7 +76,7 @@ export async function attachAssets(
   return rows.map((r) => r.id);
 }
 
-/** Not on a recipe, and nobody's profile photo. */
+/** Not on a recipe, and nobody's profile photo or household picture. */
 const unused = (db: Executor): SQL | undefined =>
   and(
     isNull(mediaAssets.recipeId),
@@ -85,6 +85,12 @@ const unused = (db: Executor): SQL | undefined =>
         .select({ one: sql`1` })
         .from(users)
         .where(eq(users.image, sql`${mediaAssets.id}::text`)),
+    ),
+    notExists(
+      db
+        .select({ one: sql`1` })
+        .from(households)
+        .where(eq(households.image, sql`${mediaAssets.id}::text`)),
     ),
   );
 

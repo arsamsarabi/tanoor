@@ -5,9 +5,11 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
 import { EmptyState, FormError, LoadError, Page } from '@/components';
+import { AvatarField } from '@/components/avatar-field';
+import { HouseholdAvatar } from '@/components/household-avatar';
 import { SettingsCard } from '@/components/settings-card';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
-import { type HouseholdDetail, useDeleteHousehold, useHousehold, useRenameHousehold } from '@/hooks';
+import { type HouseholdDetail, useDeleteHousehold, useHousehold, useUpdateHousehold } from '@/hooks';
 import { ConfirmAction } from './ConfirmAction';
 import { householdError } from './household-error';
 import { InvitesCard } from './InvitesCard';
@@ -18,19 +20,34 @@ import { SharedCard } from './SharedCard';
 function Settings({ household }: { readonly household: HouseholdDetail }): ReactElement {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const rename = useRenameHousehold(household.id);
+  const rename = useUpdateHousehold(household.id);
+  const picture = useUpdateHousehold(household.id);
   const remove = useDeleteHousehold(household.id);
   const failed = rename.error ?? remove.error;
   return (
     <SettingsCard title={t('households.settings')}>
       {failed ? <FormError message={householdError(t, failed)} /> : null}
+      <AvatarField
+        image={household.image}
+        avatar={(preview: string | null) => (
+          <HouseholdAvatar
+            name={household.name}
+            image={household.image}
+            preview={preview}
+            className="size-24 text-2xl"
+          />
+        )}
+        saving={picture.isPending}
+        saveError={picture.error ? householdError(t, picture.error) : undefined}
+        onChange={(image: string | null): void => picture.mutate({ image })}
+      />
       <NameRow
         key={household.name}
         label={t('households.name')}
         submitLabel={t('households.rename')}
         initial={household.name}
         pending={rename.isPending}
-        onSubmit={(name: string): void => rename.mutate(name)}
+        onSubmit={(name: string): void => rename.mutate({ name })}
       />
       {canDeleteHousehold(household.roleName) ? (
         <div>
@@ -52,6 +69,7 @@ export function HouseholdPage({ householdId }: { readonly householdId: string })
   const { t } = useTranslation();
   const household = useHousehold(householdId);
   const notFound = household.error instanceof ApiError && household.error.status === 404;
+  const data = household.data;
   const back = (
     <Link
       to="/households"
@@ -61,9 +79,14 @@ export function HouseholdPage({ householdId }: { readonly householdId: string })
       {t('households.back')}
     </Link>
   );
-  const data = household.data;
+  const before = (
+    <div className="flex flex-col items-start gap-3">
+      {back}
+      {data?.image ? <HouseholdAvatar name={data.name} image={data.image} className="size-20 text-2xl" /> : null}
+    </div>
+  );
   return (
-    <Page title={data?.name ?? t('households.one')} before={back}>
+    <Page title={data?.name ?? t('households.one')} before={before}>
       {notFound ? (
         <EmptyState message={t('households.notFound')} />
       ) : data ? (

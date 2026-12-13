@@ -1,57 +1,28 @@
-import { IconTrash } from '@tabler/icons-react';
 import { type ChangeEvent, type FormEvent, type ReactElement, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError, LoadError, Page, SectionTabs, TextField } from '@/components';
-import { CropSheet } from '@/components/photo-picker/CropSheet';
-import { usePhotoPicker } from '@/components/photo-picker/usePhotoPicker';
+import { AvatarField } from '@/components/avatar-field';
 import { SettingsCard } from '@/components/settings-card';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
-import { FileUpload } from '@/components/smoothui/file-upload';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { UserAvatar } from '@/components/user-avatar';
 import { type Profile, useChangePassword, useProfile, useSaveProfile, useSession } from '@/hooks';
-import { PHOTO_ACCEPT } from '@/services';
 
 const BIO_MAX = 500;
 const PASSWORD_MIN = 10;
 
-/** The photo saves as soon as it is chosen or removed. */
-function AvatarField({ profile }: { readonly profile: Profile }): ReactElement {
-  const { t } = useTranslation();
+function ProfilePhoto({ profile }: { readonly profile: Profile }): ReactElement {
   const save = useSaveProfile();
-  const picker = usePhotoPicker(profile.image, (image: string | null): void => save.mutate({ image }));
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <UserAvatar name={profile.name} image={profile.image} className="size-24 text-2xl" />
-      <div className="flex flex-wrap gap-2">
-        <FileUpload
-          compact
-          accept={PHOTO_ACCEPT}
-          label={profile.image ? t('profile.photo.change') : t('profile.photo.add')}
-          disabled={picker.busy || save.isPending}
-          onFile={picker.choose}
-        />
-        {profile.image ? (
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 px-4"
-            disabled={save.isPending}
-            onClick={(): void => save.mutate({ image: null })}
-          >
-            <IconTrash aria-hidden />
-            {t('profile.photo.remove')}
-          </Button>
-        ) : null}
-      </div>
-      <p role="status" className="w-full text-small text-muted-foreground empty:hidden">
-        {picker.busy ? t('photos.uploading') : ''}
-      </p>
-      {picker.error || save.isError ? <FormError message={picker.error ?? save.error?.message ?? ''} /> : null}
-      <CropSheet avatar file={picker.file} busy={picker.busy} onCancel={picker.cancel} onConfirm={picker.confirm} />
-    </div>
+    <AvatarField
+      image={profile.image}
+      avatar={() => <UserAvatar name={profile.name} image={profile.image} className="size-24 text-2xl" />}
+      saving={save.isPending}
+      saveError={save.error?.message}
+      onChange={(image: string | null): void => save.mutate({ image })}
+    />
   );
 }
 
@@ -185,7 +156,7 @@ export function ProfilePage(): ReactElement {
       {profile.data ? (
         <>
           <SettingsCard title={t('profile.title')} description={t('profile.intro')}>
-            <AvatarField profile={profile.data} />
+            <ProfilePhoto profile={profile.data} />
             <DetailsForm saved={profile.data} />
           </SettingsCard>
           <SettingsCard title={t('profile.password.title')} description={t('profile.password.intro')}>

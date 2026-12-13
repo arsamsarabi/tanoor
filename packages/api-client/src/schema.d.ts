@@ -297,8 +297,8 @@ export interface paths {
         delete: operations["deleteHousehold"];
         options?: never;
         head?: never;
-        /** Rename the household (owner or admin) */
-        patch: operations["renameHousehold"];
+        /** Change the household's name or picture (owner or admin) */
+        patch: operations["updateHousehold"];
         trace?: never;
     };
     "/households/{id}/members/{userId}": {
@@ -1175,6 +1175,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            image: string | null;
             /** @enum {string} */
             roleName: "owner" | "admin" | "member" | "viewer";
             memberCount: number;
@@ -1191,6 +1192,11 @@ export interface components {
                 /** Format: date-time */
                 dateJoined: string;
             }[];
+        };
+        HouseholdPatch: {
+            name?: string;
+            /** Format: uuid */
+            image?: string | null;
         };
         HouseholdMemberInput: {
             /** @enum {string} */
@@ -2661,7 +2667,7 @@ export interface operations {
             };
         };
     };
-    renameHousehold: {
+    updateHousehold: {
         parameters: {
             query?: never;
             header?: never;
@@ -2672,7 +2678,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["HouseholdInput"];
+                "application/json": components["schemas"]["HouseholdPatch"];
             };
         };
         responses: {

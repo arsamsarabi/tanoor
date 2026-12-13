@@ -4,8 +4,8 @@ import { useMediaAsset } from '@/hooks/media';
 import { cn } from '@/lib/utils';
 import { photoUrl } from '@/services';
 
-/** Up to two initials from the cook's name: "Ada Lovelace" → "AL". */
-function initials(name: string): string {
+/** Up to two initials from a name: "Ada Lovelace" → "AL". */
+export function initials(name: string): string {
   return name
     .split(/\s+/)
     .filter(Boolean)

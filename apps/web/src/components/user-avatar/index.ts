@@ -1,1 +1,1 @@
-export { UserAvatar } from './UserAvatar';
+export { initials, UserAvatar } from './UserAvatar';

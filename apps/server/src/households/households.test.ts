@@ -77,6 +77,26 @@ describe.skipIf(!testDatabaseUrl)('households and membership', () => {
     return res.ok ? ((await res.json()) as { roleName: string }).roleName : res.status;
   };
 
+  test('a household picture: managers set their own upload, members see it, nobody else', async () => {
+    const hid = await h.household(ann, 'Pictured');
+    await h.join(ann, bob, hid);
+    const mine = await api.readyPhoto(ann);
+    const bobs = await api.readyPhoto(bob);
+    const set = (cookie: string, image: string | null): Promise<Response> =>
+      api.call('PATCH', `/households/${hid}`, cookie, { image });
+    const see = async (cookie: string): Promise<number> =>
+      (await api.call('GET', `/media/${mine}/thumb`, cookie)).status;
+
+    expect(await see(bob)).toBe(404);
+    expect((await set(bob, bobs)).status).toBe(403);
+    expect((await set(ann, bobs)).status).toBe(400);
+    expect(((await (await set(ann, mine)).json()) as { image: string }).image).toBe(mine);
+    expect(await see(bob)).toBe(200);
+    expect(await see(dan)).toBe(404);
+    expect((await set(ann, null)).status).toBe(200);
+    expect(await see(bob)).toBe(404);
+  });
+
   test('signed out is 401; a household you are not in is 404 whatever you try', async () => {
     const hid = await h.household(ann);
     expect((await api.call('GET', '/households')).status).toBe(401);
