@@ -1,4 +1,4 @@
-import { IconAdjustmentsHorizontal, IconLogout, IconShield } from '@tabler/icons-react';
+import { IconAdjustmentsHorizontal, IconHome, IconLogout, IconShield } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -53,6 +53,12 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
           <Link to="/settings/preferences">
             <IconAdjustmentsHorizontal aria-hidden />
             {t('nav.preferences')}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/households">
+            <IconHome aria-hidden />
+            {t('nav.households')}
           </Link>
         </DropdownMenuItem>
         {isAdmin(session) ? (

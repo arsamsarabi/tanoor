@@ -2,7 +2,7 @@ import { IconShare } from '@tabler/icons-react';
 import { Direction } from 'radix-ui';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CopyLinkField, FormError } from '@/components';
+import { CopyLinkField, FormError, HouseholdShare } from '@/components';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -81,6 +81,7 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
           <p role="status" className="text-small text-muted-foreground">
             {saved ? t('recipes.share.saved') : null}
           </p>
+          <HouseholdShare resourceType="recipe" resourceId={recipe.id} />
         </div>
       </SheetContent>
     </Sheet>

@@ -4,10 +4,10 @@
 // everyone else gets "not found", as for recipes.
 import { NotFoundError } from '@tanoor/core/errors';
 import { storageKey, type VariantKind } from '@tanoor/core/media';
-import { canRead, mediaIdsOf } from '@tanoor/core/recipes';
+import { mediaIdsOf } from '@tanoor/core/recipes';
 import { type Db, type Executor, repo } from '@tanoor/db';
 import { type MediaStorage, normalise, PIPELINE_VERSION } from '@tanoor/media';
-import { adminMayReview, documentOf } from '@/recipes';
+import { adminMayReview, documentOf, mayRead } from '@/recipes';
 
 export interface MediaDeps {
   storage: MediaStorage;
@@ -71,7 +71,7 @@ export async function readVariant(
   const onRecipe = Boolean(recipe && mediaIdsOf(documentOf(recipe)).includes(id));
   const readable =
     asset.ownerUserId === viewerId ||
-    (recipe && onRecipe && (canRead(recipe, viewerId) || (await adminMayReview(db, recipe, viewerId))));
+    (recipe && onRecipe && ((await mayRead(db, recipe, viewerId)) || (await adminMayReview(db, recipe, viewerId))));
   if (!readable) throw notFound();
   const variant = await repo.findVariant(db, id, kind);
   const bytes = variant && (await storage.get(variant.storageKey));

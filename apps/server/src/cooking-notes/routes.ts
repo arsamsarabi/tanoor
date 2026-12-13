@@ -1,11 +1,10 @@
 // REST routes for the signed-in cook's private note on a recipe they can read. Thin: the only rules are
 // "session user only" (the repository keys by it) and "recipe readable by you, else 404" (as for recipes).
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
-import { NotFoundError } from '@tanoor/core/errors';
-import { canRead } from '@tanoor/core/recipes';
 import { type Db, repo } from '@tanoor/db';
 import { type Auth, requireUser, type UserVars } from '@/auth';
 import { errorResponses as errors, jsonBody, jsonContent, newApi, writeLimit } from '@/http/openapi';
+import { getRecipe } from '@/recipes/recipes-service';
 import { RecipeId } from '@/recipes/schemas';
 import { CookingNote, CookingNoteInput } from './schemas';
 
@@ -62,8 +61,7 @@ export function cookingNotesApi(deps?: {
   };
   // A recipe you can't read is "not found", so a note can't be attached to, or probe, a Private recipe.
   const readable = async (id: string, userId: string): Promise<void> => {
-    const row = await repo.findRecipe(db(), id);
-    if (!row || !canRead(row, userId)) throw new NotFoundError('Recipe not found');
+    await getRecipe(db(), id, userId);
   };
   return app
     .openapi(r.get, async (c) => {

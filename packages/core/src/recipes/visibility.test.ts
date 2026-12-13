@@ -9,16 +9,16 @@ const recipe = (visibility: Visibility): { ownerUserId: string; visibility: Visi
 
 test('canRead: Private is owner-only, Unlisted and Public are open to anyone, signed out too', () => {
   expect([
-    canRead(recipe('private'), 'owner'),
-    canRead(recipe('private'), 'other'),
-    canRead(recipe('private'), null),
+    canRead(recipe('private'), 'owner', false),
+    canRead(recipe('private'), 'other', false),
+    canRead(recipe('private'), null, false),
   ]).toEqual([true, false, false]);
   for (const v of ['unlisted', 'public'] as const) {
-    expect([canRead(recipe(v), 'owner'), canRead(recipe(v), 'other'), canRead(recipe(v), null)]).toEqual([
-      true,
-      true,
-      true,
-    ]);
+    expect([
+      canRead(recipe(v), 'owner', false),
+      canRead(recipe(v), 'other', false),
+      canRead(recipe(v), null, false),
+    ]).toEqual([true, true, true]);
   }
 });
 
@@ -43,18 +43,34 @@ test('publishedAt is set on becoming Public and kept otherwise', () => {
 
 test('canLinkOriginal: only a Public original, or its owner, so an Unlisted link never leaks', () => {
   expect([
-    canLinkOriginal(recipe('public'), null),
-    canLinkOriginal(recipe('unlisted'), 'other'),
-    canLinkOriginal(recipe('unlisted'), 'owner'),
-    canLinkOriginal(recipe('private'), 'other'),
+    canLinkOriginal(recipe('public'), null, false),
+    canLinkOriginal(recipe('unlisted'), 'other', false),
+    canLinkOriginal(recipe('unlisted'), 'owner', false),
+    canLinkOriginal(recipe('private'), 'other', false),
   ]).toEqual([true, false, true, false]);
 });
 
 test('a hidden recipe is readable by its owner only, whatever its visibility', () => {
   for (const v of ['private', 'unlisted', 'public'] as const) {
     const hidden = { ...recipe(v), hiddenAt: new Date() };
-    expect([canRead(hidden, 'owner'), canRead(hidden, 'other'), canRead(hidden, null)]).toEqual([true, false, false]);
+    expect([canRead(hidden, 'owner', false), canRead(hidden, 'other', false), canRead(hidden, null, false)]).toEqual([
+      true,
+      false,
+      false,
+    ]);
   }
   const hiddenOriginal = { ...recipe('public'), hiddenAt: new Date() };
-  expect([canLinkOriginal(hiddenOriginal, 'other'), canLinkOriginal(hiddenOriginal, 'owner')]).toEqual([false, true]);
+  expect([canLinkOriginal(hiddenOriginal, 'other', false), canLinkOriginal(hiddenOriginal, 'owner', false)]).toEqual([
+    false,
+    true,
+  ]);
+});
+
+test('a household grant opens a Private recipe and its attribution, but never a hidden one', () => {
+  expect([canRead(recipe('private'), 'member', true), canLinkOriginal(recipe('private'), 'member', true)]).toEqual([
+    true,
+    true,
+  ]);
+  const hidden = { ...recipe('private'), hiddenAt: new Date() };
+  expect([canRead(hidden, 'member', true), canLinkOriginal(hidden, 'member', true)]).toEqual([false, false]);
 });

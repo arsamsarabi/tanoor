@@ -79,6 +79,13 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
     await api.call('PUT', `/collections/${collection}/recipes/${id}`, ann);
     await api.call('PUT', `/recipes/${id}/favourite`, ann);
     await api.call('POST', '/recipes', bob, recipeBody({ name: 'Bob private' }));
+    const household = await named('/households', ann, 'Home');
+    await api.call('PUT', `/households/${household}/grants/collection/${collection}`, ann, {
+      permissions: { member: 'WritePermission' },
+    });
+    await api.call('PUT', `/households/${household}/grants/recipe/${id}`, ann, {});
+    // A pending invite: truncated by a restore, never saved.
+    await api.call('POST', `/households/${household}/invites`, ann, { roleName: 'member' });
     backup = await read(await api.call('GET', '/admin/backup', ann));
   });
   afterAll(() => t.drop());

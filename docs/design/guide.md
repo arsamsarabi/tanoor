@@ -193,6 +193,10 @@ Library and Explore share one bar (`components/recipe-filters`), above the grid.
 
 A heart on the photo's top-end corner of a card, shown only when signed in. It is a 44 px round `card` button beside the card's link (a button can't sit inside a link), a toggle with `aria-pressed`, named by what it does next: "Add to favourites" or "Remove from favourites". The filled heart is the state; colour never carries it alone.
 
+### Households
+
+`/households` (from the account menu) lists your households, with a field to start one and one to join with a code. A household's page stacks cards: **Shared here** (links, with Stop sharing on your own), **People** (a role Select where you may change it, Remove, and Leave on yourself), and for owners and admins **Invite someone** (role, an email field only when the server can send mail, then the code and `CopyLinkField`, shown once) and **Settings**. Leave, Remove, Revoke and Delete household ask first in an AlertDialog. The join page does nothing until **Join** is pressed. Sharing is a Switch per household that saves at once: in a recipe's Share sheet, and behind **Share with household** on your own collection.
+
 ### Organise sheet
 
 A signed-in viewer's recipe page has a **favourite toggle** (outline icon button, `aria-pressed`, filled heart when on) and **Organise** in the More menu, which opens a **Sheet** from the inline-end edge. There is no Save button: every change applies at once. The owner sees their private filing first (a Category select with None, tag checkboxes) and a "New category" or "New tag" field each; everyone signed in sees **Collections**, a checkbox per collection, and a "New collection" field that creates it and adds the recipe. The owner's category and tags also show as plain text under the byline; nobody else sees them. A signed-out visitor sees none of this. A name already in use (409) is a field error under that field. `/collections` and `/settings/organisation` list names with counts, rename in place and delete behind an AlertDialog that says the recipes stay.

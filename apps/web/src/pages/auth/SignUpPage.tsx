@@ -7,8 +7,14 @@ import { type PublicInstance, useSignUp } from '@/hooks';
 import { authErrorMessage } from './auth-error';
 import { field } from './form-data';
 
-/** `invite` is the `?invite=` token from an invite link. */
-export function SignUpPage({ invite }: { readonly invite?: string | undefined }): ReactElement {
+/** `invite` is the `?invite=` token from an invite link; `household` the `?household=` code from a household's. */
+export function SignUpPage({
+  invite,
+  household,
+}: {
+  readonly invite?: string | undefined;
+  readonly household?: string | undefined;
+}): ReactElement {
   const { t } = useTranslation();
   const signUp = useSignUp();
 
@@ -24,14 +30,20 @@ export function SignUpPage({ invite }: { readonly invite?: string | undefined })
   const blockedMessage = (instance: PublicInstance): string | undefined =>
     instance.registration === 'single_user'
       ? t('auth.signUp.closed')
-      : instance.registration === 'invite_only' && !invite
+      : instance.registration === 'invite_only' && !invite && !household
         ? t('auth.signUp.inviteOnly')
         : undefined;
 
   const submit = (e: FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
     const f = e.currentTarget;
-    signUp.mutate({ name: field(f, 'name'), email: field(f, 'email'), password: field(f, 'password'), invite });
+    signUp.mutate({
+      name: field(f, 'name'),
+      email: field(f, 'email'),
+      password: field(f, 'password'),
+      invite,
+      household,
+    });
   };
 
   return (
@@ -57,6 +69,7 @@ export function SignUpPage({ invite }: { readonly invite?: string | undefined })
           <AuthCard title={title} footer={footer}>
             <form onSubmit={submit} className="flex flex-col gap-4">
               <FormError message={authErrorMessage(signUp.error, t)} />
+              {household ? <p className="text-small">{t('auth.signUp.household')}</p> : null}
               <TextField name="name" autoComplete="name" required invalid={invalid} label={t('auth.name')} />
               <TextField
                 name="email"
