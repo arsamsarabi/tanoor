@@ -160,7 +160,8 @@ How the signed-in app is put together. The look and the rules for each piece are
 ### 7.3 Visibility and authz
 
 - `private` | `unlisted` | `public`; every new recipe starts Private.
-- Rules live in core (`packages/core/src/recipes/visibility.ts`): `canRead` (Private: owner only; Unlisted and Public: anyone, signed out too), `isListedOn` (library: own recipes; Explore and search: Public only), `canLinkOriginal` (7.2).
+- **Household grants** are the one other way in. `canRead` takes whether a grant reaches the viewer, and one SQL predicate (`grantedTo`, `packages/db/src/repo/grants.ts`) answers that for single reads, lists, search scopes and photos. See 7.5a.
+- Rules live in core (`packages/core/src/recipes/visibility.ts`): `canRead` (Private: owner, or a household grant; Unlisted and Public: anyone, signed out too), `isListedOn` (library: own recipes; Explore and search: Public only), `canLinkOriginal` (7.2).
 - An unreadable recipe, or a change to someone else's, answers **404, never 403**. Edit, delete, visibility and history are owner only.
 - Unlisted is the plain `/recipes/{id}` URL with `noindex`; revoking it means making the recipe Private. `date_published` is set each time a recipe becomes Public.
 - A cover image is not required to share: a recipe without one shows the placeholder.
@@ -177,7 +178,17 @@ How the signed-in app is put together. The look and the rules for each piece are
 
 - Onboarding defaults: personal / private community / public community (adjustable later).
 - Registration policy, SMTP, feature flags, measurement default for new users (product default metric), soft-limit thresholds.
-- Roles: instance admin vs ordinary users; household roles land in V1.2.
+- Roles: instance admin vs ordinary users; households have their own (7.5a).
+
+### 7.5a Households and grants (V1.2)
+
+- A **household** is a schema.org `Organization`; a membership is an `OrganizationRole` whose `roleName` is `owner`, `admin`, `member` or `viewer`. A user may be in several. Joining shares nothing.
+- A **grant** is a `DigitalDocumentPermission`: one recipe or collection shared with one household. `resource_grants` has one nullable foreign key per shareable type, so deleting the resource deletes its grants.
+- Each role has a default `permissionType` per resource type (read, for both today); a grant stores per-role overrides (`none`, `ReadPermission`, and for collections `WritePermission`: add and remove recipes). Grants add up: the strongest wins.
+- Someone with write on a shared collection adds recipes they can read, never the owner's own.
+- A grant conveys only what its resource's owner owns, and only while that owner is a member. A collection grant conveys the owner's own recipes in it. In someone else's collection, a third cook's recipe shows only when Public, the viewer's own or granted to them.
+- Only the owner creates, changes or revokes a grant. Leaving, removal or becoming a viewer drops that person's grants; unused invites go with the role.
+- **Invites** are one single-use code (60 bits, stored hashed, 7 days), handed over or emailed as a link when a mailer is configured. On an invite-only instance, a code the instance admin made also admits the sign-up.
 
 ### 7.6 Media
 

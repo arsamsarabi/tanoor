@@ -1,7 +1,9 @@
 // Categories, tags, collections and favourites. Every query on a user's own rows filters by owner.
-import { and, asc, count, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, or, sql } from 'drizzle-orm';
 import type { Executor } from '../client';
 import { categories, collectionRecipes, collections, recipeFavourites, recipes, recipeTags, tags } from '../schema';
+import { collectionGranted } from './grants';
+import { listedInCollection, readableBy } from './search';
 
 /** The three per-user name lists share one shape. */
 export type NamedKind = 'categories' | 'tags' | 'collections';
@@ -30,7 +32,7 @@ const recipeCount = (kind: NamedKind, ownerId: string): ReturnType<typeof sql<nu
     case 'tags':
       return sql<number>`(select count(*)::int from ${recipeTags} where ${recipeTags.tagId} = tags.id)`;
     case 'collections':
-      return sql<number>`(select count(*)::int from ${collectionRecipes} join ${recipes} on ${recipes.id} = ${collectionRecipes.recipeId} where ${collectionRecipes.collectionId} = collections.id and (${recipes.visibility} <> 'private' or ${recipes.ownerUserId} = ${ownerId}) and (${recipes.hiddenAt} is null or ${recipes.ownerUserId} = ${ownerId}))`;
+      return sql<number>`(select count(*)::int from ${collectionRecipes} join ${recipes} on ${recipes.id} = ${collectionRecipes.recipeId} where ${collectionRecipes.collectionId} = collections.id and ${readableBy(ownerId)})`;
   }
 };
 
@@ -41,6 +43,24 @@ export async function listNamed(db: Executor, kind: NamedKind, ownerId: string):
     .from(t)
     .where(eq(t.ownerUserId, ownerId))
     .orderBy(asc(sql`lower(${t.name})`), asc(t.id));
+}
+
+/** A collection the user owns or a grant reaches, counting what they may be shown in it. */
+export async function findCollectionFor(
+  db: Executor,
+  id: string,
+  userId: string,
+): Promise<(NamedRow & { ownerUserId: string | null }) | undefined> {
+  const [row] = await db
+    .select({
+      id: collections.id,
+      name: collections.name,
+      ownerUserId: collections.ownerUserId,
+      recipeCount: sql<number>`(select count(*)::int from ${recipes} where ${listedInCollection(userId, id)})`,
+    })
+    .from(collections)
+    .where(and(eq(collections.id, id), or(eq(collections.ownerUserId, userId), collectionGranted(userId))));
+  return row;
 }
 
 export async function countNamed(db: Executor, kind: NamedKind, ownerId: string): Promise<number> {

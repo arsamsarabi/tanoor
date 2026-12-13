@@ -4,7 +4,7 @@ import type { Mail } from './mailer';
 
 export type AccountEmailKind = 'verify' | 'reset';
 
-const escapeHtml = (s: string): string =>
+export const escapeHtml = (s: string): string =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 const copy: Record<AccountEmailKind, { subject: string; lead: string; button: string; note: string }> = {

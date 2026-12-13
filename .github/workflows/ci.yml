@@ -138,6 +138,10 @@ jobs:
       - run: bun run e2e:welcome
         env:
           BASE_URL: http://localhost:3000
+      # After onboarding too: the admin it created starts a household and adds a cook.
+      - run: bun run e2e:households
+        env:
+          BASE_URL: http://localhost:3000
       # Last on purpose: it locks sign-ups on the stack.
       - run: bun run e2e:moderation
         env:

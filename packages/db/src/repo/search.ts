@@ -18,6 +18,7 @@ import {
 } from 'drizzle-orm';
 import type { Executor } from '../client';
 import { collectionRecipes, collections, recipeFavourites, recipes, recipeTags, tags, users } from '../schema';
+import { collectionGranted, grantedTo } from './grants';
 
 /** The columns a list card needs, plus the Explore extras. Explicit: never the whole row. */
 export interface SearchRow {
@@ -44,11 +45,29 @@ export const likeLiteral = (term: string): string => term.replace(/[\\%_]/g, (c)
 /** `a:* & b:*`. The terms come from parseSearchText (letters and digits only), and it is bound as a parameter. */
 const tsquery = (terms: readonly string[]): SQL => sql`to_tsquery('simple', ${terms.map((t) => `${t}:*`).join(' & ')})`;
 
-/** What canRead allows for someone else's recipe: not Private, and not hidden by an admin. */
-const readableBy = (userId: string): SQL =>
+/** What canRead allows: the user's own, else not hidden by an admin and either not Private or granted to them. */
+export const readableBy = (userId: string): SQL =>
+  or(
+    eq(recipes.ownerUserId, userId),
+    and(isNull(recipes.hiddenAt), or(ne(recipes.visibility, 'private'), grantedTo(userId))),
+  ) as SQL;
+
+/**
+ * A collection's members the user may be shown: the collection is theirs or shared with them. In someone
+ * else's, a third cook's recipe shows only when Public, the viewer's own or granted to them: the owner saving
+ * another's Unlisted link must not hand it to the whole household.
+ */
+export const listedInCollection = (userId: string, collectionId: string): SQL =>
   and(
-    or(ne(recipes.visibility, 'private'), eq(recipes.ownerUserId, userId)),
-    or(isNull(recipes.hiddenAt), eq(recipes.ownerUserId, userId)),
+    readableBy(userId),
+    exists(
+      sql`(select 1 from ${collectionRecipes} join ${collections} on ${collections.id} = ${collectionRecipes.collectionId}
+        where ${collectionRecipes.recipeId} = ${recipes.id} and ${collections.id} = ${collectionId} and (
+          ${collections.ownerUserId} = ${userId}
+          or (${collectionGranted(userId)} and (
+            ${recipes.ownerUserId} = ${collections.ownerUserId} or ${recipes.ownerUserId} = ${userId}
+            or ${recipes.visibility} = 'public' or ${grantedTo(userId)}))))`,
+    ),
   ) as SQL;
 
 /** Who may be listed: the same rule as isListedOn, plus a collection's readable members. */
@@ -60,12 +79,7 @@ function scopeCondition(scope: SearchScope, favourite: boolean): SQL {
     case 'explore':
       return and(eq(recipes.visibility, 'public'), isNull(recipes.hiddenAt)) as SQL;
     case 'collection':
-      return and(
-        readableBy(scope.userId),
-        exists(
-          sql`(select 1 from ${collectionRecipes} join ${collections} on ${collections.id} = ${collectionRecipes.collectionId} where ${collectionRecipes.recipeId} = ${recipes.id} and ${collections.id} = ${scope.collectionId} and ${collections.ownerUserId} = ${scope.userId})`,
-        ),
-      ) as SQL;
+      return listedInCollection(scope.userId, scope.collectionId);
   }
 }
 

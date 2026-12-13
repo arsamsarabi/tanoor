@@ -8,6 +8,7 @@ import { type Executor, repo } from '@tanoor/db';
 import type { FreshDb } from '@tanoor/db/testing';
 import { LocalStorage, PIPELINE_VERSION, variant } from '@tanoor/media';
 import sharp from 'sharp';
+import type { SendMail } from '@/email';
 import { createApp } from '@/http';
 import { testAuth } from './test-auth';
 
@@ -76,7 +77,10 @@ export interface RecipeApi {
   call: (method: string, path: string, cookie?: string, body?: unknown) => Promise<Response>;
 }
 
-export function recipeApi(t: FreshDb, opts: { requireEmailVerification?: boolean } = {}): RecipeApi {
+export function recipeApi(
+  t: FreshDb,
+  opts: { requireEmailVerification?: boolean; sendMail?: SendMail } = {},
+): RecipeApi {
   const storage = new LocalStorage(mkdtempSync(join(tmpdir(), 'tanoor-api-media-')));
   const enqueued: string[] = [];
   let failEnqueue = false;
@@ -99,7 +103,7 @@ export function recipeApi(t: FreshDb, opts: { requireEmailVerification?: boolean
     enqueueImport,
     ping: async () => {},
     db: t.db,
-    auth: testAuth(t.db),
+    auth: testAuth(t.db, { sendMail: opts.sendMail }),
     appUrl: origin,
     media: { storage, enqueueVariants },
     ...opts,

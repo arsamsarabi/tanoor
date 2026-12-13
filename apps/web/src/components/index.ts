@@ -4,6 +4,7 @@ export { Converter, ConverterSheet } from './converter';
 export { CopyLinkField } from './copy-link-field';
 export { EmptyState } from './empty-state';
 export { FormError } from './form-error';
+export { HouseholdShare } from './household-share';
 export { InstanceGate } from './instance-gate';
 export { LabelFields } from './label-fields';
 export { LoadError } from './load-error';

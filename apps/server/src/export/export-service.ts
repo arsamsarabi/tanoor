@@ -15,7 +15,7 @@ import {
 import { type Db, repo } from '@tanoor/db';
 import type { MediaStorage } from '@tanoor/media';
 import { version } from '@/http/openapi';
-import { documentOf } from '@/recipes';
+import { documentOf, grantedFor } from '@/recipes';
 
 export const EXPORT_FORMAT = 'tanoor-export';
 export const EXPORT_FORMAT_VERSION = 1;
@@ -37,13 +37,14 @@ export async function createExport(
 ): Promise<{ filename: string; body: Readable }> {
   const profile = await repo.findProfile(db, userId);
   const owner = profile?.name ?? '';
-  const [rows, versions, notes, originals, preferences, filing] = await Promise.all([
+  const [rows, versions, notes, originals, preferences, filing, households] = await Promise.all([
     repo.listRecipesForExport(db, userId),
     repo.listVersionsForExport(db, userId),
     repo.listOwnNotesForExport(db, userId),
     repo.listOriginalsForExport(db, userId),
     repo.findPreferences(db, userId),
     repo.listFilingForExport(db, userId),
+    repo.listHouseholdsForExport(db, userId),
   ]);
 
   // Photo files: only the user's own originals that the user's own recipes name, and that storage still has.
@@ -73,7 +74,7 @@ export async function createExport(
     let isBasedOn: { id: string; name: string; author: string; version: number | null } | null = null;
     if (row.parentRecipeId) {
       const parent = await repo.findRecipe(db, row.parentRecipeId);
-      if (parent && canLinkOriginal(parent, userId)) {
+      if (parent && canLinkOriginal(parent, userId, await grantedFor(db, parent, userId))) {
         isBasedOn = {
           id: parent.id,
           name: parent.name,
@@ -133,6 +134,7 @@ export async function createExport(
         owner: { name: owner, bio: profile?.bio ?? '' },
         recipes: recipes.length,
         preferences,
+        households: households.map((h) => ({ ...h, dateJoined: h.dateJoined.toISOString() })),
         media,
       },
       null,

@@ -71,6 +71,20 @@
       "when": 1797174178950,
       "tag": "0009_onboarding",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797200122684,
+      "tag": "0010_households",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797203740141,
+      "tag": "0011_profile_bio",
+      "breakpoints": true
     }
   ]
 }

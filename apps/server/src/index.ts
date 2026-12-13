@@ -45,7 +45,7 @@ const app = createApp({
   db,
   auth,
   appUrl: config.TANOOR_URL,
-  emailEnabled: Boolean(sendMail),
+  sendMail,
   requireEmailVerification: config.requireEmailVerification,
   trustedProxy: config.trustedProxy,
   softLimits: config.softLimits,

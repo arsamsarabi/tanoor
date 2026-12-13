@@ -1,4 +1,4 @@
-import { IconLogout, IconShield, IconUser } from '@tabler/icons-react';
+import { IconHome, IconLogout, IconShield, IconUser } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -39,6 +39,12 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
           <Link to="/settings/profile">
             <IconUser aria-hidden />
             {t('nav.profile')}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/households">
+            <IconHome aria-hidden />
+            {t('nav.households')}
           </Link>
         </DropdownMenuItem>
         {isAdmin(session) ? (

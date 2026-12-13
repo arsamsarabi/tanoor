@@ -85,6 +85,12 @@ export const useRenameTag: KindHooks['useRename'] = tags.useRename;
 export const useDeleteTag: KindHooks['useDelete'] = tags.useDelete;
 
 export const useCollections: KindHooks['useList'] = collections.useList;
+/** One collection you own or a household shares with you. */
+export const useCollection = (id: string): UseQueryResult<Collection, ApiError> =>
+  useQuery({
+    queryKey: organisationKey('collections', id),
+    queryFn: async (): Promise<Collection> => unwrap(await api.GET('/collections/{id}', { params: { path: { id } } })),
+  });
 export const useCreateCollection: KindHooks['useCreate'] = collections.useCreate;
 export const useRenameCollection: KindHooks['useRename'] = collections.useRename;
 export const useDeleteCollection: KindHooks['useDelete'] = collections.useDelete;
