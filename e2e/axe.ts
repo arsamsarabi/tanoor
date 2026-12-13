@@ -6,9 +6,14 @@ const palettes = [
   { scheme: 'dark', id: 'dusk-dark' },
 ] as const;
 
-const otherPalettes = ['ember', 'catppuccin', 'frappe', 'gruvbox'].flatMap((f) => [`${f}-light`, `${f}-dark`]);
+// Pull requests scan Dusk only (AXE_QUICK); pushes to main and local runs scan every family. Each palette's
+// contrast is also unit-tested on every run (palettes.test.ts).
+const otherPalettes =
+  process.env.AXE_QUICK === 'true'
+    ? []
+    : ['ember', 'catppuccin', 'frappe', 'gruvbox'].flatMap((f) => [`${f}-light`, `${f}-dark`]);
 
-/** Runs axe on the page as it is now, in each colour palette (the app follows the system scheme). */
+/** Runs axe on the page as it is now, in the colour palettes above (the app follows the system scheme). */
 export async function expectNoAxeViolations(page: Page, name: string): Promise<void> {
   for (const { scheme, id } of palettes) {
     await page.emulateMedia({ colorScheme: scheme });
