@@ -22,6 +22,7 @@ export class FetchError extends Error {
   }
   /** Worth another try later. */
   get transient(): boolean {
+    if (this.reason === 'refused') return false;
     return this.reason === 'network' || (this.status !== undefined && (this.status === 429 || this.status >= 500));
   }
 }
@@ -154,7 +155,9 @@ export async function fetchText(address: string, options: FetchOptions): Promise
     }
     if (status !== 200) {
       res.destroy();
-      throw new FetchError('status', `answered ${status}`, status);
+      // A bot check (Vercel, Cloudflare) wants a browser: asking again gets the same answer.
+      const checked = ['x-vercel-mitigated', 'cf-mitigated'].some((h) => res.headers[h] === 'challenge');
+      throw new FetchError(checked ? 'refused' : 'status', `answered ${status}`, status);
     }
     const body = await read(res, options.maxBytes ?? FETCH_LIMITS.bytes, signal);
     const charset = /charset="?([\w-]+)/i.exec(res.headers['content-type'] ?? '')?.[1];
