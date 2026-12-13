@@ -500,6 +500,20 @@ describe.skipIf(!testDatabaseUrl)('invites by email and for people without an ac
     expect((await signUpWith(code, 'Later')).status).toBe(200);
   });
 
+  test('invite-only: a refused household code leaves the account link unused', async () => {
+    await repo.updateInstanceSettings(t.db, { registration: 'invite_only' });
+    const made = await api.call('POST', '/admin/invites', ann);
+    const token = new URL(((await made.json()) as { url: string }).url).searchParams.get('invite') ?? '';
+    const signUp = (extra: Record<string, string>): Response | Promise<Response> =>
+      api.app.request('/api/auth/sign-up/email', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin, [INVITE_HEADER]: token, ...extra },
+        body: JSON.stringify({ email: 'kit@example.com', password: 'correct horse battery', name: 'Kit' }),
+      });
+    expect((await signUp({ [HOUSEHOLD_INVITE_HEADER]: 'AAAA-BBBB-CCCC' })).status).toBe(400);
+    expect((await signUp({})).status).toBe(200);
+  });
+
   test('single-user: a household code opens nothing', async () => {
     await repo.updateInstanceSettings(t.db, { registration: 'single_user' });
     const code = await h.invite(ann, home);

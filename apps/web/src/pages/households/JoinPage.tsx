@@ -27,7 +27,7 @@ export function JoinPage({ code }: { readonly code: string | undefined }): React
     if (!session.data)
       return (
         <>
-          <p>{t('households.join.signedOut')}</p>
+          <p>{t('households.join.signedOut', { code })}</p>
           <div className="flex flex-wrap gap-2">
             <Button asChild className="h-11 px-6">
               <Link to="/sign-up" search={{ household: code }}>

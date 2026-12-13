@@ -1118,7 +1118,7 @@
       "code": "Invite code",
       "submit": "Join",
       "confirm": "You've been invited to a household. Joining shares nothing of yours.",
-      "signedOut": "Sign in, then open this link again. No account yet? Create one with this invite; if this Tanoor only takes invited people and that doesn't work, ask its admin for an account invite first.",
+      "signedOut": "Already have an account? Sign in, then enter {{code}} under Households. No account yet? Create one with this invite; if this Tanoor only takes invited people and that doesn't work, ask its admin for an account invite first.",
       "createAccount": "Create account",
       "signIn": "Sign in",
       "noCode": "This link has no invite code. Ask for a new one.",

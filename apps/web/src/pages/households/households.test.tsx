@@ -94,6 +94,8 @@ test('the join page waits for a press; signed out it offers sign-up with the cod
   renderWithProviders(<JoinPage code="AAAA-BBBB-CCCC" />);
   const link = await screen.findByRole('link', { name: 'Create account' });
   expect(link.getAttribute('href')).toBe('/sign-up?household=AAAA-BBBB-CCCC');
+  // Signing in leaves this page, and the address no longer holds the code: it has to be written down here.
+  expect(screen.getByText(/enter AAAA-BBBB-CCCC under Households/)).toBeTruthy();
 });
 
 test('the share switch grants and revokes; a viewer household is not offered', async () => {
