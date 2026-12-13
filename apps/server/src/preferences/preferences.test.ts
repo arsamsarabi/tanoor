@@ -51,6 +51,18 @@ describe.skipIf(!testDatabaseUrl)('preferences API', () => {
     expect(await read(bob)).toEqual({ suitableForDiet: [], allergens: [], measurement: null });
   });
 
+  test('the welcome starts undone, is set per account, and survives a preferences save', async () => {
+    const done = async (cookie: string): Promise<unknown> => (await api.call('GET', '/me/onboarding', cookie)).json();
+    expect(await done(ann)).toEqual({ done: false });
+    expect((await api.call('PUT', '/me/onboarding', ann, { done: true })).status).toBe(200);
+    await api.call('PUT', '/me/preferences', ann, { suitableForDiet: [], allergens: [], measurement: null });
+    expect(await done(ann)).toEqual({ done: true });
+    expect(await done(bob)).toEqual({ done: false });
+    expect((await api.call('PUT', '/me/onboarding', bob, { done: true, userId: 'x' })).status).toBe(400);
+    expect((await api.call('GET', '/me/onboarding')).status).toBe(401);
+    expect((await api.call('PUT', '/me/onboarding', '', { done: true })).status).toBe(401);
+  });
+
   test('signed-out callers are refused', async () => {
     expect((await api.call('GET', '/me/preferences')).status).toBe(401);
     expect(

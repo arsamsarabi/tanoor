@@ -22,6 +22,7 @@ const NO_DOCK: ReadonlySet<string> = new Set([
   '/forgot-password',
   '/reset-password',
   '/verify-email',
+  '/welcome',
 ]);
 
 // Cooking mode is full screen: no header, no dock.

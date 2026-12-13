@@ -35,7 +35,16 @@ test.describe
       await expect(page.getByLabel('Invite link')).toBeVisible();
       await expectNoAxeViolations(page, 'setup step 3');
       await page.getByRole('link', { name: 'Go to your library' }).click();
-      await expect(page).toHaveURL(/\/recipes$/);
+      // A new account is welcomed once; e2e/welcome.spec.ts covers the welcome itself. The later specs
+      // sign in as this admin, so wait for the skip to be saved.
+      await expect(page).toHaveURL(/\/welcome$/);
+      const skipped = page.waitForResponse(
+        (r) => r.url().endsWith('/api/me/onboarding') && r.request().method() === 'PUT',
+      );
+      await page.getByRole('button', { name: 'Skip welcome' }).click();
+      expect((await skipped).ok()).toBe(true);
+      // Signed in, home is Explore.
+      await expect(page).toHaveURL(/\/$/);
 
       await page.getByRole('button', { name: 'Your account' }).click();
       await page.getByRole('menuitem', { name: 'Admin' }).click();

@@ -100,6 +100,7 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       banned: z.boolean(),
       banReason: nullableText,
       banExpires: nullableDate,
+      welcomeDone: z.boolean(),
       createdAt: date,
       updatedAt: date,
     })

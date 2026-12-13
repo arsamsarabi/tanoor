@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { type Preferences, useInstance, usePreferences, useSavePreferences } from '@/hooks';
 
 /** Every change saves itself; a line says so, and a failed save offers to try again. */
-function FoodForm({ saved }: { readonly saved: Preferences }): ReactElement {
+export function FoodForm({ saved }: { readonly saved: Preferences }): ReactElement {
   const { t } = useTranslation();
   const save = useSavePreferences();
   const instance = useInstance();
