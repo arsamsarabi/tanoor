@@ -41,6 +41,42 @@ export function jsonLdBlocks(html: string): string[] {
   return blocks;
 }
 
+/**
+ * The notes of a WP Recipe Maker card, a line per paragraph; '' when the page has none. Its JSON-LD leaves
+ * them out, though ingredients and steps point at them ("Note 2").
+ */
+export function pluginNotes(html: string): string {
+  let cards = 0;
+  let inside = false;
+  let text = '';
+  new HTMLRewriter()
+    .on('.wprm-recipe-notes', {
+      element(el: HTMLRewriterTypes.Element): void {
+        cards += 1;
+        // A page can print the card twice: the first is enough.
+        if (cards > 1) return;
+        inside = true;
+        el.onEndTag(() => {
+          inside = false;
+        });
+      },
+      text(chunk: HTMLRewriterTypes.Text): void {
+        // Line breaks in the source are layout, not paragraphs.
+        if (inside) text += chunk.text.replace(/\s+/g, ' ');
+      },
+    })
+    .on(
+      '.wprm-recipe-notes br, .wprm-recipe-notes p, .wprm-recipe-notes li, .wprm-recipe-notes div, .wprm-recipe-notes span[style*="block"]',
+      {
+        element(): void {
+          if (inside) text += '<br>';
+        },
+      },
+    )
+    .transform(html);
+  return text;
+}
+
 /** Undefined for an answer that isn't JSON, such as an HTML error page: retrying wouldn't change it. */
 function parseJson(text: string): unknown {
   try {
@@ -72,7 +108,7 @@ async function load(deps: ImportDeps, url: string): Promise<Outcome> {
       return recipe ? { recipe, url: video } : { failure: 'video_unavailable' };
     }
     const html = await get(url, { accept: 'text/html,application/xhtml+xml', testHost: deps.testHost });
-    const recipe = recipeFromJsonLd(jsonLdBlocks(html), () => crypto.randomUUID());
+    const recipe = recipeFromJsonLd(jsonLdBlocks(html), () => crypto.randomUUID(), pluginNotes(html));
     if (!recipe || !isSound(recipe.document)) return { failure: 'no_recipe' };
     return Buffer.byteLength(JSON.stringify(recipe.document)) > MAX_DOCUMENT_BYTES
       ? { failure: 'too_large' }

@@ -1,15 +1,26 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { emptyDocument } from '@tanoor/core/import';
+import { clean, emptyDocument } from '@tanoor/core/import';
 import { repo } from '@tanoor/db';
 import { type FreshDb, freshDb, testDatabaseUrl } from '@tanoor/db/testing';
 import { FetchError } from '../import/fetch';
-import { type ImportDeps, importRecipe, isSound, jsonLdBlocks } from './recipe-import';
+import { type ImportDeps, importRecipe, isSound, jsonLdBlocks, pluginNotes } from './recipe-import';
 
 const recipe = { '@type': 'Recipe', name: 'Soup', recipeIngredient: ['2 cups lentils'], recipeInstructions: 'Boil.' };
 const html = `<html><head><script type="application/ld+json">${JSON.stringify(recipe)}</script></head></html>`;
 
 test('jsonLdBlocks takes JSON-LD scripts only', () => {
   expect(jsonLdBlocks(`<script>var a</script>${html}`)).toEqual([JSON.stringify(recipe)]);
+});
+
+test('pluginNotes takes the first WP Recipe Maker card, a line per paragraph', () => {
+  const card = `<div class="wprm-recipe-notes-container"><h3 class="wprm-recipe-notes-header">Recipe Notes:</h3>
+<div class="wprm-recipe-notes"><span style="display: block;">1. Use <a href="#">jasmine</a> rice.</span><div class="wprm-spacer"></div>
+<span style="display: block;">2. Or cranberries.</span></div></div>`;
+  const lines = clean(pluginNotes(`<p>Story</p>${card}${card}<p>After</p>`))
+    .split('\n')
+    .map((l) => l.trim());
+  expect(lines.filter(Boolean)).toEqual(['1. Use jasmine rice.', '2. Or cranberries.']);
+  expect(pluginNotes('<p>No card here</p>')).toBe('');
 });
 
 test('isSound refuses a number JSON cannot hold', () => {

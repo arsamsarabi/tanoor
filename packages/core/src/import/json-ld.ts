@@ -122,9 +122,14 @@ const author = (value: unknown): string =>
 
 /**
  * The recipe in a page's JSON-LD blocks, or null when there is none with a name and at least one
- * ingredient or step. `newId` makes ingredient and step ids.
+ * ingredient or step. `newId` makes ingredient and step ids. `pageNotes` is the recipe's notes as the page's
+ * HTML has them, which JSON-LD has no field for.
  */
-export function recipeFromJsonLd(blocks: readonly string[], newId: () => string): ImportedRecipe | null {
+export function recipeFromJsonLd(
+  blocks: readonly string[],
+  newId: () => string,
+  pageNotes = '',
+): ImportedRecipe | null {
   const node = findRecipe(blocks.map(parseBlock));
   const name = clean(node?.name);
   if (!node || !name) return null;
@@ -189,7 +194,9 @@ export function recipeFromJsonLd(blocks: readonly string[], newId: () => string)
       list(node.suitableForDiet).some((v) => typeof v === 'string' && v.replace(/^.*[/:]/, '') === d),
     ),
     // shortcut: overflow past the limits (200 ingredients, 100 steps) is cut at the notes' own limit; raise it if a real page gets there.
-    notes: pieces([...description.slice(1), ...overflow].join('\n'), L.longText)[0] ?? null,
+    notes:
+      pieces([...description.slice(1), ...overflow, clean(pageNotes)].filter(Boolean).join('\n'), L.longText)[0] ??
+      null,
     citation: pieces(author(node.author), L.name)[0] ?? null,
   };
   const filled = (v: unknown): boolean => v !== null && !(Array.isArray(v) && v.length === 0);
