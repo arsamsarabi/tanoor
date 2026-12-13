@@ -1,5 +1,6 @@
 // Photo rules the browser applies before an upload: what can be chosen, the crop presets, and the size the
 // crop is exported at. The server checks all of it again; these only save a doomed upload.
+import { mediaIdsOf } from '@tanoor/core/recipes';
 
 /** What the server accepts (it checks the content, not this). */
 export const PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp,image/avif';
@@ -96,4 +97,12 @@ export function placeholderLook(seed: string, pictures: number): PlaceholderLook
     origin: ORIGINS[(h >>> 12) % ORIGINS.length] ?? '50% 50%',
     hue: HUES[(h >>> 20) % HUES.length] ?? 0,
   };
+}
+
+type DocumentPhotos = Parameters<typeof mediaIdsOf>[0];
+
+/** How many of `before`'s photos `after` no longer has: what a restore left out. */
+export function missingPhotos(before: DocumentPhotos, after: DocumentPhotos): number {
+  const kept = new Set(mediaIdsOf(after));
+  return mediaIdsOf(before).filter((id) => !kept.has(id)).length;
 }

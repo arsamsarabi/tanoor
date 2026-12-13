@@ -104,6 +104,14 @@ export const RecipeEdit = RecipeInput.extend({
   version: z.number().int().positive(),
 }).openapi('RecipeEdit');
 
+export const RestoreInput = z
+  .object({
+    /** The recipe's version when the cook chose to restore; a stale one is refused with 409. */
+    currentVersion: z.number().int().positive(),
+  })
+  .strict()
+  .openapi('RestoreInput');
+
 export const Person = z.object({ name: z.string() }).openapi('Person');
 
 export const Recipe = RecipeInput.extend({

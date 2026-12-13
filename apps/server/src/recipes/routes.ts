@@ -12,6 +12,7 @@ import {
   RecipeInput,
   RecipeVersion,
   RecipeVersionSummary,
+  RestoreInput,
   VersionParams,
   VisibilityInput,
 } from './schemas';
@@ -113,6 +114,22 @@ const r = {
     request: { params: VersionParams },
     responses: { 200: jsonContent(RecipeVersion, 'The version'), 400: errors[400], ...signedIn, 404: errors[404] },
   }),
+  restore: createRoute({
+    method: 'post',
+    path: '/recipes/{id}/versions/{version}/restore',
+    operationId: 'restoreRecipeVersion',
+    tags,
+    summary: 'Restore a version of your recipe as a new version; history is kept',
+    request: { params: VersionParams, ...jsonBody(RestoreInput) },
+    responses: {
+      200: jsonContent(Recipe, 'The recipe after the restore'),
+      400: errors[400],
+      ...signedIn,
+      404: errors[404],
+      409: errors[409],
+      ...tooLarge,
+    },
+  }),
   adapt: createRoute({
     method: 'post',
     path: '/recipes/{id}/adaptations',
@@ -174,6 +191,12 @@ export function recipesApi(deps?: {
     .openapi(r.getVersion, async (c) => {
       const { id, version } = c.req.valid('param');
       return c.json(versionView(await recipes.getVersion(db(), id, c.var.userId, version)), 200);
+    })
+    .openapi(r.restore, async (c) => {
+      const { id, version } = c.req.valid('param');
+      const { currentVersion } = c.req.valid('json');
+      const row = await recipes.restoreVersion(db(), id, c.var.userId, version, currentVersion);
+      return c.json(await recipes.present(db(), row, c.var.userId), 200);
     })
     .openapi(r.adapt, async (c) => {
       const row = await recipes.adaptRecipe(db(), c.req.valid('param').id, c.var.userId);

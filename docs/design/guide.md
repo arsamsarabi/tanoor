@@ -219,7 +219,7 @@ What "polished" means for the main paths. Each needs to feel finished at 375 px 
 2. **Empty library:** a welcoming empty state with its **New recipe** button; the dock's **+ New** does the same.
 3. **First recipe:** the editor opens on Basics. A title alone is enough to save. Preview is one tap away.
 4. **View:** the recipe page pattern above. Cook is the main action.
-5. **Edit, then History:** edits save with a toast, and history lists versions with who changed what and when.
+5. **Edit, then History:** edits save with a toast, and history lists versions with who changed what and when. An older version's page has a Restore button (no confirm: the restore is a new version, undone by restoring the one before).
 6. **Share:** a sheet with the visibility options. Disabled options say why. Copying the link uses `CopyLinkField`: the button reads Copied for a moment and the status line announces it.
 
 ## Cooking mode
