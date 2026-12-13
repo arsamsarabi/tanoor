@@ -1,6 +1,7 @@
 // YouTube links. The only route used is the official oEmbed endpoint: no API key, no scraping of the
 // watch page, no transcripts. It gives a title, the channel and a thumbnail; the cook writes the recipe.
-import { clean, emptyDocument, type ImportedRecipe } from './recipe';
+import { RECIPE_LIMITS } from '../recipes';
+import { clean, emptyDocument, type ImportedRecipe, pieces } from './recipe';
 
 const ID = /^[\w-]{11}$/;
 
@@ -30,7 +31,7 @@ export function youtubeRecipe(oembed: unknown): ImportedRecipe | null {
   return {
     document: {
       ...emptyDocument(title),
-      citation: channel ? `${channel} (YouTube)`.slice(0, 200) : null,
+      citation: channel ? (pieces(`${channel} (YouTube)`.replace(/\n/g, ' '), RECIPE_LIMITS.name)[0] ?? null) : null,
     },
     // Ingredients and method stay unverified until the cook has written them.
     unverifiedFields: ['name', ...(channel ? ['citation' as const] : []), 'recipeIngredient', 'recipeInstructions'],

@@ -4,6 +4,7 @@ import { needsConnection } from './connection';
 test('writing, upload, history, settings and admin screens need a connection; reading ones do not', () => {
   for (const p of [
     '/recipes/new',
+    '/recipes/import',
     '/recipes/abc/edit',
     '/recipes/abc/history',
     '/recipes/abc/history/3',

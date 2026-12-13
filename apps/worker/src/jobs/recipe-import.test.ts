@@ -1,14 +1,21 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { emptyDocument } from '@tanoor/core/import';
 import { repo } from '@tanoor/db';
 import { type FreshDb, freshDb, testDatabaseUrl } from '@tanoor/db/testing';
 import { FetchError } from '../import/fetch';
-import { type ImportDeps, importRecipe, jsonLdBlocks } from './recipe-import';
+import { type ImportDeps, importRecipe, isSound, jsonLdBlocks } from './recipe-import';
 
 const recipe = { '@type': 'Recipe', name: 'Soup', recipeIngredient: ['2 cups lentils'], recipeInstructions: 'Boil.' };
 const html = `<html><head><script type="application/ld+json">${JSON.stringify(recipe)}</script></head></html>`;
 
 test('jsonLdBlocks takes JSON-LD scripts only', () => {
   expect(jsonLdBlocks(`<script>var a</script>${html}`)).toEqual([JSON.stringify(recipe)]);
+});
+
+test('isSound refuses a number JSON cannot hold', () => {
+  const document = emptyDocument('Soup');
+  expect(isSound(document)).toBe(true);
+  expect(isSound({ ...document, recipeYield: { value: Number.POSITIVE_INFINITY, unitText: 'servings' } })).toBe(false);
 });
 
 describe.skipIf(!testDatabaseUrl)('recipe import job', () => {
@@ -91,5 +98,15 @@ describe.skipIf(!testDatabaseUrl)('recipe import job', () => {
       false,
     );
     expect(await repo.findImport(t.db, gone)).toMatchObject({ state: 'failed', failure: 'video_unavailable' });
+  });
+
+  test('an oEmbed answer that is not JSON fails at once', async () => {
+    const id = await queued('https://youtu.be/bbbbbbbbbbb');
+    await importRecipe(
+      deps(async () => '<html>Sorry</html>'),
+      id,
+      false,
+    );
+    expect(await repo.findImport(t.db, id)).toMatchObject({ state: 'failed', failure: 'video_unavailable' });
   });
 });

@@ -43,7 +43,7 @@ const decode = (s: string): string =>
 export function clean(value: unknown): string {
   if (typeof value !== 'string' && typeof value !== 'number') return '';
   return decode(String(value))
-    .replace(/<(br|\/p|\/li)\b[^>]*>/gi, '\n')
+    .replace(/<(br|\/p|\/li)\b[^<>]*>/gi, '\n')
     .replace(/<\/?[a-z][^<>]*>/gi, '')
     .toWellFormed()
     .replace(/(?!\n)\p{Cc}/gu, ' ')

@@ -10,6 +10,7 @@ import {
   youtubeWatchUrl,
 } from '@tanoor/core/import';
 import { errorFields, log } from '@tanoor/core/log';
+import { documentProblems, type RecipeDocument } from '@tanoor/core/recipes';
 import { type Db, type Executor, repo } from '@tanoor/db';
 import { FetchError, type FetchOptions, fetchText } from '../import/fetch';
 
@@ -40,6 +41,25 @@ export function jsonLdBlocks(html: string): string[] {
   return blocks;
 }
 
+/** Undefined for an answer that isn't JSON, such as an HTML error page: retrying wouldn't change it. */
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/** A last check before insert: a number JSON can't hold, or a broken shape, would make a row nobody can save. */
+export function isSound(document: RecipeDocument): boolean {
+  let finite = true;
+  JSON.stringify(document, (_key, value: unknown) => {
+    if (typeof value === 'number' && !Number.isFinite(value)) finite = false;
+    return value;
+  });
+  return finite && documentProblems(document).length === 0;
+}
+
 type Outcome = { recipe: ImportedRecipe; url: string } | { failure: ImportFailure };
 
 async function load(deps: ImportDeps, url: string): Promise<Outcome> {
@@ -48,12 +68,12 @@ async function load(deps: ImportDeps, url: string): Promise<Outcome> {
   try {
     if (video) {
       const answer = await get(youtubeOembedUrl(video), { accept: 'application/json', testHost: deps.testHost });
-      const recipe = youtubeRecipe(JSON.parse(answer));
+      const recipe = youtubeRecipe(parseJson(answer));
       return recipe ? { recipe, url: video } : { failure: 'video_unavailable' };
     }
     const html = await get(url, { accept: 'text/html,application/xhtml+xml', testHost: deps.testHost });
     const recipe = recipeFromJsonLd(jsonLdBlocks(html), () => crypto.randomUUID());
-    if (!recipe) return { failure: 'no_recipe' };
+    if (!recipe || !isSound(recipe.document)) return { failure: 'no_recipe' };
     return Buffer.byteLength(JSON.stringify(recipe.document)) > MAX_DOCUMENT_BYTES
       ? { failure: 'too_large' }
       : { recipe, url };

@@ -22,7 +22,13 @@ const GLYPHS: Readonly<Record<string, number>> = {
   '⅚': 5 / 6,
 };
 
+/** A finite number, or null: enough digits would otherwise make Infinity, which JSON stores as null. */
 function parseOne(text: string): number | null {
+  const n = readOne(text);
+  return n !== null && Number.isFinite(n) ? n : null;
+}
+
+function readOne(text: string): number | null {
   const s = text.trim().replace('⁄', '/');
   if (/^\d+(\.\d+)?$/.test(s)) return Number(s);
   const frac = /^(?:(\d+)\s+)?(\d+)\/(\d+)$/.exec(s);

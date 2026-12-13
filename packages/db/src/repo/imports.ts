@@ -1,6 +1,6 @@
 // Recipe imports. Lists and reads for the API are filtered by owner; the worker reads by id from its job.
 import type { ImportFailure, ImportState } from '@tanoor/core/import';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import type { Executor } from '../client';
 import { recipeImports } from '../schema';
 
@@ -21,20 +21,25 @@ export async function lockImport(db: Executor, id: string): Promise<ImportRow | 
   return (await db.select().from(recipeImports).where(eq(recipeImports.id, id)).for('update'))[0];
 }
 
-/** The owner's import of this address that has not finished yet, if any. */
-export async function findOpenImport(db: Executor, ownerUserId: string, url: string): Promise<ImportRow | undefined> {
-  const [row] = await db
-    .select()
-    .from(recipeImports)
-    .where(
-      and(
-        eq(recipeImports.ownerUserId, ownerUserId),
-        eq(recipeImports.url, url),
-        inArray(recipeImports.state, ['pending', 'processing']),
-      ),
-    )
-    .limit(1);
-  return row;
+const open = (ownerUserId: string): ReturnType<typeof and> =>
+  and(eq(recipeImports.ownerUserId, ownerUserId), inArray(recipeImports.state, ['pending', 'processing']));
+
+/** One request at a time per owner until the transaction ends, so the duplicate and cap checks hold. */
+export async function lockImportsOf(tx: Executor, ownerUserId: string): Promise<void> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`recipe_imports:${ownerUserId}`}))`);
+}
+
+/** Closes the owner's unfinished imports started before `before`: their job is taken for lost. */
+export async function failStaleImports(db: Executor, ownerUserId: string, before: Date): Promise<void> {
+  await db
+    .update(recipeImports)
+    .set({ state: 'failed', failure: 'unreachable' })
+    .where(and(open(ownerUserId), lt(recipeImports.dateCreated, before)));
+}
+
+/** The owner's imports that have not finished yet, newest first. */
+export function listOpenImports(db: Executor, ownerUserId: string): Promise<ImportRow[]> {
+  return db.select().from(recipeImports).where(open(ownerUserId)).orderBy(desc(recipeImports.dateCreated));
 }
 
 /** Newest first. */

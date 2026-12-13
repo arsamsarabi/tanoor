@@ -73,9 +73,11 @@ export function ImportPage(): ReactElement {
         setUrl('');
       },
     });
-  const submit = (e: FormEvent): void => {
+  const submit = (e: FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
-    if (url.trim()) start(url.trim());
+    // The button is never disabled: a disabled button drops keyboard focus to the page.
+    if (!url.trim()) e.currentTarget.querySelector('input')?.focus();
+    else if (!create.isPending) start(url.trim());
   };
   // A 400 or 429 says what to do in the server's own words.
   const error = create.error;
@@ -96,7 +98,7 @@ export function ImportPage(): ReactElement {
           onChange={(e: ChangeEvent<HTMLInputElement>): void => setUrl(e.currentTarget.value)}
         />
         {create.isError ? <FormError message={message} /> : null}
-        <Button type="submit" className="h-11 self-start px-6" disabled={create.isPending || !url.trim()}>
+        <Button type="submit" className="h-11 self-start px-6">
           <IconDownload aria-hidden />
           {t('imports.start')}
         </Button>

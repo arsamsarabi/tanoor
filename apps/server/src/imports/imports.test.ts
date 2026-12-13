@@ -64,6 +64,20 @@ describe.skipIf(!testDatabaseUrl)('imports', () => {
     expect((await ask('', SOURCE)).status).toBe(401);
   });
 
+  test('three unfinished imports at most, also when asked at once; a lost one is closed', async () => {
+    const cat = await api.signUp('Cat');
+    const same = 'https://example.com/twice';
+    const [a, b] = await Promise.all([ask(cat, same), ask(cat, same)]);
+    expect((await json<{ id: string }>(a)).id).toBe((await json<{ id: string }>(b)).id);
+    const statuses = await Promise.all([1, 2, 3].map(async (n) => (await ask(cat, `${same}/${n}`)).status));
+    expect(statuses.sort()).toEqual([202, 202, 429]);
+
+    await t.pool.query("update recipe_imports set date_created = now() - interval '16 minutes'");
+    const listed = await json<{ state: string; failure: string }[]>(api.call('GET', '/imports', cat));
+    expect(listed.map((i) => [i.state, i.failure])).toEqual(Array(3).fill(['failed', 'unreachable']));
+    expect((await ask(cat, same)).status).toBe(202);
+  });
+
   test('only web addresses are accepted, and a failed enqueue leaves no row', async () => {
     for (const url of ['file:///etc/passwd', 'javascript:alert(1)', 'http://user:pw@example.com/']) {
       expect((await ask(bob, url)).status, url).toBe(400);
@@ -118,7 +132,11 @@ describe.skipIf(!testDatabaseUrl)('imports', () => {
 
   test('an account gets ten imports a minute', async () => {
     const statuses: number[] = [];
-    for (let i = 0; i < 11; i++) statuses.push((await ask(bob, `https://example.com/${i}`)).status);
+    for (let i = 0; i < 11; i++) {
+      statuses.push((await ask(bob, `https://example.com/${i}`)).status);
+      // Finished at once, so the cap on unfinished imports stays out of the way.
+      await t.pool.query("update recipe_imports set state = 'ready'");
+    }
     expect(statuses.slice(0, 6)).toEqual(Array(6).fill(202));
     expect(statuses.at(-1)).toBe(429);
   });

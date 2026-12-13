@@ -899,7 +899,8 @@
       "edit": "Edit and check",
       "verify": "Mark as checked",
       "error": "Couldn't mark it as checked. Try again.",
-      "asWritten": "Kept as written: check it"
+      "asWritten": "Kept as written: check it",
+      "done": "Marked as checked."
     }
   }
 }

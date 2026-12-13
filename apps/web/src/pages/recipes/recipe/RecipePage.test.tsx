@@ -375,3 +375,22 @@ test('an unchecked import tells its owner what to check, flags the kept line and
   const source = screen.getByRole('link', { name: 'example.com' });
   expect(source.getAttribute('rel')).toBe('noopener noreferrer nofollow');
 });
+
+test('marking an import as checked moves focus to the confirmation', async () => {
+  let checked = false;
+  const unchecked = recipe({ isOwner: true, unverifiedFields: ['name'] });
+  fakeApi({
+    '/api/instance': () => Response.json(instanceBody()),
+    '/api/me/preferences': () => Response.json({ suitableForDiet: [], allergens: [], measurement: null }),
+    '/api/auth/get-session': signedIn,
+    [`/api/recipes/${ID}`]: () => Response.json(checked ? { ...unchecked, unverifiedFields: [] } : unchecked),
+    [`/api/recipes/${ID}/verify`]: () => {
+      checked = true;
+      return Response.json({ ...unchecked, unverifiedFields: [] });
+    },
+  });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Mark as checked' }));
+  const done = await screen.findByText('Marked as checked.');
+  await waitFor(() => expect(document.activeElement).toBe(done));
+});

@@ -56,10 +56,12 @@ async function checkedAddress(url: URL, options: FetchOptions, signal: AbortSign
   try {
     addresses = isIP(host) ? [host] : await untilAborted((options.resolve ?? resolveAll)(host), signal);
   } catch (err) {
-    throw err instanceof FetchError ? err : new FetchError('network', `cannot resolve ${host}`);
+    // A name that doesn't resolve is refused just like a private one, so neither retries and the time an
+    // import takes can't tell which names exist on the operator's network.
+    throw err instanceof FetchError ? err : new FetchError('refused', `cannot resolve ${host}`);
   }
   const [first] = addresses;
-  if (!first) throw new FetchError('network', `cannot resolve ${host}`);
+  if (!first) throw new FetchError('refused', `cannot resolve ${host}`);
   if (options.testHost !== `${host}:${port}` && !addresses.every(isPublicAddress)) {
     throw new FetchError('refused', `${host} is not a public address`);
   }
@@ -84,6 +86,12 @@ function get(url: URL, address: string, accept: string, signal: AbortSignal): Pr
       resolve,
     );
     req.on('error', (err) => reject(new FetchError('network', err.message)));
+    // A 101 is neither a response nor an error: without these the promise would never settle.
+    req.on('upgrade', (_res, socket) => {
+      socket.destroy();
+      reject(new FetchError('status', 'answered 101', 101));
+    });
+    req.on('close', () => reject(new FetchError('network', 'closed without an answer')));
     req.end();
   });
 }
@@ -93,6 +101,7 @@ async function read(res: IncomingMessage, maxBytes: number, signal: AbortSignal)
   let size = 0;
   const stop = (): void => void res.destroy(new FetchError('network', 'timed out'));
   signal.addEventListener('abort', stop, { once: true });
+  if (signal.aborted) stop();
   try {
     for await (const chunk of res as AsyncIterable<Buffer>) {
       size += chunk.length;
@@ -133,7 +142,8 @@ export async function fetchText(address: string, options: FetchOptions): Promise
     const href = sourceUrl(next);
     if (!href) throw new FetchError('refused', 'not a web address');
     const url = new URL(href);
-    const res = await get(url, await checkedAddress(url, options, signal), options.accept, signal);
+    const address = await checkedAddress(url, options, signal);
+    const res = await untilAborted(get(url, address, options.accept, signal), signal);
     const status = res.statusCode ?? 0;
     const { location } = res.headers;
     if (status >= 300 && status < 400 && location) {

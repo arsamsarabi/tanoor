@@ -71,6 +71,7 @@ export function importsApi(deps?: {
         return c.json({ error: 'You have started several imports. Try again in a minute.' }, 429);
       }
       const row = await requestImport(db, enqueueImport, c.var.userId, c.req.valid('json').url);
+      if (!row) return c.json({ error: 'Wait for your other imports to finish, then try again.' }, 429);
       return c.json(await importView(db, row), 202);
     })
     .openapi(r.list, async (c) => {

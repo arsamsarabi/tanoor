@@ -28,10 +28,11 @@ export function splitIngredientLine(raw: string): IngredientLine | null {
   const comma = line.indexOf(',');
   let head = (comma < 0 ? line : line.slice(0, comma)).trim();
   let preparation = comma < 0 ? '' : line.slice(comma + 1).trim();
-  const optionalRe = /\s*\(?\boptional\b\)?/i;
+  // The lookarounds here keep both patterns linear on a long run of spaces or commas.
+  const optionalRe = /(?<!\s)\s*\(?\boptional\b\)?/i;
   const optional = optionalRe.test(head) || optionalRe.test(preparation);
   head = head.replace(optionalRe, '').trim();
-  preparation = preparation.replace(optionalRe, '').replace(/^[\s,;-]+|[\s,;-]+$/g, '');
+  preparation = preparation.replace(optionalRe, '').replace(/^[\s,;-]+|(?<![\s,;-])[\s,;-]+$/g, '');
   let amount: IngredientLine['amount'] = null;
   let unitText = '';
   const m = AMOUNT.exec(head);

@@ -1,7 +1,7 @@
 import { IconCheck, IconPencil } from '@tabler/icons-react';
 import { canVerify } from '@tanoor/core/recipes';
 import { Link } from '@tanstack/react-router';
-import { type ReactElement, useId } from 'react';
+import { type ReactElement, useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError } from '@/components';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,24 @@ export function ImportReview({ recipe }: { readonly recipe: Recipe }): ReactElem
   const verify = useVerifyRecipe(recipe.id);
   const online = useOnline();
   const { unverifiedFields, unparsedIngredientIds } = recipe;
+  // The notice leaves once checked, taking the focused button with it: say so where it was, and focus that.
+  const done = useRef<HTMLParagraphElement>(null);
+  const checked = verify.isSuccess && unverifiedFields.length === 0 && unparsedIngredientIds.length === 0;
+  useEffect(() => {
+    if (checked) done.current?.focus();
+  }, [checked]);
+  if (checked) {
+    return (
+      <p
+        ref={done}
+        role="status"
+        tabIndex={-1}
+        className="mb-4 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring"
+      >
+        {t('imports.review.done')}
+      </p>
+    );
+  }
   if (!recipe.isOwner || (unverifiedFields.length === 0 && unparsedIngredientIds.length === 0)) return null;
   const complete = canVerify(recipe);
   return (

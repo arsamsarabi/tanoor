@@ -120,3 +120,31 @@ test('sourceUrl takes plain web addresses only', () => {
     expect(sourceUrl(bad)).toBeNull();
   }
 });
+
+// A hostile page must not stall the worker: each of these took many seconds, or threw, before.
+test('huge and adversarial input is handled quickly and stays storable', () => {
+  const started = performance.now();
+  const spaces = ' '.repeat(300_000);
+  const out = recipeFromJsonLd(
+    page({
+      '@type': 'Recipe',
+      name: 'Soup',
+      description: '<br'.repeat(100_000),
+      recipeIngredient: [`a,${',-;'.repeat(100_000)}x`, `b${spaces}c`, `${'9'.repeat(400)} g salt`],
+      recipeInstructions: [
+        { '@type': 'HowToSection', name: 'n '.repeat(100_000), itemListElement: Array(200_000).fill('Go.') },
+      ],
+    }),
+    id,
+  );
+  expect(performance.now() - started).toBeLessThan(5000);
+  const salt = out?.document.recipeIngredient[0]?.items.at(-1);
+  expect(salt?.quantity).toBeNull();
+  expect(out?.unparsedIngredientIds).toContain(salt?.id ?? '');
+});
+
+test('a long emoji channel name is not cut through a character', () => {
+  const citation = youtubeRecipe({ title: 'x', author_name: `a${'😀'.repeat(150)}` })?.document.citation ?? '';
+  expect(citation.isWellFormed()).toBe(true);
+  expect(citation.length).toBeLessThanOrEqual(RECIPE_LIMITS.name);
+});

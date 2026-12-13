@@ -1,8 +1,9 @@
 import { afterAll, describe, expect, test } from 'bun:test';
 import { createServer } from 'node:http';
+import { createServer as createTcpServer } from 'node:net';
 import { gzipSync } from 'node:zlib';
 import { isPublicAddress } from './address';
-import { type FetchError, type FetchOptions, fetchText } from './fetch';
+import { FetchError, type FetchOptions, fetchText } from './fetch';
 
 test('only public addresses are allowed', () => {
   for (const a of ['8.8.8.8', '93.184.215.14', '2606:4700::1111']) expect(isPublicAddress(a)).toBe(true);
@@ -125,5 +126,28 @@ describe('fetchText', () => {
     process.off('unhandledRejection', note);
     process.off('uncaughtException', note);
     expect(stray).toEqual([]);
+  });
+
+  test('a 101 reply settles at once instead of hanging the job', async () => {
+    const tcp = createTcpServer((socket) => {
+      socket.on('error', () => {});
+      socket.once('data', () =>
+        socket.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: x\r\n\r\n'),
+      );
+    });
+    await new Promise<void>((r) => tcp.listen(0, '127.0.0.1', r));
+    const at = (tcp.address() as { port: number }).port;
+    const err = await fetchText(`http://fixture.test:${at}/`, {
+      ...options,
+      testHost: `fixture.test:${at}`,
+      timeoutMs: 2000,
+    }).catch((e: FetchError) => e);
+    tcp.close();
+    expect(err).toBeInstanceOf(FetchError);
+  });
+
+  test('an unknown name is refused like a private one, without a retry', async () => {
+    const err = await failure('/ok', { resolve: () => Promise.reject(new Error('ENOTFOUND')) });
+    expect([err.reason, err.transient]).toEqual(['refused', false]);
   });
 });

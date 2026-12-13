@@ -64,7 +64,9 @@ function instructions(value: unknown): Group[] {
       for (const line of clean(v).split('\n')) if (line) add(section, line);
     } else if (isNode(v)) {
       if (v.itemListElement !== undefined) {
-        walk(v.itemListElement, clean(v.name).replace(/\n/g, ' ') || section, depth + 1);
+        // Cut here, once: cutting a long name again for every group under it would be quadratic.
+        const name = pieces(clean(v.name).replace(/\n/g, ' '), L.name)[0];
+        walk(v.itemListElement, name ?? section, depth + 1);
       } else if (v.item !== undefined) walk(v.item, section, depth + 1);
       else walk(v.text ?? v.name, section, depth + 1);
     }
@@ -94,7 +96,7 @@ function recipeYield(value: unknown): RecipeDocument['recipeYield'] {
   const m = /^\D*?(\d+(?:\.\d+)?)\s*(.*)$/s.exec(text);
   const n = Number(m?.[1]);
   if (!m || !(n > 0) || n > 100_000) return null;
-  const unit = (m[2] ?? '').replace(/\n/g, ' ').trim().slice(0, L.name).toWellFormed();
+  const unit = (m[2] ?? '').replace(/\n/g, ' ').slice(0, L.name).toWellFormed().trim();
   return { value: n, unitText: unit || 'servings' };
 }
 
@@ -102,10 +104,10 @@ function recipeYield(value: unknown): RecipeDocument['recipeYield'] {
 function sectioned(groups: Group[]): Group[] {
   const out: Group[] = [];
   for (const g of groups) {
-    const name = g.name ? (pieces(g.name, L.name)[0] ?? null) : null;
+    const { name } = g;
     const same = out.find((s) => s.name?.toLowerCase() === name?.toLowerCase());
     const target = same ?? (out.length >= L.sections ? out.at(-1) : undefined);
-    if (target) target.texts.push(...g.texts);
+    if (target) for (const text of g.texts) target.texts.push(text);
     else out.push({ name, texts: [...g.texts] });
   }
   return out;
