@@ -12,6 +12,7 @@ import {
   RecipeCard,
   RecipeFilters,
   RecipeGridSkeleton,
+  RecipePlaceholder,
   SectionTabs,
 } from '@/components';
 import { Button } from '@/components/ui/button';
@@ -42,18 +43,22 @@ export function LibraryPage(): ReactElement {
   const items = pagesItems<RecipeSummary>(recipes.data);
   const loadMore = useLoadMore(list, items.length, recipes.fetchNextPage);
   const filtered = hasFilters(filters);
+  // Nothing to search yet, and on a phone the search bar would push Import behind the dock.
+  const firstUse = recipes.data !== undefined && !items.length && !filtered;
 
   return (
     <Page title={t('nav.library')} tabs={<SectionTabs section="library" />} width="grid">
       <UsageNotice />
-      <RecipeFilters
-        mode="library"
-        filters={filters}
-        onChange={setFilters}
-        categories={categories}
-        tags={tags}
-        {...(recipes.data ? { resultCount: items.length, hasMore: recipes.hasNextPage } : {})}
-      />
+      {firstUse ? null : (
+        <RecipeFilters
+          mode="library"
+          filters={filters}
+          onChange={setFilters}
+          categories={categories}
+          tags={tags}
+          {...(recipes.data ? { resultCount: items.length, hasMore: recipes.hasNextPage } : {})}
+        />
+      )}
       {favourite.isError ? <FormError message={t('organisation.favourite.error')} /> : null}
       {recipes.data ? (
         items.length ? (
@@ -93,19 +98,21 @@ export function LibraryPage(): ReactElement {
           />
         ) : (
           <EmptyState
+            art={<RecipePlaceholder seed="Tanoor" shape="tile" sizes="9rem" className="aspect-4/3 w-36 rounded-lg" />}
+            title={t('recipes.library.emptyTitle')}
             message={t('recipes.library.empty')}
             action={
               <div className="flex flex-wrap justify-center gap-2">
                 <Button asChild className="h-11 px-6">
-                  <Link to="/recipes/new">
-                    <IconPlus aria-hidden />
-                    {t('recipes.library.new')}
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" className="h-11 px-6">
                   <Link to="/recipes/import">
                     <IconDownload aria-hidden />
                     {t('imports.fromLink')}
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="h-11 px-6">
+                  <Link to="/recipes/new">
+                    <IconPlus aria-hidden />
+                    {t('recipes.library.new')}
                   </Link>
                 </Button>
               </div>

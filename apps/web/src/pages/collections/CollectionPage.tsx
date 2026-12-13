@@ -102,7 +102,15 @@ export function CollectionPage({ collectionId }: { readonly collectionId: string
                 }
               />
             ) : (
-              <EmptyState message={t('organisation.collections.emptyRecipes')} />
+              <EmptyState
+                title={t('organisation.collections.emptyRecipesTitle')}
+                message={t('organisation.collections.emptyRecipes')}
+                action={
+                  <Button asChild className="h-11 px-6">
+                    <Link to="/recipes">{t('organisation.collections.toRecipes')}</Link>
+                  </Button>
+                }
+              />
             )
           ) : recipes.isError ? (
             <LoadError message={t('organisation.collections.recipesError')} onRetry={() => void recipes.refetch()} />

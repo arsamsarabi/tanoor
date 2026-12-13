@@ -166,7 +166,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 - A grid of recipe cards: photo, title (Card title, Newsreader 19/24), and one metadata line (total time, then the main diet). Cards without a photo show a watercolour chef's-hat placeholder (`components/photo/RecipePlaceholder`), picked from the recipe's name so its card and page match. Two paintings give many looks: the name also decides a mirror, a 1.25× zoom into one of five corners or the centre, and a hue shift of up to ±18°, so a library of cover-less recipes doesn't repeat one picture. The recipe page's hero uses the same look. Dimmed on dark palettes.
 - Columns: 1 below `sm`, 2 from `sm`, 3 from `lg`, 4 from `xl`.
 - Each card is one link, named by the title. A shared recipe (Unlisted or Public) shows its visibility as a chip on the tile; Private, the default, shows none.
-- The page has no New button of its own: the dock's **+ New** is the primary. The empty state keeps its **New recipe**, with **Import from a link** beside it (outline).
+- The page has no New button of its own: the dock's **+ New** is the primary. The first-use empty state offers **Import from a link** first, the fastest way to a first recipe, with **New recipe** beside it (outline).
 
 ### Import
 
@@ -181,7 +181,7 @@ Library and Explore share one bar (`components/recipe-filters`), above the grid.
 - The Sheet edits a draft and applies it with **Show recipes**, so typing a cuisine doesn't reload the list per letter. It holds time (up to 15 to 120 min), difficulty, cuisine, ingredients (add and remove as chips; every one must appear), diet and free-from checkboxes. Library adds category, tag and a Favourites only switch; Explore doesn't, since those are the viewer's private labels.
 - Active filters sit under the bar as removable chips (the remove button is a 44 px target named "Remove filter: Vegan"), then **Clear all**, which also empties the search box.
 - A polite status line says "Recipes shown: 12" (or "so far, more to load") so screen-reader users hear the result change.
-- Filters are URL state, so a view is linkable and Back works. An empty result says "No recipes match these filters." with **Clear all**; an empty library keeps "No recipes yet" with **New recipe**.
+- Filters are URL state, so a view is linkable and Back works. An empty result says "No recipes match these filters." with **Clear all**; an empty library shows its first-use state instead (States, below).
 - The grid pages 24 at a time with a **Load more** button. It stays in place while loading (`aria-disabled`, so focus stays on it), and when the page arrives focus moves to the first new card.
 
 ### Favourite button
@@ -207,7 +207,13 @@ The same form (`components/converter`) on `/convert`, which anyone can open, and
 ### States
 
 - **Loading:** a Content Skeleton with the same shape as the content. No spinners for content. The skeleton fades in once and never pulses; it is hidden from screen readers, which hear a busy container and a "Loading…" status instead.
-- **Empty:** one sentence saying what goes here, plus the one action that fills it. "No recipes yet. Add your first one." → **New recipe**. When that action already sits just above the list (Create invite link), the empty state is the sentence alone.
+- **Empty:** `EmptyState`. A new person's first look is onboarding, so it has a `title`, a sentence saying what will appear here and why it's worth it, and the next action:
+  - **Library:** the watercolour chef's hat, "Your recipes will live here", **Import from a link**, then **New recipe** (outline). The filter bar is left out: there is nothing to search.
+  - **Explore:** **Go to your library**; a signed-out visitor gets **Sign in**.
+  - **A collection:** **Go to your recipes**.
+  - **Collections:** text only, since the add field sits just above. An action already in view is never repeated (Create invite link too).
+
+  A search or filter that matched nothing is not first use: one sentence and its way out (**Clear all**), no title. A list whose page already explains it (categories, tags) stays one sentence.
 - **Error:** what happened and what to do, with a Retry where it helps. Never show raw server text.
 - **Toasts:** for confirmations that need no action, such as "Saved Red lentil dal." Errors that need action go inline. Sonner shows them at the bottom centre, above the dock.
 - **Saving:** a form's Save button is off until something changed, and one line beside it says why or what is going on: "No changes to save", the field problem in words, "Unsaved changes" (a dot and text, never colour alone) or "Saved". `SaveBar` does this for Admin, where each tab saves its own settings. Preferences has no Save button: a change saves itself, a status line says Saving… then Saved, and a failure offers Try again. The recipe editor shows the same tag beside Save and keeps Save on, since validation runs on submit.
@@ -225,7 +231,7 @@ The same form (`components/converter`) on `/convert`, which anyone can open, and
 What "polished" means for the main paths. Each needs to feel finished at 375 px and 1280 px, in both palettes.
 
 1. **Sign in:** a centred card on `card` over `background`, the logo at its top, the error inline under its field.
-2. **Empty library:** a welcoming empty state with its **New recipe** button; the dock's **+ New** does the same.
+2. **Empty library:** a welcoming first-use state: import from a link first, or write a recipe (the dock's **+ New** does the latter too).
 3. **First recipe:** the editor opens on Basics. A title alone is enough to save. Preview is one tap away.
 4. **View:** the recipe page pattern above. Cook is the main action.
 5. **Edit, then History:** edits save with a toast, and history lists versions with who changed what and when. An older version's page has a Restore button (no confirm: the restore is a new version, undone by restoring the one before).

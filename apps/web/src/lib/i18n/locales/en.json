@@ -9,7 +9,9 @@
       "favourited": "Most favourited",
       "adapted": "Most adapted"
     },
-    "empty": "No public recipes yet. When a cook shares one publicly, it shows up here.",
+    "emptyTitle": "No public recipes yet",
+    "empty": "Recipes cooks share publicly appear here, ready to cook, save or adapt. To add yours, open it and set it to Public under Share.",
+    "toLibrary": "Go to your library",
     "loadError": "Couldn't load Explore.",
     "signedOut": "Sign in to see Explore.",
     "signIn": "Sign in",
@@ -124,7 +126,11 @@
       "back": "All collections",
       "notFoundTitle": "Collection not found",
       "notFound": "This collection doesn't exist, or it isn't yours.",
-      "emptyRecipes": "No recipes here yet. Use Organise on a recipe to save it to this collection.",
+      "emptyTitle": "No collections yet",
+      "emptyHelp": "A collection is a list you put together, such as Weeknights or Baking, from your own recipes and ones other cooks share. Name your first one above.",
+      "emptyRecipesTitle": "No recipes here yet",
+      "emptyRecipes": "Open any recipe, choose Organise under More and tick this collection to keep it here.",
+      "toRecipes": "Go to your recipes",
       "recipesError": "Couldn't load this collection's recipes."
     },
     "favourite": {
@@ -337,7 +343,8 @@
   },
   "recipes": {
     "library": {
-      "empty": "No recipes yet. Add your first one.",
+      "emptyTitle": "Your recipes will live here",
+      "empty": "Paste a link to a recipe page or video and Tanoor drafts it for you to check, then cook from. Or write down one you already know.",
       "loadError": "Couldn't load your recipes.",
       "new": "New recipe"
     },

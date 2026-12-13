@@ -54,7 +54,8 @@ export function ExplorePage(): ReactElement {
   const { search, setSearch } = useExploreSearch();
   const { sort = 'newest', ...filters } = search;
   const recipes = useExplore(search);
-  const signedIn = Boolean(useSession().data);
+  const session = useSession();
+  const signedIn = Boolean(session.data);
   const favourite = useFavouriteToggle();
   const list = useRef<HTMLUListElement>(null);
   const items = pagesItems<ExploreRecipe>(recipes.data);
@@ -129,7 +130,22 @@ export function ExplorePage(): ReactElement {
             }
           />
         ) : (
-          <EmptyState message={t('explore.empty')} />
+          <EmptyState
+            title={t('explore.emptyTitle')}
+            message={t('explore.empty')}
+            action={
+              // Neither until the session is known, so a signed-in cook never sees Sign in flash by.
+              session.isSuccess ? (
+                <Button asChild className="h-11 px-6">
+                  {signedIn ? (
+                    <Link to="/recipes">{t('explore.toLibrary')}</Link>
+                  ) : (
+                    <Link to="/sign-in">{t('explore.signIn')}</Link>
+                  )}
+                </Button>
+              ) : null
+            }
+          />
         )
       ) : recipes.isError ? (
         <ExploreError error={recipes.error} onRetry={(): void => void recipes.refetch()} />

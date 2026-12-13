@@ -31,7 +31,19 @@ export function StatesKit(): ReactElement {
 
       <Demo name="Empty state">
         <EmptyState
-          message="No recipes yet. Add your first one."
+          message="No recipes match these filters."
+          action={
+            <Button variant="outline" className="h-11 px-6">
+              Clear all
+            </Button>
+          }
+        />
+      </Demo>
+
+      <Demo name="Empty state, first use">
+        <EmptyState
+          title="Your recipes will live here"
+          message="Paste a link to a recipe, or write down one you already know."
           action={
             <Button className="h-11 px-6">
               <IconPlus aria-hidden />
