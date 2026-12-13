@@ -38,6 +38,13 @@ test('an ingredient result is rounded as the estimate it is', () => {
   expect(converterResult({ ...converterStart('ingredient'), ingredient: 'honey' })).toEqual(ok('336', true));
 });
 
+test('a tiny result keeps its figures instead of reading as 0', () => {
+  expect(converterResult({ ...converterStart('ingredient'), ingredient: 'salt', from: 'ml', to: 'lb' })).toEqual(
+    ok('0.0026', true),
+  );
+  expect(converterResult({ ...converterStart('liquid'), from: 'ml', to: 'gal' })).toEqual(ok('0.0002642'));
+});
+
 test('empty and unreadable amounts give no number', () => {
   expect(converterResult({ ...converterStart('weight'), amount: ' ' })).toEqual({ status: 'empty' });
   for (const amount of ['abc', '-2', '0']) {

@@ -90,9 +90,9 @@ function parseAmount(text: string, signed: boolean): Quantity | null {
 /** A calculator's rounding, not a kitchen's; an estimate gets no decimals it can't back up. */
 function format(value: number, approximate: boolean): string {
   const size = Math.abs(value);
-  const digits = approximate ? (size >= 10 ? 0 : 2) : size >= 1 ? 2 : 4;
-  const rounded = Number(value.toFixed(digits));
-  return String(rounded === 0 ? 0 : rounded);
+  // Below 1, significant figures: a pinch of salt in pounds must not read as 0.
+  if (size < 1) return String(Number(value.toPrecision(approximate ? 2 : 4)));
+  return String(Number(value.toFixed(approximate && size >= 10 ? 0 : 2)));
 }
 
 export type ConverterResult =
