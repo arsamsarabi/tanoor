@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 
-/** Shaped like a recipe: the band and title card, actions, then ingredients beside the method. */
+/** Shaped like a recipe: the band and title card with its actions, then ingredients beside the method. */
 export function RecipeSkeleton({ actions = true }: { readonly actions?: boolean }): ReactElement {
   return (
     <ContentSkeleton>
@@ -14,14 +14,14 @@ export function RecipeSkeleton({ actions = true }: { readonly actions?: boolean 
           <SkeletonBlock className="h-11 w-16" />
           <SkeletonBlock className="h-11 w-16" />
         </div>
+        {actions ? (
+          <div className="flex gap-2 border-t pt-5">
+            <SkeletonBlock className="h-11 w-24" />
+            <SkeletonBlock className="h-11 w-11 sm:w-20" />
+            <SkeletonBlock className="ms-auto h-11 w-36" />
+          </div>
+        ) : null}
       </div>
-      {actions ? (
-        <div className="flex gap-2 md:px-6">
-          <SkeletonBlock className="h-11 w-20" />
-          <SkeletonBlock className="h-11 w-24" />
-          <SkeletonBlock className="h-11 w-20" />
-        </div>
-      ) : null}
       <div className="mt-6 grid items-start gap-12 md:grid-cols-[1fr_1.6fr] md:gap-10">
         <div className="flex flex-col gap-3 rounded-xl border p-5">
           <SkeletonBlock className="h-7 w-32" />

@@ -161,6 +161,12 @@
     /* Keep room for the scrollbar whether or not the page needs one, so switching tabs never shifts the content. */
     scrollbar-gutter: stable;
   }
+  /* An open drawer or menu locks scrolling and adds the scrollbar's width as a margin. The gutter above
+     already keeps that room, so the margin would push the page left by the same amount again. */
+  html body[data-scroll-locked] {
+    /* biome-ignore lint/complexity/noImportantStyles: the scroll lock sets its margin with !important */
+    margin-right: 0 !important;
+  }
   /* Display, H1 and H2 are Newsreader; H3 (group) and below are Inter, per the design guide. */
   h1,
   h2 {

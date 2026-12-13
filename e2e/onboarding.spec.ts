@@ -34,8 +34,8 @@ test.describe
 
       await page.getByRole('button', { name: 'Your account' }).click();
       await page.getByRole('menuitem', { name: 'Admin' }).click();
-      // Not getByText: the hidden native <select> also holds this text.
-      await expect(page.getByRole('combobox', { name: 'Who can create an account' })).toHaveText('People I invite');
+      await page.getByRole('link', { name: 'People' }).click();
+      await expect(page.getByRole('radio', { name: 'People I invite' })).toBeChecked();
       await page.getByRole('button', { name: 'Create invite link' }).click();
       await expect(page.getByLabel('Invite link')).toBeVisible();
       await expectNoAxeViolations(page, 'instance settings and invites');

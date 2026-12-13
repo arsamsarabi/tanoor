@@ -70,11 +70,16 @@ function show(
   });
 }
 
+async function openOrganise(): Promise<void> {
+  await userEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Organise' }));
+}
+
 test('the owner sees category and tags as text, plus Organise with labels and collections', async () => {
   show(true);
   renderWithProviders(<RecipePage recipeId={ID} />);
   expect(await screen.findByText('Category: Dinner · Tags: quick')).toBeTruthy();
-  await userEvent.click(await screen.findByRole('button', { name: 'Organise' }));
+  await openOrganise();
   const sheet = await screen.findByRole('dialog');
   expect(within(sheet).getByRole('combobox', { name: 'Category' })).toBeTruthy();
   expect((within(sheet).getByRole('checkbox', { name: 'quick' }) as HTMLElement).getAttribute('aria-checked')).toBe(
@@ -89,7 +94,7 @@ test('a non-owner gets collections and favourite only, never the owner labels', 
   show(false);
   renderWithProviders(<RecipePage recipeId={ID} />);
   expect(await screen.findByRole('button', { name: 'Add to favourites' })).toBeTruthy();
-  await userEvent.click(screen.getByRole('button', { name: 'Organise' }));
+  await openOrganise();
   const sheet = await screen.findByRole('dialog');
   expect(within(sheet).getByRole('checkbox', { name: 'Weeknights' })).toBeTruthy();
   expect(within(sheet).queryByRole('combobox', { name: 'Category' })).toBeNull();
@@ -102,14 +107,14 @@ test('a signed-out viewer sees no favourite or Organise', async () => {
   renderWithProviders(<RecipePage recipeId={ID} />);
   await screen.findByRole('heading', { level: 1, name: 'Pancakes' });
   await screen.findByRole('link', { name: /Sign in/ });
-  expect(screen.queryByRole('button', { name: 'Organise' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
   expect(screen.queryByRole('button', { name: /favourites/ })).toBeNull();
 });
 
 test('toggling a collection saves at once', async () => {
   const fake = show(false);
   renderWithProviders(<RecipePage recipeId={ID} />);
-  await userEvent.click(await screen.findByRole('button', { name: 'Organise' }));
+  await openOrganise();
   await userEvent.click(await screen.findByRole('checkbox', { name: 'Weeknights' }));
   await waitFor(() =>
     expect(fake.requests.some((r: Request) => r.method === 'DELETE' && r.url.includes('/collections/'))).toBe(true),
@@ -119,7 +124,7 @@ test('toggling a collection saves at once', async () => {
 test('a duplicate new-collection name is a field error', async () => {
   show(false, signedIn, () => jsonError(409, 'exists'));
   renderWithProviders(<RecipePage recipeId={ID} />);
-  await userEvent.click(await screen.findByRole('button', { name: 'Organise' }));
+  await openOrganise();
   const sheet = await screen.findByRole('dialog');
   await userEvent.type(within(sheet).getByRole('textbox', { name: 'New collection' }), 'Weeknights');
   await userEvent.click(within(sheet).getByRole('button', { name: 'Add collection' }));
@@ -133,7 +138,7 @@ test('each section waits for its list, then shows its empty copy; a failed list 
     return tagCalls === 1 ? jsonError(500, 'down') : Response.json([]);
   });
   renderWithProviders(<RecipePage recipeId={ID} />);
-  await userEvent.click(await screen.findByRole('button', { name: 'Organise' }));
+  await openOrganise();
   const sheet = await screen.findByRole('dialog');
   // The tags list failed: no "No tags yet" claim, a retry instead.
   expect(await within(sheet).findByText("Couldn't load your tags.")).toBeTruthy();

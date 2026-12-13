@@ -35,9 +35,14 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
       }}
     >
       <SheetTrigger asChild>
-        <Button type="button" variant="outline" className="h-11 px-4">
+        <Button
+          type="button"
+          variant="outline"
+          className="size-11"
+          aria-label={t('recipes.share.open')}
+          title={t('recipes.share.open')}
+        >
           <IconShare aria-hidden />
-          {t('recipes.share.open')}
         </Button>
       </SheetTrigger>
       <SheetContent side={side} closeLabel={t('recipes.share.close')} className="overflow-y-auto">

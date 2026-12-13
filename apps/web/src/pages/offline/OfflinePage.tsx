@@ -2,7 +2,7 @@ import { IconDownload, IconTrash } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, LoadError, Page } from '@/components';
+import { EmptyState, LoadError, Page, SectionTabs } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import {
   AlertDialog,
@@ -134,8 +134,12 @@ export function OfflinePage(): ReactElement {
   const saved = useSavedRecipes();
   const usage = useStorageUsage();
   const session = useSession();
+  // A signed-out visitor has no library, so this stays a page of its own for them.
   return (
-    <Page title={t('offline.title')}>
+    <Page
+      title={session.data ? t('nav.library') : t('offline.title')}
+      tabs={session.data ? <SectionTabs section="library" /> : null}
+    >
       <p className="text-muted-foreground">{t('offline.intro')}</p>
       {saved.data ? (
         saved.data.length ? (

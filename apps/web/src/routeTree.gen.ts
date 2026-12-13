@@ -19,13 +19,17 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as StyleguideRouteImport } from './routes/styleguide'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as AdminBackupRouteImport } from './routes/admin/backup'
 import { Route as AdminInstanceRouteImport } from './routes/admin/instance'
 import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
+import { Route as AdminPeopleRouteImport } from './routes/admin/people'
 import { Route as CollectionsIndexRouteImport } from './routes/collections/index'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections/$collectionId'
 import { Route as RecipesIndexRouteImport } from './routes/recipes/index'
 import { Route as RecipesImportRouteImport } from './routes/recipes/import'
 import { Route as RecipesNewRouteImport } from './routes/recipes/new'
+import { Route as SettingsDataRouteImport } from './routes/settings/data'
+import { Route as SettingsFoodRouteImport } from './routes/settings/food'
 import { Route as SettingsOrganisationRouteImport } from './routes/settings/organisation'
 import { Route as SettingsPreferencesRouteImport } from './routes/settings/preferences'
 import { Route as RecipesRecipeIdIndexRouteImport } from './routes/recipes/$recipeId/index'
@@ -84,6 +88,11 @@ const VerifyEmailRoute = VerifyEmailRouteImport.update({
   path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminBackupRoute = AdminBackupRouteImport.update({
+  id: '/admin/backup',
+  path: '/admin/backup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminInstanceRoute = AdminInstanceRouteImport.update({
   id: '/admin/instance',
   path: '/admin/instance',
@@ -92,6 +101,11 @@ const AdminInstanceRoute = AdminInstanceRouteImport.update({
 const AdminModerationRoute = AdminModerationRouteImport.update({
   id: '/admin/moderation',
   path: '/admin/moderation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPeopleRoute = AdminPeopleRouteImport.update({
+  id: '/admin/people',
+  path: '/admin/people',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CollectionsIndexRoute = CollectionsIndexRouteImport.update({
@@ -117,6 +131,16 @@ const RecipesImportRoute = RecipesImportRouteImport.update({
 const RecipesNewRoute = RecipesNewRouteImport.update({
   id: '/recipes/new',
   path: '/recipes/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsDataRoute = SettingsDataRouteImport.update({
+  id: '/settings/data',
+  path: '/settings/data',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsFoodRoute = SettingsFoodRouteImport.update({
+  id: '/settings/food',
+  path: '/settings/food',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsOrganisationRoute = SettingsOrganisationRouteImport.update({
@@ -168,11 +192,15 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignUpRoute
   '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/admin/backup': typeof AdminBackupRoute
   '/admin/instance': typeof AdminInstanceRoute
   '/admin/moderation': typeof AdminModerationRoute
+  '/admin/people': typeof AdminPeopleRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/recipes/import': typeof RecipesImportRoute
   '/recipes/new': typeof RecipesNewRoute
+  '/settings/data': typeof SettingsDataRoute
+  '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
   '/collections/': typeof CollectionsIndexRoute
@@ -194,11 +222,15 @@ export interface FileRoutesByTo {
   '/sign-up': typeof SignUpRoute
   '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/admin/backup': typeof AdminBackupRoute
   '/admin/instance': typeof AdminInstanceRoute
   '/admin/moderation': typeof AdminModerationRoute
+  '/admin/people': typeof AdminPeopleRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/recipes/import': typeof RecipesImportRoute
   '/recipes/new': typeof RecipesNewRoute
+  '/settings/data': typeof SettingsDataRoute
+  '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
   '/collections': typeof CollectionsIndexRoute
@@ -221,11 +253,15 @@ export interface FileRoutesById {
   '/sign-up': typeof SignUpRoute
   '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/admin/backup': typeof AdminBackupRoute
   '/admin/instance': typeof AdminInstanceRoute
   '/admin/moderation': typeof AdminModerationRoute
+  '/admin/people': typeof AdminPeopleRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/recipes/import': typeof RecipesImportRoute
   '/recipes/new': typeof RecipesNewRoute
+  '/settings/data': typeof SettingsDataRoute
+  '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
   '/collections/': typeof CollectionsIndexRoute
@@ -249,11 +285,15 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/styleguide'
     | '/verify-email'
+    | '/admin/backup'
     | '/admin/instance'
     | '/admin/moderation'
+    | '/admin/people'
     | '/collections/$collectionId'
     | '/recipes/import'
     | '/recipes/new'
+    | '/settings/data'
+    | '/settings/food'
     | '/settings/organisation'
     | '/settings/preferences'
     | '/collections/'
@@ -275,11 +315,15 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/styleguide'
     | '/verify-email'
+    | '/admin/backup'
     | '/admin/instance'
     | '/admin/moderation'
+    | '/admin/people'
     | '/collections/$collectionId'
     | '/recipes/import'
     | '/recipes/new'
+    | '/settings/data'
+    | '/settings/food'
     | '/settings/organisation'
     | '/settings/preferences'
     | '/collections'
@@ -301,11 +345,15 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/styleguide'
     | '/verify-email'
+    | '/admin/backup'
     | '/admin/instance'
     | '/admin/moderation'
+    | '/admin/people'
     | '/collections/$collectionId'
     | '/recipes/import'
     | '/recipes/new'
+    | '/settings/data'
+    | '/settings/food'
     | '/settings/organisation'
     | '/settings/preferences'
     | '/collections/'
@@ -328,11 +376,15 @@ export interface RootRouteChildren {
   SignUpRoute: typeof SignUpRoute
   StyleguideRoute: typeof StyleguideRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  AdminBackupRoute: typeof AdminBackupRoute
   AdminInstanceRoute: typeof AdminInstanceRoute
   AdminModerationRoute: typeof AdminModerationRoute
+  AdminPeopleRoute: typeof AdminPeopleRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
   RecipesImportRoute: typeof RecipesImportRoute
   RecipesNewRoute: typeof RecipesNewRoute
+  SettingsDataRoute: typeof SettingsDataRoute
+  SettingsFoodRoute: typeof SettingsFoodRoute
   SettingsOrganisationRoute: typeof SettingsOrganisationRoute
   SettingsPreferencesRoute: typeof SettingsPreferencesRoute
   CollectionsIndexRoute: typeof CollectionsIndexRoute
@@ -416,6 +468,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/backup': {
+      id: '/admin/backup'
+      path: '/admin/backup'
+      fullPath: '/admin/backup'
+      preLoaderRoute: typeof AdminBackupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/instance': {
       id: '/admin/instance'
       path: '/admin/instance'
@@ -428,6 +487,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/moderation'
       fullPath: '/admin/moderation'
       preLoaderRoute: typeof AdminModerationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/people': {
+      id: '/admin/people'
+      path: '/admin/people'
+      fullPath: '/admin/people'
+      preLoaderRoute: typeof AdminPeopleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/collections/': {
@@ -463,6 +529,20 @@ declare module '@tanstack/react-router' {
       path: '/recipes/new'
       fullPath: '/recipes/new'
       preLoaderRoute: typeof RecipesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/data': {
+      id: '/settings/data'
+      path: '/settings/data'
+      fullPath: '/settings/data'
+      preLoaderRoute: typeof SettingsDataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/food': {
+      id: '/settings/food'
+      path: '/settings/food'
+      fullPath: '/settings/food'
+      preLoaderRoute: typeof SettingsFoodRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings/organisation': {
@@ -528,11 +608,15 @@ const rootRouteChildren: RootRouteChildren = {
   SignUpRoute: SignUpRoute,
   StyleguideRoute: StyleguideRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  AdminBackupRoute: AdminBackupRoute,
   AdminInstanceRoute: AdminInstanceRoute,
   AdminModerationRoute: AdminModerationRoute,
+  AdminPeopleRoute: AdminPeopleRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
   RecipesImportRoute: RecipesImportRoute,
   RecipesNewRoute: RecipesNewRoute,
+  SettingsDataRoute: SettingsDataRoute,
+  SettingsFoodRoute: SettingsFoodRoute,
   SettingsOrganisationRoute: SettingsOrganisationRoute,
   SettingsPreferencesRoute: SettingsPreferencesRoute,
   CollectionsIndexRoute: CollectionsIndexRoute,

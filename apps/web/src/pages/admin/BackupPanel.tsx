@@ -2,6 +2,8 @@ import { IconDatabaseImport, IconDownload } from '@tabler/icons-react';
 import { type ChangeEvent, type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError, TextField } from '@/components';
+import { SettingsCard } from '@/components/settings-card';
+import { FileUpload } from '@/components/smoothui/file-upload';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,7 +14,6 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { useRestoreBackup } from '@/hooks';
 import { canRestore, RESTORE_WORD, RestoreError } from '@/services';
 
@@ -34,38 +35,32 @@ export function BackupPanel(): ReactElement {
       ? restore.error.message
       : t('backup.restore.unknownError');
   return (
-    <section className="mt-6 flex flex-col gap-4 border-t pt-6" aria-labelledby="backup-title">
-      <h2 id="backup-title" className="font-heading text-section">
-        {t('backup.title')}
-      </h2>
-      <p className="text-body text-muted-foreground">{t('backup.intro')}</p>
-      <div className="flex flex-col items-start gap-2">
-        <Button asChild className="h-11 px-6">
-          <a href={BACKUP_URL} download>
-            <IconDownload aria-hidden />
-            {t('backup.download')}
-          </a>
-        </Button>
-        <p className="text-small text-muted-foreground">{t('backup.downloadHint')}</p>
-      </div>
-
-      <div className="flex flex-col gap-3 border-t pt-4">
-        <h3 className="font-heading text-body font-medium">{t('backup.restore.title')}</h3>
-        <p className="text-body text-muted-foreground">{t('backup.restore.warning')}</p>
-        {restore.isError ? <FormError message={t('backup.restore.error', { message })} /> : null}
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="backup-file">{t('backup.restore.file')}</Label>
-          <input
-            id="backup-file"
-            type="file"
-            accept=".gz,.tgz,application/gzip"
-            className="min-h-11 w-full text-body file:me-3 file:h-9 file:rounded-lg file:border file:border-input file:bg-background file:px-3 file:text-small file:font-medium"
-            onChange={(e: ChangeEvent<HTMLInputElement>): void => {
-              restore.reset();
-              setFile(e.target.files?.[0] ?? null);
-            }}
-          />
+    <>
+      <SettingsCard title={t('backup.title')} description={t('backup.intro')}>
+        <div className="flex flex-col items-start gap-2">
+          <Button asChild className="h-11 px-6">
+            <a href={BACKUP_URL} download>
+              <IconDownload aria-hidden />
+              {t('backup.download')}
+            </a>
+          </Button>
+          <p className="text-small text-muted-foreground">{t('backup.downloadHint')}</p>
         </div>
+      </SettingsCard>
+
+      <SettingsCard title={t('backup.restore.title')} description={t('backup.restore.warning')}>
+        {restore.isError ? <FormError message={t('backup.restore.error', { message })} /> : null}
+        <FileUpload
+          accept=".gz,.tgz,application/gzip"
+          label={t('backup.restore.choose')}
+          inputLabel={t('backup.restore.file')}
+          dropLabel={t('backup.restore.drop')}
+          hint={file ? t('backup.restore.chosen', { file: file.name }) : t('backup.restore.fileHint')}
+          onFile={(next: File): void => {
+            restore.reset();
+            setFile(next);
+          }}
+        />
         <div>
           <Button
             type="button"
@@ -78,7 +73,7 @@ export function BackupPanel(): ReactElement {
             {t('backup.restore.open')}
           </Button>
         </div>
-      </div>
+      </SettingsCard>
 
       <AlertDialog
         open={open}
@@ -125,6 +120,6 @@ export function BackupPanel(): ReactElement {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
+    </>
   );
 }

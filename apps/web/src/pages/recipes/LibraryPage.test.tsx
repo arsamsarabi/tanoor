@@ -30,7 +30,7 @@ test('shows my recipes as a grid of card links, with no page-level New recipe bu
   expect(within(items[0] as HTMLElement).queryByText('Private')).toBeNull();
   expect(within(items[1] as HTMLElement).getByRole('link', { name: 'Dal', description: /Public/ })).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'New recipe' })).toBeNull();
-  expect(screen.getByRole('heading', { level: 1, name: 'My recipes' })).toBeTruthy();
+  expect(screen.getByRole('heading', { level: 1, name: 'Library' })).toBeTruthy();
 });
 
 test('an empty library shows the empty state with a New recipe action', async () => {

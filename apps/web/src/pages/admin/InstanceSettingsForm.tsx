@@ -1,11 +1,13 @@
 import { INSTANCE_NAME_MAX, type Measurement, REGISTRATIONS, type Registration } from '@tanoor/core/instance';
-import { type ChangeEvent, type FormEvent, type ReactElement, type ReactNode, useId, useState } from 'react';
+import { type ChangeEvent, type FormEvent, type ReactElement, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError, SaveBar, TextField } from '@/components';
+import { ChoiceCards } from '@/components/choice-cards';
+import { LeaveGuard } from '@/components/leave-guard';
 import { MeasurementField } from '@/components/measurement-field';
+import { SettingsCard } from '@/components/settings-card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import type { InstanceSettings } from '@/hooks';
 import { draftOf, nameBlank, type SettingsDraft, settingsPatch } from '@/services';
@@ -13,6 +15,8 @@ import { draftOf, nameBlank, type SettingsDraft, settingsPatch } from '@/service
 const isRegistration = (v: string): v is Registration => (REGISTRATIONS as readonly string[]).includes(v);
 
 interface Props {
+  /** Which tab's settings to show. Only what changed is sent, so each tab saves just its own. */
+  readonly part: 'general' | 'registration';
   readonly settings: InstanceSettings;
   readonly onSave: (patch: ReturnType<typeof settingsPatch>) => void;
   readonly saving: boolean;
@@ -20,40 +24,41 @@ interface Props {
   readonly error?: string | undefined;
 }
 
-function Section({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
-  return (
-    <section className="flex flex-col gap-4 border-t pt-6 first-of-type:border-t-0 first-of-type:pt-0">
-      <h2 className="font-heading text-section">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
 function SwitchRow({
   label,
+  description,
   checked,
-  disabled,
   onChange,
 }: {
   readonly label: string;
+  readonly description: string;
   readonly checked: boolean;
-  readonly disabled?: boolean;
-  readonly onChange?: (v: boolean) => void;
+  readonly onChange: (v: boolean) => void;
 }): ReactElement {
   const id = useId();
   return (
     <div className="flex min-h-11 items-center justify-between gap-4">
-      <Label htmlFor={id}>{label}</Label>
-      <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={onChange} />
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={id}>{label}</Label>
+        <p id={`${id}-about`} className="text-small text-muted-foreground">
+          {description}
+        </p>
+      </div>
+      <Switch id={id} aria-describedby={`${id}-about`} checked={checked} onCheckedChange={onChange} />
     </div>
   );
 }
 
 /** A controlled draft of the settings; "Save changes" sends only what differs from the saved values. */
-export function InstanceSettingsForm({ settings, onSave, saving, saved, error }: Props): ReactElement {
+export function InstanceSettingsForm({ part, settings, onSave, saving, saved, error }: Props): ReactElement {
   const { t } = useTranslation();
-  const regId = useId();
   const [draft, setDraft] = useState<SettingsDraft>(() => draftOf(settings));
+  // Lock sign-ups changes the registration from outside the form: the draft follows it.
+  const [registration, setRegistration] = useState(settings.registration);
+  if (registration !== settings.registration) {
+    setRegistration(settings.registration);
+    setDraft((d: SettingsDraft): SettingsDraft => ({ ...d, registration: settings.registration }));
+  }
   const patch = settingsPatch(settings, draft);
   const dirty = Object.keys(patch).length > 0;
   const blank = nameBlank(draft);
@@ -65,69 +70,67 @@ export function InstanceSettingsForm({ settings, onSave, saving, saved, error }:
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-8">
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <LeaveGuard dirty={dirty && !saving} body={t('admin.discardBody')} />
       <FormError message={error} />
-      <Section title={t('admin.sections.general')}>
-        <TextField
-          name="name"
-          value={draft.name}
-          maxLength={INSTANCE_NAME_MAX}
-          required
-          error={blank ? t('admin.nameRequired') : undefined}
-          label={t('admin.name')}
-          onChange={(e: ChangeEvent<HTMLInputElement>): void => set('name', e.currentTarget.value)}
-        />
-      </Section>
-      <Section title={t('admin.sections.registration')}>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor={regId}>{t('admin.registration.label')}</Label>
-          <Select
+      {part === 'general' ? (
+        <>
+          <SettingsCard title={t('admin.sections.general')}>
+            <TextField
+              name="name"
+              value={draft.name}
+              maxLength={INSTANCE_NAME_MAX}
+              required
+              error={blank ? t('admin.nameRequired') : undefined}
+              label={t('admin.name')}
+              onChange={(e: ChangeEvent<HTMLInputElement>): void => set('name', e.currentTarget.value)}
+            />
+          </SettingsCard>
+          <SettingsCard title={t('admin.sections.community')}>
+            <SwitchRow
+              label={t('admin.exploreSignedOut')}
+              description={t('admin.exploreSignedOutAbout')}
+              checked={draft.exploreSignedOut}
+              onChange={(v: boolean): void => set('exploreSignedOut', v)}
+            />
+            <SwitchRow
+              label={t('admin.reportButton')}
+              description={t('admin.reportButtonAbout')}
+              checked={draft.reportButton}
+              onChange={(v: boolean): void => set('reportButton', v)}
+            />
+          </SettingsCard>
+          <SettingsCard title={t('admin.sections.measurement')}>
+            <MeasurementField
+              legend={t('admin.measurementLegend')}
+              value={draft.defaultMeasurement}
+              onChange={(v: Measurement | null): void => {
+                if (v) set('defaultMeasurement', v);
+              }}
+            />
+          </SettingsCard>
+        </>
+      ) : (
+        <SettingsCard title={t('admin.sections.registration')} description={t('admin.registration.label')}>
+          <ChoiceCards
+            label={t('admin.registration.label')}
             value={draft.registration}
-            onValueChange={(v: string): void => {
+            options={REGISTRATIONS.map((r: Registration) => ({
+              value: r,
+              label: t(`admin.registration.${r}`),
+              description: t(`admin.registration.about.${r}`),
+            }))}
+            onChange={(v: string): void => {
               if (isRegistration(v)) set('registration', v);
             }}
-          >
-            <SelectTrigger id={regId} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent position="popper">
-              {REGISTRATIONS.map((r) => (
-                <SelectItem key={r} value={r}>
-                  {t(`admin.registration.${r}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        {draft.registration === 'open' ? (
-          <Alert>
-            <AlertDescription>{t('admin.openWarning')}</AlertDescription>
-          </Alert>
-        ) : null}
-      </Section>
-      <Section title={t('admin.sections.measurement')}>
-        <MeasurementField
-          legend={t('admin.measurementLegend')}
-          value={draft.defaultMeasurement}
-          onChange={(v: Measurement | null): void => {
-            if (v) set('defaultMeasurement', v);
-          }}
-        />
-      </Section>
-      <Section title={t('admin.sections.community')}>
-        <SwitchRow
-          label={t('admin.exploreSignedOut')}
-          checked={draft.exploreSignedOut}
-          onChange={(v: boolean): void => set('exploreSignedOut', v)}
-        />
-        <SwitchRow
-          label={t('admin.reportButton')}
-          checked={draft.reportButton}
-          onChange={(v: boolean): void => set('reportButton', v)}
-        />
-        {/* Nothing reads the subscriptions flag in Phase 1, so it is shown but can't be changed. */}
-        <SwitchRow label={t('admin.subscriptions')} checked={settings.features.subscriptions} disabled />
-      </Section>
+          />
+          {draft.registration === 'open' ? (
+            <Alert>
+              <AlertDescription>{t('admin.openWarning')}</AlertDescription>
+            </Alert>
+          ) : null}
+        </SettingsCard>
+      )}
       <SaveBar
         dirty={dirty}
         pending={saving}

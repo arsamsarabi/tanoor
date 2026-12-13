@@ -2,6 +2,7 @@ import { IconLinkOff, IconLinkPlus } from '@tabler/icons-react';
 import { type ReactElement, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CopyLinkField, EmptyState, FormError, LoadError } from '@/components';
+import { SettingsCard } from '@/components/settings-card';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import {
   AlertDialog,
@@ -110,15 +111,7 @@ export function InvitesPanel(): ReactElement {
     });
   };
   return (
-    // One more settings section, after the form's Save: with the page's 24 px gap, 48 px marks it as separate.
-    <section className="mt-6 flex flex-col gap-4 border-t pt-6">
-      <h2
-        ref={heading}
-        tabIndex={-1}
-        className="rounded-sm font-heading text-section outline-none focus-visible:ring-3 focus-visible:ring-ring"
-      >
-        {t('invites.title')}
-      </h2>
+    <SettingsCard title={t('invites.title')} description={t('invites.intro')} headingRef={heading}>
       <div>
         <Button type="button" className="h-11 px-6" disabled={isPending} onClick={() => mutate()}>
           <IconLinkPlus aria-hidden />
@@ -156,6 +149,6 @@ export function InvitesPanel(): ReactElement {
           ))}
         </ContentSkeleton>
       )}
-    </section>
+    </SettingsCard>
   );
 }

@@ -121,7 +121,8 @@ test('@moderation measurements, report, review, hide and lock sign-ups', async (
   await test.step('another cook reports it', async () => {
     await signIn(bobPage, email, bea.password);
     await bobPage.goto(`/recipes/${id}`);
-    await bobPage.getByRole('button', { name: 'Report' }).click();
+    await bobPage.getByRole('button', { name: 'More actions' }).click();
+    await bobPage.getByRole('menuitem', { name: 'Report' }).click();
     const sheet = bobPage.getByRole('dialog');
     await sheet.getByRole('radio', { name: 'Spam or advertising' }).click();
     await sheet.getByLabel(/Anything else/).fill('Selling things');
@@ -133,7 +134,7 @@ test('@moderation measurements, report, review, hide and lock sign-ups', async (
   await test.step('the admin sees it in the queue, and only the admin', async () => {
     expect((await bobPage.request.get('/api/admin/moderation')).status()).toBe(403);
     await page.goto('/admin/moderation');
-    await expect(page.getByRole('heading', { level: 1, name: 'Moderation' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Admin' })).toBeVisible();
     const item = page.getByRole('listitem').filter({ hasText: name });
     await expect(item).toContainText('Selling things');
     await expectNoAxeViolations(page, 'moderation queue');
@@ -155,7 +156,7 @@ test('@moderation measurements, report, review, hide and lock sign-ups', async (
   });
 
   await test.step('locking sign-ups turns self sign-ups away', async () => {
-    await page.goto('/admin/instance');
+    await page.goto('/admin/people');
     await expect(page.getByRole('heading', { name: 'Usage' })).toBeVisible();
     await expectNoAxeViolations(page, 'instance settings with usage');
     const lock = page.getByRole('button', { name: 'Lock sign-ups' });

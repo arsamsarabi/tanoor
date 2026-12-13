@@ -2,7 +2,7 @@ import { IconEye, IconEyeOff, IconTrash } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, FormError, LoadError, Page } from '@/components';
+import { EmptyState, FormError, LoadError, Page, SectionTabs } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import {
   AlertDialog,
@@ -27,7 +27,7 @@ function Item({ item }: { readonly item: ModerationItem }): ReactElement {
   const { recipe } = item;
   const act = (kind: 'hide' | 'unhide' | 'dismiss'): void => moderate.mutate({ id: recipe.id, kind });
   return (
-    <li className="flex flex-col gap-3 rounded-xl border p-4">
+    <li className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card md:p-6">
       <div className="flex flex-col gap-1">
         <h2 className="font-heading text-section">
           <Link
@@ -143,7 +143,7 @@ export function ModerationPage(): ReactElement {
   const { t } = useTranslation();
   const queue = useModerationQueue();
   return (
-    <Page title={t('moderation.title')}>
+    <Page title={t('nav.admin')} tabs={<SectionTabs section="admin" />}>
       <p className="text-body text-muted-foreground">{t('moderation.intro')}</p>
       {queue.data ? (
         queue.data.length === 0 ? (

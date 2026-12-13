@@ -1,19 +1,9 @@
-import { IconCheck, IconTrash, IconX } from '@tabler/icons-react';
+import { IconCheck, IconX } from '@tabler/icons-react';
 import { RECIPE_LIMITS } from '@tanoor/core/recipes';
-import { useBlocker } from '@tanstack/react-router';
 import type { ChangeEvent, FormEvent, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LabelFields, PhotoPicker, TextField, UnsavedTag } from '@/components';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { LeaveGuard } from '@/components/leave-guard';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { RecipeInput } from '@/hooks';
@@ -86,8 +76,6 @@ function Group({ title, children }: { readonly title: string; readonly children:
 
 const LONG: number = RECIPE_LIMITS.longText;
 // Stable, so the blocker registers again only when `disabled` flips, not on every keystroke.
-const BLOCK = (): boolean => true;
-
 /** The full-page recipe form (Decision 10), in tabs under a sticky action bar. Nothing is sent while a field has an error. */
 export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: Props): ReactElement {
   const { t } = useTranslation();
@@ -103,11 +91,6 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
   // Any way out with unsaved changes (Cancel, the dock, the logo, a tab close) asks first, since leaving throws them away.
   // A successful save navigates with ignoreBlocker.
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
-  const blocker = useBlocker({
-    shouldBlockFn: BLOCK,
-    disabled: saving || !dirty,
-    withResolver: true,
-  });
   const onSubmit = (e: FormEvent): void => {
     e.preventDefault();
     const document = submit();
@@ -145,24 +128,7 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
           </div>
           {saveError}
         </div>
-        <AlertDialog
-          open={blocker.status === 'blocked'}
-          onOpenChange={(open: boolean): void => void (open || blocker.reset?.())}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t('recipes.editor.discard.title')}</AlertDialogTitle>
-              <AlertDialogDescription>{t('recipes.editor.discard.body')}</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel className="h-11 px-4">{t('recipes.editor.discard.keep')}</AlertDialogCancel>
-              <AlertDialogAction variant="destructive" className="h-11 px-4" onClick={(): void => blocker.proceed?.()}>
-                <IconTrash aria-hidden />
-                {t('recipes.editor.discard.confirm')}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <LeaveGuard dirty={dirty && !saving} body={t('recipes.editor.discardBody')} />
 
         <Panel value="basics" tab={tab}>
           <EditorBasics draft={draft} update={update} err={err} />

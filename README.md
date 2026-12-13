@@ -84,7 +84,7 @@ Settings come from environment variables. `POSTGRES_PASSWORD` and `BETTER_AUTH_S
 
 ## Backup and restore
 
-The admin can download one file with the whole instance from **Instance settings**, under Backup and restore. It is a `.tar.gz` holding every account (with its password hash), every recipe including private ones and its version history, the settings and every photo file. The media volume is inside the archive, so you need no `pg_dump` and no volume copy. Sessions and invite links are not saved. The file is not encrypted: keep it as safely as you would a password file.
+The admin can download one file with the whole instance from **Admin, Instance**, under Backup and restore. It is a `.tar.gz` holding every account (with its password hash), every recipe including private ones and its version history, the settings and every photo file. The media volume is inside the archive, so you need no `pg_dump` and no volume copy. Sessions and invite links are not saved. The file is not encrypted: keep it as safely as you would a password file.
 
 To restore, choose the file under Restore from a backup, read the warning and type `RESTORE`. Tanoor checks the whole file first (format, version, a checksum for every entry, every row) and only then replaces the instance in one step, so a bad file changes nothing. Everyone is signed out afterwards, including you. A backup restores only into the same Tanoor version.
 

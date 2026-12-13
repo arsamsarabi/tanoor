@@ -1,15 +1,11 @@
 # Tanoor — Architecture
 
-> Mirror of `tanoor-infra/docs/architecture/ARCHITECTURE.md`, which is canonical. Change that file first, then copy it here.
-
 **Status:** Approved for MVP scaffolding  
 **Last updated:** 2026-12-06  
 **Product input:** `tanoor-infra` PRODUCT_SPECIFICATION.md  
 **Decision log:** `tanoor-infra` decisions.md
 
 This document is the engineering source of truth for stack, topology, domain shape, and non-negotiable implementation practices. It does **not** replace the product roadmap; it constrains how that roadmap is built.
-
-When the `tanoor` application repository is scaffolded, mirror this file to `tanoor/docs/product/architecture.md` (Homa convention) and keep the two in sync or designate one canonical copy.
 
 ---
 
@@ -31,9 +27,9 @@ Architecture goals:
 | Repository | Responsibility |
 | ---------- | ---------------- |
 | **`tanoor`** | Application monorepo: web, API, worker, shared packages, Docker deploy templates for the app |
-| **`tanoor-infra`** | Product & architecture docs, brand, public site/docs (later), OpenTofu / managed provisioning (later), ops runbooks |
+| **`tanoor-infra`** | Product docs and decision records, brand, public site/docs (later), OpenTofu / managed provisioning (later), ops runbooks |
 
-Canonical product and architecture docs live in `tanoor-infra` until/unless the app repo takes ownership of contributor-facing technical docs.
+This file is the only copy of the architecture and lives in `tanoor`. Product docs and decision records live in `tanoor-infra`.
 
 ---
 
@@ -121,7 +117,7 @@ Domain logic belongs in `packages/core` and is tested without HTTP. `apps/server
 How the signed-in app is put together. The look and the rules for each piece are in the [design guide](../design/guide.md).
 
 - **Header and user menu** (`components/app-header.tsx`, `user-menu.tsx`): the logo and instance name on the start side, the account menu (Preferences, Admin for admins, Sign out) on the end. Signed out, a Sign in link instead. No navigation lives here.
-- **Dock** (`components/app-dock.tsx` on `smoothui/dock`): Library, Explore, Search and + New, for signed-in cooks. The root route hides it on setup and the account pages (`NO_DOCK` in `routes/__root.tsx`: sign in, sign up, forgot and reset password, verify email) and pads the content so it never covers the last item.
+- **Dock** (`components/app-dock.tsx` on `smoothui/dock`): Library, Explore, Converter and + New, for signed-in cooks. The root route hides it on setup and the account pages (`NO_DOCK` in `routes/__root.tsx`: sign in, sign up, forgot and reset password, verify email) and pads the content so it never covers the last item.
 - **Page layout** (`components/page.tsx`): the gutter, the H1 and the gap below it, in three widths (reading, recipe, grid). Account pages use `AuthCard` instead.
 - **States kit**: `ContentSkeleton` for loading, `EmptyState`, `LoadError` with Try again, `FormError` for inline errors, and Sonner toasts above the dock. `/styleguide` shows each one.
 - **Motion loading:** the root wraps the app in `LazyMotion` (strict) with `MotionConfig reducedMotion="user"`, and loads Motion's features after first render. Use `m.*`, never `motion.*`; the dock and the toaster are lazy chunks too, so Motion stays out of the first bundle.

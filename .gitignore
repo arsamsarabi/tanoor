@@ -16,3 +16,9 @@ deploy/docker/.env
 .worktrees/
 .web-test-*
 
+
+# Ruflo local secrets and runtime data
+.env.*.local
+.claude-flow/
+.agents/
+.swarm/

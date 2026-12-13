@@ -18,7 +18,7 @@ All tokens are CSS variables in `apps/web/src/styles/`. Components use the Tailw
 
 ### Colour: palette families
 
-Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick one palette under Preferences, Colours (per browser), from a Light section and a Dark section; each lists the families in the same order. Until they choose, Tanoor follows the device's light or dark setting and shows the first palette of that section (Dusk). `palettes.test.ts` checks every text pair for AA contrast.
+Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick under Preferences, Appearance (per browser): **Match this device**, or one palette from a Light section and a Dark section; each lists the families in the same order. Until they choose, Tanoor follows the device's light or dark setting and shows the first palette of that section (Dusk). `palettes.test.ts` checks every text pair for AA contrast.
 
 - **Dusk** (the default): cream #FCF9EC and navy #00105B, marigold #E8A823 as the primary with navy text (warm, near-opposite the logo's violet so the main action is the first thing you see, food-like, and apart from the red of destructive actions), lavender #C9B5E0 for chips and highlights.
 - **Ember**: built from the tanoor oven. Flatbread #F7F1E6, charred brown #2A1D17, ember terracotta #A8432A as the primary, saffron #E8B04B for chips and highlights.
@@ -102,10 +102,11 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
 
 ## Layout
 
-- **Header:** logo on the start side, on the page gutter (16 px, 32 px from `md`). On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Converter, Admin (admins only) and Sign out. No navigation lives in the header.
+- **Header:** logo on the start side, on the page gutter (16 px, 32 px from `md`). On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Admin (admins only) and Sign out: only what is about you and the app. No navigation lives in the header.
+- **Section tabs:** screens that share a parent sit under one H1 with a row of link tabs (`components/section-tabs`): **Library** holds Recipes, Collections, Labels and Offline (and the dock's Library tile stays marked on all four); **Preferences** holds Appearance, Food and Your data; **Admin** holds General, People (registration, invite links, usage), Backup and Moderation. Each tab keeps its own address. A signed-out visitor's offline page has no tabs.
 - **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, Converter, then **+ New** as the primary. It is dark in light palettes; in dark palettes a dark bar would vanish, so it is a lighter surface with a hairline edge. On hover a tile lifts 4 px (spring-soft) onto a `dock-hover` pill with a soft glow, and its name slides in above it (ease-out, 150 ms). Keyboard focus shows the pill and name at once, without the lift or slide: keyboard moves want instant state. Tiles never change size and neighbours never move. Pressing scales the tile to 0.97. With Reduce Motion there is no lift or slide; the pill still shows. Touch screens get no hover state, so nothing stays lit after a tap. The current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
 - **Page:** signed-in pages use the `Page` shell (`components/page.tsx`): the gutter, 32 px above the H1, and 24 px between the H1 and each block below it. Its widths are reading (`max-w-2xl`, forms and lists), recipe (`max-w-5xl`, the recipe page, its preview and snapshots) and grid (1200 px).
-- **Offline:** a `muted` banner above the header (`role="status"`, icon and text, never colour alone) says edits need a connection and links to Saved on this device. Controls that need the network stay visible but disabled, with the reason as visible text beside them; screens that only write (new, edit, history, settings, admin) are replaced by a "needs a connection" state. The toggle that keeps a recipe offline is an outline button that becomes `secondary` with a filled pin when on, and carries `aria-pressed`.
+- **Offline:** a `muted` banner above the header (`role="status"`, icon and text, never colour alone) says edits need a connection and links to Saved on this device. Controls that need the network stay visible but disabled, with the reason as visible text beside them; screens that only write (new, edit, history, settings, admin) are replaced by a "needs a connection" state. Keep offline is a checkbox item in the recipe's More menu; choosing it confirms with a toast.
 - **Width:** reading content is at most 72ch. Grids are at most 1200 px.
 - **Breakpoints:** Tailwind defaults (`sm` 640, `md` 768, `lg` 1024). Design at 375 px, check at 768 and 1280.
 - **Right to left:** use logical utilities (`ms-`, `pe-`, `start-`), never `ml-` or `left-`. Directional icons flip.
@@ -123,7 +124,10 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 | Editor text fields | SmoothUI **Float Input**, or shadcn Input |
 | Cover upload (E03) | SmoothUI **Animated File Upload** |
 | Copy a link (share sheet, invite links) | `CopyLinkField`: SmoothUI **Button Copy**'s pattern on a shadcn Button. The label turns to Copied with a tick for 2 s, the button's name stays Copy link, and a status line announces it. If the clipboard refuses, it says so and selects the link |
-| Palette (light and dark sections) | shadcn Radio Group cards under Preferences, Colours |
+| Palette (light and dark sections) | shadcn Radio Group cards under Preferences, Appearance: Match this device, then swatch cards |
+| One of a few, each needing a line of explanation (registration, measurements) | `ChoiceCards`: shadcn Radio Group, each card wholly clickable |
+| Several of a list (diets, allergens) | `MultiSelect`: a searchable shadcn Popover of checkboxes, with the choices as removable chips |
+| A group of related settings | `SettingsCard` |
 | Hover details, user menu | SmoothUI **Rich Popover**, or shadcn Dropdown Menu |
 | Everything else | shadcn/ui |
 
@@ -144,7 +148,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 1. A full-width cover photo, about 40% of the viewport height on phones.
 2. A **title card** on `card` overlapping the photo's bottom edge by 48 px. It holds diet chips, the title (Display), a description, then the info row: serves, prep, cook and total. Each has a value and a label-caps caption, separated by hairline dividers.
-3. Actions under the card: **Cook** (primary, for anyone who can read the recipe), then Edit and Share (outline), then a ⋯ More menu with History and Delete, so the row fits a 375 px phone.
+3. The title card closes with one row of actions under a hairline: **Cook** (primary, for anyone who can read the recipe) and **Edit** (the owner; other cooks get Adapt, visitors Sign in to adapt) at the start; the favourite heart, Share and ⋯ More as 44 px outline icon buttons at the end. On phones Edit is its pencil alone, so the row stays on one line. More holds Keep offline (a checked item when on), Organise, History and Delete (owner), Report (others). The kitchen converter opens from a button beside the Ingredients heading.
 4. From `md`: **Ingredients** (1 part) and **Method** (1.6 parts) side by side, with ingredients sticky. On phones they stack, ingredients first.
 5. Steps have `muted-foreground` numbers (solid, never faded: a cook glancing back at the counter finds their place by them) and a group heading per section.
 6. With no cover photo, the title card sits at the top with a `muted` band behind it, not an empty photo frame.
@@ -186,7 +190,7 @@ A heart on the photo's top-end corner of a card, shown only when signed in. It i
 
 ### Organise sheet
 
-A signed-in viewer's recipe page has a **favourite toggle** (outline button, `aria-pressed`, filled heart when on) and **Organise**, which opens a **Sheet** from the inline-end edge. There is no Save button: every change applies at once. The owner sees their private filing first (a Category select with None, tag checkboxes) and a "New category" or "New tag" field each; everyone signed in sees **Collections**, a checkbox per collection, and a "New collection" field that creates it and adds the recipe. The owner's category and tags also show as plain text under the byline; nobody else sees them. A signed-out visitor sees none of this. A name already in use (409) is a field error under that field. `/collections` and `/settings/organisation` list names with counts, rename in place and delete behind an AlertDialog that says the recipes stay.
+A signed-in viewer's recipe page has a **favourite toggle** (outline icon button, `aria-pressed`, filled heart when on) and **Organise** in the More menu, which opens a **Sheet** from the inline-end edge. There is no Save button: every change applies at once. The owner sees their private filing first (a Category select with None, tag checkboxes) and a "New category" or "New tag" field each; everyone signed in sees **Collections**, a checkbox per collection, and a "New collection" field that creates it and adds the recipe. The owner's category and tags also show as plain text under the byline; nobody else sees them. A signed-out visitor sees none of this. A name already in use (409) is a field error under that field. `/collections` and `/settings/organisation` list names with counts, rename in place and delete behind an AlertDialog that says the recipes stay.
 
 ### Explore card
 
@@ -194,7 +198,7 @@ The library card plus one line under the metadata: "By {author}". Explore opens 
 
 ### Kitchen converter
 
-The same form (`components/converter`) on `/convert`, which anyone can open, and in a Sheet from a recipe's actions and cooking mode's tools. There it offers **From this recipe**, which fills the amount and unit from an ingredient line, never its density.
+The same form (`components/converter`) on `/convert`, which anyone can open, and in a Sheet from a recipe's Ingredients heading and cooking mode's tools. There it offers **From this recipe**, which fills the amount and unit from an ingredient line, never its density.
 
 - What to convert, amount, from and to; the result updates as you type, on a `muted` panel, and is read politely.
 - A conversion within one kind (grams to ounces, cups to millilitres, °C to °F, inches to centimetres) says it is exact for any ingredient, with no warning.
@@ -206,7 +210,7 @@ The same form (`components/converter`) on `/convert`, which anyone can open, and
 - **Empty:** one sentence saying what goes here, plus the one action that fills it. "No recipes yet. Add your first one." → **New recipe**. When that action already sits just above the list (Create invite link), the empty state is the sentence alone.
 - **Error:** what happened and what to do, with a Retry where it helps. Never show raw server text.
 - **Toasts:** for confirmations that need no action, such as "Saved Red lentil dal." Errors that need action go inline. Sonner shows them at the bottom centre, above the dock.
-- **Saving:** a form's Save button is off until something changed, and one line beside it says why or what is going on: "No changes to save", the field problem in words, "Unsaved changes" (a dot and text, never colour alone) or "Saved". `SaveBar` does this for Preferences and Admin; the recipe editor shows the same tag beside Save and keeps Save on, since validation runs on submit.
+- **Saving:** a form's Save button is off until something changed, and one line beside it says why or what is going on: "No changes to save", the field problem in words, "Unsaved changes" (a dot and text, never colour alone) or "Saved". `SaveBar` does this for Admin, where each tab saves its own settings. Preferences has no Save button: a change saves itself, a status line says Saving… then Saved, and a failure offers Try again. The recipe editor shows the same tag beside Save and keeps Save on, since validation runs on submit.
 - **Confirm:** an AlertDialog only for deleting or irreversible actions, naming the thing: "Delete 'Red lentil dal'?"
 
 ## Voice

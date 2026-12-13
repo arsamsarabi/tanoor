@@ -15,6 +15,7 @@ export function Page({
   title,
   width = 'reading',
   before,
+  tabs,
   className,
   children,
 }: {
@@ -23,6 +24,8 @@ export function Page({
   readonly width?: keyof typeof WIDTHS;
   /** Above the title, such as a back link. */
   readonly before?: ReactNode;
+  /** Under the title: the screens that share it. */
+  readonly tabs?: ReactNode;
   readonly className?: string;
   readonly children: ReactNode;
 }): ReactElement {
@@ -44,6 +47,7 @@ export function Page({
           {title}
         </h1>
       ) : null}
+      {tabs}
       {children}
     </main>
   );

@@ -86,9 +86,9 @@ test('@portability the admin downloads a backup; a user has no panel and gets 40
   await signIn(page, admin.email, admin.password);
 
   await test.step('the admin page offers the backup, and its download is a valid archive', async () => {
-    await page.goto('/admin/instance');
+    await page.goto('/admin/backup');
     await expect(page.getByRole('heading', { name: 'Backup and restore' })).toBeVisible();
-    await expectNoAxeViolations(page, 'admin instance page with the backup panel');
+    await expectNoAxeViolations(page, 'admin backup page');
     const download = page.waitForEvent('download');
     await page.getByRole('link', { name: 'Download backup' }).click();
     const file = await (await download).path();
@@ -121,7 +121,7 @@ test('@portability the admin downloads a backup; a user has no panel and gets 40
     const other = await page.context().browser()?.newPage();
     if (!other) throw new Error('no browser');
     await signIn(other, bea.email, password);
-    await other.goto('/admin/instance');
+    await other.goto('/admin/backup');
     await expect(other.getByRole('heading', { name: 'Backup and restore' })).toHaveCount(0);
     await other.close();
   });
@@ -152,11 +152,11 @@ test('@portability a user exports their own recipes and the bundle parses', asyn
   expect(recipes[0]?.jsonLd['@type']).toBe('Recipe');
   expect(parts.get('recipes.json')?.toString()).not.toContain(adminName);
 
-  await test.step('the preferences page offers the export and passes axe', async () => {
-    await page.goto('/settings/preferences');
+  await test.step('the data page offers the export and passes axe', async () => {
+    await page.goto('/settings/data');
     const link = page.getByRole('link', { name: 'Export my recipes' });
     await expect(link).toHaveAttribute('href', '/api/me/export');
-    await expectNoAxeViolations(page, 'preferences with the export section');
+    await expectNoAxeViolations(page, 'your data with the export section');
   });
 });
 
@@ -186,9 +186,9 @@ test('@portability restoring a backup replaces the data and signs everyone out',
   fixture.set('data/instance_settings.json', renamed);
 
   await test.step('the panel asks for RESTORE and refuses a file that is not a backup', async () => {
-    await page.goto('/admin/instance');
+    await page.goto('/admin/backup');
     await page
-      .getByLabel('Backup file')
+      .getByLabel('Backup file', { exact: true })
       .setInputFiles({ name: 'not-a-backup.tar.gz', mimeType: 'application/gzip', buffer: Buffer.from('nope') });
     await page.getByRole('button', { name: /Restore from this file/ }).click();
     const dialog = page.getByRole('alertdialog');
@@ -203,7 +203,7 @@ test('@portability restoring a backup replaces the data and signs everyone out',
 
   await test.step('a valid backup replaces the data and ends the session', async () => {
     await page
-      .getByLabel('Backup file')
+      .getByLabel('Backup file', { exact: true })
       .setInputFiles({ name: 'fixture.tar.gz', mimeType: 'application/gzip', buffer: tarGz(fixture) });
     await page.getByRole('button', { name: /Restore from this file/ }).click();
     await page.getByRole('alertdialog').getByLabel('Type RESTORE to confirm').fill('RESTORE');

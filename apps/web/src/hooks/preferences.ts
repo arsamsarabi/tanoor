@@ -18,6 +18,8 @@ export const usePreferences = (): UseQueryResult<Preferences> => useQuery(prefer
 export function useSavePreferences() {
   const qc = useQueryClient();
   return useMutation<Preferences, ApiError, Preferences>({
+    // One at a time, in order: two quick changes must not land the older one last.
+    scope: { id: 'preferences' },
     mutationFn: async (body: Preferences): Promise<Preferences> => unwrap(await api.PUT('/me/preferences', { body })),
     onSuccess: (prefs: Preferences) => qc.setQueryData(preferencesQuery.queryKey, prefs),
   });

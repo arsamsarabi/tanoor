@@ -2,8 +2,9 @@ import { expect, test } from 'bun:test';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fakeApi, jsonError, renderWithProviders } from '@/testing';
-import { InstanceSettingsPage } from './InstanceSettingsPage';
+
 import { InvitesPanel } from './InvitesPanel';
+import { PeoplePage } from './PeoplePage';
 
 const iso = (days: number): string => new Date(Date.now() + days * 86_400_000).toISOString();
 const invite = (id: string, over: Record<string, unknown> = {}): Record<string, unknown> => ({
@@ -129,12 +130,12 @@ test('the settings page shows the panel only while registration is invite_only',
       features: { subscriptions: false },
     });
   fakeApi({ '/api/admin/instance': () => settings('invite_only'), '/api/admin/invites': () => Response.json([]) });
-  const first = renderWithProviders(<InstanceSettingsPage />);
+  const first = renderWithProviders(<PeoplePage />);
   expect(await screen.findByRole('heading', { name: 'Invite links' })).toBeTruthy();
   first.unmount();
 
   fakeApi({ '/api/admin/instance': () => settings('open') });
-  renderWithProviders(<InstanceSettingsPage />);
+  renderWithProviders(<PeoplePage />);
   await screen.findByRole('button', { name: 'Save changes' });
   expect(screen.queryByRole('heading', { name: 'Invite links' })).toBeNull();
 });

@@ -17,4 +17,5 @@ export { PhotoPicker } from './photo-picker';
 export { FavouriteButton, GRID, LoadMoreButton, RecipeCard, RecipeGridSkeleton } from './recipe-card';
 export { type FilterOption, RecipeFilters } from './recipe-filters';
 export { SaveBar, UnsavedTag } from './save-bar';
+export { SectionTabs } from './section-tabs';
 export { TextField } from './text-field';

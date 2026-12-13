@@ -30,7 +30,7 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
     // Signing in lands on Explore; the dock's Library is one tap away and marks the current page.
     await dock.getByRole('link', { name: 'Library' }).click();
     await expect(dock.getByRole('link', { name: 'Library' })).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByRole('heading', { level: 1, name: 'My recipes' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Library' })).toBeVisible();
     await expectNoAxeViolations(page, 'library');
   });
 
@@ -150,18 +150,25 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
     await expectNoAxeViolations(page, 'user menu');
     await page.getByRole('menuitem', { name: 'Preferences' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Preferences' })).toBeVisible();
+    await expectNoAxeViolations(page, 'preferences appearance');
+    await page.getByRole('link', { name: 'Food' }).click();
     // Flip both, so there is always a change to save, also when this stack already holds an earlier run's choices.
-    const vegetarian = page.getByRole('checkbox', { name: 'Vegetarian' });
-    const peanuts = page.getByRole('checkbox', { name: 'Peanuts' });
-    const [vegetarianNow, peanutsNow] = [!(await vegetarian.isChecked()), !(await peanuts.isChecked())];
-    await vegetarian.setChecked(vegetarianNow);
-    await peanuts.setChecked(peanutsNow);
-    await expectNoAxeViolations(page, 'preferences');
-    await page.getByRole('button', { name: 'Save preferences' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toHaveText('Saved.');
+    const flip = async (dropdown: string, option: string): Promise<boolean> => {
+      await page.getByRole('button', { name: dropdown }).click();
+      const box = page.getByRole('dialog').getByRole('checkbox', { name: option });
+      const now = !(await box.isChecked());
+      await box.setChecked(now);
+      await expectNoAxeViolations(page, `preferences, ${dropdown} open`);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toHaveText('Saved.');
+      return now;
+    };
+    const vegetarian = await flip('Choose diets', 'Vegetarian');
+    const peanuts = await flip('Choose allergens', 'Peanuts');
     await page.reload();
-    await expect(vegetarian).toBeChecked({ checked: vegetarianNow });
-    await expect(peanuts).toBeChecked({ checked: peanutsNow });
+    await expect(page.getByRole('button', { name: 'Remove Vegetarian' })).toHaveCount(vegetarian ? 1 : 0);
+    await expect(page.getByRole('button', { name: 'Remove Peanuts' })).toHaveCount(peanuts ? 1 : 0);
+    await expectNoAxeViolations(page, 'preferences food');
   });
 
   // Same session, so no second sign-in against the rate limit.
@@ -174,7 +181,7 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
       await fits(path);
     };
-    await visit('/recipes', 'My recipes');
+    await visit('/recipes', 'Library');
     await visit(`/recipes/${recipeId}`, renamed);
     await page.getByRole('button', { name: 'Share' }).click();
     const sheet = page.getByRole('dialog');
@@ -189,14 +196,18 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
     }
     await visit(`/recipes/${recipeId}/history`, 'Version history');
     await visit('/settings/preferences', 'Preferences');
-    await visit('/admin/instance', 'Instance settings');
+    await visit('/settings/food', 'Preferences');
+    await visit('/settings/data', 'Preferences');
+    await visit('/admin/instance', 'Admin');
+    await visit('/admin/people', 'Admin');
+    await visit('/admin/backup', 'Admin');
     await visit('/styleguide', 'Styleguide');
   });
 
   await test.step('right to left: library, recipe page and editor still fit and pass axe', async () => {
     // No RTL language ships yet; flipping <html dir> is what one would do, and the app follows it.
     for (const [path, heading] of [
-      ['/recipes', 'My recipes'],
+      ['/recipes', 'Library'],
       [`/recipes/${recipeId}`, renamed],
       [`/recipes/${recipeId}/edit`, 'Edit recipe'],
     ] as const) {

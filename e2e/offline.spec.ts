@@ -62,10 +62,15 @@ test('@offline keep a recipe offline, read and cook it with no network, and sign
 
   await test.step('Keep offline, then let the worker take control', async () => {
     await page.goto(`/recipes/${recipeId}`);
-    const keep = page.getByRole('button', { name: 'Keep offline' });
+    await page.getByRole('button', { name: 'More actions' }).click();
+    const keep = page.getByRole('menuitemcheckbox', { name: 'Keep offline' });
     await expect(keep).toBeEnabled();
     await keep.click();
-    await expect(keep).toHaveAttribute('aria-pressed', 'true');
+    // A click on the trigger while the menu is still fading out closes it again.
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await expect(keep).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('Escape');
     await page.evaluate(() => navigator.serviceWorker.ready);
     // A page loaded before the worker existed is not controlled until it reloads.
     await page.reload();
@@ -78,9 +83,10 @@ test('@offline keep a recipe offline, read and cook it with no network, and sign
   });
 
   await test.step('the saved page passes axe, online', async () => {
-    await page.getByRole('button', { name: 'Your account' }).click();
-    await page.getByRole('menuitem', { name: 'Saved on this device' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Saved on this device' })).toBeVisible();
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Library' }).click();
+    const tab = page.getByRole('navigation', { name: 'Library sections' }).getByRole('link', { name: 'Offline' });
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('link', { name })).toBeVisible();
     await expectNoAxeViolations(page, 'saved on this device');
   });

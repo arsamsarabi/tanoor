@@ -16,6 +16,6 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ### Breaking
 
-- Ingredient amounts now display in metric by default (US cups and ounces are converted, marked approximate). Nothing stored changes. To keep amounts as written, set Default measurements to "As the author wrote them" in Admin, Instance settings; each cook can also choose under Preferences.
+- Ingredient amounts now display in metric by default (US cups and ounces are converted, marked approximate). Nothing stored changes. To keep amounts as written, set Default measurements to "As the author wrote them" in Admin, General; each cook can also choose under Preferences, Food.
 - Photos are stored in `TANOOR_MEDIA_DIR` (default `/data/media`). The bundled `compose.yaml` mounts a `media` volume there for the API and the worker; if you run Tanoor another way, mount one persistent volume at that path in both containers. Back it up together with Postgres.
 - Set `BETTER_AUTH_SECRET` (`openssl rand -hex 32`) before upgrading. Tanoor will not start without it. Add it to `deploy/docker/.env` next to `POSTGRES_PASSWORD`.

@@ -1,13 +1,4 @@
-import {
-  IconAdjustmentsHorizontal,
-  IconCloudDownload,
-  IconFlag,
-  IconFolders,
-  IconLogout,
-  IconScale,
-  IconShield,
-  IconTags,
-} from '@tabler/icons-react';
+import { IconAdjustmentsHorizontal, IconLogout, IconShield } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -64,43 +55,11 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
             {t('nav.preferences')}
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/collections">
-            <IconFolders aria-hidden />
-            {t('nav.collections')}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/settings/organisation">
-            <IconTags aria-hidden />
-            {t('nav.organisation')}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/convert">
-            <IconScale aria-hidden />
-            {t('nav.converter')}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/offline">
-            <IconCloudDownload aria-hidden />
-            {t('offline.menu')}
-          </Link>
-        </DropdownMenuItem>
         {isAdmin(session) ? (
           <DropdownMenuItem asChild>
             <Link to="/admin/instance">
               <IconShield aria-hidden />
               {t('nav.admin')}
-            </Link>
-          </DropdownMenuItem>
-        ) : null}
-        {isAdmin(session) ? (
-          <DropdownMenuItem asChild>
-            <Link to="/admin/moderation">
-              <IconFlag aria-hidden />
-              {t('nav.moderation')}
             </Link>
           </DropdownMenuItem>
         ) : null}

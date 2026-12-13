@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fakeApi, jsonError, renderWithProviders } from '@/testing';
 import { InstanceSettingsPage } from './InstanceSettingsPage';
+import { PeoplePage } from './PeoplePage';
 
 const settings = {
   name: 'Tanoor',
@@ -36,32 +37,20 @@ function api(patch?: (req: Request) => Response): ReturnType<typeof fakeApi> {
 
 test('Save is disabled until something changes; saving "Anyone" sends only that field and announces it', async () => {
   const fake = api();
-  renderWithProviders(<InstanceSettingsPage />);
+  renderWithProviders(<PeoplePage />);
   const save = (await screen.findByRole('button', { name: 'Save changes' })) as HTMLButtonElement;
   expect(save.disabled).toBe(true);
   expect(screen.queryByText(/Anyone on the internet/)).toBeNull();
 
-  await userEvent.click(screen.getByRole('combobox', { name: 'Who can create an account' }));
-  await userEvent.click(await screen.findByRole('option', { name: 'Anyone' }));
+  await userEvent.click(screen.getByRole('radio', { name: 'Anyone' }));
   expect(screen.getByText(/Anyone on the internet can create an account/)).toBeTruthy();
   expect(save.disabled).toBe(false);
   await userEvent.click(save);
 
-  await waitFor(() => expect(screen.getByRole('status', { name: '' }).textContent).toBe('Saved.'));
+  await screen.findByText('Saved.');
   const sent = fake.requests.find((r) => r.method === 'PATCH');
   expect(await sent?.json()).toEqual({ registration: 'open' });
   await waitFor(() => expect(save.disabled).toBe(true));
-});
-
-test('the subscriptions switch is shown disabled and reflects the stored flag', async () => {
-  api();
-  renderWithProviders(<InstanceSettingsPage />);
-  const sw = await screen.findByRole('switch', { name: 'Subscriptions (not available yet)' });
-  expect((sw as HTMLButtonElement).disabled).toBe(true);
-  expect(sw.getAttribute('aria-checked')).toBe('true');
-  expect(screen.getByRole('switch', { name: 'Show the Report button on recipes' }).getAttribute('aria-checked')).toBe(
-    'true',
-  );
 });
 
 test('a failed save shows an alert and keeps the draft', async () => {
@@ -113,8 +102,9 @@ test('while the settings and the invites load, each shows a skeleton with a Load
   fakeApi({
     '/api/admin/instance': () => Response.json(settings),
     '/api/admin/invites': () => new Promise<Response>(() => {}),
+    '/api/admin/usage': () => Response.json(usage),
   });
-  renderWithProviders(<InstanceSettingsPage />);
+  renderWithProviders(<PeoplePage />);
   await screen.findByRole('heading', { name: 'Invite links' });
   const loading = (await screen.findAllByRole('status')).find((s: HTMLElement) => s.textContent === 'Loading…');
   expect(loading?.closest('[aria-busy="true"]')?.querySelector('[data-slot="content-skeleton"]')).toBeTruthy();
@@ -139,4 +129,14 @@ test('the default unit system for new accounts is a setting', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
   await waitFor(() => expect(fake.requests.some((r) => r.method === 'PATCH')).toBe(true));
   expect(await fake.requests.find((r) => r.method === 'PATCH')?.json()).toEqual({ defaultMeasurement: 'imperial' });
+});
+
+test('leaving with unsaved changes asks first, and keeping stays put', async () => {
+  api();
+  renderWithProviders(<InstanceSettingsPage />);
+  await userEvent.type(await screen.findByLabelText('Name'), ' 2');
+  await userEvent.click(screen.getByRole('link', { name: 'People' }));
+  const dialog = await screen.findByRole('alertdialog', { name: 'Discard your changes?' });
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Keep editing' }));
+  expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Tanoor 2');
 });

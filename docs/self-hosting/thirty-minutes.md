@@ -106,18 +106,18 @@ With email on, new accounts must confirm their address before signing in. Detail
 
 ### Who can sign up, and keeping it clean
 
-- **Invite only** is the recommended setting for anything reachable from the internet. Admin, Instance settings, People I invite, then Create invite link: each link works once and lasts 7 days.
-- **Lock sign-ups** (Admin, Instance settings, Usage) switches registration to Only me in one click. You can still make accounts yourself.
-- With the Report button on, signed-in cooks can report another person's recipe. Admin, **Moderation** (under your avatar) lists reported and hidden recipes: **Hide** removes a recipe from everyone but its owner, **Dismiss reports** keeps it, **Remove** deletes it for good.
-- **Soft limits** warn you before the box fills up. The Usage card in Instance settings, and a notice on your Library page, show accounts and photo storage against `TANOOR_SOFT_LIMIT_USERS` (default 100) and `TANOOR_SOFT_LIMIT_STORAGE_GB` (default 10). `0` turns a meter off. Nothing stops working at a limit.
+- **Invite only** is the recommended setting for anything reachable from the internet. Admin, People, People I invite, then Create invite link: each link works once and lasts 7 days.
+- **Lock sign-ups** (Admin, Instance, Usage) switches registration to Only me in one click. You can still make accounts yourself.
+- With the Report button on, signed-in cooks can report another person's recipe. Admin, **Moderation** tab (under your avatar) lists reported and hidden recipes: **Hide** removes a recipe from everyone but its owner, **Dismiss reports** keeps it, **Remove** deletes it for good.
+- **Soft limits** warn you before the box fills up. The Usage card under Admin, Instance, and a notice on your Library page, show accounts and photo storage against `TANOOR_SOFT_LIMIT_USERS` (default 100) and `TANOOR_SOFT_LIMIT_STORAGE_GB` (default 10). `0` turns a meter off. Nothing stops working at a limit.
 
 ### Measurements
 
-New accounts see amounts in metric. Change that default in Instance settings. Each cook can choose metric, US customary or as written under Preferences. It only changes how amounts look; recipes are never rewritten. Converted amounts are approximate, and cups are never turned into grams.
+New accounts see amounts in metric. Change that default under Admin, Instance. Each cook can choose metric, US customary or as written under Preferences. It only changes how amounts look; recipes are never rewritten. Converted amounts are approximate, and cups are never turned into grams.
 
 ### Backups
 
-Tanoor keeps data in two Docker volumes: `postgres` and `media` (photos). Back up both, together. Admins can download one file with everything from **Admin, Instance settings, Backup and restore**, and restore it there. The file includes password hashes and private recipes and is not encrypted: store it like a password file. A backup restores only into the same Tanoor version. See [Backup and restore in the README](../../README.md#backup-and-restore). Each cook can export their own recipes from Preferences ([export format](../product/export-format.md)).
+Tanoor keeps data in two Docker volumes: `postgres` and `media` (photos). Back up both, together. Admins can download one file with everything from **Admin, Instance, Backup and restore**, and restore it there. The file includes password hashes and private recipes and is not encrypted: store it like a password file. A backup restores only into the same Tanoor version. See [Backup and restore in the README](../../README.md#backup-and-restore). Each cook can export their own recipes from Preferences ([export format](../product/export-format.md)).
 
 ### Upgrading
 

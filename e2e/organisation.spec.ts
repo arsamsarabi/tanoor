@@ -110,7 +110,8 @@ test('@organisation Explore lists only Public recipes; favourite, filter, sort, 
 
   await test.step('organise: a collection from the recipe page', async () => {
     await page.getByRole('link', { name: pub }).click();
-    await page.getByRole('button', { name: 'Organise' }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Organise' }).click();
     const sheet = page.getByRole('dialog');
     await sheet.getByLabel('New collection').fill(`Weeknights ${stamp}`);
     await sheet.getByRole('button', { name: 'Add collection' }).click();
@@ -120,8 +121,8 @@ test('@organisation Explore lists only Public recipes; favourite, filter, sort, 
   });
 
   await test.step('the collection holds the recipe', async () => {
-    await page.getByRole('button', { name: 'Your account' }).click();
-    await page.getByRole('menuitem', { name: 'Collections' }).click();
+    await dock.getByRole('link', { name: 'Library' }).click();
+    await page.getByRole('navigation', { name: 'Library sections' }).getByRole('link', { name: 'Collections' }).click();
     await page.getByRole('link', { name: `Weeknights ${stamp}` }).click();
     await expect(page.getByRole('link', { name: pub })).toBeVisible();
     await expectNoAxeViolations(page, 'collection');

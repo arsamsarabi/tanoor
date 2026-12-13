@@ -4,10 +4,10 @@ import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
-import { FormError, LoadError, Page } from '@/components';
+import { ConverterSheet, FormError, LoadError, Page } from '@/components';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { type Recipe, useRecipe } from '@/hooks';
-import { photoUrl } from '@/services';
+import { converterLines, photoUrl } from '@/services';
 import { ImportReview } from './ImportReview';
 import { OwnLabels } from './OrganiseActions';
 import { RecipeActions } from './RecipeActions';
@@ -105,6 +105,7 @@ function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
           </>
         }
         actions={<RecipeActions recipe={recipe} />}
+        ingredientsAction={<ConverterSheet lines={converterLines(recipe.recipeIngredient)} className="h-11 px-3" />}
       />
     </article>
   );

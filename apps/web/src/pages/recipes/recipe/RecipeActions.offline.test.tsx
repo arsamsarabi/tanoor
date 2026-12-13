@@ -47,19 +47,25 @@ beforeEach(async () => {
 });
 afterEach(() => Object.defineProperty(navigator, 'onLine', { value: true, configurable: true }));
 
-test('online: opening a recipe saves it, and Keep offline pins it (aria-pressed)', async () => {
+async function openMore(): Promise<HTMLElement> {
+  await userEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+  return screen.findByRole('menuitemcheckbox', { name: /Keep offline/ });
+}
+
+test('online: opening a recipe saves it, and Keep offline in the menu pins it', async () => {
   fakeApi({
     '/api/auth/get-session': signedIn,
     [`/api/recipes/${ID}`]: () => Response.json(recipe()),
     [`/api/recipes/${ID}/cooking-note`]: () => Response.json({ text: '', dateModified: null }),
   });
   renderWithProviders(<RecipePage recipeId={ID} />);
-  const keep = await screen.findByRole('button', { name: 'Keep offline' });
-  await waitFor(() => expect((keep as HTMLButtonElement).disabled).toBe(false));
-  expect(keep.getAttribute('aria-pressed')).toBe('false');
+  await waitFor(async () => expect((await offline.get('u1', ID))?.pinned).toBe(false));
+  const keep = await openMore();
+  await waitFor(() => expect(keep.getAttribute('data-disabled')).toBeNull());
+  expect(keep.getAttribute('aria-checked')).toBe('false');
   await userEvent.click(keep);
-  await waitFor(() => expect(keep.getAttribute('aria-pressed')).toBe('true'));
-  expect((await offline.get('u1', ID))?.pinned).toBe(true);
+  await waitFor(async () => expect((await offline.get('u1', ID))?.pinned).toBe(true));
+  await waitFor(async () => expect((await openMore()).getAttribute('aria-checked')).toBe('true'));
 });
 
 test('a visitor has no Keep offline', async () => {
@@ -69,7 +75,7 @@ test('a visitor has no Keep offline', async () => {
   });
   renderWithProviders(<RecipePage recipeId={ID} />);
   await screen.findByRole('heading', { level: 1, name: 'Pancakes' });
-  expect(screen.queryByRole('button', { name: 'Keep offline' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
 });
 
 test('offline: the snapshot opens, Edit is disabled and says why, Cook still works', async () => {
@@ -98,10 +104,8 @@ test('Keep offline says why it is disabled while the recipe has not been saved y
     [`/api/recipes/${ID}`]: () => Response.json(recipe()),
     [`/api/recipes/${ID}/cooking-note`]: () => Response.json({ text: '', dateModified: null }),
   });
-  await offline.wipe();
   renderWithProviders(<RecipePage recipeId={ID} />);
-  const keep = (await screen.findByRole('button', { name: 'Keep offline' })) as HTMLButtonElement;
-  const reason = keep.disabled ? document.getElementById(keep.getAttribute('aria-describedby') ?? '') : null;
+  const keep = await openMore();
   // Either still waiting (with its reason) or already saved (enabled): never disabled without one.
-  expect(keep.disabled ? reason?.textContent : 'enabled').toMatch(/ready once|enabled/);
+  expect(keep.getAttribute('data-disabled') === null ? 'enabled' : keep.textContent).toMatch(/ready once|enabled/);
 });
