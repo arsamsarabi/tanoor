@@ -23,7 +23,10 @@ function IngredientLine({
   item,
   index,
   animate,
+  flagged,
 }: {
+  /** Kept as written by an import and not yet checked. */
+  readonly flagged: boolean;
   readonly item: Ingredient;
   readonly index: number;
   readonly animate: boolean;
@@ -52,6 +55,9 @@ function IngredientLine({
         );
       })}
       {item.optional ? <span className="text-muted-foreground italic"> {t('recipes.view.optional')}</span> : null}
+      {flagged ? (
+        <span className="block text-small font-semibold text-foreground">{t('imports.review.asWritten')}</span>
+      ) : null}
     </AnimatedListItem>
   );
 }
@@ -83,6 +89,8 @@ export interface RecipeContentProps {
   readonly actions?: ReactNode;
   /** False where the recipe changes as you watch (the editor's preview), so lines don't enter again. */
   readonly animate?: boolean;
+  /** Ingredient ids to mark as kept as written. */
+  readonly flagged?: readonly string[];
 }
 
 /** A whole recipe, read-only: the band and title card, then ingredients, method, labels and notes. */
@@ -92,6 +100,7 @@ export function RecipeContent({
   byline,
   actions,
   animate = true,
+  flagged = [],
 }: RecipeContentProps): ReactElement {
   const { t } = useTranslation();
   const total = totalTime(recipe);
@@ -172,6 +181,7 @@ export function RecipeContent({
                     key={item.id}
                     item={item}
                     animate={animate}
+                    flagged={flagged.includes(item.id)}
                     index={(ingredientStarts[i] ?? 1) - 1 + j}
                   />
                 ))}

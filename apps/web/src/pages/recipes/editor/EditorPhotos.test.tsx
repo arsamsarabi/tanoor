@@ -42,6 +42,9 @@ const recipe = (): Record<string, unknown> => ({
   version: 2,
   isOwner: true,
   isBasedOn: null,
+  isBasedOnUrl: null,
+  unverifiedFields: [],
+  unparsedIngredientIds: [],
   dateCreated: '2026-12-06T10:00:00.000Z',
   dateModified: '2026-12-06T10:00:00.000Z',
   datePublished: null,
@@ -105,6 +108,19 @@ test('an untouched save sends the photos back as they were', async () => {
   const sent = api();
   await open('Photos');
   await save();
-  const { id, author, visibility, isOwner, isBasedOn, dateCreated, dateModified, datePublished, ...stored } = recipe();
+  const {
+    id,
+    author,
+    visibility,
+    isOwner,
+    isBasedOn,
+    isBasedOnUrl,
+    unverifiedFields,
+    unparsedIngredientIds,
+    dateCreated,
+    dateModified,
+    datePublished,
+    ...stored
+  } = recipe();
   expect(await sent()).toEqual(stored);
 });

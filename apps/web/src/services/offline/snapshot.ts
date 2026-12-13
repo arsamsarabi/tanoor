@@ -39,7 +39,11 @@ export function parseSnapshot(raw: unknown): Snapshot | null {
     typeof s.recipe === 'object' &&
     s.recipe !== null &&
     (s.recipe as { id?: unknown }).id === s.recipeId;
-  return ok ? (s as Snapshot) : null;
+  if (!ok) return null;
+  const saved = s as Snapshot;
+  // Copies saved before imports existed lack these fields; read them as never imported.
+  const recipe = Object.assign({ isBasedOnUrl: null, unverifiedFields: [], unparsedIngredientIds: [] }, saved.recipe);
+  return { ...saved, recipe };
 }
 
 export interface SnapshotStore {

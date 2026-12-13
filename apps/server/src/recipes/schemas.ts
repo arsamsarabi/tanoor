@@ -1,6 +1,7 @@
 // Recipe request and response schemas (ADR-008: schema.org Recipe names; extensions say so in
 // packages/core/src/recipes/document.ts). Request schemas are strict: unknown keys are refused.
 import { z } from '@hono/zod-openapi';
+import { SOURCE_URL_MAX } from '@tanoor/core/import';
 import { VISIBILITIES } from '@tanoor/core/instance';
 import {
   ALLERGENS,
@@ -99,6 +100,11 @@ export const RecipeInput = z
   .strict()
   .openapi('RecipeInput');
 
+/** A new recipe may say where it was typed in from; schema.org isBasedOn as a URL. */
+export const RecipeCreate = RecipeInput.extend({
+  isBasedOnUrl: z.string().max(SOURCE_URL_MAX).nullable().optional(),
+}).openapi('RecipeCreate');
+
 export const RecipeEdit = RecipeInput.extend({
   /** The version the edit started from; a stale one is refused with 409. */
   version: z.number().int().positive(),
@@ -109,6 +115,11 @@ export const Person = z.object({ name: z.string() }).openapi('Person');
 export const Recipe = RecipeInput.extend({
   id: z.uuid(),
   author: Person,
+  /** The web page or video it was imported from (schema.org isBasedOn, URL form). */
+  isBasedOnUrl: z.string().nullable(),
+  // Extension: schema.org has no review state. Both are empty for anyone but the owner.
+  unverifiedFields: z.array(z.enum(DOCUMENT_FIELDS as [string, ...string[]])),
+  unparsedIngredientIds: z.array(z.string()),
   // Extension: schema.org has no visibility, version or viewer-relative terms.
   visibility: z.enum(VISIBILITIES),
   version: z.number().int(),

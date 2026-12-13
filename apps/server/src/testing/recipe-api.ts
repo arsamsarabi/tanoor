@@ -63,6 +63,8 @@ export interface RecipeApi {
   storage: LocalStorage;
   /** Asset ids whose variants job was enqueued, in order. */
   enqueued: string[];
+  /** Import ids whose job was enqueued, in order. */
+  imports: string[];
   /** Makes the next enqueue throw, to check the upload rolls back with it. */
   failNextEnqueue: () => void;
   /** POST /media with one file; returns the response. */
@@ -85,7 +87,16 @@ export function recipeApi(t: FreshDb, opts: { requireEmailVerification?: boolean
     }
     enqueued.push(assetId);
   };
+  const imports: string[] = [];
+  const enqueueImport = async (_tx: Executor, importId: string): Promise<void> => {
+    if (failEnqueue) {
+      failEnqueue = false;
+      throw new Error('queue unavailable');
+    }
+    imports.push(importId);
+  };
   const app = createApp({
+    enqueueImport,
     ping: async () => {},
     db: t.db,
     auth: testAuth(t.db),
@@ -145,6 +156,7 @@ export function recipeApi(t: FreshDb, opts: { requireEmailVerification?: boolean
     call,
     storage,
     enqueued,
+    imports,
     failNextEnqueue: (): void => {
       failEnqueue = true;
     },

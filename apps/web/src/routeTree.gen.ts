@@ -23,6 +23,7 @@ import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
 import { Route as CollectionsIndexRouteImport } from './routes/collections/index'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections/$collectionId'
 import { Route as RecipesIndexRouteImport } from './routes/recipes/index'
+import { Route as RecipesImportRouteImport } from './routes/recipes/import'
 import { Route as RecipesNewRouteImport } from './routes/recipes/new'
 import { Route as SettingsOrganisationRouteImport } from './routes/settings/organisation'
 import { Route as SettingsPreferencesRouteImport } from './routes/settings/preferences'
@@ -102,6 +103,11 @@ const RecipesIndexRoute = RecipesIndexRouteImport.update({
   path: '/recipes/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecipesImportRoute = RecipesImportRouteImport.update({
+  id: '/recipes/import',
+  path: '/recipes/import',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecipesNewRoute = RecipesNewRouteImport.update({
   id: '/recipes/new',
   path: '/recipes/new',
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/admin/instance': typeof AdminInstanceRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/recipes/import': typeof RecipesImportRoute
   '/recipes/new': typeof RecipesNewRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
@@ -182,6 +189,7 @@ export interface FileRoutesByTo {
   '/admin/instance': typeof AdminInstanceRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/recipes/import': typeof RecipesImportRoute
   '/recipes/new': typeof RecipesNewRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/admin/instance': typeof AdminInstanceRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/recipes/import': typeof RecipesImportRoute
   '/recipes/new': typeof RecipesNewRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/admin/instance'
     | '/admin/moderation'
     | '/collections/$collectionId'
+    | '/recipes/import'
     | '/recipes/new'
     | '/settings/organisation'
     | '/settings/preferences'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/admin/instance'
     | '/admin/moderation'
     | '/collections/$collectionId'
+    | '/recipes/import'
     | '/recipes/new'
     | '/settings/organisation'
     | '/settings/preferences'
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/admin/instance'
     | '/admin/moderation'
     | '/collections/$collectionId'
+    | '/recipes/import'
     | '/recipes/new'
     | '/settings/organisation'
     | '/settings/preferences'
@@ -306,6 +318,7 @@ export interface RootRouteChildren {
   AdminInstanceRoute: typeof AdminInstanceRoute
   AdminModerationRoute: typeof AdminModerationRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
+  RecipesImportRoute: typeof RecipesImportRoute
   RecipesNewRoute: typeof RecipesNewRoute
   SettingsOrganisationRoute: typeof SettingsOrganisationRoute
   SettingsPreferencesRoute: typeof SettingsPreferencesRoute
@@ -418,6 +431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecipesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recipes/import': {
+      id: '/recipes/import'
+      path: '/recipes/import'
+      fullPath: '/recipes/import'
+      preLoaderRoute: typeof RecipesImportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recipes/new': {
       id: '/recipes/new'
       path: '/recipes/new'
@@ -490,6 +510,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminInstanceRoute: AdminInstanceRoute,
   AdminModerationRoute: AdminModerationRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
+  RecipesImportRoute: RecipesImportRoute,
   RecipesNewRoute: RecipesNewRoute,
   SettingsOrganisationRoute: SettingsOrganisationRoute,
   SettingsPreferencesRoute: SettingsPreferencesRoute,

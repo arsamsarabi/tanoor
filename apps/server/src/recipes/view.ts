@@ -27,6 +27,10 @@ export function recipeView(
     id: row.id,
     ...documentOf(row),
     author: { name: author },
+    isBasedOnUrl: row.isBasedOnUrl,
+    // Review state is the owner's business.
+    unverifiedFields: row.ownerUserId === viewerId ? row.unverifiedFields : [],
+    unparsedIngredientIds: row.ownerUserId === viewerId ? row.unparsedIngredientIds : [],
     visibility: row.visibility,
     version: row.version,
     isOwner: row.ownerUserId === viewerId,

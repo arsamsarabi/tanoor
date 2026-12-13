@@ -443,6 +443,41 @@
               "author": {
                 "$ref": "#/components/schemas/Person"
               },
+              "isBasedOnUrl": {
+                "type": "string",
+                "nullable": true
+              },
+              "unverifiedFields": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "name",
+                    "description",
+                    "image",
+                    "gallery",
+                    "recipeIngredient",
+                    "recipeInstructions",
+                    "recipeYield",
+                    "prepTime",
+                    "cookTime",
+                    "totalTime",
+                    "recipeCuisine",
+                    "suitableForDiet",
+                    "allergens",
+                    "difficulty",
+                    "notes",
+                    "citation",
+                    "additionalProperty"
+                  ]
+                }
+              },
+              "unparsedIngredientIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
               "visibility": {
                 "type": "string",
                 "enum": [
@@ -507,6 +542,9 @@
             "required": [
               "id",
               "author",
+              "isBasedOnUrl",
+              "unverifiedFields",
+              "unparsedIngredientIds",
               "visibility",
               "version",
               "isOwner",
@@ -857,6 +895,24 @@
         ],
         "additionalProperties": false
       },
+      "RecipeCreate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RecipeInput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "isBasedOnUrl": {
+                "type": "string",
+                "nullable": true,
+                "maxLength": 2000
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
       "RecipeEdit": {
         "allOf": [
           {
@@ -979,6 +1035,74 @@
             ]
           }
         ]
+      },
+      "RecipeImport": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "processing",
+              "ready",
+              "failed"
+            ]
+          },
+          "failure": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "unreachable",
+              "too_large",
+              "no_recipe",
+              "video_unavailable",
+              null
+            ]
+          },
+          "recipeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "recipeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "dateCreated": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "state",
+          "failure",
+          "recipeId",
+          "recipeName",
+          "dateCreated"
+        ]
+      },
+      "ImportInput": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
       },
       "Category": {
         "type": "object",
@@ -2093,7 +2217,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RecipeInput"
+                "$ref": "#/components/schemas/RecipeCreate"
               }
             }
           }
@@ -2617,6 +2741,78 @@
         }
       }
     },
+    "/recipes/{id}/verify": {
+      "post": {
+        "operationId": "verifyRecipe",
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "Mark your imported recipe as checked; needs an ingredient and a step. Writes no version.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The recipe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/recipes/{id}/adaptations": {
       "post": {
         "operationId": "adaptRecipe",
@@ -2642,6 +2838,201 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/imports": {
+      "post": {
+        "operationId": "createImport",
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Import a recipe from a web page or a YouTube video into a Private draft",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The import; poll it until ready or failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeImport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 256 KB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many imports",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listImports",
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Your latest imports, newest first",
+        "responses": {
+          "200": {
+            "description": "Imports",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecipeImport"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/imports/{id}": {
+      "get": {
+        "operationId": "getImport",
+        "tags": [
+          "Imports"
+        ],
+        "summary": "One of your imports",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The import",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeImport"
                 }
               }
             }

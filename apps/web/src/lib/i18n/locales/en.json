@@ -866,5 +866,40 @@
       "copyright": "Copied without credit",
       "other": "Something else"
     }
+  },
+  "imports": {
+    "title": "Import a recipe",
+    "fromLink": "Import from a link",
+    "url": "Recipe or video link",
+    "hint": "A recipe web page or a YouTube video. Photos aren't copied: add your own.",
+    "start": "Import",
+    "running": "Importing…",
+    "ready": "Imported.",
+    "recent": "Recent imports",
+    "none": "Nothing imported yet.",
+    "loading": "Loading your imports…",
+    "loadError": "Couldn't load your imports.",
+    "error": "Couldn't start the import. Try again.",
+    "retry": "Try again",
+    "byHand": "Write it yourself",
+    "deleted": "Imported, then deleted.",
+    "from": "Imported from",
+    "keeping": "The source is saved with this recipe: {{url}}",
+    "failure": {
+      "unreachable": "Couldn't open that page.",
+      "too_large": "That page is too large to import.",
+      "no_recipe": "That page has no recipe Tanoor can read.",
+      "video_unavailable": "YouTube has no details for that video. It may be private or removed."
+    },
+    "review": {
+      "title": "Imported, not checked yet",
+      "fields": "Check these: {{list}}.",
+      "lines": "Ingredient lines kept as written: {{count}}.",
+      "incomplete": "Add the ingredients and the method before marking this as checked.",
+      "edit": "Edit and check",
+      "verify": "Mark as checked",
+      "error": "Couldn't mark it as checked. Try again.",
+      "asWritten": "Kept as written: check it"
+    }
   }
 }
