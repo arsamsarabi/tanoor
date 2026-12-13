@@ -48,7 +48,8 @@ export function ReadyStep({ instance }: { readonly instance: PublicInstance }): 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-small text-muted-foreground">{t('setup.ready.intro')}</p>
-      {instance.registration === 'single_user' ? null : <InviteItem />}
+      {/* Only invite-only needs links, and only there can the People page revoke them. */}
+      {instance.registration === 'invite_only' ? <InviteItem /> : null}
       {/* passwordReset is true exactly when the server has SMTP configured. */}
       {instance.passwordReset ? null : (
         <Item title={t('setup.ready.emailTitle')}>
