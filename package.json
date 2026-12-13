@@ -23,6 +23,7 @@
     "e2e:media": "playwright test --grep @media",
     "e2e:cooking": "playwright test --grep @cooking",
     "e2e:offline": "playwright test --grep @offline",
+    "e2e:import": "playwright test --grep @import",
     "e2e:portability": "playwright test --grep @portability",
     "e2e:organisation": "playwright test --grep @organisation",
     "e2e:converter": "playwright test --grep @converter",

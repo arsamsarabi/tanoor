@@ -1,4 +1,5 @@
 // The job worker: pg-boss consumers. Runs as its own process and container (same image as the API).
+import { RECIPE_IMPORT_JOB, RECIPE_IMPORT_QUEUE, type RecipeImportPayload } from '@tanoor/core/import';
 import { errorFields, log } from '@tanoor/core/log';
 import {
   MEDIA_SWEEP_JOB,
@@ -11,6 +12,7 @@ import { LocalStorage } from '@tanoor/media';
 import { type JobWithMetadata, PgBoss } from 'pg-boss';
 import { sweepMedia } from './jobs/media-sweep';
 import { type MediaDeps, makeVariants } from './jobs/media-variants';
+import { type ImportDeps, importRecipe } from './jobs/recipe-import';
 
 const url: string | undefined = process.env.DATABASE_URL;
 if (!url) {
@@ -21,6 +23,9 @@ const mediaDir = process.env.TANOOR_MEDIA_DIR?.trim() || '/data/media';
 
 const { db, pool } = createDb(url);
 const deps: MediaDeps = { db, storage: new LocalStorage(mediaDir) };
+// The end-to-end tests' fixture server only (see deploy/docker/compose.e2e.yaml). Leave unset.
+const importDeps: ImportDeps = { db, testHost: process.env.TANOOR_IMPORT_TEST_HOST || undefined };
+if (importDeps.testHost) log.warn('imports may reach a private test host', { testHost: importDeps.testHost });
 const boss = new PgBoss(url);
 boss.on('error', (err) => log.error('pg-boss error', errorFields(err)));
 
@@ -28,6 +33,14 @@ try {
   await boss.start();
   await boss.createQueue(MEDIA_VARIANTS_JOB, MEDIA_VARIANTS_QUEUE);
   await boss.createQueue(MEDIA_SWEEP_JOB);
+  await boss.createQueue(RECIPE_IMPORT_JOB, RECIPE_IMPORT_QUEUE);
+  await boss.work(
+    RECIPE_IMPORT_JOB,
+    { localConcurrency: 2, includeMetadata: true },
+    async ([job]: JobWithMetadata<RecipeImportPayload>[]) => {
+      if (job) await importRecipe(importDeps, job.data.importId, job.retryCount >= job.retryLimit);
+    },
+  );
   // Image encoding is CPU-bound: two at a time per worker (ARCH §8.7).
   await boss.work(
     MEDIA_VARIANTS_JOB,

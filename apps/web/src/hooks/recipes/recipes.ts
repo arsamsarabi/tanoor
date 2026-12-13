@@ -21,6 +21,7 @@ import { cleanFilters, toApiQuery } from '@/services/recipe-search';
 export type Recipe = Schemas['Recipe'];
 export type RecipeSummary = Schemas['RecipeSummary'];
 export type RecipeInput = Schemas['RecipeInput'];
+export type RecipeCreate = Schemas['RecipeCreate'];
 export type RecipeEdit = Schemas['RecipeEdit'];
 export type RecipeVersionSummary = Schemas['RecipeVersionSummary'];
 export type RecipeVersion = Schemas['RecipeVersion'];
@@ -90,8 +91,8 @@ const saved = (qc: QueryClient, recipe: Recipe): Promise<void> => {
 // biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
 export function useCreateRecipe() {
   const qc = useQueryClient();
-  return useMutation<Recipe, ApiError, RecipeInput>({
-    mutationFn: async (body: RecipeInput): Promise<Recipe> => unwrap(await api.POST('/recipes', { body })),
+  return useMutation<Recipe, ApiError, RecipeCreate>({
+    mutationFn: async (body: RecipeCreate): Promise<Recipe> => unwrap(await api.POST('/recipes', { body })),
     onSuccess: (recipe: Recipe) => saved(qc, recipe),
   });
 }
@@ -112,6 +113,17 @@ export function useSetRecipeVisibility(id: string) {
   return useMutation<Recipe, ApiError, Visibility>({
     mutationFn: async (visibility: Visibility): Promise<Recipe> =>
       unwrap(await api.PUT('/recipes/{id}/visibility', { params: { path: { id } }, body: { visibility } })),
+    onSuccess: (recipe: Recipe) => saved(qc, recipe),
+  });
+}
+
+/** Marks your import as checked. */
+// biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
+export function useVerifyRecipe(id: string) {
+  const qc = useQueryClient();
+  return useMutation<Recipe, ApiError, void>({
+    mutationFn: async (): Promise<Recipe> =>
+      unwrap(await api.POST('/recipes/{id}/verify', { params: { path: { id } } })),
     onSuccess: (recipe: Recipe) => saved(qc, recipe),
   });
 }

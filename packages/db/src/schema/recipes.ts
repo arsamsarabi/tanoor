@@ -49,6 +49,15 @@ export const recipes = pgTable(
     adaptedFromVersionId: uuid('adapted_from_version_id'),
     // Extension: schema.org has no version history; the number of the latest recipe_versions row.
     version: integer('version').notNull().default(1),
+    // schema.org isBasedOn (URL form): the web page or video an imported recipe came from.
+    isBasedOnUrl: text('is_based_on_url'),
+    // Extension: schema.org has no review state. What an import filled in and the owner hasn't checked.
+    unverifiedFields: text('unverified_fields')
+      .array()
+      .$type<(keyof RecipeDocument)[]>()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    unparsedIngredientIds: text('unparsed_ingredient_ids').array().notNull().default(sql`'{}'::text[]`),
     dateCreated: timestamp('date_created', { withTimezone: true }).notNull().defaultNow(),
     dateModified: timestamp('date_modified', { withTimezone: true }).notNull().defaultNow(),
     datePublished: timestamp('date_published', { withTimezone: true }),

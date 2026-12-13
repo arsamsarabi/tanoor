@@ -162,7 +162,12 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 - A grid of recipe cards: photo, title (Card title, Newsreader 19/24), and one metadata line (total time, then the main diet). Cards without a photo show a watercolour chef's-hat placeholder (`components/photo/RecipePlaceholder`), picked from the recipe's name so its card and page match. Two paintings give many looks: the name also decides a mirror, a 1.25× zoom into one of five corners or the centre, and a hue shift of up to ±18°, so a library of cover-less recipes doesn't repeat one picture. The recipe page's hero uses the same look. Dimmed on dark palettes.
 - Columns: 1 below `sm`, 2 from `sm`, 3 from `lg`, 4 from `xl`.
 - Each card is one link, named by the title. A shared recipe (Unlisted or Public) shows its visibility as a chip on the tile; Private, the default, shows none.
-- The page has no New button of its own: the dock's **+ New** is the primary. The empty state keeps its **New recipe**.
+- The page has no New button of its own: the dock's **+ New** is the primary. The empty state keeps its **New recipe**, with **Import from a link** beside it (outline).
+
+### Import
+
+- `/recipes/import`, reached from **Import from a link** on the new-recipe page and the empty library. One labelled link field, **Import**, a polite status line, then recent imports as a hairline list. The draft opens as soon as it is ready. A failed one offers **Try again** and **Write it yourself**, which keeps the link with the recipe.
+- On an unchecked import the owner sees a bordered notice above the recipe naming what to check, with **Edit and check** and **Mark as checked**. A line kept as written says so in words under it. The source shows in the byline as a link named by its site.
 
 ### Filter bar
 

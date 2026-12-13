@@ -13,6 +13,7 @@ import {
   mediaAssets,
   mediaVariants,
   recipeFavourites,
+  recipeImports,
   recipeReports,
   recipes,
   recipeTags,
@@ -40,6 +41,7 @@ const TABLES = {
   media_assets: mediaAssets,
   media_variants: mediaVariants,
   cooking_notes: cookingNotes,
+  recipe_imports: recipeImports,
 } as const;
 
 export type BackupTable = keyof typeof TABLES;
@@ -74,7 +76,7 @@ const BATCH = 500;
  */
 export async function replaceInstance(tx: Tx, rows: BackupRows): Promise<Record<BackupTable, number>> {
   await tx.execute(
-    sql`truncate table users, accounts, instance_settings, user_preferences, categories, tags, collections, recipes, recipe_versions, recipe_tags, collection_recipes, recipe_favourites, recipe_reports, media_assets, media_variants, cooking_notes, sessions, verifications, invites cascade`,
+    sql`truncate table users, accounts, instance_settings, user_preferences, categories, tags, collections, recipes, recipe_versions, recipe_tags, collection_recipes, recipe_favourites, recipe_reports, media_assets, media_variants, cooking_notes, recipe_imports, sessions, verifications, invites cascade`,
   );
   const counts = {} as Record<BackupTable, number>;
   for (const name of BACKUP_TABLES) {

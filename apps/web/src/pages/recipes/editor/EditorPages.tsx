@@ -1,5 +1,5 @@
-import { IconRefresh } from '@tabler/icons-react';
-import { useNavigate } from '@tanstack/react-router';
+import { IconDownload, IconRefresh } from '@tabler/icons-react';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
@@ -11,7 +11,9 @@ import { toastSuccess } from '@/lib';
 import { newRecipeDraft, recipeDraftOf } from '@/services';
 import { RecipeEditor } from './RecipeEditor';
 
+/** `source` is the address of a recipe being typed in by hand; it is saved with it. */
 export function NewRecipePage(): ReactElement {
+  const { source } = useSearch({ strict: false });
   const { t } = useTranslation();
   const navigate = useNavigate();
   const create = useCreateRecipe();
@@ -19,13 +21,23 @@ export function NewRecipePage(): ReactElement {
   return (
     // As wide as the recipe page, so Preview matches it; the form tabs keep to a reading width.
     <Page title={t('recipes.editor.newTitle')} width="recipe">
+      {source ? (
+        <p className="text-small break-all text-muted-foreground">{t('imports.keeping', { url: source })}</p>
+      ) : (
+        <Button asChild variant="outline" className="h-11 self-start px-4">
+          <Link to="/recipes/import">
+            <IconDownload aria-hidden />
+            {t('imports.fromLink')}
+          </Link>
+        </Button>
+      )}
       <RecipeEditor
         initial={initial}
         saving={create.isPending}
         onCancel={(): void => void navigate({ to: '/recipes' })}
         saveError={create.isError ? <FormError message={t('recipes.editor.saveError')} /> : null}
         onSave={(doc: RecipeInput): void =>
-          create.mutate(doc, {
+          create.mutate(source ? { ...doc, isBasedOnUrl: source } : doc, {
             onSuccess: (r: Recipe): void => {
               toastSuccess(t('recipes.editor.saved', { name: r.name }));
               void navigate({ to: '/recipes/$recipeId', params: { recipeId: r.id }, ignoreBlocker: true });

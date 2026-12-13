@@ -1,7 +1,7 @@
 // Which screens only make sense with a connection (they write, upload or administer).
 
 const NEEDS_CONNECTION: readonly RegExp[] = [
-  /^\/recipes\/new\/?$/,
+  /^\/recipes\/(new|import)\/?$/,
   /^\/recipes\/[^/]+\/edit\/?$/,
   /^\/recipes\/[^/]+\/history(\/|$)/,
   /^\/admin(\/|$)/,

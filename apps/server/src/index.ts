@@ -1,4 +1,5 @@
 // Entry point: validates config, migrates, then serves the API and auth (and the built web app in production).
+import { RECIPE_IMPORT_JOB, RECIPE_IMPORT_QUEUE, type RecipeImportPayload } from '@tanoor/core/import';
 import { errorFields, log } from '@tanoor/core/log';
 import { MEDIA_VARIANTS_JOB, MEDIA_VARIANTS_QUEUE, type MediaVariantsPayload } from '@tanoor/core/media';
 import { createDb, type Executor, ping, rawSql, repo, runMigrations } from '@tanoor/db';
@@ -20,6 +21,7 @@ const boss = new PgBoss({ connectionString: config.DATABASE_URL, supervise: fals
 boss.on('error', (err) => log.error('pg-boss error', errorFields(err)));
 await boss.start();
 await boss.createQueue(MEDIA_VARIANTS_JOB, MEDIA_VARIANTS_QUEUE);
+await boss.createQueue(RECIPE_IMPORT_JOB, RECIPE_IMPORT_QUEUE);
 
 const setupGate = createSetupGate({
   fixed: config.TANOOR_SETUP_CODE,
@@ -47,6 +49,10 @@ const app = createApp({
   requireEmailVerification: config.requireEmailVerification,
   trustedProxy: config.trustedProxy,
   softLimits: config.softLimits,
+  enqueueImport: async (tx: Executor, importId: string): Promise<void> => {
+    const payload: RecipeImportPayload = { importId };
+    await boss.send(RECIPE_IMPORT_JOB, payload, { db: rawSql(tx) });
+  },
   media: {
     storage: new LocalStorage(config.TANOOR_MEDIA_DIR),
     enqueueVariants: async (tx: Executor, assetId: string): Promise<void> => {

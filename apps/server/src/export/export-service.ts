@@ -91,7 +91,8 @@ export async function createExport(
         document,
         imageUrls: cover.map(fileOf),
         author: owner,
-        isBasedOn: isBasedOn && `${appUrl.replace(/\/$/, '')}/recipes/${isBasedOn.id}`,
+        // The original recipe when it may be named, else the page it was imported from.
+        isBasedOn: isBasedOn ? `${appUrl.replace(/\/$/, '')}/recipes/${isBasedOn.id}` : row.isBasedOnUrl,
         dateCreated: row.dateCreated,
         dateModified: row.dateModified,
         datePublished: row.datePublished,
@@ -102,6 +103,8 @@ export async function createExport(
       dateModified: row.dateModified.toISOString(),
       datePublished: row.datePublished?.toISOString() ?? null,
       isBasedOn,
+      isBasedOnUrl: row.isBasedOnUrl,
+      unverifiedFields: row.unverifiedFields,
       versions: versions
         .filter((v) => v.recipeId === row.id)
         .map((v) => ({

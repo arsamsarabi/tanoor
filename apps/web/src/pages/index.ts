@@ -4,6 +4,7 @@ export { CollectionPage, CollectionsPage } from './collections';
 export { ConverterPage } from './converter';
 export { CookingPage } from './cooking';
 export { ExplorePage } from './explore';
+export { ImportPage } from './imports';
 export { OfflinePage } from './offline';
 export { EditRecipePage, HistoryPage, LibraryPage, NewRecipePage, RecipePage, VersionPage } from './recipes';
 export { OrganisationPage, PreferencesPage } from './settings';

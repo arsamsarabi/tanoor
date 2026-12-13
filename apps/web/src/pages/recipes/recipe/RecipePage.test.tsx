@@ -67,6 +67,9 @@ const recipe = (over: Record<string, unknown> = {}): Record<string, unknown> => 
   version: 1,
   isOwner: false,
   isBasedOn: null,
+  isBasedOnUrl: null,
+  unverifiedFields: [],
+  unparsedIngredientIds: [],
   dateCreated: '2026-12-06T10:00:00.000Z',
   dateModified: '2026-12-06T10:00:00.000Z',
   datePublished: null,
@@ -351,4 +354,43 @@ test('your own choice beats the instance default', async () => {
   const ingredients = await screen.findByRole('region', { name: 'Ingredients' });
   await waitFor(() => expect(within(ingredients).getAllByRole('listitem')[0]?.textContent).toContain('1½ cups'));
   expect(within(ingredients).getAllByRole('listitem')[0]?.textContent).not.toContain('Written as');
+});
+
+test('an unchecked import tells its owner what to check, flags the kept line and credits the source', async () => {
+  // Fixed here: every recipe() call makes new line ids.
+  const recipeIngredient = recipe().recipeIngredient as { items: { id: string }[] }[];
+  const items = recipeIngredient[0]?.items ?? [];
+  show({
+    recipeIngredient,
+    isOwner: true,
+    isBasedOnUrl: 'https://example.com/pancakes',
+    unverifiedFields: ['name', 'recipeIngredient'],
+    unparsedIngredientIds: [items[1]?.id ?? ''],
+  });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  const notice = await screen.findByRole('region', { name: 'Imported, not checked yet' });
+  expect(notice.textContent).toContain('Check these: Name, Ingredients.');
+  expect(within(notice).getByRole('button', { name: 'Mark as checked' })).toBeTruthy();
+  expect(screen.getByText('Kept as written: check it').closest('li')?.textContent).toContain('salt');
+  const source = screen.getByRole('link', { name: 'example.com' });
+  expect(source.getAttribute('rel')).toBe('noopener noreferrer nofollow');
+});
+
+test('marking an import as checked moves focus to the confirmation', async () => {
+  let checked = false;
+  const unchecked = recipe({ isOwner: true, unverifiedFields: ['name'] });
+  fakeApi({
+    '/api/instance': () => Response.json(instanceBody()),
+    '/api/me/preferences': () => Response.json({ suitableForDiet: [], allergens: [], measurement: null }),
+    '/api/auth/get-session': signedIn,
+    [`/api/recipes/${ID}`]: () => Response.json(checked ? { ...unchecked, unverifiedFields: [] } : unchecked),
+    [`/api/recipes/${ID}/verify`]: () => {
+      checked = true;
+      return Response.json({ ...unchecked, unverifiedFields: [] });
+    },
+  });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Mark as checked' }));
+  const done = await screen.findByText('Marked as checked.');
+  await waitFor(() => expect(document.activeElement).toBe(done));
 });

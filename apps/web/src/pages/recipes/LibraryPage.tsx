@@ -1,4 +1,4 @@
-import { IconPlus } from '@tabler/icons-react';
+import { IconDownload, IconPlus } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { type ReactElement, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -94,12 +94,20 @@ export function LibraryPage(): ReactElement {
           <EmptyState
             message={t('recipes.library.empty')}
             action={
-              <Button asChild className="h-11 px-6">
-                <Link to="/recipes/new">
-                  <IconPlus aria-hidden />
-                  {t('recipes.library.new')}
-                </Link>
-              </Button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button asChild className="h-11 px-6">
+                  <Link to="/recipes/new">
+                    <IconPlus aria-hidden />
+                    {t('recipes.library.new')}
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="h-11 px-6">
+                  <Link to="/recipes/import">
+                    <IconDownload aria-hidden />
+                    {t('imports.fromLink')}
+                  </Link>
+                </Button>
+              </div>
             }
           />
         )

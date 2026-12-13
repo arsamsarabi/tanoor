@@ -36,6 +36,9 @@ const recipe = (version: number, name: string): Record<string, unknown> => ({
   version,
   isOwner: true,
   isBasedOn: null,
+  isBasedOnUrl: null,
+  unverifiedFields: [],
+  unparsedIngredientIds: [],
   dateCreated: '2026-12-06T10:00:00.000Z',
   dateModified: '2026-12-06T10:00:00.000Z',
   datePublished: null,
@@ -136,10 +139,20 @@ test('an edit sends its start version; a 409 says the recipe changed and Reload 
   expect((await screen.findByRole('alert')).textContent).toBe(STALE);
   const sent = await fake.requests.find((r) => r.method === 'PUT')?.json();
   // Untouched, so the same document goes back: P1D isn't re-read from its minutes.
-  const { id, author, visibility, isOwner, isBasedOn, dateCreated, dateModified, datePublished, ...stored } = recipe(
-    3,
-    'Soup',
-  );
+  const {
+    id,
+    author,
+    visibility,
+    isOwner,
+    isBasedOn,
+    isBasedOnUrl,
+    unverifiedFields,
+    unparsedIngredientIds,
+    dateCreated,
+    dateModified,
+    datePublished,
+    ...stored
+  } = recipe(3, 'Soup');
   expect(sent).toEqual(stored);
   expect(sent.prepTime).toBe('P1D');
   version = 4;

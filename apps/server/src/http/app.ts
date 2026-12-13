@@ -8,6 +8,7 @@ import { type Auth, CLIENT_IP_HEADER } from '@/auth';
 import { backupApi } from '@/backup';
 import { cookingNotesApi } from '@/cooking-notes';
 import { exportApi } from '@/export';
+import { type EnqueueImport, importsApi } from '@/imports';
 import { instanceApi } from '@/instance';
 import { type MediaDeps, mediaApi } from '@/media';
 import { moderationApi } from '@/moderation';
@@ -40,6 +41,8 @@ export interface AppDeps {
   readonly softLimits?: { users: number; storageBytes: number };
   /** Photo storage and the variants queue. */
   readonly media?: MediaDeps;
+  /** The import queue. */
+  readonly enqueueImport?: EnqueueImport;
 }
 
 export function createApp(deps: AppDeps): OpenAPIHono {
@@ -65,6 +68,10 @@ export function createApp(deps: AppDeps): OpenAPIHono {
       ? { db: deps.db, auth: deps.auth, requireEmailVerification: Boolean(deps.requireEmailVerification) }
       : undefined;
   api.route('/', recipesApi(userDeps));
+  api.route(
+    '/',
+    importsApi(userDeps && deps.enqueueImport ? { ...userDeps, enqueueImport: deps.enqueueImport } : undefined),
+  );
   api.route('/', organisationApi(userDeps));
   api.route('/', searchApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
   api.route('/', preferencesApi(userDeps));

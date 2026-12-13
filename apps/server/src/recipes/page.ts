@@ -33,7 +33,7 @@ export async function recipePage(
       m ? [`${appUrl}/api/media/${m}/display`] : [],
     ),
     author: recipe.author.name,
-    isBasedOn: original ? `${appUrl}/recipes/${original.id}` : null,
+    isBasedOn: original ? `${appUrl}/recipes/${original.id}` : recipe.isBasedOnUrl,
     dateCreated: new Date(recipe.dateCreated),
     dateModified: new Date(recipe.dateModified),
     datePublished: recipe.datePublished ? new Date(recipe.datePublished) : null,

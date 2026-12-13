@@ -7,9 +7,9 @@ import { LibraryQuery, RecipeSummaryPage, searchOwn } from '@/search';
 import * as recipes from './recipes-service';
 import {
   Recipe,
+  RecipeCreate,
   RecipeEdit,
   RecipeId,
-  RecipeInput,
   RecipeVersion,
   RecipeVersionSummary,
   RestoreInput,
@@ -39,7 +39,7 @@ const r = {
     operationId: 'createRecipe',
     tags,
     summary: 'Create a Private recipe (version 1)',
-    request: jsonBody(RecipeInput),
+    request: jsonBody(RecipeCreate),
     responses: { 201: jsonContent(Recipe, 'The new recipe'), 400: errors[400], ...signedIn, ...tooLarge },
   }),
   get: createRoute({
@@ -113,6 +113,15 @@ const r = {
     summary: 'One version of your recipe, with its read-only snapshot',
     request: { params: VersionParams },
     responses: { 200: jsonContent(RecipeVersion, 'The version'), 400: errors[400], ...signedIn, 404: errors[404] },
+  }),
+  verify: createRoute({
+    method: 'post',
+    path: '/recipes/{id}/verify',
+    operationId: 'verifyRecipe',
+    tags,
+    summary: 'Mark your imported recipe as checked; needs an ingredient and a step. Writes no version.',
+    request: { params: RecipeId },
+    responses: { 200: jsonContent(Recipe, 'The recipe'), 400: errors[400], ...signedIn, 404: errors[404] },
   }),
   restore: createRoute({
     method: 'post',
@@ -191,6 +200,10 @@ export function recipesApi(deps?: {
     .openapi(r.getVersion, async (c) => {
       const { id, version } = c.req.valid('param');
       return c.json(versionView(await recipes.getVersion(db(), id, c.var.userId, version)), 200);
+    })
+    .openapi(r.verify, async (c) => {
+      const row = await recipes.verifyRecipe(db(), c.req.valid('param').id, c.var.userId);
+      return c.json(await recipes.present(db(), row, c.var.userId), 200);
     })
     .openapi(r.restore, async (c) => {
       const { id, version } = c.req.valid('param');

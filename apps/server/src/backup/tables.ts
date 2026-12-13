@@ -2,6 +2,7 @@
 // a restore refuses anything it does not recognise before it changes anything. Rows use the Drizzle
 // property names; timestamps arrive as ISO strings and leave as Dates for the insert.
 
+import { IMPORT_FAILURES, IMPORT_STATES } from '@tanoor/core/import';
 import {
   MEASUREMENTS,
   PURPOSES,
@@ -64,6 +65,9 @@ const recipeRow = z.preprocess(
     ingredientText: text,
     totalMinutes: int.nullable(),
     categoryId: id.nullable(),
+    isBasedOnUrl: nullableText,
+    unverifiedFields: z.array(z.enum(DOCUMENT_FIELDS as [string, ...string[]])),
+    unparsedIngredientIds: z.array(text),
   }),
 );
 
@@ -187,4 +191,15 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
     })
     .strict(),
   cooking_notes: z.object({ userId: text, recipeId: id, text, dateModified: date }).strict(),
+  recipe_imports: z
+    .object({
+      id,
+      ownerUserId: text,
+      url: text,
+      state: z.enum(IMPORT_STATES),
+      failure: z.enum(IMPORT_FAILURES).nullable(),
+      recipeId: id.nullable(),
+      dateCreated: date,
+    })
+    .strict(),
 };

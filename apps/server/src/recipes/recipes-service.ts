@@ -4,12 +4,14 @@
 // edit to someone else's, is "not found", never "forbidden", so ids don't confirm what exists.
 import type { z } from '@hono/zod-openapi';
 import { ConflictError, NotFoundError, ValidationError } from '@tanoor/core/errors';
+import { sourceUrl } from '@tanoor/core/import';
 import type { Visibility } from '@tanoor/core/instance';
 import {
   adaptationOf,
   assertCoverFor,
   canLinkOriginal,
   canRead,
+  canVerify,
   changedFields,
   documentProblems,
   keepPhotos,
@@ -18,14 +20,15 @@ import {
   type RecipeDocument,
   searchColumnsOf,
   toSnapshot,
+  uncheckedAfterEdit,
 } from '@tanoor/core/recipes';
 import { type Db, type Executor, repo } from '@tanoor/db';
-import type { Recipe, RecipeEdit, RecipeInput } from './schemas';
+import type { Recipe, RecipeCreate, RecipeEdit } from './schemas';
 import { StoredDocument } from './snapshot';
 import { documentOf, type Original, recipeView } from './view';
 
 type Row = repo.RecipeRow;
-type Input = z.infer<typeof RecipeInput>;
+type Create = z.infer<typeof RecipeCreate>;
 
 const NOT_FOUND = 'Recipe not found';
 export const STALE = 'This recipe changed since you opened it. Reload to see the latest version.';
@@ -61,38 +64,28 @@ export async function present(db: Executor, row: Row, viewerId: string | null): 
   return recipeView(row, viewerId, author, original);
 }
 
-/** Inserts a Private recipe and its version 1. */
-export async function insertNew(
-  tx: Executor,
-  ownerUserId: string,
-  document: RecipeDocument,
-  lineage: { parentRecipeId: string; adaptedFromVersionId: string } | null = null,
-): Promise<Row> {
-  const row = await repo.insertRecipe(tx, {
-    id: crypto.randomUUID(),
-    ownerUserId,
-    ...document,
-    ...searchColumnsOf(document),
-    ...lineage,
-  });
-  await repo.insertVersion(tx, {
-    id: crypto.randomUUID(),
-    recipeId: row.id,
-    version: 1,
-    snapshot: toSnapshot(document),
-    changedFields: [],
-    editorUserId: ownerUserId,
-  });
-  return row;
-}
-
-export async function createRecipe(db: Db, userId: string, input: Input): Promise<Row> {
-  const doc: RecipeDocument = input;
+export async function createRecipe(db: Db, userId: string, input: Create): Promise<Row> {
+  const { isBasedOnUrl, ...doc }: Create = input;
+  const url = isBasedOnUrl ? sourceUrl(isBasedOnUrl) : null;
+  if (isBasedOnUrl && !url) throw new ValidationError('The source address must be a web link.');
   assertSound(doc);
   return db.transaction(async (tx) => {
-    const row = await insertNew(tx, userId, doc);
+    const row = await repo.insertRecipeWithHistory(tx, userId, doc, { isBasedOnUrl: url });
     await attachPhotos(tx, row.id, userId, doc);
     return row;
+  });
+}
+
+/** Marks an import as checked by its owner. Writes no version: the document doesn't change. */
+export async function verifyRecipe(db: Db, id: string, userId: string): Promise<Row> {
+  return db.transaction(async (tx) => {
+    const row = await lockOwn(tx, id, userId);
+    if (!canVerify(documentOf(row))) {
+      throw new ValidationError('Add at least one ingredient and one step before marking this as checked.');
+    }
+    const updated = await repo.updateRecipe(tx, id, userId, { unverifiedFields: [], unparsedIngredientIds: [] });
+    if (!updated) throw notFound();
+    return updated;
   });
 }
 
@@ -132,6 +125,7 @@ export async function saveDocument(tx: Executor, row: Row, after: RecipeDocument
   const version = row.version + 1;
   const updated = await repo.updateRecipe(tx, row.id, row.ownerUserId, {
     ...after,
+    ...uncheckedAfterEdit(row, documentOf(row), after, changed),
     ...searchColumnsOf(after),
     version,
     dateModified: new Date(),
@@ -232,9 +226,13 @@ export async function adaptRecipe(db: Db, id: string, userId: string): Promise<R
     const from = await repo.findVersion(tx, id, parent.version);
     if (!from) throw new Error(`recipe ${id} has no version ${parent.version}`);
     const copy = adaptationOf({ id, versionId: from.id, document: documentOf(parent) });
-    return insertNew(tx, userId, copy.document, {
+    return repo.insertRecipeWithHistory(tx, userId, copy.document, {
       parentRecipeId: copy.parentRecipeId,
       adaptedFromVersionId: copy.adaptedFromVersionId,
+      // The source stays credited, and what nobody has checked is still unchecked in the copy.
+      isBasedOnUrl: parent.isBasedOnUrl,
+      unverifiedFields: parent.unverifiedFields,
+      unparsedIngredientIds: parent.unparsedIngredientIds,
     });
   });
 }

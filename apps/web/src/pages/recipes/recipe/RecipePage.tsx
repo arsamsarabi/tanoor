@@ -1,3 +1,4 @@
+import { sourceUrl } from '@tanoor/core/import';
 import { toSchemaOrgRecipe } from '@tanoor/core/recipes';
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
@@ -7,6 +8,7 @@ import { FormError, LoadError, Page } from '@/components';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { type Recipe, useRecipe } from '@/hooks';
 import { photoUrl } from '@/services';
+import { ImportReview } from './ImportReview';
 import { OwnLabels } from './OrganiseActions';
 import { RecipeActions } from './RecipeActions';
 import { RecipeContent } from './RecipeContent';
@@ -24,7 +26,7 @@ function JsonLd({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
       id ? [`${window.location.origin}${photoUrl(id, 'display')}`] : [],
     ),
     author: recipe.author.name,
-    isBasedOn: original ? `${window.location.origin}/recipes/${original.id}` : null,
+    isBasedOn: original ? `${window.location.origin}/recipes/${original.id}` : recipe.isBasedOnUrl,
     dateCreated: new Date(recipe.dateCreated),
     dateModified: new Date(recipe.dateModified),
     datePublished: recipe.datePublished ? new Date(recipe.datePublished) : null,
@@ -53,6 +55,27 @@ function Attribution({ recipe }: { readonly recipe: Recipe }): ReactElement | nu
   );
 }
 
+/** Credits the page or video it came from (schema.org isBasedOn). */
+function SourceLink({ url }: { readonly url: string | null }): ReactElement | null {
+  const { t } = useTranslation();
+  // Only web addresses are ever stored; checked again before it becomes a link.
+  const href = url && sourceUrl(url);
+  if (!href) return null;
+  return (
+    <p>
+      {t('imports.from')}{' '}
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className="rounded-sm break-all text-foreground underline outline-none focus-visible:ring-3 focus-visible:ring-ring"
+      >
+        {new URL(href).hostname}
+      </a>
+    </p>
+  );
+}
+
 function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
   return (
@@ -66,8 +89,10 @@ function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
           <AlertDescription>{t('recipes.view.hiddenBody')}</AlertDescription>
         </Alert>
       ) : null}
+      <ImportReview recipe={recipe} />
       <RecipeContent
         recipe={recipe}
+        flagged={recipe.unparsedIngredientIds}
         byline={
           <>
             <p>
@@ -75,6 +100,7 @@ function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
               {recipe.isOwner ? ` · ${t(`recipes.visibility.${recipe.visibility}`)}` : ''}
             </p>
             <Attribution recipe={recipe} />
+            <SourceLink url={recipe.isBasedOnUrl} />
             <OwnLabels recipe={recipe} />
           </>
         }
