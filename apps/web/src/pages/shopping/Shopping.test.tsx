@@ -46,6 +46,19 @@ test('a list that is not yours says it is not found', async () => {
   expect(await screen.findByRole('heading', { level: 1, name: 'List not found' })).toBeTruthy();
 });
 
+test('a list: loading, then a failed load can be retried', async () => {
+  fakeApi({ [`/api/shopping-lists/${L}`]: () => new Promise<Response>(() => undefined) });
+  const first = renderWithProviders(<ShoppingListPage listId={L} />, { route: `/shopping/${L}` });
+  expect(await screen.findAllByRole('status')).not.toHaveLength(0);
+  first.unmount();
+  fakeApi({ [`/api/shopping-lists/${L}`]: () => jsonError(500, 'down') });
+  renderList();
+  expect((await screen.findByRole('alert')).textContent).toContain("Couldn't load your list.");
+  fakeApi({ [`/api/shopping-lists/${L}`]: () => detail() });
+  await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByRole('checkbox', { name: '2 kg potatoes' })).toBeTruthy();
+});
+
 test('adding sends the line split into amount, unit and name, then clears the field', async () => {
   const fake = fakeApi({
     [`/api/shopping-lists/${L}`]: () => detail([]),
