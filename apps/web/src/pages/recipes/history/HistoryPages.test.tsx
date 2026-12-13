@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { fakeApi, renderWithProviders } from '@/testing';
 import { HistoryPage, VersionPage } from './HistoryPages';
 
@@ -31,6 +32,7 @@ test('versions newest first with editor, time and changes, each linking to its s
 
 test('a snapshot is read-only, with no edit controls', async () => {
   fakeApi({
+    [`/api/recipes/${ID}/versions`]: () => Response.json([v(1, [], 'Ada')]),
     [`/api/recipes/${ID}/versions/1`]: () =>
       Response.json({
         ...v(1, [], 'Ada'),
@@ -82,4 +84,59 @@ test('a version number that does not exist says so, without a retry', async () =
   renderWithProviders(<VersionPage recipeId={ID} version={99} />);
   expect((await screen.findByRole('alert')).textContent).toContain("This recipe doesn't exist");
   expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+});
+
+const snapshot = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
+  name: 'Old soup',
+  description: null,
+  image: null,
+  gallery: [],
+  recipeIngredient: [],
+  recipeInstructions: [],
+  recipeYield: null,
+  prepTime: null,
+  cookTime: null,
+  totalTime: null,
+  recipeCuisine: null,
+  suitableForDiet: [],
+  allergens: [],
+  difficulty: null,
+  notes: null,
+  citation: null,
+  additionalProperty: [],
+  ...over,
+});
+
+const restoreApi = (restore: () => Response): ReturnType<typeof fakeApi> =>
+  fakeApi({
+    [`/api/recipes/${ID}/versions`]: () => Response.json([v(2, ['name'], 'Ada'), v(1, [], 'Ada')]),
+    [`/api/recipes/${ID}/versions/1`]: () => Response.json({ ...v(1, [], 'Ada'), document: snapshot() }),
+    [`/api/recipes/${ID}/versions/2`]: () => Response.json({ ...v(2, [], 'Ada'), document: snapshot() }),
+    [`/api/recipes/${ID}/versions/1/restore`]: restore,
+  });
+
+test('restoring an older version sends the current version', async () => {
+  const api = restoreApi(() => Response.json({ ...snapshot(), id: ID, version: 3 }));
+  renderWithProviders(<VersionPage recipeId={ID} version={1} />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Restore this version' }));
+  await waitFor(() => expect(api.requests.some((r: Request) => r.method === 'POST')).toBe(true));
+  const post = api.requests.find((r: Request) => r.method === 'POST') as Request;
+  expect(new URL(post.url).pathname).toBe(`/api/recipes/${ID}/versions/1/restore`);
+  expect(await post.json()).toEqual({ currentVersion: 2 });
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+test('a stale restore says so', async () => {
+  restoreApi(() => Response.json({ error: 'Stale' }, { status: 409 }));
+  renderWithProviders(<VersionPage recipeId={ID} version={1} />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Restore this version' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('changed since you opened this page');
+});
+
+test('the current version has no Restore button', async () => {
+  const api = restoreApi(() => Response.json({}));
+  renderWithProviders(<VersionPage recipeId={ID} version={2} />);
+  await screen.findByText('Old soup');
+  await waitFor(() => expect(api.requests.some((r: Request) => r.url.endsWith('/versions'))).toBe(true));
+  expect(screen.queryByRole('button', { name: 'Restore this version' })).toBeNull();
 });
