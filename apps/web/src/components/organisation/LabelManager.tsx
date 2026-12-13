@@ -107,7 +107,13 @@ export function LabelManager({
           ))}
         </ul>
       ) : (
-        <EmptyState message={t(`organisation.${kind}.empty`)} />
+        // Categories and tags sit under their page's hint; collections have only this to say what they are.
+        // The add field is just above, so no second button.
+        <EmptyState
+          {...(kind === 'collections'
+            ? { title: t('organisation.collections.emptyTitle'), message: t('organisation.collections.emptyHelp') }
+            : { message: t(`organisation.${kind}.empty`) })}
+        />
       )}
       <AlertDialog open={deleting !== null} onOpenChange={(open: boolean): void => void (open || setDeleting(null))}>
         <AlertDialogContent>

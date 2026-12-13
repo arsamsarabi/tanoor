@@ -58,6 +58,16 @@ test('an empty Explore says so; an empty search offers Clear all', async () => {
   expect(await screen.findByText('No recipes match these filters.')).toBeTruthy();
 });
 
+test('an empty Explore points a signed-in cook to their library and a visitor to sign in', async () => {
+  fakeApi({ '/api/explore': () => page([]), '/api/auth/get-session': signedIn });
+  const { unmount } = renderWithProviders(<ExplorePage />);
+  expect((await screen.findByRole('link', { name: 'Go to your library' })).getAttribute('href')).toBe('/recipes');
+  unmount();
+  fakeApi({ '/api/explore': () => page([]), '/api/auth/get-session': signedOut });
+  renderWithProviders(<ExplorePage />);
+  expect((await screen.findByRole('link', { name: 'Sign in' })).getAttribute('href')).toBe('/sign-in');
+});
+
 test('a failure shows Try again, which reloads', async () => {
   let fail = true;
   fakeApi({ '/api/explore': () => (fail ? jsonError(500, 'down') : page([recipe('Dal')])) });

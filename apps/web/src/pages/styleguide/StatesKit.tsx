@@ -1,4 +1,4 @@
-import { IconPlus } from '@tabler/icons-react';
+import { IconDownload } from '@tabler/icons-react';
 import { type ReactElement, type ReactNode, useState } from 'react';
 import { EmptyState, LoadError } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
@@ -31,11 +31,23 @@ export function StatesKit(): ReactElement {
 
       <Demo name="Empty state">
         <EmptyState
-          message="No recipes yet. Add your first one."
+          message="No recipes match these filters."
+          action={
+            <Button variant="outline" className="h-11 px-6">
+              Clear all
+            </Button>
+          }
+        />
+      </Demo>
+
+      <Demo name="Empty state, first use">
+        <EmptyState
+          title="Your recipes will live here"
+          message="Paste a link to a recipe, or write down one you already know."
           action={
             <Button className="h-11 px-6">
-              <IconPlus aria-hidden />
-              New recipe
+              <IconDownload aria-hidden />
+              Import from a link
             </Button>
           }
         />

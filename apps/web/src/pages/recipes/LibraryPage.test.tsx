@@ -33,11 +33,16 @@ test('shows my recipes as a grid of card links, with no page-level New recipe bu
   expect(screen.getByRole('heading', { level: 1, name: 'Library' })).toBeTruthy();
 });
 
-test('an empty library shows the empty state with a New recipe action', async () => {
+test('an empty library offers import first, then writing a recipe', async () => {
   fakeApi({ '/api/recipes': () => page([]) });
   renderWithProviders(<LibraryPage />, { route: '/recipes' });
-  const empty = (await screen.findByText('No recipes yet. Add your first one.')).parentElement as HTMLElement;
-  expect(within(empty).getByRole('link', { name: 'New recipe' }).getAttribute('href')).toBe('/recipes/new');
+  const empty = (await screen.findByRole('heading', { level: 2, name: 'Your recipes will live here' }))
+    .parentElement as HTMLElement;
+  expect(
+    within(empty)
+      .getAllByRole('link')
+      .map((a) => a.getAttribute('href')),
+  ).toEqual(['/recipes/import', '/recipes/new']);
 });
 
 test('loading shows a skeleton, not Loading… text', async () => {
@@ -74,7 +79,7 @@ test('the URL carries the filters to the API, and an empty result offers Clear a
   expect(query.get('q')).toBe('dal');
   expect(query.get('maxMinutes')).toBe('30');
   expect(query.getAll('diet')).toEqual(['VeganDiet']);
-  expect(screen.queryByText('No recipes yet. Add your first one.')).toBeNull();
+  expect(screen.queryByText('Your recipes will live here')).toBeNull();
   await userEvent.click(
     within(screen.getByText('No recipes match these filters.').parentElement as HTMLElement).getByRole('button', {
       name: 'Clear all',

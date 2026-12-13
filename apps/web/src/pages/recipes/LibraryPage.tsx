@@ -12,6 +12,7 @@ import {
   RecipeCard,
   RecipeFilters,
   RecipeGridSkeleton,
+  RecipePlaceholder,
   SectionTabs,
 } from '@/components';
 import { Button } from '@/components/ui/button';
@@ -93,19 +94,28 @@ export function LibraryPage(): ReactElement {
           />
         ) : (
           <EmptyState
+            art={
+              <RecipePlaceholder
+                seed="Tanoor"
+                shape="tile"
+                sizes="9rem"
+                className="hidden aspect-4/3 w-36 rounded-lg sm:block"
+              />
+            }
+            title={t('recipes.library.emptyTitle')}
             message={t('recipes.library.empty')}
             action={
               <div className="flex flex-wrap justify-center gap-2">
                 <Button asChild className="h-11 px-6">
-                  <Link to="/recipes/new">
-                    <IconPlus aria-hidden />
-                    {t('recipes.library.new')}
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" className="h-11 px-6">
                   <Link to="/recipes/import">
                     <IconDownload aria-hidden />
                     {t('imports.fromLink')}
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="h-11 px-6">
+                  <Link to="/recipes/new">
+                    <IconPlus aria-hidden />
+                    {t('recipes.library.new')}
                   </Link>
                 </Button>
               </div>

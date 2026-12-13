@@ -19,7 +19,7 @@ test('lists collections with counts and links to each', async () => {
 test('empty, loading and error states', async () => {
   fakeApi({ '/api/collections': () => Response.json([]) });
   const first = renderWithProviders(<CollectionsPage />, { route: '/collections' });
-  expect(await screen.findByText('No collections yet. Add your first one.')).toBeTruthy();
+  expect(await screen.findByRole('heading', { level: 2, name: 'No collections yet' })).toBeTruthy();
   first.unmount();
   fakeApi({ '/api/collections': () => new Promise<Response>(() => undefined) });
   const second = renderWithProviders(<CollectionsPage />, { route: '/collections' });
