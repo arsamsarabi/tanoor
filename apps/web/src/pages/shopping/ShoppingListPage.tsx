@@ -19,7 +19,6 @@ export function ShoppingListPage({ listId }: { readonly listId: string }): React
   const online = useOnline();
   const [editing, setEditing] = useState<string | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
-  const removed = useRef(false);
   const notFound = list.error instanceof ApiError && list.error.status === 404;
   const items = list.data?.itemListElement ?? [];
   const back = (
@@ -58,7 +57,6 @@ export function ShoppingListPage({ listId }: { readonly listId: string }): React
                     onTick={(checked: boolean): void => tick.mutate({ itemId: item.id, checked })}
                     onEdit={(button: HTMLButtonElement): void => {
                       opener.current = button;
-                      removed.current = false;
                       setEditing(item.id);
                     }}
                   />
@@ -73,16 +71,13 @@ export function ShoppingListPage({ listId }: { readonly listId: string }): React
             listId={listId}
             item={items.find((i) => i.id === editing)}
             disabled={!online}
-            onDone={(gone: boolean): void => {
-              removed.current = gone;
-              setEditing(null);
-            }}
+            onDone={(): void => setEditing(null)}
             onCloseAutoFocus={(e: Event): void => {
               // There is no SheetTrigger to return to: the row's button, or the title once the row is gone.
               e.preventDefault();
-              const target = removed.current
-                ? document.querySelector<HTMLElement>('[data-page-title]')
-                : opener.current;
+              const target = opener.current?.isConnected
+                ? opener.current
+                : document.querySelector<HTMLElement>('[data-page-title]');
               target?.focus();
             }}
           />

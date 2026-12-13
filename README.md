@@ -121,6 +121,7 @@ bun run e2e:smoke      # Playwright, against a running stack (BASE_URL, default 
 bun run e2e:onboarding # Playwright first-run flow; needs a fresh stack started with TANOOR_SETUP_CODE=4242
 bun run e2e:recipes    # Playwright recipe flows with axe; run after e2e:onboarding on the same stack
 bun run e2e:organisation # Playwright Explore, search, favourites and collections with axe; run after e2e:onboarding on the same stack
+bun run e2e:lists      # Playwright shopping lists on a phone-sized screen, with axe; run after e2e:onboarding
 ```
 
 A pre-commit hook formats and lints staged files. Engineering rules live in [`apps/web/AGENTS.md`](apps/web/AGENTS.md) (web) and [`apps/server/AGENTS.md`](apps/server/AGENTS.md) (API, worker, packages).

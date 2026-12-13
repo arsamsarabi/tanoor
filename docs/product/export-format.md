@@ -1,6 +1,6 @@
 # Export format (`tanoor-export`, version 1)
 
-What **Export my recipes** (Preferences, `GET /api/me/export`) downloads: one `tanoor-export-<date>.tar.gz` with your own recipes and photos, readable without a Tanoor server. A future import (Phase 4) reads this format, so it is a contract.
+What **Export my recipes** (Preferences, `GET /api/me/export`) downloads: one `tanoor-export-<date>.tar.gz` with your own recipes, photos and shopping lists, readable without a Tanoor server. A future import (Phase 4) reads this format, so it is a contract.
 
 The instance-wide admin backup (`tanoor-backup`, below) is a different archive for restoring a whole Tanoor, not for sharing recipes.
 

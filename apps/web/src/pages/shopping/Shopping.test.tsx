@@ -60,6 +60,18 @@ test('adding sends the line split into amount, unit and name, then clears the fi
   expect(document.activeElement).toBe(field);
 });
 
+test('a failed add keeps the text and says so', async () => {
+  fakeApi({
+    [`/api/shopping-lists/${L}`]: () => detail([]),
+    [`/api/shopping-lists/${L}/items`]: () => jsonError(500, 'down'),
+  });
+  renderList();
+  const field = await screen.findByRole('textbox', { name: 'Add an item' });
+  await userEvent.type(field, 'eggs{Enter}');
+  expect(await screen.findByText("Couldn't add that. Try again.")).toBeTruthy();
+  expect((field as HTMLInputElement).value).toBe('eggs');
+});
+
 test('ticking shows at once and is put back if the server refuses', async () => {
   let answer: (r: Response) => void = () => undefined;
   const fake = fakeApi({
@@ -80,11 +92,15 @@ test('ticking shows at once and is put back if the server refuses', async () => 
   expect((await screen.findByRole('alert')).textContent).toContain("Couldn't save that.");
 });
 
-test('the edit sheet steps the amount and saves; removing takes the item off', async () => {
+test('the edit sheet steps the amount and saves; removing takes the item off and focuses the title', async () => {
+  let items = [potatoes];
   const fake = fakeApi({
-    [`/api/shopping-lists/${L}`]: () => detail(),
-    [`/api/shopping-lists/${L}/items/${I}`]: (req: Request) =>
-      req.method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json(potatoes),
+    [`/api/shopping-lists/${L}`]: () => detail(items),
+    [`/api/shopping-lists/${L}/items/${I}`]: (req: Request) => {
+      if (req.method !== 'DELETE') return Response.json(potatoes);
+      items = [];
+      return new Response(null, { status: 204 });
+    },
   });
   renderList();
   await userEvent.click(await screen.findByRole('button', { name: 'Edit potatoes' }));
@@ -101,8 +117,9 @@ test('the edit sheet steps the amount and saves; removing takes the item off', a
   await userEvent.click(screen.getByRole('button', { name: 'Edit potatoes' }));
   sheet = await screen.findByRole('dialog');
   await userEvent.click(within(sheet).getByRole('button', { name: 'Remove from list' }));
-  await waitFor(() => expect(fake.requests.some((r: Request) => r.method === 'DELETE')).toBe(true));
-  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(screen.queryByRole('checkbox')).toBeNull());
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 })));
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
 
 test('deleting the list asks first', async () => {

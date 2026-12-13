@@ -18,7 +18,7 @@ function ItemForm({
   readonly listId: string;
   readonly item: ShoppingItem;
   readonly disabled: boolean;
-  readonly onDone: (removed: boolean) => void;
+  readonly onDone: () => void;
 }): ReactElement {
   const { t } = useTranslation();
   const change = useChangeShoppingItem(listId);
@@ -38,7 +38,7 @@ function ItemForm({
     if (Object.keys(next).length) return;
     change.mutate(
       { itemId: item.id, patch: { name: name.trim(), quantity, unitText: unit.trim() || null } },
-      { onSuccess: (): void => onDone(false) },
+      { onSuccess: onDone },
     );
   };
   return (
@@ -93,7 +93,8 @@ function ItemForm({
         variant="destructive"
         className="h-11 self-start px-5"
         disabled={disabled || remove.isPending}
-        onClick={(): void => remove.mutate(item.id, { onSuccess: (): void => onDone(true) })}
+        // The row leaving the list is what closes the sheet.
+        onClick={(): void => remove.mutate(item.id)}
       >
         <IconTrash aria-hidden />
         {t('shopping.item.remove')}
@@ -113,14 +114,14 @@ export function ItemSheet({
   readonly listId: string;
   readonly item: ShoppingItem | undefined;
   readonly disabled: boolean;
-  /** Saved or closed (false), or the item was removed (true). */
-  readonly onDone: (removed: boolean) => void;
+  /** Saved or closed. A removed item needs no call: `item` goes. */
+  readonly onDone: () => void;
   readonly onCloseAutoFocus: (e: Event) => void;
 }): ReactElement {
   const { t } = useTranslation();
   const side = Direction.useDirection() === 'rtl' ? 'left' : 'right';
   return (
-    <Sheet open={item !== undefined} onOpenChange={(open: boolean): void => void (open || onDone(false))}>
+    <Sheet open={item !== undefined} onOpenChange={(open: boolean): void => void (open || onDone())}>
       <SheetContent
         side={side}
         closeLabel={t('shopping.item.close')}

@@ -53,7 +53,7 @@ test('@lists start a list, add, tick off, change, remove and delete it on a phon
 
   await test.step('ticks by tapping the words, and it is still ticked after a reload', async () => {
     const saved = page.waitForResponse((r) => r.request().method() === 'PATCH');
-    await page.getByText('potatoes').tap();
+    await page.getByText('2 kg potatoes', { exact: true }).tap();
     await expect(potatoes).toBeChecked();
     expect((await saved).ok()).toBe(true);
     await expect(page.getByText('Left to buy: 1 of 2')).toBeVisible();

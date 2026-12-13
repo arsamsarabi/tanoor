@@ -626,7 +626,7 @@
     "loadError": "Couldn't load your preferences.",
     "export": {
       "title": "Export my recipes",
-      "body": "Download your own recipes as one .tar.gz bundle: each recipe with its version history, your cooking note on it and the original photos, as JSON files another tool can read. Other people's recipes are not included.",
+      "body": "Download your own recipes as one .tar.gz bundle: each recipe with its version history, your cooking note on it and the original photos, and your shopping lists, as JSON files another tool can read. Other people's recipes are not included.",
       "download": "Export my recipes",
       "hint": "You can export up to five times a minute."
     },

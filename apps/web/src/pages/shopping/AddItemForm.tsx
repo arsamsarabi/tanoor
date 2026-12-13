@@ -21,12 +21,13 @@ export function AddItemForm({
     e.preventDefault();
     const item = parseItemLine(line);
     if (!item || add.isPending) return;
+    // Cleared at once, so the next item can be typed while this one saves.
+    setLine('');
     try {
       await add.mutateAsync(item);
-      // Only what was sent is cleared: the next item may already be half typed.
-      setLine((now: string) => (now === line ? '' : now));
     } catch {
-      // The mutation holds the failure; the field keeps the text to try again.
+      // The mutation holds the failure; the text comes back unless something else was typed meanwhile.
+      setLine((now: string) => now || line);
     }
   };
   return (
