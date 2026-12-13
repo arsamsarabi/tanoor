@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test';
-import { ValidationError } from '../errors';
 import type { Visibility } from '../instance';
-import { assertCoverFor, canLinkOriginal, canRead, isListedOn, publishedAt } from './visibility';
+import { canLinkOriginal, canRead, isListedOn, publishedAt } from './visibility';
 
 const recipe = (visibility: Visibility): { ownerUserId: string; visibility: Visibility } => ({
   ownerUserId: 'owner',
@@ -30,13 +29,6 @@ test('isListedOn: the library is your own recipes, Explore is Public only', () =
   expect(isListedOn(recipe('public'), 'explore', 'other')).toBe(true);
   expect(isListedOn(recipe('unlisted'), 'explore', 'owner')).toBe(false);
   expect(isListedOn(recipe('private'), 'explore', 'owner')).toBe(false);
-});
-
-test('Unlisted and Public need a cover', () => {
-  expect(() => assertCoverFor('private', null)).not.toThrow();
-  expect(() => assertCoverFor('public', 'img')).not.toThrow();
-  expect(() => assertCoverFor('unlisted', null)).toThrow(ValidationError);
-  expect(() => assertCoverFor('public', null)).toThrow(ValidationError);
 });
 
 test('publishedAt is set on becoming Public and kept otherwise', () => {

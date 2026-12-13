@@ -50,15 +50,7 @@ export function NewRecipePage(): ReactElement {
 }
 
 /** Editing sends the version the draft started from; a 409 offers Reload, which starts again from the latest. */
-function EditForm({
-  recipe,
-  tab,
-  onReload,
-}: {
-  readonly recipe: Recipe;
-  readonly tab?: 'photos' | undefined;
-  readonly onReload: () => void;
-}): ReactElement {
+function EditForm({ recipe, onReload }: { readonly recipe: Recipe; readonly onReload: () => void }): ReactElement {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const edit = useEditRecipe(recipe.id);
@@ -67,8 +59,6 @@ function EditForm({
   return (
     <RecipeEditor
       initial={initial}
-      initialTab={tab}
-      coverRequired={recipe.visibility !== 'private'}
       saving={edit.isPending}
       onCancel={(): void => void navigate({ to: '/recipes/$recipeId', params: { recipeId: recipe.id } })}
       saveError={
@@ -116,13 +106,7 @@ function EditorSkeleton(): ReactElement {
   );
 }
 
-export function EditRecipePage({
-  recipeId,
-  tab,
-}: {
-  readonly recipeId: string;
-  readonly tab?: 'photos' | undefined;
-}): ReactElement {
+export function EditRecipePage({ recipeId }: { readonly recipeId: string }): ReactElement {
   const { t } = useTranslation();
   const recipe = useRecipe(recipeId);
   // Bumped by Reload, so the form starts over from the refetched recipe even at the same version.
@@ -142,7 +126,7 @@ export function EditRecipePage({
         <>
           {/* A failed Reload: the draft stays as it was. */}
           {recipe.isRefetchError ? <FormError message={t('recipes.loadError')} /> : null}
-          <EditForm key={`${recipe.data.version}-${generation}`} recipe={recipe.data} tab={tab} onReload={reload} />
+          <EditForm key={`${recipe.data.version}-${generation}`} recipe={recipe.data} onReload={reload} />
         </>
       ) : recipe.isError ? (
         <LoadError message={t('recipes.loadError')} onRetry={() => void recipe.refetch()} />

@@ -1,11 +1,9 @@
-import { fileURLToPath } from 'node:url';
 import { expect, type Page, test } from '@playwright/test';
 import { expectNoAxeViolations } from './axe';
 
 // Runs after `bun run e2e:onboarding`, on the same stack (API and worker), as the admin that spec created.
 // It can run again on that stack: each run makes its own uniquely named recipe.
 const admin = { email: 'ada@example.com', password: 'correct horse battery' };
-const photo = fileURLToPath(new URL('./fixtures/soup.jpg', import.meta.url));
 // Better Auth allows three sign-ins per ten seconds from one address, and the specs before this one use them.
 const RATE_WINDOW_MS = 11_000;
 
@@ -22,7 +20,7 @@ async function signIn(page: Page): Promise<void> {
   await expect(page.getByRole('button', { name: 'Your account' })).toBeVisible();
 }
 
-test('@visibility add the missing cover from Share, open the link signed out, keep the cover while shared', async ({
+test('@visibility share without a cover, open the link signed out, make it Private again', async ({
   page,
   browser,
 }) => {
@@ -55,28 +53,11 @@ test('@visibility add the missing cover from Share, open the link signed out, ke
   const { id } = (await created.json()) as { id: string };
   const url = `/recipes/${id}`;
   const sheet = page.getByRole('dialog');
-  const photos = page.getByRole('tabpanel', { name: 'Photos' });
 
-  await test.step('Share without a cover leads to the Photos tab', async () => {
+  await test.step('a recipe without a cover is shared as Unlisted', async () => {
     await page.goto(url);
     await page.getByRole('button', { name: 'Share' }).click();
-    await expect(sheet.getByRole('radio', { name: 'Unlisted' })).toBeDisabled();
     await expectNoAxeViolations(page, 'share sheet without a cover');
-    await sheet.getByRole('link', { name: 'Add a cover photo' }).click();
-    await expect(page.getByRole('tab', { name: 'Photos' })).toHaveAttribute('aria-selected', 'true');
-    // Nothing of the sheet may be left over the editor.
-    await expect(sheet).toHaveCount(0);
-  });
-
-  await test.step('add the cover and share as Unlisted', async () => {
-    await photos.locator('section').first().locator('input[type="file"]').last().setInputFiles(photo);
-    const crop = page.getByRole('dialog', { name: 'Crop the photo' });
-    await crop.getByRole('button', { name: 'Use photo' }).click();
-    await expect(crop).toBeHidden();
-    await expect(photos.getByText('Preparing the photo…')).toHaveCount(0, { timeout: 30_000 });
-    await page.getByRole('button', { name: 'Save recipe' }).click();
-    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
-    await page.getByRole('button', { name: 'Share' }).click();
     await sheet.getByRole('radio', { name: 'Unlisted' }).click();
     await expect(sheet.getByRole('radio', { name: 'Unlisted' })).toBeChecked();
     await expect(sheet.getByRole('textbox', { name: 'Link to this recipe' })).toHaveValue(new RegExp(`${url}$`));
@@ -96,20 +77,8 @@ test('@visibility add the missing cover from Share, open the link signed out, ke
     await context.close();
   });
 
-  await test.step('a shared recipe cannot be saved without its cover', async () => {
-    await page.getByRole('link', { name: 'Edit' }).click();
-    await page.getByRole('tab', { name: 'Photos' }).click();
-    await photos.getByRole('button', { name: 'Remove photo', exact: true }).click();
-    await page.getByRole('tab', { name: 'Basics' }).click();
-    await page.getByRole('button', { name: 'Save recipe' }).click();
-    await expect(page.getByRole('tab', { name: 'Photos' })).toHaveAttribute('aria-selected', 'true');
-    await expect(photos.getByText('A shared recipe needs a cover photo.')).toBeVisible();
-    await expectNoAxeViolations(page, 'editor, shared recipe without its cover');
-  });
-
   await test.step('Private again: the link is 404 signed out', async () => {
     await page.goto(url);
-    // The unsaved cover removal is dropped with the page; Chromium's leave prompt is accepted by Playwright.
     await page.getByRole('button', { name: 'Share' }).click();
     await sheet.getByRole('radio', { name: 'Private' }).click();
     await expect(sheet.getByRole('radio', { name: 'Private' })).toBeChecked();

@@ -15,13 +15,10 @@ export interface RestoreVersionProps {
   readonly document: RecipeVersion['document'];
 }
 
-/** What to say when a restore fails. Only a shared recipe can be refused for lack of a cover. */
-const errorKey = (
-  status: number,
-  visibility: Recipe['visibility'],
-): 'restoreStale' | 'restoreRefused' | 'restoreRefusedShared' | 'restoreError' => {
+/** What to say when a restore fails. */
+const errorKey = (status: number): 'restoreStale' | 'restoreRefused' | 'restoreError' => {
   if (status === 409) return 'restoreStale';
-  if (status === 400) return visibility === 'private' ? 'restoreRefused' : 'restoreRefusedShared';
+  if (status === 400) return 'restoreRefused';
   return 'restoreError';
 };
 
@@ -34,7 +31,7 @@ export function RestoreVersion({ recipeId, version, document }: RestoreVersionPr
   if (live.isError && !live.data)
     return <LoadError message={t('recipes.history.loadError')} onRetry={() => void live.refetch()} />;
   if (!live.data || live.data.version === version) return null;
-  const { version: currentVersion, visibility } = live.data;
+  const { version: currentVersion } = live.data;
 
   const onRestored = (recipe: Recipe): void => {
     const lost = missingPhotos(document, recipe);
@@ -60,9 +57,7 @@ export function RestoreVersion({ recipeId, version, document }: RestoreVersionPr
       <p id="restore-hint" className="text-small text-muted-foreground">
         {t('recipes.history.restoreHint')}
       </p>
-      {restore.error ? (
-        <FormError message={t(`recipes.history.${errorKey(restore.error.status, visibility)}`)} />
-      ) : null}
+      {restore.error ? <FormError message={t(`recipes.history.${errorKey(restore.error.status)}`)} /> : null}
     </div>
   );
 }

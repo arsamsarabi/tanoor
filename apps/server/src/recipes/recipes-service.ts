@@ -8,7 +8,6 @@ import { sourceUrl } from '@tanoor/core/import';
 import type { Visibility } from '@tanoor/core/instance';
 import {
   adaptationOf,
-  assertCoverFor,
   canLinkOriginal,
   canRead,
   canVerify,
@@ -149,8 +148,6 @@ export async function editRecipe(db: Db, id: string, userId: string, edit: z.inf
     if (row.version !== version) throw new ConflictError(STALE);
     const after: RecipeDocument = input;
     assertSound(after);
-    // A shared recipe keeps a cover.
-    assertCoverFor(row.visibility, after.image);
     await attachPhotos(tx, id, userId, after);
     return saveDocument(tx, row, after, userId);
   });
@@ -177,7 +174,6 @@ export async function restoreVersion(
     const attached = await repo.attachAssets(tx, id, userId, mediaIdsOf(parsed.data));
     const after = keepPhotos(parsed.data, attached);
     assertSound(after);
-    assertCoverFor(row.visibility, after.image);
     return saveDocument(tx, row, after, userId);
   });
 }
@@ -190,7 +186,6 @@ export async function deleteRecipe(db: Db, id: string, userId: string): Promise<
 export async function setVisibility(db: Db, id: string, userId: string, visibility: Visibility): Promise<Row> {
   return db.transaction(async (tx) => {
     const row = await lockOwn(tx, id, userId);
-    assertCoverFor(visibility, row.image);
     if (row.visibility === visibility) return row;
     const datePublished = publishedAt(row.datePublished, row.visibility, visibility, new Date());
     const updated = await repo.updateRecipe(tx, id, userId, { visibility, datePublished });

@@ -167,7 +167,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 ### Import
 
 - `/recipes/import`, reached from **Import from a link** on the new-recipe page and the empty library. One labelled link field, **Import**, a polite status line, then recent imports as a hairline list. The draft opens as soon as it is ready. A failed one offers **Try again** and **Write it yourself**, which keeps the link with the recipe.
-- On an unchecked import the owner sees a bordered notice above the recipe naming what to check, with **Edit and check** and **Mark as checked**. A line kept as written says so in words under it. The source shows in the byline as a link named by its site.
+- On an unchecked import the owner sees a bordered notice above the recipe naming what to check, with **Edit and check**, **Mark as checked** and **Discard** (deletes the draft after a confirm, then returns to the import page). A line kept as written says so in words under it. The source shows in the byline as a link named by its site.
 
 ### Filter bar
 
@@ -225,7 +225,7 @@ What "polished" means for the main paths. Each needs to feel finished at 375 px 
 3. **First recipe:** the editor opens on Basics. A title alone is enough to save. Preview is one tap away.
 4. **View:** the recipe page pattern above. Cook is the main action.
 5. **Edit, then History:** edits save with a toast, and history lists versions with who changed what and when. An older version's page has a Restore button (no confirm: the restore is a new version, undone by restoring the one before).
-6. **Share:** a sheet with the visibility options. Disabled options say why, and a missing cover adds a link to the editor's Photos tab (`?tab=photos`). A recipe hidden by an admin says so and offers no link to copy. Copying the link uses `CopyLinkField`: the button reads Copied for a moment and the status line announces it.
+6. **Share:** a sheet with the visibility options. A cover photo is not needed to share. A recipe hidden by an admin says so and offers no link to copy. Copying the link uses `CopyLinkField`: the button reads Copied for a moment and the status line announces it.
 
 ## Cooking mode
 

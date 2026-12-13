@@ -186,13 +186,13 @@ describe.skipIf(!testDatabaseUrl)('recipe version restore API', () => {
     expect((await repo.findAsset(t.db, bobs))?.recipeId).toBeNull();
   });
 
-  test('a shared recipe keeps a cover: a version without a usable one is refused and nothing changes', async () => {
+  test('a shared recipe restores to a version with no cover and stays shared', async () => {
     const first = await create();
     const second = await edit(first, { image: await api.readyPhoto(ann), name: 'With cover' });
     const shared = await api.call('PUT', `/recipes/${first.id}/visibility`, ann, { visibility: 'public' });
     expect(shared.status).toBe(200);
 
-    expect((await restore(second, 1)).status).toBe(400);
-    expect(await get(first.id)).toMatchObject({ name: 'With cover', version: 2, visibility: 'public' });
+    expect((await restore(second, 1)).status).toBe(200);
+    expect(await get(first.id)).toMatchObject({ name: first.name, image: null, version: 3, visibility: 'public' });
   });
 });

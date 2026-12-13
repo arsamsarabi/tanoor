@@ -1,4 +1,3 @@
-import { ValidationError } from '../errors';
 import type { Visibility } from '../instance';
 
 export interface Shared {
@@ -25,12 +24,6 @@ export function isListedOn(recipe: Shared, surface: 'library' | 'explore', viewe
  */
 export function canLinkOriginal(original: Shared, viewerUserId: string | null): boolean {
   return original.ownerUserId === viewerUserId || (original.visibility === 'public' && !original.hiddenAt);
-}
-
-export function assertCoverFor(visibility: Visibility, image: string | null): void {
-  if (visibility !== 'private' && image === null) {
-    throw new ValidationError('Add a cover photo before sharing this recipe.');
-  }
 }
 
 /** datePublished: set each time the recipe becomes Public, otherwise unchanged. */

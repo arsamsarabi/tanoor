@@ -360,14 +360,3 @@ test('the editor flags unsaved changes beside Save, and only once something chan
   await userEvent.type(screen.getByRole('textbox', { name: 'Recipe name' }), 'B');
   expect(screen.getByText('Unsaved changes')).toBeTruthy();
 });
-
-test('a shared recipe without a cover is not sent, and the Photos tab says why', async () => {
-  const fake = fakeApi({
-    [`/api/recipes/${ID}`]: () => Response.json({ ...recipe(3, 'Soup'), visibility: 'unlisted' }),
-  });
-  renderWithProviders(<EditRecipePage recipeId={ID} />, { route: `/recipes/${ID}/edit` });
-  await userEvent.click(await screen.findByRole('button', { name: 'Save recipe' }));
-  expect(screen.getByRole('tab', { name: 'Photos' }).getAttribute('aria-selected')).toBe('true');
-  expect(screen.getByText(/A shared recipe needs a cover photo/)).toBeTruthy();
-  expect(fake.requests.some((r) => r.method === 'PUT')).toBe(false);
-});

@@ -167,7 +167,7 @@ How the signed-in app is put together. The look and the rules for each piece are
 - Rules live in core (`packages/core/src/recipes/visibility.ts`): `canRead` (Private: owner only; Unlisted and Public: anyone, signed out too), `isListedOn` (library: own recipes; Explore and search: Public only), `canLinkOriginal` (7.2).
 - An unreadable recipe, or a change to someone else's, answers **404, never 403**. Edit, delete, visibility and history are owner only.
 - Unlisted is the plain `/recipes/{id}` URL with `noindex`; revoking it means making the recipe Private. `date_published` is set each time a recipe becomes Public.
-- Cover image required before Unlisted/Public, and a shared recipe's cover can't be cleared. Until media lands (P1-E03) nothing can be shared, so the share sheet shows Unlisted and Public as unavailable with the reason.
+- A cover image is not required to share: a recipe without one shows the placeholder.
 - **All checks server-side**; UI hiding is not security.
 - Future: Followers / Subscribers (instance feature flag for subscriptions).
 
