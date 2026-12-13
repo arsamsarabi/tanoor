@@ -26,7 +26,7 @@ export function UsageNotice(): ReactElement | null {
         ))}
         <p>
           <Link
-            to="/admin/instance"
+            to="/admin/people"
             className="rounded-sm underline outline-none focus-visible:ring-3 focus-visible:ring-ring"
           >
             {t('usage.openSettings')}

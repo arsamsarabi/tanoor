@@ -27,7 +27,7 @@ function Item({ item }: { readonly item: ModerationItem }): ReactElement {
   const { recipe } = item;
   const act = (kind: 'hide' | 'unhide' | 'dismiss'): void => moderate.mutate({ id: recipe.id, kind });
   return (
-    <li className="flex flex-col gap-3 rounded-xl border p-4">
+    <li className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card md:p-6">
       <div className="flex flex-col gap-1">
         <h2 className="font-heading text-section">
           <Link

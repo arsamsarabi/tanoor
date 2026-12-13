@@ -258,19 +258,26 @@
       "label": "Who can create an account",
       "single_user": "Only me",
       "invite_only": "People I invite",
-      "open": "Anyone"
+      "open": "Anyone",
+      "about": {
+        "single_user": "Sign-ups are closed. You can still make accounts yourself.",
+        "invite_only": "Each person needs a link you make. A link works once and lasts 7 days.",
+        "open": "Anyone who can reach this Tanoor can sign up."
+      }
     },
     "exploreSignedOut": "Signed-out visitors can open Explore",
     "reportButton": "Show the Report button on recipes",
     "measurementLegend": "Default measurements for new accounts",
-    "subscriptions": "Subscriptions (not available yet)",
     "save": "Save changes",
     "saving": "Saving…",
     "saved": "Saved.",
     "saveError": "Couldn't save the settings. Try again.",
     "loadError": "Couldn't load the settings.",
     "openWarning": "Anyone on the internet can create an account. Make sure you can moderate, or choose People I invite.",
-    "nameBlocksSave": "Save is off until this Tanoor has a name."
+    "nameBlocksSave": "Save is off until this Tanoor has a name.",
+    "exploreSignedOutAbout": "People without an account can browse Public recipes.",
+    "reportButtonAbout": "Signed-in cooks can report another person's recipe to you.",
+    "discardBody": "These settings have unsaved changes. Leaving now throws them away."
   },
   "backup": {
     "title": "Backup and restore",
@@ -291,7 +298,11 @@
       "cancel": "Cancel",
       "pending": "Restoring. This can take a few minutes: keep this page open.",
       "error": "Couldn't restore this backup, and nothing was changed. {{message}}",
-      "unknownError": "Something went wrong on the server."
+      "unknownError": "Something went wrong on the server.",
+      "choose": "Choose a backup file",
+      "drop": "Drop the file here",
+      "chosen": "Chosen: {{file}}",
+      "fileHint": "A .tar.gz file from Download backup"
     }
   },
   "copyLink": {
@@ -321,7 +332,8 @@
     "none": "No invite links yet.",
     "loadError": "Couldn't load the invite links.",
     "createError": "Couldn't create an invite link. Try again.",
-    "revokeError": "Couldn't revoke the invite link. Try again."
+    "revokeError": "Couldn't revoke the invite link. Try again.",
+    "intro": "A link is shown once, when you make it."
   },
   "recipes": {
     "library": {
@@ -433,13 +445,8 @@
         "duplicateLabel": "Two entries here have the same name. Give each a different name.",
         "duplicateId": "Something went wrong with this list. Reload the page and try again."
       },
-      "discard": {
-        "title": "Discard your changes?",
-        "body": "You've changed this recipe since you opened it. Leaving now throws those changes away.",
-        "keep": "Keep editing",
-        "confirm": "Discard changes"
-      },
-      "untitled": "This recipe"
+      "untitled": "This recipe",
+      "discardBody": "You've changed this recipe since you opened it. Leaving now throws those changes away."
     },
     "notFound": "This recipe doesn't exist, or it isn't shared with you.",
     "loadError": "Couldn't load this recipe.",
@@ -575,11 +582,8 @@
   },
   "preferences": {
     "title": "Preferences",
-    "intro": "Save the diets you follow and the allergens you avoid.",
     "diets": "Diets I follow",
     "allergens": "Allergens I avoid",
-    "save": "Save preferences",
-    "saving": "Saving…",
     "saved": "Saved.",
     "saveError": "Couldn't save your preferences. Try again.",
     "loadError": "Couldn't load your preferences.",
@@ -591,7 +595,7 @@
     },
     "colours": {
       "title": "Colours",
-      "hint": "Applies straight away, on this device only. Until you choose, Tanoor follows your device's light or dark setting.",
+      "hint": "Applies straight away, on this device only.",
       "families": {
         "dusk": {
           "name": "Dusk"
@@ -610,9 +614,15 @@
         }
       },
       "light": "Light",
-      "dark": "Dark"
+      "dark": "Dark",
+      "system": "Match this device"
     },
-    "diet": "Diet and allergens"
+    "diet": "Diet and allergens",
+    "saving": "Saving…",
+    "retry": "Try again",
+    "chooseDiets": "Choose diets",
+    "chooseAllergens": "Choose allergens",
+    "dietIntro": "The diets you follow and the allergens you avoid."
   },
   "styleguide": {
     "title": "Styleguide",
@@ -680,7 +690,12 @@
   },
   "form": {
     "unsaved": "Unsaved changes",
-    "noChanges": "No changes to save"
+    "noChanges": "No changes to save",
+    "discard": {
+      "title": "Discard your changes?",
+      "keep": "Keep editing",
+      "confirm": "Discard changes"
+    }
   },
   "offline": {
     "banner": "You're offline. Saved recipes still open, but edits need a connection.",
@@ -988,7 +1003,18 @@
     "collections": "Collections",
     "labels": "Labels",
     "offline": "Offline",
-    "instance": "Instance",
-    "moderation": "Moderation"
+    "moderation": "Moderation",
+    "preferences": "Preference sections",
+    "appearance": "Appearance",
+    "food": "Food",
+    "data": "Your data",
+    "general": "General",
+    "people": "People",
+    "backup": "Backup"
+  },
+  "multiSelect": {
+    "search": "Search",
+    "none": "Nothing matches.",
+    "remove": "Remove {{name}}"
   }
 }

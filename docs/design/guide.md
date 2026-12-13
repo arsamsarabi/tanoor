@@ -18,7 +18,7 @@ All tokens are CSS variables in `apps/web/src/styles/`. Components use the Tailw
 
 ### Colour: palette families
 
-Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick one palette under Preferences, Colours (per browser), from a Light section and a Dark section; each lists the families in the same order. Until they choose, Tanoor follows the device's light or dark setting and shows the first palette of that section (Dusk). `palettes.test.ts` checks every text pair for AA contrast.
+Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick under Preferences, Appearance (per browser): **Match this device**, or one palette from a Light section and a Dark section; each lists the families in the same order. Until they choose, Tanoor follows the device's light or dark setting and shows the first palette of that section (Dusk). `palettes.test.ts` checks every text pair for AA contrast.
 
 - **Dusk** (the default): cream #FCF9EC and navy #00105B, marigold #E8A823 as the primary with navy text (warm, near-opposite the logo's violet so the main action is the first thing you see, food-like, and apart from the red of destructive actions), lavender #C9B5E0 for chips and highlights.
 - **Ember**: built from the tanoor oven. Flatbread #F7F1E6, charred brown #2A1D17, ember terracotta #A8432A as the primary, saffron #E8B04B for chips and highlights.
@@ -103,7 +103,7 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
 ## Layout
 
 - **Header:** logo on the start side, on the page gutter (16 px, 32 px from `md`). On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Admin (admins only) and Sign out: only what is about you and the app. No navigation lives in the header.
-- **Section tabs:** screens that share a parent sit under one H1 with a row of link tabs (`components/section-tabs`): **Library** holds Recipes, Collections, Labels and Offline (and the dock's Library tile stays marked on all four); **Admin** holds Instance and Moderation. Each tab keeps its own address. A signed-out visitor's offline page has no tabs.
+- **Section tabs:** screens that share a parent sit under one H1 with a row of link tabs (`components/section-tabs`): **Library** holds Recipes, Collections, Labels and Offline (and the dock's Library tile stays marked on all four); **Preferences** holds Appearance, Food and Your data; **Admin** holds General, People (registration, invite links, usage), Backup and Moderation. Each tab keeps its own address. A signed-out visitor's offline page has no tabs.
 - **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, Search, Converter, then **+ New** as the primary. It is dark in light palettes; in dark palettes a dark bar would vanish, so it is a lighter surface with a hairline edge. On hover a tile lifts 4 px (spring-soft) onto a `dock-hover` pill with a soft glow, and its name slides in above it (ease-out, 150 ms). Keyboard focus shows the pill and name at once, without the lift or slide: keyboard moves want instant state. Tiles never change size and neighbours never move. Pressing scales the tile to 0.97. With Reduce Motion there is no lift or slide; the pill still shows. Touch screens get no hover state, so nothing stays lit after a tap. The current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
 - **Page:** signed-in pages use the `Page` shell (`components/page.tsx`): the gutter, 32 px above the H1, and 24 px between the H1 and each block below it. Its widths are reading (`max-w-2xl`, forms and lists), recipe (`max-w-5xl`, the recipe page, its preview and snapshots) and grid (1200 px).
 - **Offline:** a `muted` banner above the header (`role="status"`, icon and text, never colour alone) says edits need a connection and links to Saved on this device. Controls that need the network stay visible but disabled, with the reason as visible text beside them; screens that only write (new, edit, history, settings, admin) are replaced by a "needs a connection" state. Keep offline is a checkbox item in the recipe's More menu; choosing it confirms with a toast.
@@ -124,7 +124,10 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 | Editor text fields | SmoothUI **Float Input**, or shadcn Input |
 | Cover upload (E03) | SmoothUI **Animated File Upload** |
 | Copy a link (share sheet, invite links) | `CopyLinkField`: SmoothUI **Button Copy**'s pattern on a shadcn Button. The label turns to Copied with a tick for 2 s, the button's name stays Copy link, and a status line announces it. If the clipboard refuses, it says so and selects the link |
-| Palette (light and dark sections) | shadcn Radio Group cards under Preferences, Colours |
+| Palette (light and dark sections) | shadcn Radio Group cards under Preferences, Appearance: Match this device, then swatch cards |
+| One of a few, each needing a line of explanation (registration, measurements) | `ChoiceCards`: shadcn Radio Group, each card wholly clickable |
+| Several of a list (diets, allergens) | `MultiSelect`: a searchable shadcn Popover of checkboxes, with the choices as removable chips |
+| A group of related settings | `SettingsCard` |
 | Hover details, user menu | SmoothUI **Rich Popover**, or shadcn Dropdown Menu |
 | Everything else | shadcn/ui |
 
@@ -207,7 +210,7 @@ The same form (`components/converter`) on `/convert`, which anyone can open, and
 - **Empty:** one sentence saying what goes here, plus the one action that fills it. "No recipes yet. Add your first one." → **New recipe**. When that action already sits just above the list (Create invite link), the empty state is the sentence alone.
 - **Error:** what happened and what to do, with a Retry where it helps. Never show raw server text.
 - **Toasts:** for confirmations that need no action, such as "Saved Red lentil dal." Errors that need action go inline. Sonner shows them at the bottom centre, above the dock.
-- **Saving:** a form's Save button is off until something changed, and one line beside it says why or what is going on: "No changes to save", the field problem in words, "Unsaved changes" (a dot and text, never colour alone) or "Saved". `SaveBar` does this for Preferences and Admin; the recipe editor shows the same tag beside Save and keeps Save on, since validation runs on submit.
+- **Saving:** a form's Save button is off until something changed, and one line beside it says why or what is going on: "No changes to save", the field problem in words, "Unsaved changes" (a dot and text, never colour alone) or "Saved". `SaveBar` does this for Admin, where each tab saves its own settings. Preferences has no Save button: a change saves itself, a status line says Saving… then Saved, and a failure offers Try again. The recipe editor shows the same tag beside Save and keeps Save on, since validation runs on submit.
 - **Confirm:** an AlertDialog only for deleting or irreversible actions, naming the thing: "Delete 'Red lentil dal'?"
 
 ## Voice

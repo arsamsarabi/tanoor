@@ -2,6 +2,7 @@ import { IconLock } from '@tabler/icons-react';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LoadError } from '@/components';
+import { SettingsCard } from '@/components/settings-card';
 import { SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type Usage, useInstanceSettings, useUpdateInstanceSettings, useUsage } from '@/hooks';
@@ -14,7 +15,10 @@ function Meter({
   used,
   limit,
   level,
+  percent,
 }: {
+  /** Of the limit; null when there is none, and then there is no bar. */
+  readonly percent: number | null;
   readonly label: string;
   readonly used: string;
   readonly limit: string | null;
@@ -27,6 +31,12 @@ function Meter({
       <dd className="text-body font-semibold tabular-nums">
         {limit === null ? t('usage.noLimit', { used }) : t('usage.of', { used, limit })}
       </dd>
+      {percent === null ? null : (
+        // The words above carry the figures; the bar only draws them.
+        <dd aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
+          <div className="h-full rounded-full bg-foreground" style={{ width: `${Math.min(percent, 100)}%` }} />
+        </dd>
+      )}
       {level === 'ok' ? null : <dd className="text-small">{t(`usage.${level}`)}</dd>}
     </div>
   );
@@ -64,25 +74,23 @@ export function UsagePanel(): ReactElement {
   const { t } = useTranslation();
   const usage = useUsage();
   return (
-    <section aria-labelledby="usage" className="flex flex-col gap-4 border-t pt-6">
-      <h2 id="usage" className="font-heading text-section">
-        {t('usage.title')}
-      </h2>
+    <SettingsCard title={t('usage.title')} description={t('usage.intro')}>
       {usage.data ? (
         <>
-          <p className="text-body text-muted-foreground">{t('usage.intro')}</p>
-          <dl className="grid gap-4 sm:grid-cols-2">
+          <dl className="grid gap-6 sm:grid-cols-2">
             <Meter
               label={t('usage.accounts')}
               used={String(usage.data.users.used)}
               limit={usage.data.users.limit > 0 ? String(usage.data.users.limit) : null}
               level={usage.data.users.level}
+              percent={percentOf(usage.data.users.used, usage.data.users.limit)}
             />
             <Meter
               label={t('usage.storage')}
               used={formatBytes(usage.data.storage.usedBytes)}
               limit={usage.data.storage.limitBytes > 0 ? formatBytes(usage.data.storage.limitBytes) : null}
               level={usage.data.storage.level}
+              percent={percentOf(usage.data.storage.usedBytes, usage.data.storage.limitBytes)}
             />
           </dl>
           {percentOf(usage.data.users.used, usage.data.users.limit) === null &&
@@ -96,6 +104,6 @@ export function UsagePanel(): ReactElement {
       ) : (
         <SkeletonBlock className="h-16" />
       )}
-    </section>
+    </SettingsCard>
   );
 }

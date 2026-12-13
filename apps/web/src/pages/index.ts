@@ -1,4 +1,4 @@
-export { InstanceSettingsPage, ModerationPage } from './admin';
+export { BackupPage, InstanceSettingsPage, ModerationPage, PeoplePage } from './admin';
 export * from './auth';
 export { CollectionPage, CollectionsPage } from './collections';
 export { ConverterPage } from './converter';
@@ -7,6 +7,6 @@ export { ExplorePage } from './explore';
 export { ImportPage } from './imports';
 export { OfflinePage } from './offline';
 export { EditRecipePage, HistoryPage, LibraryPage, NewRecipePage, RecipePage, VersionPage } from './recipes';
-export { OrganisationPage, PreferencesPage } from './settings';
+export { DataPage, FoodPage, OrganisationPage, PreferencesPage } from './settings';
 export { SetupPage } from './setup';
 export { StyleguidePage } from './styleguide';

@@ -156,7 +156,7 @@ test('@moderation measurements, report, review, hide and lock sign-ups', async (
   });
 
   await test.step('locking sign-ups turns self sign-ups away', async () => {
-    await page.goto('/admin/instance');
+    await page.goto('/admin/people');
     await expect(page.getByRole('heading', { name: 'Usage' })).toBeVisible();
     await expectNoAxeViolations(page, 'instance settings with usage');
     const lock = page.getByRole('button', { name: 'Lock sign-ups' });

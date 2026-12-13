@@ -15,6 +15,8 @@ export interface FileUploadProps {
   readonly label: string;
   /** Shown under the label in the drop zone: accepted types and size. */
   readonly hint?: string;
+  /** A name for the hidden file input itself, where a test or a script fills it. */
+  readonly inputLabel?: string;
   /** Shown while a file is dragged over the zone. */
   readonly dropLabel?: string;
   readonly disabled?: boolean;
@@ -28,6 +30,7 @@ export function FileUpload({
   accept,
   label,
   hint,
+  inputLabel,
   dropLabel,
   disabled = false,
   compact = false,
@@ -52,6 +55,7 @@ export function FileUpload({
       type="file"
       accept={accept}
       aria-hidden="true"
+      aria-label={inputLabel}
       tabIndex={-1}
       className="sr-only"
       disabled={disabled}

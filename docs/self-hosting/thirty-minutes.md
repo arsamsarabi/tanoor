@@ -106,7 +106,7 @@ With email on, new accounts must confirm their address before signing in. Detail
 
 ### Who can sign up, and keeping it clean
 
-- **Invite only** is the recommended setting for anything reachable from the internet. Admin, Instance, People I invite, then Create invite link: each link works once and lasts 7 days.
+- **Invite only** is the recommended setting for anything reachable from the internet. Admin, People, People I invite, then Create invite link: each link works once and lasts 7 days.
 - **Lock sign-ups** (Admin, Instance, Usage) switches registration to Only me in one click. You can still make accounts yourself.
 - With the Report button on, signed-in cooks can report another person's recipe. Admin, **Moderation** tab (under your avatar) lists reported and hidden recipes: **Hide** removes a recipe from everyone but its owner, **Dismiss reports** keeps it, **Remove** deletes it for good.
 - **Soft limits** warn you before the box fills up. The Usage card under Admin, Instance, and a notice on your Library page, show accounts and photo storage against `TANOOR_SOFT_LIMIT_USERS` (default 100) and `TANOOR_SOFT_LIMIT_STORAGE_GB` (default 10). `0` turns a meter off. Nothing stops working at a limit.

@@ -1,0 +1,14 @@
+import type { ReactElement } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Page, SectionTabs } from '@/components';
+import { ExportSection } from './ExportSection';
+
+/** What is yours to take away. */
+export function DataPage(): ReactElement {
+  const { t } = useTranslation();
+  return (
+    <Page title={t('preferences.title')} tabs={<SectionTabs section="preferences" />}>
+      <ExportSection />
+    </Page>
+  );
+}
