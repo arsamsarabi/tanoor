@@ -78,6 +78,8 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
     await api.call('PUT', `/recipes/${id}/labels`, ann, { categoryId: category, tagIds: [tag] });
     await api.call('PUT', `/collections/${collection}/recipes/${id}`, ann);
     await api.call('PUT', `/recipes/${id}/favourite`, ann);
+    const list = await named('/shopping-lists', ann, 'Saturday');
+    await api.call('POST', `/shopping-lists/${list}/items`, ann, { name: 'potatoes', quantity: { value: 2 } });
     await api.call('POST', '/recipes', bob, recipeBody({ name: 'Bob private' }));
     backup = await read(await api.call('GET', '/admin/backup', ann));
   });
@@ -417,6 +419,7 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
       expect(body.restored.users).toBe(2);
       expect(body.restored.recipes).toBe(2);
       expect([body.restored.categories, body.restored.tags, body.restored.collections]).toEqual([1, 1, 1]);
+      expect([body.restored.shopping_lists, body.restored.shopping_list_items]).toEqual([1, 1]);
 
       const [a, b] = await Promise.all([repo.dumpTables(t.db), repo.dumpTables(t2.db)]);
       expect(JSON.stringify(b.rows)).toBe(JSON.stringify(a.rows));

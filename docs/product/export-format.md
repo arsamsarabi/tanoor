@@ -12,6 +12,7 @@ A gzip-compressed ustar tar. Every name is a plain relative path (letters, digit
 | --- | --- |
 | `manifest.json` | First entry. Describes the bundle (below). |
 | `recipes.json` | A JSON array, one object per recipe. |
+| `shopping-lists.json` | A JSON array of your shopping lists (schema.org `ItemList`): `{ name, dateCreated, itemListElement: [{ name, quantity, unitText, checked }] }`. `quantity` is `{ value, maxValue? }` or `null`. |
 | `media/<assetId>.webp` | The stored original of each photo the recipes use (EXIF already stripped). |
 
 ## `manifest.json`
@@ -73,7 +74,7 @@ Other people's recipes, their notes and names, editor ids, account ids and email
 
 ## Instance backup (`tanoor-backup`, version 1)
 
-`GET /api/admin/backup` (admin only) and `POST /api/admin/restore`. A gzip tar with `manifest.json` first (`format: "tanoor-backup"`, `formatVersion`, `createdAt`, `appVersion`, `schemaMigrations`, per-table `rows` and `sha256`, and every photo file's `key`, `bytes` and `sha256`), `data/<table>.json` for `users`, `accounts`, `instance_settings`, `user_preferences`, `categories`, `tags`, `collections`, `recipes`, `recipe_versions`, `recipe_tags`, `collection_recipes`, `recipe_favourites`, `recipe_reports`, `media_assets`, `media_variants`, `cooking_notes` and `recipe_imports`, and `media/<storageKey>` for every stored photo file. Sessions, verification tokens and invites are not saved, and neither is `recipes.search_vector`, which the database generates.
+`GET /api/admin/backup` (admin only) and `POST /api/admin/restore`. A gzip tar with `manifest.json` first (`format: "tanoor-backup"`, `formatVersion`, `createdAt`, `appVersion`, `schemaMigrations`, per-table `rows` and `sha256`, and every photo file's `key`, `bytes` and `sha256`), `data/<table>.json` for `users`, `accounts`, `instance_settings`, `user_preferences`, `categories`, `tags`, `collections`, `recipes`, `recipe_versions`, `recipe_tags`, `collection_recipes`, `recipe_favourites`, `recipe_reports`, `media_assets`, `media_variants`, `cooking_notes`, `recipe_imports`, `shopping_lists` and `shopping_list_items`, and `media/<storageKey>` for every stored photo file. Sessions, verification tokens and invites are not saved, and neither is `recipes.search_vector`, which the database generates.
 
 A backup restores only into a Tanoor with the same number of database migrations (the same version); otherwise the restore is refused with `409` naming both counts. The archive holds every password hash and all private recipes and is not encrypted: store it like a password file, or encrypt it yourself.
 

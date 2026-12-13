@@ -1,0 +1,127 @@
+// Shopping lists and their items. These queries do not decide who may see a list: the server applies
+// shoppingListActions (@tanoor/core) before it reads or writes one.
+import { and, asc, count, eq, sql } from 'drizzle-orm';
+import type { Executor } from '../client';
+import { shoppingListItems, shoppingLists } from '../schema';
+
+export type ShoppingListRow = typeof shoppingLists.$inferSelect;
+export type ShoppingListItemRow = typeof shoppingListItems.$inferSelect;
+export type ShoppingListItemValues = Partial<Pick<ShoppingListItemRow, 'name' | 'quantity' | 'unitText' | 'checked'>>;
+
+export interface ShoppingListSummaryRow extends ShoppingListRow {
+  itemCount: number;
+  uncheckedCount: number;
+}
+
+/** The lists shown to a user, A to Z. Household sharing widens this filter. */
+export function listShoppingLists(db: Executor, userId: string): Promise<ShoppingListSummaryRow[]> {
+  return db
+    .select({
+      id: shoppingLists.id,
+      ownerUserId: shoppingLists.ownerUserId,
+      name: shoppingLists.name,
+      dateCreated: shoppingLists.dateCreated,
+      itemCount: count(shoppingListItems.id),
+      uncheckedCount: sql<number>`(count(${shoppingListItems.id}) filter (where not ${shoppingListItems.checked}))::int`,
+    })
+    .from(shoppingLists)
+    .leftJoin(shoppingListItems, eq(shoppingListItems.listId, shoppingLists.id))
+    .where(eq(shoppingLists.ownerUserId, userId))
+    .groupBy(shoppingLists.id)
+    .orderBy(asc(sql`lower(${shoppingLists.name})`), asc(shoppingLists.dateCreated), asc(shoppingLists.id));
+}
+
+export async function findShoppingList(db: Executor, id: string): Promise<ShoppingListRow | undefined> {
+  const [row] = await db.select().from(shoppingLists).where(eq(shoppingLists.id, id));
+  return row;
+}
+
+export async function countShoppingLists(db: Executor, ownerUserId: string): Promise<number> {
+  const [row] = await db.select({ n: count() }).from(shoppingLists).where(eq(shoppingLists.ownerUserId, ownerUserId));
+  return row?.n ?? 0;
+}
+
+export async function insertShoppingList(db: Executor, ownerUserId: string, name: string): Promise<ShoppingListRow> {
+  const [row] = await db.insert(shoppingLists).values({ id: crypto.randomUUID(), ownerUserId, name }).returning();
+  if (!row) throw new Error('insert returned no shopping list');
+  return row;
+}
+
+export async function renameShoppingList(db: Executor, id: string, name: string): Promise<void> {
+  await db.update(shoppingLists).set({ name }).where(eq(shoppingLists.id, id));
+}
+
+export async function deleteShoppingList(db: Executor, id: string): Promise<void> {
+  await db.delete(shoppingLists).where(eq(shoppingLists.id, id));
+}
+
+/** In the order they were added, so ticking one off never moves it. */
+export function listShoppingListItems(db: Executor, listId: string): Promise<ShoppingListItemRow[]> {
+  return db
+    .select()
+    .from(shoppingListItems)
+    .where(eq(shoppingListItems.listId, listId))
+    .orderBy(asc(shoppingListItems.dateCreated), asc(shoppingListItems.id));
+}
+
+export async function countShoppingListItems(db: Executor, listId: string): Promise<number> {
+  const [row] = await db.select({ n: count() }).from(shoppingListItems).where(eq(shoppingListItems.listId, listId));
+  return row?.n ?? 0;
+}
+
+export async function insertShoppingListItem(
+  db: Executor,
+  listId: string,
+  values: ShoppingListItemValues & { name: string },
+): Promise<ShoppingListItemRow> {
+  const [row] = await db
+    .insert(shoppingListItems)
+    .values({ ...values, id: crypto.randomUUID(), listId })
+    .returning();
+  if (!row) throw new Error('insert returned no shopping list item');
+  return row;
+}
+
+// The item is matched with its list, so an id from another list never gets past that list's access check.
+const itemOf = (listId: string, itemId: string): ReturnType<typeof and> =>
+  and(eq(shoppingListItems.id, itemId), eq(shoppingListItems.listId, listId));
+
+export async function updateShoppingListItem(
+  db: Executor,
+  listId: string,
+  itemId: string,
+  values: ShoppingListItemValues,
+): Promise<ShoppingListItemRow | undefined> {
+  const [row] = await db.update(shoppingListItems).set(values).where(itemOf(listId, itemId)).returning();
+  return row;
+}
+
+export async function deleteShoppingListItem(db: Executor, listId: string, itemId: string): Promise<boolean> {
+  const done = await db.delete(shoppingListItems).where(itemOf(listId, itemId)).returning({ id: shoppingListItems.id });
+  return done.length > 0;
+}
+
+/** For the user's export: the lists they own, with their items. */
+export async function listShoppingListsForExport(
+  db: Executor,
+  ownerUserId: string,
+): Promise<(ShoppingListRow & { items: ShoppingListItemRow[] })[]> {
+  const rows = await db
+    .select({ list: shoppingLists, item: shoppingListItems })
+    .from(shoppingLists)
+    .leftJoin(shoppingListItems, eq(shoppingListItems.listId, shoppingLists.id))
+    .where(eq(shoppingLists.ownerUserId, ownerUserId))
+    .orderBy(
+      asc(shoppingLists.dateCreated),
+      asc(shoppingLists.id),
+      asc(shoppingListItems.dateCreated),
+      asc(shoppingListItems.id),
+    );
+  const lists = new Map<string, ShoppingListRow & { items: ShoppingListItemRow[] }>();
+  for (const { list, item } of rows) {
+    const entry = lists.get(list.id) ?? { ...list, items: [] };
+    if (item) entry.items.push(item);
+    lists.set(list.id, entry);
+  }
+  return [...lists.values()];
+}

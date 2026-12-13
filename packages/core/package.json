@@ -10,7 +10,8 @@
     "./instance": "./src/instance/index.ts",
     "./log": "./src/log/index.ts",
     "./media": "./src/media/index.ts",
-    "./recipes": "./src/recipes/index.ts"
+    "./recipes": "./src/recipes/index.ts",
+    "./shopping": "./src/shopping/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p .",

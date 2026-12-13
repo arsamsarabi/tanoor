@@ -16,6 +16,7 @@ import { organisationApi } from '@/organisation';
 import { preferencesApi } from '@/preferences';
 import { recipePage, recipesApi } from '@/recipes';
 import { searchApi } from '@/search';
+import { shoppingApi } from '@/shopping';
 import { clientIp } from './client-ip';
 import { handleError } from './errors';
 import { healthApi } from './health';
@@ -74,6 +75,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   );
   api.route('/', organisationApi(userDeps));
   api.route('/', searchApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
+  api.route('/', shoppingApi(userDeps));
   api.route('/', preferencesApi(userDeps));
   api.route(
     '/',

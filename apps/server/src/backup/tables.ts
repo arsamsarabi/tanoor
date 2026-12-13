@@ -15,7 +15,7 @@ import { MEDIA_KINDS, MEDIA_STATES } from '@tanoor/core/media';
 import { ALLERGENS, DOCUMENT_FIELDS, RESTRICTED_DIETS } from '@tanoor/core/recipes';
 import { repo } from '@tanoor/db';
 import { z } from 'zod';
-import { RecipeInput } from '@/recipes/schemas';
+import { Quantity, RecipeInput } from '@/recipes/schemas';
 import { withStepImages } from '@/recipes/snapshot';
 
 export const BACKUP_FORMAT = 'tanoor-backup';
@@ -200,6 +200,18 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       state: z.enum(IMPORT_STATES),
       failure: z.enum(IMPORT_FAILURES).nullable(),
       recipeId: id.nullable(),
+      dateCreated: date,
+    })
+    .strict(),
+  shopping_lists: z.object({ id, ownerUserId: text, name: text, dateCreated: date }).strict(),
+  shopping_list_items: z
+    .object({
+      id,
+      listId: id,
+      name: text,
+      quantity: Quantity.nullable(),
+      unitText: nullableText,
+      checked: z.boolean(),
       dateCreated: date,
     })
     .strict(),

@@ -1,5 +1,5 @@
 // The per-user export bundle (E06 Decisions 16-19, docs/product/export-format.md): `manifest.json`,
-// `recipes.json` and the stored original of every photo on the user's own recipes. Only the user's own
+// `recipes.json`, `shopping-lists.json` and the stored original of every photo on the user's own recipes. Only the user's own
 // data goes in: no other account's recipes, notes, names or editor ids, and `isBasedOn` only where
 // canLinkOriginal allows it. The bundle must stay readable without this server.
 import type { Readable } from 'node:stream';
@@ -36,13 +36,14 @@ export async function createExport(
   now: Date = new Date(),
 ): Promise<{ filename: string; body: Readable }> {
   const owner = (await repo.findUserName(db, userId)) ?? '';
-  const [rows, versions, notes, originals, preferences, filing] = await Promise.all([
+  const [rows, versions, notes, originals, preferences, filing, lists] = await Promise.all([
     repo.listRecipesForExport(db, userId),
     repo.listVersionsForExport(db, userId),
     repo.listOwnNotesForExport(db, userId),
     repo.listOriginalsForExport(db, userId),
     repo.findPreferences(db, userId),
     repo.listFilingForExport(db, userId),
+    repo.listShoppingListsForExport(db, userId),
   ]);
 
   // Photo files: only the user's own originals that the user's own recipes name, and that storage still has.
@@ -122,6 +123,23 @@ export async function createExport(
   }
 
   const recipesBytes = enc.encode(JSON.stringify(recipes, null, 2));
+  // schema.org ItemList, names only: no ids.
+  const listsBytes = enc.encode(
+    JSON.stringify(
+      lists.map((l) => ({
+        name: l.name,
+        dateCreated: l.dateCreated.toISOString(),
+        itemListElement: l.items.map((i) => ({
+          name: i.name,
+          quantity: i.quantity,
+          unitText: i.unitText,
+          checked: i.checked,
+        })),
+      })),
+      null,
+      2,
+    ),
+  );
   const manifest = enc.encode(
     JSON.stringify(
       {
@@ -142,6 +160,7 @@ export async function createExport(
   async function* files(): AsyncGenerator<TarFile> {
     yield { name: 'manifest.json', size: manifest.length, body: manifest };
     yield { name: 'recipes.json', size: recipesBytes.length, body: recipesBytes };
+    yield { name: 'shopping-lists.json', size: listsBytes.length, body: listsBytes };
     for (const m of media) {
       const data = await storage.get(own.get(m.id)?.storageKey ?? '');
       if (!data || sha256Hex(data) !== m.sha256) throw new Error(`photo ${m.id} changed during the export`);
