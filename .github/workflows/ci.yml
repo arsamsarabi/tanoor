@@ -127,6 +127,10 @@ jobs:
       # It restores a backup, which signs everyone out.
       - run: bun run e2e:portability
       # After onboarding too: it signs in as the admin onboarding created.
+      - run: bun run e2e:converter
+        env:
+          BASE_URL: http://localhost:3000
+      # After onboarding too: it signs in as the admin onboarding created.
       - run: bun run e2e:restore
         env:
           BASE_URL: http://localhost:3000

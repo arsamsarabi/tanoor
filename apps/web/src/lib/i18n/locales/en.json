@@ -209,7 +209,8 @@
     "collections": "Collections",
     "organisation": "Categories and tags",
     "admin": "Admin",
-    "moderation": "Moderation"
+    "moderation": "Moderation",
+    "converter": "Converter"
   },
   "setup": {
     "title": "Set up Tanoor",
@@ -914,6 +915,76 @@
       "error": "Couldn't mark it as checked. Try again.",
       "asWritten": "Kept as written: check it",
       "done": "Marked as checked."
+    }
+  },
+  "converter": {
+    "title": "Kitchen converter",
+    "intro": "Weights, volumes, temperatures and lengths. It works offline too.",
+    "open": "Converter",
+    "close": "Close",
+    "kind": "What to convert",
+    "amount": "Amount",
+    "from": "From",
+    "to": "To",
+    "fromRecipe": "From this recipe, as written",
+    "pickLine": "Pick an ingredient",
+    "ingredient": "Ingredient",
+    "universal": "Exact for any ingredient.",
+    "approximate": "Approximate: depends on the ingredient and how it is measured.",
+    "about": "about",
+    "warningTitle": "These are estimates",
+    "warningBody": "Weight and volume are linked by each ingredient's density, and that changes with the brand and how you fill the cup. For baking, weigh the ingredient if you can.",
+    "empty": "Enter an amount to convert.",
+    "invalid": "Enter an amount above zero, such as 2, 1 1/2 or 0.5.",
+    "invalidTemperature": "Enter a temperature, such as 180 or -18.",
+    "rangeTo": "to",
+    "cup": "cup",
+    "cups": "cups",
+    "weightOunces": "These ounces are weight. For a liquid, choose Liquid and fluid ounces.",
+    "usSizes": "Cups, spoons, fluid ounces, pints, quarts and gallons are US sizes.",
+    "weightToVolume": "To turn cups into grams, choose “Weight and volume, by ingredient”.",
+    "categories": {
+      "weight": "Weight",
+      "volume": "Volume: spoons and cups",
+      "liquid": "Liquid: bottles and jugs",
+      "temperature": "Temperature",
+      "length": "Length",
+      "ingredient": "Weight and volume, by ingredient"
+    },
+    "units": {
+      "g": "Grams (g)",
+      "kg": "Kilograms (kg)",
+      "oz": "Ounces (oz)",
+      "lb": "Pounds (lb)",
+      "tsp": "Teaspoons (tsp)",
+      "tbsp": "Tablespoons (tbsp)",
+      "cup": "Cups",
+      "ml": "Millilitres (ml)",
+      "l": "Litres (l)",
+      "fl oz": "Fluid ounces (fl oz)",
+      "pt": "Pints (pt)",
+      "qt": "Quarts (qt)",
+      "gal": "Gallons (gal)",
+      "°c": "Celsius (°C)",
+      "°f": "Fahrenheit (°F)",
+      "mm": "Millimetres (mm)",
+      "cm": "Centimetres (cm)",
+      "in": "Inches (in)"
+    },
+    "ingredients": {
+      "water": "Water",
+      "milk": "Milk",
+      "oil": "Vegetable or olive oil",
+      "butter": "Butter",
+      "honey": "Honey",
+      "plainFlour": "Plain flour",
+      "granulatedSugar": "Granulated sugar",
+      "brownSugar": "Brown sugar, packed",
+      "icingSugar": "Icing sugar",
+      "rice": "Rice, uncooked",
+      "oats": "Rolled oats",
+      "cocoa": "Cocoa powder",
+      "salt": "Table salt"
     }
   }
 }

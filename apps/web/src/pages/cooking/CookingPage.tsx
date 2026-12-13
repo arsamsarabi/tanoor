@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useRecipe } from '@/hooks';
 import { clampStep, flattenSteps } from '@/services';
 import { AddTimerSheet } from './AddTimerSheet';
+import { CookingConverter } from './CookingConverter';
 import { CookingHeader } from './CookingHeader';
 import { CookingIngredients } from './CookingIngredients';
 import { CookingNav } from './CookingNav';
@@ -43,6 +44,7 @@ function Cooking({ recipe, step }: { readonly recipe: Schemas['Recipe']; readonl
           <IngredientsSheet recipe={recipe} />
           <AddTimerSheet />
           <CookingNotes recipeId={recipe.id} />
+          <CookingConverter recipe={recipe} />
         </div>
         <CookingTimers />
         <TimerAlerts />

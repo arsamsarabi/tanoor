@@ -1,6 +1,7 @@
 export { InstanceSettingsPage, ModerationPage } from './admin';
 export * from './auth';
 export { CollectionPage, CollectionsPage } from './collections';
+export { ConverterPage } from './converter';
 export { CookingPage } from './cooking';
 export { ExplorePage } from './explore';
 export { ImportPage } from './imports';

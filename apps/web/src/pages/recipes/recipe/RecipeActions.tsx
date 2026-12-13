@@ -11,7 +11,7 @@ import {
 import { Link, useNavigate } from '@tanstack/react-router';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError } from '@/components';
+import { ConverterSheet, FormError } from '@/components';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { type Recipe, useAdaptRecipe, useDeleteRecipe, useOnline, useSession } from '@/hooks';
 import { toastSuccess } from '@/lib';
+import { converterLines } from '@/services';
 import { KeepOffline } from './KeepOffline';
 import { OrganiseActions } from './OrganiseActions';
 import { ReportAction } from './ReportAction';
@@ -196,6 +197,7 @@ export function RecipeActions({ recipe }: { readonly recipe: Recipe }): ReactEle
         </Link>
       </Button>
       {session.data ? <KeepOffline recipeId={recipe.id} /> : null}
+      <ConverterSheet lines={converterLines(recipe.recipeIngredient)} className="h-11 px-4" />
       {!online ? (
         <OfflineActions recipe={recipe} />
       ) : recipe.isOwner ? (

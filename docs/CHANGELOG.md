@@ -11,6 +11,7 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 - Measurements: each cook chooses metric, US customary or amounts as written under Preferences; admins set the default for new accounts. Display only: recipes are never rewritten.
 - Moderation: cooks can report another person's recipe when the Report button is on; the admin reviews reports under Moderation, and can hide, show again, dismiss or remove. A hidden recipe is visible to its owner only.
 - Soft limits: the admin is warned as accounts (`TANOOR_SOFT_LIMIT_USERS`, default 100) and photo storage (`TANOOR_SOFT_LIMIT_STORAGE_GB`, default 10) near their limits, with a one-click Lock sign-ups. Nothing is blocked.
+- Kitchen converter: weight, volume, liquid, temperature and length, from the navigation, a recipe or cooking mode; it works offline. Converting an ingredient between weight and volume is marked approximate.
 - Docs: [From zero to your first recipe](self-hosting/thirty-minutes.md).
 
 ### Breaking

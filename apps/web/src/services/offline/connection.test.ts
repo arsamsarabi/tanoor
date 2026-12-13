@@ -13,7 +13,7 @@ test('writing, upload, history, settings and admin screens need a connection; re
   ]) {
     expect(needsConnection(p)).toBe(true);
   }
-  for (const p of ['/', '/recipes', '/recipes/abc', '/recipes/abc/cook', '/offline', '/recipes/newish']) {
+  for (const p of ['/', '/recipes', '/recipes/abc', '/recipes/abc/cook', '/offline', '/recipes/newish', '/convert']) {
     expect(needsConnection(p)).toBe(false);
   }
 });
