@@ -25,6 +25,7 @@
     "e2e:offline": "playwright test --grep @offline",
     "e2e:portability": "playwright test --grep @portability",
     "e2e:organisation": "playwright test --grep @organisation",
+    "e2e:visibility": "playwright test --grep @visibility",
     "e2e:moderation": "playwright test --grep @moderation",
     "prepare": "husky",
     "api:generate": "bun run --filter @tanoor/api-client generate"

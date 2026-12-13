@@ -64,6 +64,17 @@ test('without a cover, Unlisted and Public are disabled with the reason', async 
   }
   expect((within(dialog).getByRole('radio', { name: 'Private' }) as HTMLButtonElement).disabled).toBe(false);
   expect(within(dialog).queryByRole('textbox', { name: 'Link to this recipe' })).toBeNull();
+  expect(within(dialog).getByRole('link', { name: 'Add a cover photo' }).getAttribute('href')).toBe(
+    `/recipes/${ID}/edit?tab=photos`,
+  );
+});
+
+test('a hidden recipe says so and offers no link to copy', async () => {
+  open({ image: 'media-1', visibility: 'public', hidden: true });
+  await userEvent.click(await screen.findByRole('button', { name: 'Share' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Share Soup' });
+  expect(within(dialog).getByText(/its link opens for nobody but you/)).toBeTruthy();
+  expect(within(dialog).queryByRole('textbox', { name: 'Link to this recipe' })).toBeNull();
 });
 
 test('with a cover, Unlisted saves, announces it and shows the link to copy', async () => {

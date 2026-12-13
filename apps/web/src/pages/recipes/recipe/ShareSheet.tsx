@@ -1,4 +1,5 @@
-import { IconShare } from '@tabler/icons-react';
+import { IconPhotoPlus, IconShare } from '@tabler/icons-react';
+import { Link } from '@tanstack/react-router';
 import { Direction } from 'radix-ui';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +13,8 @@ import { type Recipe, useSetRecipeVisibility, type Visibility } from '@/hooks';
 const VISIBILITIES: readonly Visibility[] = ['private', 'unlisted', 'public'];
 const isVisibility = (v: string): v is Visibility => (VISIBILITIES as readonly string[]).includes(v);
 
-/** Owner only. Choosing a visibility saves it at once; Unlisted and Public need a cover (Decision 6). */
+/** Owner only. Choosing a visibility saves it at once; Unlisted and Public need a cover (Decision 6). A hidden
+ * recipe's link opens for nobody else, so none is offered. */
 export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
   const save = useSetRecipeVisibility(recipe.id);
@@ -49,10 +51,19 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
         </SheetHeader>
         <div className="flex flex-col gap-4 px-4 pb-6">
           {save.isError ? <FormError message={t('recipes.share.saveError')} /> : null}
+          {recipe.hidden ? <p className="text-small">{t('recipes.share.hidden')}</p> : null}
           {noCover ? (
-            <p id="share-no-cover" className="text-small">
-              {t('recipes.share.needsCover')}
-            </p>
+            <div className="flex flex-col items-start gap-2">
+              <p id="share-no-cover" className="text-small">
+                {t('recipes.share.needsCover')}
+              </p>
+              <Button asChild variant="outline" className="h-11 px-4">
+                <Link to="/recipes/$recipeId/edit" params={{ recipeId: recipe.id }} search={{ tab: 'photos' }}>
+                  <IconPhotoPlus aria-hidden />
+                  {t('recipes.share.addCover')}
+                </Link>
+              </Button>
+            </div>
           ) : null}
           <RadioGroup
             aria-label={t('recipes.share.who')}
@@ -83,7 +94,9 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
               );
             })}
           </RadioGroup>
-          {recipe.visibility === 'private' ? null : <CopyLinkField url={url} label={t('recipes.share.link')} />}
+          {recipe.visibility === 'private' || recipe.hidden ? null : (
+            <CopyLinkField url={url} label={t('recipes.share.link')} />
+          )}
           <p role="status" className="text-small text-muted-foreground">
             {saved ? t('recipes.share.saved') : null}
           </p>

@@ -41,6 +41,7 @@ export function draftToDocument(draft: RecipeDraft): ConvertResult {
   };
 
   const name = text(draft.name) ?? fail('name', 'nameRequired') ?? '';
+  if (draft.coverRequired && draft.image === null) fail('image', 'coverRequired');
 
   const yieldValue = text(draft.yieldValue);
   const yieldUnit = text(draft.yieldUnit);

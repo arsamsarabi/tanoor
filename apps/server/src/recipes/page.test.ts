@@ -53,6 +53,12 @@ describe.skipIf(!testDatabaseUrl)('JSON-LD in the served recipe page', () => {
     }
   });
 
+  test('only the Unlisted page asks not to be indexed', async () => {
+    const noindex = '<meta name="robots" content="noindex">';
+    expect(await get(`/recipes/${ids.unlisted}`)).toContain(noindex);
+    for (const id of [ids.public, ids.private]) expect(await get(`/recipes/${id}`)).not.toContain(noindex);
+  });
+
   test('a recipe name cannot close the script', async () => {
     const html = await get(`/recipes/${ids.public}`);
     expect(html).not.toContain('</script><b>');

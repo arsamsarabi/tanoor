@@ -27,5 +27,7 @@ export async function recipePage(db: Db, html: string, id: string, appUrl: strin
   });
   // `<` is escaped so the recipe's own text can't close the script. The attributes tell the web app not to add a second copy.
   const script = `<script type="application/ld+json" data-recipe-id="${row.id}">${JSON.stringify(json).replace(/</g, '\\u003c')}</script>`;
-  return html.replace('</head>', () => `${script}</head>`);
+  // Unlisted is listed nowhere, so a crawler that runs no JavaScript must be told not to index it either.
+  const robots = row.visibility === 'unlisted' ? '<meta name="robots" content="noindex">' : '';
+  return html.replace('</head>', () => `${robots}${script}</head>`);
 }
