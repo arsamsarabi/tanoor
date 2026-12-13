@@ -3,6 +3,7 @@ import { repo } from '@tanoor/db';
 import { type FreshDb, freshDb, testDatabaseUrl } from '@tanoor/db/testing';
 import { HOUSEHOLD_CODE_REFUSED } from '@/auth/auth';
 import { createMailer } from '@/email';
+import { INVITE_HEADER } from '@/instance/invites';
 import { type FakeSmtp, type RecipeApi, recipeApi, recipeBody, startFakeSmtp } from '@/testing';
 import { HOUSEHOLD_INVITE_HEADER } from './codes';
 import { CODE_UNUSABLE, NO_MAILER } from './invites';
@@ -361,6 +362,17 @@ describe.skipIf(!testDatabaseUrl)('grants: what a household can reach, and nothi
     expect(await get(bob, eves)).toBe(404);
   });
 
+  test('becoming a viewer ends what you shared', async () => {
+    const fay = await api.signUp('Fay');
+    await h.join(ann, fay, home);
+    const fays = await h.recipe(fay);
+    await h.share(fay, home, 'recipe', fays);
+    expect(await get(bob, fays)).toBe(200);
+    const path = `/households/${home}/members/${await h.userId(fay)}`;
+    expect((await api.call('PATCH', path, ann, { roleName: 'viewer' })).status).toBe(204);
+    expect(await get(bob, fays)).toBe(404);
+  });
+
   test('a viewer shares nothing into a household, and deleting it ends every grant', async () => {
     const vics = await h.recipe(vic);
     expect((await h.share(vic, home, 'recipe', vics)).status).toBe(403);
@@ -469,6 +481,23 @@ describe.skipIf(!testDatabaseUrl)('invites by email and for people without an ac
     await repo.updateInstanceSettings(t.db, { registration: 'open' });
     expect((await signUpWith(code, 'Friend')).status).toBe(200);
     expect(await members()).toContain('Friend');
+  });
+
+  test('invite-only: a refused sign-up spends neither the account link nor the household code', async () => {
+    await repo.updateInstanceSettings(t.db, { registration: 'invite_only' });
+    const code = await h.invite(ann, home);
+    const res = await api.app.request('/api/auth/sign-up/email', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin,
+        [HOUSEHOLD_INVITE_HEADER]: code,
+        [INVITE_HEADER]: 'no-such-link',
+      },
+      body: JSON.stringify({ email: 'late@example.com', password: 'correct horse battery', name: 'Late' }),
+    });
+    expect(res.status).toBe(400);
+    expect((await signUpWith(code, 'Later')).status).toBe(200);
   });
 
   test('single-user: a household code opens nothing', async () => {

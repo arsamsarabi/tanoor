@@ -10,8 +10,24 @@ import { and, asc, eq, type SQL, sql } from 'drizzle-orm';
 import type { Executor } from '../client';
 import { collections, recipes, resourceGrants } from '../schema';
 
-/** Where each shareable type lives. */
-const COLUMN = { recipe: resourceGrants.recipeId, collection: resourceGrants.collectionId } as const;
+/** Where each shareable type lives: its table, and its column on a grant. */
+interface Target {
+  table: typeof recipes | typeof collections;
+  column: typeof resourceGrants.recipeId | typeof resourceGrants.collectionId;
+  value: (id: string) => { recipeId: string } | { collectionId: string };
+}
+const TARGETS: Record<ResourceType, Target> = {
+  recipe: {
+    table: recipes,
+    column: resourceGrants.recipeId,
+    value: (id: string): { recipeId: string } => ({ recipeId: id }),
+  },
+  collection: {
+    table: collections,
+    column: resourceGrants.collectionId,
+    value: (id: string): { collectionId: string } => ({ collectionId: id }),
+  },
+};
 
 /** Grant row `g` lets the viewer's role (membership `m`) do something with a `type`. */
 const allows = (type: ResourceType): SQL => {
@@ -67,7 +83,7 @@ export async function collectionGrantsFor(
 }
 
 export async function findResourceOwner(db: Executor, type: ResourceType, id: string): Promise<string | undefined> {
-  const table = type === 'recipe' ? recipes : collections;
+  const { table } = TARGETS[type];
   const [row] = await db.select({ ownerUserId: table.ownerUserId }).from(table).where(eq(table.id, id));
   return row?.ownerUserId ?? undefined;
 }
@@ -85,10 +101,10 @@ export async function upsertGrant(
     .values({
       id: crypto.randomUUID(),
       householdId,
-      ...(type === 'recipe' ? { recipeId: resourceId } : { collectionId: resourceId }),
+      ...TARGETS[type].value(resourceId),
       permissions,
     })
-    .onConflictDoUpdate({ target: [COLUMN[type], resourceGrants.householdId], set: { permissions } });
+    .onConflictDoUpdate({ target: [TARGETS[type].column, resourceGrants.householdId], set: { permissions } });
 }
 
 export async function deleteGrant(
@@ -99,7 +115,7 @@ export async function deleteGrant(
 ): Promise<boolean> {
   const gone = await db
     .delete(resourceGrants)
-    .where(and(eq(resourceGrants.householdId, householdId), eq(COLUMN[type], resourceId)))
+    .where(and(eq(resourceGrants.householdId, householdId), eq(TARGETS[type].column, resourceId)))
     .returning({ id: resourceGrants.id });
   return gone.length > 0;
 }
@@ -113,7 +129,7 @@ export async function listGrantsOf(
   return db
     .select({ householdId: resourceGrants.householdId, permissions: resourceGrants.permissions })
     .from(resourceGrants)
-    .where(eq(COLUMN[type], resourceId))
+    .where(eq(TARGETS[type].column, resourceId))
     .orderBy(asc(resourceGrants.dateCreated));
 }
 

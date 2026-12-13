@@ -62,7 +62,7 @@ Each recipe:
 
 ## What is never included
 
-Other people's recipes, their notes and names (household members included), editor ids, account ids and emails, sessions and passwords. A recipe shared with you stays its owner's and is not in your export; an adaptation you made of it is yours and is.
+Other people's recipes, their notes and names (the author named in `isBasedOn` of your own adaptation excepted, a household member's included), editor ids, account ids and emails, sessions and passwords. A recipe shared with you stays its owner's and is not in your export; an adaptation you made of it is yours and is.
 
 ## Version policy
 

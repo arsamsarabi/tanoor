@@ -5,6 +5,7 @@ import { FormError, LoadError, Page } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type Household, useAcceptHouseholdInvite, useSession } from '@/hooks';
+import { householdError } from './household-error';
 
 /** Where an emailed invite lands. Joining takes a press: opening the link alone does nothing. */
 export function JoinPage({ code }: { readonly code: string | undefined }): ReactElement {
@@ -42,7 +43,11 @@ export function JoinPage({ code }: { readonly code: string | undefined }): React
     return (
       <>
         <p>{t('households.join.confirm')}</p>
-        {accept.isError ? <FormError message={accept.error.message || t('households.join.error')} /> : null}
+        {accept.isError ? (
+          <FormError
+            message={householdError(t, accept.error, 'households.errors.code', 'households.errors.alreadyMember')}
+          />
+        ) : null}
         <Button
           type="button"
           className="h-11 px-6 self-start"

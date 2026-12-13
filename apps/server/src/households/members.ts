@@ -7,6 +7,7 @@ import {
   canDeleteHousehold,
   canManage,
   canRemove,
+  canShareInto,
   HOUSEHOLD_LIMITS,
   type HouseholdRole,
 } from '@tanoor/core/households';
@@ -93,6 +94,8 @@ export async function setRole(db: Db, userId: string, id: string, target: string
       throw new ConflictError(LAST_OWNER);
     }
     await repo.setMemberRole(tx, id, target, role);
+    // A viewer shares nothing into a household, so what they had shared stops.
+    if (!canShareInto(role)) await repo.deleteGrantsByOwner(tx, id, target);
     // What they could invite people as may have just shrunk.
     if (role !== 'owner') await repo.deletePendingInvitesBy(tx, id, target);
   });

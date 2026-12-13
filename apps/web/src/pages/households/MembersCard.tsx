@@ -8,6 +8,7 @@ import { SettingsCard } from '@/components/settings-card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { type HouseholdDetail, useRemoveMember, useSession, useSetMemberRole } from '@/hooks';
 import { ConfirmAction } from './ConfirmAction';
+import { householdError } from './household-error';
 
 /** Who is in it, their roles, and leaving. */
 export function MembersCard({ household }: { readonly household: HouseholdDetail }): ReactElement {
@@ -20,7 +21,7 @@ export function MembersCard({ household }: { readonly household: HouseholdDetail
   const failed = setRole.error ?? remove.error;
   return (
     <SettingsCard title={t('households.members.title')} description={t('households.members.roles')}>
-      {failed ? <FormError message={failed.message || t('households.saveError')} /> : null}
+      {failed ? <FormError message={householdError(t, failed, undefined, 'households.errors.lastOwner')} /> : null}
       <ul className="flex flex-col divide-y">
         {household.member.map((m) => {
           const self = m.id === me;

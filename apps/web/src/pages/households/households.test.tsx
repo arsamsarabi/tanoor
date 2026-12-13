@@ -87,7 +87,7 @@ test('the join page waits for a press; signed out it offers sign-up with the cod
   const join = await screen.findByRole('button', { name: 'Join' });
   expect(api.requests.some((r) => r.method === 'POST')).toBe(false);
   await userEvent.click(join);
-  expect(await screen.findByText('nope')).toBeTruthy();
+  expect(await screen.findByText(/That code didn't work/)).toBeTruthy();
   first.unmount();
 
   fakeApi({ '/api/auth/get-session': signedOut });

@@ -9,6 +9,7 @@ import { SettingsCard } from '@/components/settings-card';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { type HouseholdDetail, useDeleteHousehold, useHousehold, useRenameHousehold } from '@/hooks';
 import { ConfirmAction } from './ConfirmAction';
+import { householdError } from './household-error';
 import { InvitesCard } from './InvitesCard';
 import { MembersCard } from './MembersCard';
 import { NameRow } from './NameRow';
@@ -22,7 +23,7 @@ function Settings({ household }: { readonly household: HouseholdDetail }): React
   const failed = rename.error ?? remove.error;
   return (
     <SettingsCard title={t('households.settings')}>
-      {failed ? <FormError message={failed.message || t('households.saveError')} /> : null}
+      {failed ? <FormError message={householdError(t, failed)} /> : null}
       <NameRow
         key={household.name}
         label={t('households.name')}

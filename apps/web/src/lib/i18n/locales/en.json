@@ -1122,7 +1122,6 @@
       "createAccount": "Create account",
       "signIn": "Sign in",
       "noCode": "This link has no invite code. Ask for a new one.",
-      "error": "Couldn't join. Try again.",
       "sessionError": "Couldn't check whether you're signed in."
     },
     "shared": {
@@ -1149,6 +1148,15 @@
       },
       "loadError": "Couldn't load your households.",
       "saveError": "Couldn't change sharing. Try again."
+    },
+    "errors": {
+      "notAllowed": "Your role in this household doesn't allow that.",
+      "wait": "Too many tries. Wait a while, then try again.",
+      "code": "That code didn't work: it may have expired or been used, or you're in too many households.",
+      "alreadyMember": "You're already in this household.",
+      "lastOwner": "Make someone else an owner first.",
+      "tooMany": "You're in as many households as you can be.",
+      "inviteLimit": "Couldn't make an invite: the household is full or has too many unused ones."
     }
   }
 }

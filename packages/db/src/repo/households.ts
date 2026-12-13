@@ -215,6 +215,7 @@ export async function recordHouseholdInviteUser(db: Executor, codeHash: string, 
 }
 
 /** A sign-up claimed the code before the account existed; this makes the new account the member. */
+// shortcut: skips the member limit (at most the 20 pending invites over it); check it here if that matters.
 export async function joinByClaimedInvite(db: Db, codeHash: string, userId: string): Promise<void> {
   await db.transaction(async (tx) => {
     const [row] = await tx

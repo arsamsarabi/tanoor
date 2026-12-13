@@ -17,6 +17,7 @@ import {
   useRevokeHouseholdInvite,
 } from '@/hooks';
 import { ConfirmAction } from './ConfirmAction';
+import { householdError } from './household-error';
 
 const formatDate = (iso: string): string =>
   new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
@@ -69,7 +70,7 @@ export function InvitesCard({ household }: { readonly household: HouseholdDetail
           {t('households.invite.create')}
         </Button>
       </form>
-      {create.isError ? <FormError message={create.error.message || t('households.saveError')} /> : null}
+      {create.isError ? <FormError message={householdError(t, create.error, 'households.errors.inviteLimit')} /> : null}
       {made ? (
         <div className="flex flex-col gap-2 rounded-lg bg-muted p-3">
           <p className="text-small" role="status">

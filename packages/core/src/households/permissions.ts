@@ -2,8 +2,10 @@
 // household) with `permissionType` ReadPermission or WritePermission; `none` has no schema.org term and means
 // that role gets nothing. Roles have a default per resource type; a grant stores only the overrides.
 //
-// A new shareable type is one entry in RESOURCE_TYPES and its two tables below, a column on
-// resource_grants, and its queries in @tanoor/db's repo/grants.ts.
+// Adding a shareable type: RESOURCE_TYPES and the two tables below; a column on resource_grants, in its
+// one-resource check and a unique index; in @tanoor/db repo/grants.ts, TARGETS, deleteGrantsByOwner,
+// listSharedWith and the type's own read predicate; listHouseholdsForExport; the backup row schema and
+// relations; the server's not-found name in households/grants.ts; and the web's links and copy.
 
 import type { HouseholdRole } from './roles';
 

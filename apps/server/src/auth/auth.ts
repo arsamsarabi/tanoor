@@ -126,22 +126,25 @@ function authConfig(db: Db, opts: AuthOptions) {
             // "check your email" reply, and the message would be lost.
             let hasInvite = false;
             // A household code joins the new account to that household. On an invite-only instance one the
-            // admin made, without an account invite, also admits the sign-up.
+            // admin made also admits the sign-up, when there is no account invite.
             const householdCode = selfSignUp ? ctx.headers?.get(HOUSEHOLD_INVITE_HEADER) : null;
-            if (householdCode && users > 0 && settings.registration !== 'single_user') {
-              const hash = await hashHouseholdCode(householdCode);
-              const adminOnly = settings.registration === 'invite_only' && !inviteToken;
-              if (!(await repo.claimHouseholdInvite(db, hash, { adminOnly })))
-                throw new APIError('BAD_REQUEST', { message: HOUSEHOLD_CODE_REFUSED });
-              if (ctx) claimedHouseholds.set(ctx, hash);
-              hasInvite = adminOnly;
-            }
-            if (inviteToken && users > 0 && settings.registration === 'invite_only') {
-              const hash = await hashInviteToken(inviteToken);
-              hasInvite = await repo.claimInvite(db, hash);
-              if (!hasInvite) throw new APIError('BAD_REQUEST', { message: INVITE_INVALID });
-              if (ctx) claimedInvites.set(ctx, hash);
-            }
+            // One transaction, so a refused claim spends neither secret.
+            await db.transaction(async (tx) => {
+              if (inviteToken && users > 0 && settings.registration === 'invite_only') {
+                const hash = await hashInviteToken(inviteToken);
+                hasInvite = await repo.claimInvite(tx, hash);
+                if (!hasInvite) throw new APIError('BAD_REQUEST', { message: INVITE_INVALID });
+                if (ctx) claimedInvites.set(ctx, hash);
+              }
+              if (householdCode && users > 0 && settings.registration !== 'single_user') {
+                const hash = await hashHouseholdCode(householdCode);
+                const adminOnly = settings.registration === 'invite_only' && !hasInvite;
+                if (!(await repo.claimHouseholdInvite(tx, hash, { adminOnly })))
+                  throw new APIError('BAD_REQUEST', { message: HOUSEHOLD_CODE_REFUSED });
+                if (ctx) claimedHouseholds.set(ctx, hash);
+                hasInvite ||= adminOnly;
+              }
+            });
             const admission = admitSignUp({ users, registration: settings.registration, selfSignUp, hasInvite });
             if (!admission.ok)
               throw new APIError('BAD_REQUEST', {

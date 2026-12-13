@@ -5,6 +5,7 @@ import { EmptyState, FormError, LoadError, Page } from '@/components';
 import { SettingsCard } from '@/components/settings-card';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { type Household, useAcceptHouseholdInvite, useCreateHousehold, useHouseholds } from '@/hooks';
+import { householdError } from './household-error';
 import { NameRow } from './NameRow';
 
 /** Your households, starting one, and joining one with a code. */
@@ -53,7 +54,7 @@ export function HouseholdsPage(): ReactElement {
         </ContentSkeleton>
       )}
       <SettingsCard title={t('households.start')}>
-        {create.isError ? <FormError message={create.error.message || t('households.saveError')} /> : null}
+        {create.isError ? <FormError message={householdError(t, create.error, 'households.errors.tooMany')} /> : null}
         <NameRow
           label={t('households.name')}
           submitLabel={t('households.create')}
@@ -64,7 +65,11 @@ export function HouseholdsPage(): ReactElement {
         />
       </SettingsCard>
       <SettingsCard title={t('households.join.title')} description={t('households.join.byCode')}>
-        {accept.isError ? <FormError message={accept.error.message || t('households.join.error')} /> : null}
+        {accept.isError ? (
+          <FormError
+            message={householdError(t, accept.error, 'households.errors.code', 'households.errors.alreadyMember')}
+          />
+        ) : null}
         <NameRow
           label={t('households.join.code')}
           submitLabel={t('households.join.submit')}
