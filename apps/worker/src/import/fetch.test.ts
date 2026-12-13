@@ -42,6 +42,8 @@ const server = createServer((req, res) => {
   else if (req.url === '/metadata') to('http://169.254.169.254/latest');
   else if (req.url === '/inward') to(`http://127.0.0.1:${port}/ok`);
   else if (req.url === '/file') to('file:///etc/passwd');
+  else if (req.url === '/bot-check') res.writeHead(429, { 'x-vercel-mitigated': 'challenge' }).end();
+  else if (req.url === '/busy') res.writeHead(429).end();
   else res.writeHead(503).end();
 });
 server.listen(0, '127.0.0.1');
@@ -102,6 +104,11 @@ describe('fetchText', () => {
     const slow = await failure('/slow', { timeoutMs: 300 });
     expect([slow.reason, slow.transient]).toEqual(['network', true]);
     expect((await failure('/ok', { resolve: () => new Promise(() => {}), timeoutMs: 100 })).transient).toBe(true);
+  });
+
+  test('a bot check is not worth retrying; a plain 429 is', async () => {
+    expect((await failure('/bot-check')).transient).toBe(false);
+    expect((await failure('/busy')).transient).toBe(true);
   });
 
   test('a 5xx is worth retrying', async () => {

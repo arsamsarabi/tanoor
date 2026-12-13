@@ -903,7 +903,7 @@
     "from": "Imported from",
     "keeping": "The source is saved with this recipe: {{url}}",
     "failure": {
-      "unreachable": "Couldn't open that page.",
+      "unreachable": "Couldn't open that page. Some sites block apps like Tanoor; you can add the recipe by hand instead.",
       "too_large": "That page is too large to import.",
       "no_recipe": "That page has no recipe Tanoor can read.",
       "video_unavailable": "YouTube has no details for that video. It may be private or removed."
