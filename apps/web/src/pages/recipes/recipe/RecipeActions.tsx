@@ -178,7 +178,7 @@ function MoreMenu({ recipe }: { readonly recipe: Recipe }): ReactElement {
         </AlertDialogContent>
       </AlertDialog>
       {remove.isError ? (
-        <div className="w-full">
+        <div className="order-last w-full">
           <FormError message={t('recipes.view.deleteError')} />
         </div>
       ) : null}
@@ -283,7 +283,7 @@ export function RecipeActions({ recipe }: { readonly recipe: Recipe }): ReactEle
         </Button>
       ) : null}
       {signedIn ? (
-        <div className="ms-auto flex gap-1.5 sm:gap-2">
+        <div className="ms-auto flex flex-wrap justify-end gap-1.5 sm:gap-2">
           {online ? <FavouriteToggle recipeId={recipe.id} /> : null}
           {recipe.isOwner ? (
             online ? (

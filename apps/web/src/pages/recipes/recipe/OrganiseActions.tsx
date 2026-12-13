@@ -27,7 +27,7 @@ export function FavouriteToggle({ recipeId }: { readonly recipeId: string }): Re
         {on ? <IconHeartFilled aria-hidden /> : <IconHeart aria-hidden />}
       </Button>
       {favourite.isError ? (
-        <p role="alert" className="self-center text-small text-destructive">
+        <p role="alert" className="order-last w-full text-end text-small text-destructive">
           {t('organisation.favourite.error')}
         </p>
       ) : null}

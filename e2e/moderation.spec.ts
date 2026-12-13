@@ -121,7 +121,8 @@ test('@moderation measurements, report, review, hide and lock sign-ups', async (
   await test.step('another cook reports it', async () => {
     await signIn(bobPage, email, bea.password);
     await bobPage.goto(`/recipes/${id}`);
-    await bobPage.getByRole('button', { name: 'Report' }).click();
+    await bobPage.getByRole('button', { name: 'More actions' }).click();
+    await bobPage.getByRole('menuitem', { name: 'Report' }).click();
     const sheet = bobPage.getByRole('dialog');
     await sheet.getByRole('radio', { name: 'Spam or advertising' }).click();
     await sheet.getByLabel(/Anything else/).fill('Selling things');
