@@ -66,6 +66,8 @@ test('@offline keep a recipe offline, read and cook it with no network, and sign
     const keep = page.getByRole('menuitemcheckbox', { name: 'Keep offline' });
     await expect(keep).toBeEnabled();
     await keep.click();
+    // A click on the trigger while the menu is still fading out closes it again.
+    await expect(page.getByRole('menu')).toHaveCount(0);
     await page.getByRole('button', { name: 'More actions' }).click();
     await expect(keep).toHaveAttribute('aria-checked', 'true');
     await page.keyboard.press('Escape');
