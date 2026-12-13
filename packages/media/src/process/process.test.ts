@@ -121,7 +121,8 @@ test('a phone photo is scaled, smaller and visibly the same', async () => {
   const display = await variant(out.data, 'display');
   expect(display.width).toBe(1600);
   expect(display.data.length).toBeLessThan(400_000);
-});
+  // An 8 MP encode, compare and resize: more than the default 5 s on a slow CI runner.
+}, 30_000);
 
 test('variants never enlarge a small photo', async () => {
   const small = await normalise(await (await photo(300, 200)).png().toBuffer());
