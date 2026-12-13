@@ -209,6 +209,10 @@ The same form (`components/converter`) on `/convert`, which anyone can open, and
 - A conversion within one kind (grams to ounces, cups to millilitres, °C to °F, inches to centimetres) says it is exact for any ingredient, with no warning.
 - Weight to volume or back asks for the ingredient. It shows a warning alert with an icon and words before the fields, prefixes the figure with ≈ (spoken "about") and says it is approximate. It is the only place a density is used.
 
+### Setup
+
+Three steps in one `AuthCard`, named in an ordered list; focus moves to the step's heading. The last, **Get your Tanoor ready**, is optional: short sections divided by a hairline (never cards inside the card), only those that apply to this instance, and one primary button to the library, which is also how you skip it.
+
 ### States
 
 - **Loading:** a Content Skeleton with the same shape as the content. No spinners for content. The skeleton fades in once and never pulses; it is hidden from screen readers, which hear a busy container and a "Loading…" status instead.

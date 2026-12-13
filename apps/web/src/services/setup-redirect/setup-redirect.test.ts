@@ -16,8 +16,9 @@ test('an admin who has not chosen a purpose goes back to /setup', () => {
   expect(setupRedirect({ path: '/setup', instance: half, isAdmin: true })).toBeNull();
 });
 
-test('/setup goes home once onboarded, or for anyone but the admin', () => {
-  expect(setupRedirect({ path: '/setup', instance: done, isAdmin: true })).toBe('/');
+test('/setup goes to the library for the onboarded admin, and home for anyone else', () => {
+  expect(setupRedirect({ path: '/setup', instance: done, isAdmin: true })).toBe('/recipes');
+  expect(setupRedirect({ path: '/setup', instance: done, isAdmin: false })).toBe('/');
   expect(setupRedirect({ path: '/setup', instance: half, isAdmin: false })).toBe('/');
 });
 

@@ -1,19 +1,24 @@
-import { type ReactElement, useEffect, useRef } from 'react';
+import { type ReactElement, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthCard, AuthCardFallback, InstanceGate } from '@/components';
 import { type PublicInstance, useSession } from '@/hooks';
 import { cn } from '@/lib';
 import { AdminAccountStep } from './AdminAccountStep';
 import { PurposeStep } from './PurposeStep';
+import { ReadyStep } from './ReadyStep';
 
-/** Two steps: the admin account, then the purpose. A signed-in visitor (the admin who reloaded) resumes at step 2. */
+/**
+ * The admin account, the purpose, then an optional "get ready" step. A signed-in admin who reloads before
+ * choosing a purpose resumes at step 2; after it, the root guard sends /setup to the library.
+ */
 export function SetupPage(): ReactElement {
   const { t } = useTranslation();
   const session = useSession();
   const title = t('setup.title');
   // Read the fields the render uses up here: TanStack Query only re-renders for fields it saw read.
   const { data, isError, isPending } = session;
-  const step: 'account' | 'purpose' = data ? 'purpose' : 'account';
+  const [onboarded, setOnboarded] = useState(false);
+  const step: 'account' | 'purpose' | 'ready' = onboarded ? 'ready' : data ? 'purpose' : 'account';
   // Undefined until the session has settled, so a reload mid-setup doesn't count as a step change.
   const settledStep = !data && (isPending || isError) ? undefined : step;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -40,9 +45,9 @@ export function SetupPage(): ReactElement {
           <AuthCard title={title} className="max-w-lg">
             <ol
               aria-label={t('setup.stepsLabel')}
-              className="flex list-inside list-decimal flex-col gap-1 text-small sm:flex-row sm:justify-center sm:gap-6"
+              className="flex list-inside list-decimal flex-col gap-1 text-small sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6"
             >
-              {(['account', 'purpose'] as const).map((s) => (
+              {(['account', 'purpose', 'ready'] as const).map((s) => (
                 <li
                   key={s}
                   aria-current={s === step ? 'step' : undefined}
@@ -60,7 +65,11 @@ export function SetupPage(): ReactElement {
             >
               {t(`setup.steps.${step}`)}
             </h2>
-            {step === 'account' ? <AdminAccountStep /> : <PurposeStep defaultName={instance.name} />}
+            {step === 'account' ? <AdminAccountStep /> : null}
+            {step === 'purpose' ? (
+              <PurposeStep defaultName={instance.name} onDone={(): void => setOnboarded(true)} />
+            ) : null}
+            {step === 'ready' ? <ReadyStep instance={instance} /> : null}
           </AuthCard>
         );
       }}

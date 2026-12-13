@@ -15,8 +15,9 @@ You need:
 | 3 | Build and start | about 30 s with a warm cache (14 s build, 12 s to healthy); 5 to 10 min cold |
 | 4 | Create the admin account | 2 min |
 | 5 | Choose what the instance is for | 1 min |
-| 6 | Add your first recipe | 5 min |
-| 7 | Before you invite anyone | 10 min |
+| 6 | Get your Tanoor ready (optional) | 1 min |
+| 7 | Add your first recipe | 5 min |
+| 8 | Before you invite anyone | 10 min |
 
 Steps 1 to 3 were timed on the run; the browser steps are estimates from the first-run end-to-end test.
 
@@ -70,9 +71,17 @@ Enter your name, email, a password of at least 10 characters and the code. Five 
 | Family and friends | People you invite | On |
 | Public community | Anyone | On |
 
-Every value can be changed later under your avatar, Admin. **Do not pick Public community unless you will moderate**: open sign-ups invite spam. Choose Family and friends, or lock sign-ups, until you are ready (step 7).
+Every value can be changed later under your avatar, Admin. **Do not pick Public community unless you will moderate**: open sign-ups invite spam. Choose Family and friends, or lock sign-ups, until you are ready (step 8).
 
-## 6. Add your first recipe
+## 6. Get your Tanoor ready (optional)
+
+Setup ends with a last step you can skip with **Go to your library**. It shows only what applies to your instance:
+
+- an invite link to send to someone, unless you chose Just me
+- a note if email is not set up (step 8)
+- a link to **Backup and restore**
+
+## 7. Add your first recipe
 
 1. Choose **New** in the bottom bar.
 2. Give it a name, paste or type the ingredients and the method, and add a cover photo.
@@ -80,7 +89,7 @@ Every value can be changed later under your avatar, Admin. **Do not pick Public 
 
 Your recipes are Private until you share them from the recipe page.
 
-## 7. Before you invite anyone
+## 8. Before you invite anyone
 
 ### Behind a reverse proxy (HTTPS)
 
