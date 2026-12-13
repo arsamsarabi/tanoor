@@ -394,3 +394,20 @@ test('marking an import as checked moves focus to the confirmation', async () =>
   const done = await screen.findByText('Marked as checked.');
   await waitFor(() => expect(document.activeElement).toBe(done));
 });
+
+test('discarding an unchecked import asks first, then deletes the draft', async () => {
+  const unchecked = recipe({ isOwner: true, unverifiedFields: ['name'] });
+  const fake = fakeApi({
+    '/api/instance': () => Response.json(instanceBody()),
+    '/api/me/preferences': () => Response.json({ suitableForDiet: [], allergens: [], measurement: null }),
+    '/api/auth/get-session': signedIn,
+    [`/api/recipes/${ID}`]: (req: Request) =>
+      req.method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json(unchecked),
+  });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Discard' }));
+  const confirm = await screen.findByRole('alertdialog');
+  expect(fake.requests.some((r: Request) => r.method === 'DELETE')).toBe(false);
+  await userEvent.click(within(confirm).getByRole('button', { name: 'Discard' }));
+  await waitFor(() => expect(fake.requests.some((r: Request) => r.method === 'DELETE')).toBe(true));
+});

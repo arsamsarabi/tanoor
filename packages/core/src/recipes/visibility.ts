@@ -27,12 +27,6 @@ export function canLinkOriginal(original: Shared, viewerUserId: string | null): 
   return original.ownerUserId === viewerUserId || (original.visibility === 'public' && !original.hiddenAt);
 }
 
-export function assertCoverFor(visibility: Visibility, image: string | null): void {
-  if (visibility !== 'private' && image === null) {
-    throw new ValidationError('Add a cover photo before sharing this recipe.');
-  }
-}
-
 /** datePublished: set each time the recipe becomes Public, otherwise unchanged. */
 export function publishedAt(current: Date | null, from: Visibility, to: Visibility, now: Date): Date | null {
   return to === 'public' && from !== 'public' ? now : current;

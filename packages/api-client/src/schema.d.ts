@@ -170,7 +170,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Make your recipe Private, Unlisted or Public; sharing needs a cover. Writes no version. */
+        /** Make your recipe Private, Unlisted or Public. Writes no version. */
         put: operations["setRecipeVisibility"];
         post?: never;
         delete?: never;

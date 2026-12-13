@@ -81,7 +81,7 @@ const r = {
     path: '/recipes/{id}/visibility',
     operationId: 'setRecipeVisibility',
     tags,
-    summary: 'Make your recipe Private, Unlisted or Public; sharing needs a cover. Writes no version.',
+    summary: 'Make your recipe Private, Unlisted or Public. Writes no version.',
     request: { params: RecipeId, ...jsonBody(VisibilityInput) },
     responses: {
       200: jsonContent(Recipe, 'The recipe'),

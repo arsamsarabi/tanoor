@@ -53,23 +53,13 @@ function open(over: Record<string, unknown>, refuse = false): ReturnType<typeof 
   return fake;
 }
 
-test('without a cover, Unlisted and Public are disabled with the reason', async () => {
+test('without a cover, Unlisted and Public can still be chosen', async () => {
   open({});
   await userEvent.click(await screen.findByRole('button', { name: 'Share' }));
   const dialog = await screen.findByRole('dialog', { name: 'Share Soup' });
   for (const name of ['Unlisted', 'Public']) {
-    const radio = within(dialog).getByRole('radio', { name });
-    expect((radio as HTMLButtonElement).disabled).toBe(true);
-    const ids = radio.getAttribute('aria-describedby')?.split(' ') ?? [];
-    expect(ids.map((id: string) => document.getElementById(id)?.textContent).join(' ')).toContain(
-      'Add a cover photo to share',
-    );
+    expect((within(dialog).getByRole('radio', { name }) as HTMLButtonElement).disabled).toBe(false);
   }
-  expect((within(dialog).getByRole('radio', { name: 'Private' }) as HTMLButtonElement).disabled).toBe(false);
-  expect(within(dialog).queryByRole('textbox', { name: 'Link to this recipe' })).toBeNull();
-  expect(within(dialog).getByRole('link', { name: 'Add a cover photo' }).getAttribute('href')).toBe(
-    `/recipes/${ID}/edit?tab=photos`,
-  );
 });
 
 test('a hidden recipe says so and offers no link to copy', async () => {

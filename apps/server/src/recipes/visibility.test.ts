@@ -50,12 +50,11 @@ describe.skipIf(!testDatabaseUrl)('recipe visibility and the cover rule', () => 
     expect((await create()).visibility).toBe('private');
   });
 
-  test('Unlisted and Public are refused without a cover', async () => {
+  test('a recipe with no cover can be Unlisted and Public', async () => {
     const r = await create();
     for (const v of ['unlisted', 'public']) {
-      const res = await share(r.id, v);
-      expect(res.status).toBe(400);
-      expect(await res.json()).toEqual({ error: 'Add a cover photo before sharing this recipe.' });
+      expect((await share(r.id, v)).status).toBe(200);
+      expect((await api.call('GET', `/recipes/${r.id}`)).status).toBe(200);
     }
   });
 
@@ -98,13 +97,12 @@ describe.skipIf(!testDatabaseUrl)('recipe visibility and the cover rule', () => 
     expect(await versions(r.id)).toBe(2);
   });
 
-  test("clearing a shared recipe's cover is refused", async () => {
+  test("a shared recipe's cover can be removed", async () => {
     const r = await withCover();
     await share(r.id, 'unlisted');
     const res = await api.call('PUT', `/recipes/${r.id}`, ann, bodyOf({ ...r, version: 2 }, { image: null }));
-    expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: 'Add a cover photo before sharing this recipe.' });
-    expect(await versions(r.id)).toBe(2);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ image: null, visibility: 'unlisted', version: 3 });
   });
 
   test('only the owner changes visibility: others 404, signed out 401', async () => {

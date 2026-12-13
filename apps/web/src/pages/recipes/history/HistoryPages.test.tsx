@@ -159,14 +159,12 @@ test('a photo that could not come back is reported, even when nothing else chang
 test.each([
   [409, 'private', 'changed since you opened this page'],
   [400, 'private', "This version can't be restored."],
-  [400, 'public', 'A shared recipe needs a cover photo'],
   [500, 'private', "Couldn't restore this version."],
 ])('a %i on a %s recipe says why', async (status: number, visibility: string, message: string) => {
   restoreApi(() => Response.json({ error: 'server text' }, { status }), { visibility });
   await pressRestore();
   const alert = await screen.findByRole('alert');
   expect(alert.textContent).toContain(message);
-  if (visibility === 'private') expect(alert.textContent).not.toContain('cover');
 });
 
 test('the current version has no Restore button', async () => {

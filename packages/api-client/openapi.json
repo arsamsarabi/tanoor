@@ -2511,7 +2511,7 @@
         "tags": [
           "Recipes"
         ],
-        "summary": "Make your recipe Private, Unlisted or Public; sharing needs a cover. Writes no version.",
+        "summary": "Make your recipe Private, Unlisted or Public. Writes no version.",
         "parameters": [
           {
             "schema": {

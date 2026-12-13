@@ -431,7 +431,6 @@
         "fix": "Show what to fix"
       },
       "errors": {
-        "coverRequired": "A shared recipe needs a cover photo. To remove it, make the recipe Private first.",
         "nameRequired": "Give the recipe a name.",
         "ingredientName": "Name the ingredient.",
         "quantity": "Enter an amount such as 2, 1 1/2, ½ or 2-3.",
@@ -538,8 +537,6 @@
         "unlisted": "Anyone with the link. It is not listed or searchable.",
         "public": "Anyone. It can appear in Explore and search."
       },
-      "needsCover": "Add a cover photo to share this recipe as Unlisted or Public.",
-      "addCover": "Add a cover photo",
       "hidden": "An admin has hidden this recipe, so its link opens for nobody but you.",
       "link": "Link to this recipe",
       "saved": "Saved.",
@@ -562,7 +559,6 @@
       "unchanged": "Your recipe already matches version {{n}}.",
       "restoreStale": "This recipe changed since you opened this page. Check the history, then try again.",
       "restoreRefused": "This version can't be restored.",
-      "restoreRefusedShared": "This version can't be restored. A shared recipe needs a cover photo: if this version has none, make the recipe Private first.",
       "restoreError": "Couldn't restore this version. Try again."
     },
     "fields": {
@@ -914,6 +910,12 @@
       "verify": "Mark as checked",
       "error": "Couldn't mark it as checked. Try again.",
       "asWritten": "Kept as written: check it",
+      "discard": "Discard",
+      "discardTitle": "Discard {{name}}?",
+      "discardBody": "The imported draft is deleted. You can import the link again.",
+      "keep": "Keep draft",
+      "discarded": "Discarded {{name}}.",
+      "discardError": "Couldn't discard it. Try again.",
       "done": "Marked as checked."
     }
   },
