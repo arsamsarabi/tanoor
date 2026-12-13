@@ -211,7 +211,8 @@
     "account": "Your account",
     "preferences": "Preferences",
     "admin": "Admin",
-    "converter": "Converter"
+    "converter": "Converter",
+    "shopping": "Shopping"
   },
   "setup": {
     "title": "Set up Tanoor",
@@ -1053,5 +1054,50 @@
     "search": "Search",
     "none": "Nothing matches.",
     "remove": "Remove {{name}}"
+  },
+  "shopping": {
+    "offline": "You are offline. Changes need a connection.",
+    "lists": {
+      "title": "Shopping lists",
+      "nameLabel": "List name",
+      "add": "Add list",
+      "loadError": "Couldn't load your shopping lists.",
+      "emptyTitle": "No shopping lists yet",
+      "empty": "Name your first list above, then add what you need and tick it off as you shop.",
+      "nothing": "Nothing on it yet",
+      "allBought": "All bought",
+      "toBuy": "To buy: {{count}}"
+    },
+    "list": {
+      "one": "Shopping list",
+      "back": "All lists",
+      "loadError": "Couldn't load your list.",
+      "notFoundTitle": "List not found",
+      "notFound": "This list doesn't exist, or it isn't yours.",
+      "addLabel": "Add an item",
+      "add": "Add",
+      "addHint": "Start with an amount if you like, such as 2 kg potatoes.",
+      "addError": "Couldn't add that. Try again.",
+      "emptyTitle": "Nothing on this list yet",
+      "empty": "Add what you need above, one item at a time.",
+      "progress": "Left to buy: {{left}} of {{total}}",
+      "editNamed": "Edit {{name}}",
+      "rename": "Rename list",
+      "delete": "Delete list",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteBody": "The list and everything on it are deleted."
+    },
+    "item": {
+      "title": "Edit item",
+      "intro": "Change what to buy and how much.",
+      "close": "Close",
+      "name": "Item",
+      "amount": "Amount",
+      "unit": "Unit",
+      "less": "One less",
+      "more": "One more",
+      "amountError": "Use a number, such as 2, 1½ or 2-3.",
+      "remove": "Remove from list"
+    }
   }
 }

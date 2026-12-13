@@ -1,0 +1,129 @@
+import { afterEach, expect, test } from 'bun:test';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { fakeApi, jsonError, renderWithProviders } from '@/testing';
+import { ShoppingListPage } from './ShoppingListPage';
+import { ShoppingListsPage } from './ShoppingListsPage';
+
+const L = '44444444-4444-4444-8444-444444444444';
+const I = '55555555-5555-4555-8555-555555555555';
+const potatoes = { id: I, name: 'potatoes', quantity: { value: 2 }, unitText: 'kg', checked: false };
+const summary = { id: L, name: 'Weekly', dateCreated: '2026-12-13T10:00:00.000Z', itemCount: 3, uncheckedCount: 2 };
+const detail = (items: unknown[] = [potatoes]): Response =>
+  Response.json({ id: L, name: 'Weekly', dateCreated: summary.dateCreated, itemListElement: items });
+
+afterEach(() => Object.defineProperty(navigator, 'onLine', { value: true, configurable: true }));
+
+const renderList = (): void => {
+  renderWithProviders(<ShoppingListPage listId={L} />, { route: `/shopping/${L}` });
+};
+
+test('the lists page links to each list and says what is left', async () => {
+  fakeApi({ '/api/shopping-lists': () => Response.json([summary]) });
+  renderWithProviders(<ShoppingListsPage />, { route: '/shopping' });
+  const link = await screen.findByRole('link', { name: /Weekly/ });
+  expect(link.getAttribute('href')).toBe(`/shopping/${L}`);
+  expect(link.textContent).toContain('To buy: 2');
+});
+
+test('the lists page: empty, loading and error', async () => {
+  fakeApi({ '/api/shopping-lists': () => Response.json([]) });
+  const first = renderWithProviders(<ShoppingListsPage />, { route: '/shopping' });
+  expect(await screen.findByRole('heading', { level: 2, name: 'No shopping lists yet' })).toBeTruthy();
+  first.unmount();
+  fakeApi({ '/api/shopping-lists': () => new Promise<Response>(() => undefined) });
+  const second = renderWithProviders(<ShoppingListsPage />, { route: '/shopping' });
+  expect(await screen.findAllByRole('status')).not.toHaveLength(0);
+  second.unmount();
+  fakeApi({ '/api/shopping-lists': () => jsonError(500, 'down') });
+  renderWithProviders(<ShoppingListsPage />, { route: '/shopping' });
+  expect((await screen.findByRole('alert')).textContent).toContain("Couldn't load your shopping lists.");
+});
+
+test('a list that is not yours says it is not found', async () => {
+  fakeApi({ [`/api/shopping-lists/${L}`]: () => jsonError(404, 'no') });
+  renderList();
+  expect(await screen.findByRole('heading', { level: 1, name: 'List not found' })).toBeTruthy();
+});
+
+test('adding sends the line split into amount, unit and name, then clears the field', async () => {
+  const fake = fakeApi({
+    [`/api/shopping-lists/${L}`]: () => detail([]),
+    [`/api/shopping-lists/${L}/items`]: () => Response.json(potatoes, { status: 201 }),
+  });
+  renderList();
+  const field = await screen.findByRole('textbox', { name: 'Add an item' });
+  await userEvent.type(field, '2 kg potatoes{Enter}');
+  await waitFor(() => expect((field as HTMLInputElement).value).toBe(''));
+  const post = fake.requests.find((r: Request) => r.method === 'POST');
+  expect(await post?.json()).toEqual({ name: 'potatoes', quantity: { value: 2 }, unitText: 'kg' });
+  expect(document.activeElement).toBe(field);
+});
+
+test('ticking shows at once and is put back if the server refuses', async () => {
+  let answer: (r: Response) => void = () => undefined;
+  const fake = fakeApi({
+    [`/api/shopping-lists/${L}`]: () => detail(),
+    [`/api/shopping-lists/${L}/items/${I}`]: () =>
+      new Promise<Response>((resolve) => {
+        answer = resolve;
+      }),
+  });
+  renderList();
+  const box = await screen.findByRole('checkbox', { name: '2 kg potatoes' });
+  await userEvent.click(box);
+  await waitFor(() => expect(box.getAttribute('aria-checked')).toBe('true'));
+  await waitFor(() => expect(fake.requests.some((r: Request) => r.method === 'PATCH')).toBe(true));
+  expect(await fake.requests.find((r: Request) => r.method === 'PATCH')?.json()).toEqual({ checked: true });
+  answer(jsonError(500, 'down'));
+  await waitFor(() => expect(box.getAttribute('aria-checked')).toBe('false'));
+  expect((await screen.findByRole('alert')).textContent).toContain("Couldn't save that.");
+});
+
+test('the edit sheet steps the amount and saves; removing takes the item off', async () => {
+  const fake = fakeApi({
+    [`/api/shopping-lists/${L}`]: () => detail(),
+    [`/api/shopping-lists/${L}/items/${I}`]: (req: Request) =>
+      req.method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json(potatoes),
+  });
+  renderList();
+  await userEvent.click(await screen.findByRole('button', { name: 'Edit potatoes' }));
+  let sheet = await screen.findByRole('dialog');
+  await userEvent.click(within(sheet).getByRole('button', { name: 'One more' }));
+  await userEvent.click(within(sheet).getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(await fake.requests.find((r: Request) => r.method === 'PATCH')?.json()).toEqual({
+    name: 'potatoes',
+    quantity: { value: 3 },
+    unitText: 'kg',
+  });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Edit potatoes' }));
+  sheet = await screen.findByRole('dialog');
+  await userEvent.click(within(sheet).getByRole('button', { name: 'Remove from list' }));
+  await waitFor(() => expect(fake.requests.some((r: Request) => r.method === 'DELETE')).toBe(true));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+});
+
+test('deleting the list asks first', async () => {
+  const fake = fakeApi({
+    [`/api/shopping-lists/${L}`]: (req: Request) =>
+      req.method === 'DELETE' ? new Response(null, { status: 204 }) : detail(),
+  });
+  renderList();
+  await userEvent.click(await screen.findByRole('button', { name: 'Delete list' }));
+  const dialog = await screen.findByRole('alertdialog');
+  expect(fake.requests.some((r: Request) => r.method === 'DELETE')).toBe(false);
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+  await waitFor(() => expect(fake.requests.some((r: Request) => r.method === 'DELETE')).toBe(true));
+});
+
+test('offline, an open list stays readable and its controls are off with the reason', async () => {
+  Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+  fakeApi({ [`/api/shopping-lists/${L}`]: () => detail() });
+  renderList();
+  const box = await screen.findByRole('checkbox', { name: '2 kg potatoes' });
+  expect((box as HTMLButtonElement).disabled).toBe(true);
+  expect((screen.getByRole('button', { name: 'Add' }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.getByText('You are offline. Changes need a connection.')).toBeTruthy();
+});

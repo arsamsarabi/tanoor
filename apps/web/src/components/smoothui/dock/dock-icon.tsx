@@ -38,7 +38,9 @@ export const DockIcon = ({
   shouldReduceMotion,
 }: DockIconProps): ReactElement => {
   const { pathname } = useLocation();
-  const within = item.also?.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  // The tile's own address is the page itself, which the router marks.
+  const within =
+    pathname !== item.to && item.also?.some((path) => pathname === path || pathname.startsWith(`${path}/`));
   return (
     <m.div
       className="relative size-12"

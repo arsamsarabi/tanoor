@@ -14,4 +14,5 @@ export * from './organisation';
 export * from './preferences';
 export * from './recipes';
 export * from './session';
+export * from './shopping';
 export * from './url';

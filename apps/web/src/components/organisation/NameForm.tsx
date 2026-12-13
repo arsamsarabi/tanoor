@@ -18,14 +18,17 @@ export function NameForm({
   onSubmit,
   onCancel,
   cancelLabel,
+  disabled = false,
 }: {
-  readonly kind: LabelKind;
+  /** Which filing list, for its duplicate-name error; omit where names may repeat. */
+  readonly kind?: LabelKind;
   readonly label: string;
   readonly submitLabel: string;
   readonly initial?: string;
   readonly onSubmit: (name: string) => Promise<unknown>;
   readonly onCancel?: () => void;
   readonly cancelLabel?: string;
+  readonly disabled?: boolean;
 }): ReactElement {
   const { t } = useTranslation();
   const [name, setName] = useState(initial);
@@ -43,7 +46,11 @@ export function NameForm({
       setName(initial);
     } catch (err) {
       setError(
-        t(err instanceof ApiError && err.status === 409 ? `organisation.${kind}.duplicate` : 'organisation.saveError'),
+        t(
+          kind && err instanceof ApiError && err.status === 409
+            ? `organisation.${kind}.duplicate`
+            : 'organisation.saveError',
+        ),
       );
     } finally {
       setPending(false);
@@ -63,7 +70,7 @@ export function NameForm({
           }}
         />
       </div>
-      <Button type="submit" variant="outline" className="h-11 px-4" disabled={pending}>
+      <Button type="submit" variant="outline" className="h-11 px-4" disabled={disabled || pending}>
         {initial ? null : <IconPlus aria-hidden />}
         {submitLabel}
       </Button>

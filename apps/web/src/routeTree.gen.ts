@@ -33,6 +33,8 @@ import { Route as SettingsDataRouteImport } from './routes/settings/data'
 import { Route as SettingsFoodRouteImport } from './routes/settings/food'
 import { Route as SettingsOrganisationRouteImport } from './routes/settings/organisation'
 import { Route as SettingsPreferencesRouteImport } from './routes/settings/preferences'
+import { Route as ShoppingIndexRouteImport } from './routes/shopping/index'
+import { Route as ShoppingListIdRouteImport } from './routes/shopping/$listId'
 import { Route as RecipesRecipeIdIndexRouteImport } from './routes/recipes/$recipeId/index'
 import { Route as RecipesRecipeIdCookRouteImport } from './routes/recipes/$recipeId/cook'
 import { Route as RecipesRecipeIdEditRouteImport } from './routes/recipes/$recipeId/edit'
@@ -159,6 +161,16 @@ const SettingsPreferencesRoute = SettingsPreferencesRouteImport.update({
   path: '/settings/preferences',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShoppingIndexRoute = ShoppingIndexRouteImport.update({
+  id: '/shopping/',
+  path: '/shopping/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoppingListIdRoute = ShoppingListIdRouteImport.update({
+  id: '/shopping/$listId',
+  path: '/shopping/$listId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecipesRecipeIdIndexRoute = RecipesRecipeIdIndexRouteImport.update({
   id: '/recipes/$recipeId/',
   path: '/recipes/$recipeId/',
@@ -210,8 +222,10 @@ export interface FileRoutesByFullPath {
   '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
+  '/shopping/$listId': typeof ShoppingListIdRoute
   '/collections/': typeof CollectionsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
+  '/shopping/': typeof ShoppingIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
   '/recipes/$recipeId/': typeof RecipesRecipeIdIndexRoute
@@ -241,8 +255,10 @@ export interface FileRoutesByTo {
   '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
+  '/shopping/$listId': typeof ShoppingListIdRoute
   '/collections': typeof CollectionsIndexRoute
   '/recipes': typeof RecipesIndexRoute
+  '/shopping': typeof ShoppingIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
   '/recipes/$recipeId': typeof RecipesRecipeIdIndexRoute
@@ -273,8 +289,10 @@ export interface FileRoutesById {
   '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
+  '/shopping/$listId': typeof ShoppingListIdRoute
   '/collections/': typeof CollectionsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
+  '/shopping/': typeof ShoppingIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
   '/recipes/$recipeId/': typeof RecipesRecipeIdIndexRoute
@@ -306,8 +324,10 @@ export interface FileRouteTypes {
     | '/settings/food'
     | '/settings/organisation'
     | '/settings/preferences'
+    | '/shopping/$listId'
     | '/collections/'
     | '/recipes/'
+    | '/shopping/'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
     | '/recipes/$recipeId/'
@@ -337,8 +357,10 @@ export interface FileRouteTypes {
     | '/settings/food'
     | '/settings/organisation'
     | '/settings/preferences'
+    | '/shopping/$listId'
     | '/collections'
     | '/recipes'
+    | '/shopping'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
     | '/recipes/$recipeId'
@@ -368,8 +390,10 @@ export interface FileRouteTypes {
     | '/settings/food'
     | '/settings/organisation'
     | '/settings/preferences'
+    | '/shopping/$listId'
     | '/collections/'
     | '/recipes/'
+    | '/shopping/'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
     | '/recipes/$recipeId/'
@@ -400,8 +424,10 @@ export interface RootRouteChildren {
   SettingsFoodRoute: typeof SettingsFoodRoute
   SettingsOrganisationRoute: typeof SettingsOrganisationRoute
   SettingsPreferencesRoute: typeof SettingsPreferencesRoute
+  ShoppingListIdRoute: typeof ShoppingListIdRoute
   CollectionsIndexRoute: typeof CollectionsIndexRoute
   RecipesIndexRoute: typeof RecipesIndexRoute
+  ShoppingIndexRoute: typeof ShoppingIndexRoute
   RecipesRecipeIdCookRoute: typeof RecipesRecipeIdCookRoute
   RecipesRecipeIdEditRoute: typeof RecipesRecipeIdEditRoute
   RecipesRecipeIdIndexRoute: typeof RecipesRecipeIdIndexRoute
@@ -579,6 +605,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsPreferencesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shopping/': {
+      id: '/shopping/'
+      path: '/shopping'
+      fullPath: '/shopping/'
+      preLoaderRoute: typeof ShoppingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shopping/$listId': {
+      id: '/shopping/$listId'
+      path: '/shopping/$listId'
+      fullPath: '/shopping/$listId'
+      preLoaderRoute: typeof ShoppingListIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recipes/$recipeId/': {
       id: '/recipes/$recipeId/'
       path: '/recipes/$recipeId'
@@ -640,8 +680,10 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsFoodRoute: SettingsFoodRoute,
   SettingsOrganisationRoute: SettingsOrganisationRoute,
   SettingsPreferencesRoute: SettingsPreferencesRoute,
+  ShoppingListIdRoute: ShoppingListIdRoute,
   CollectionsIndexRoute: CollectionsIndexRoute,
   RecipesIndexRoute: RecipesIndexRoute,
+  ShoppingIndexRoute: ShoppingIndexRoute,
   RecipesRecipeIdCookRoute: RecipesRecipeIdCookRoute,
   RecipesRecipeIdEditRoute: RecipesRecipeIdEditRoute,
   RecipesRecipeIdIndexRoute: RecipesRecipeIdIndexRoute,

@@ -30,6 +30,7 @@
     "e2e:visibility": "playwright test --grep @visibility",
     "e2e:restore": "playwright test --grep @restore",
     "e2e:welcome": "playwright test --grep @welcome",
+    "e2e:lists": "playwright test --grep @lists",
     "e2e:moderation": "playwright test --grep @moderation",
     "prepare": "husky",
     "api:generate": "bun run --filter @tanoor/api-client generate"
