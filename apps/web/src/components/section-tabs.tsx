@@ -22,14 +22,18 @@ const SECTIONS: Readonly<Record<Section, readonly Tab[]>> = {
 export function SectionTabs({ section }: { readonly section: Section }): ReactElement {
   const { t } = useTranslation();
   return (
-    <nav aria-label={t(`sections.${section}`)} className="flex gap-1 overflow-x-auto border-b">
+    <nav
+      aria-label={t(`sections.${section}`)}
+      // One width on every tab: the library's grid page is wider than its reading pages.
+      className="flex w-full max-w-2xl gap-1 overflow-x-auto border-b"
+    >
       {SECTIONS[section].map(([to, key]: Tab) => (
         <Link
           key={to}
           to={to}
           // The library's filters live in the address, so they don't count.
           activeOptions={{ exact: true, includeSearch: false }}
-          className="inline-flex min-h-11 items-center whitespace-nowrap rounded-t-md border-b-2 border-transparent px-3 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset aria-[current=page]:border-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+          className="inline-flex min-h-11 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset aria-[current=page]:border-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
         >
           {t(`sections.${key}`)}
         </Link>

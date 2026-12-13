@@ -29,6 +29,14 @@ test('on New, only New is current', async () => {
   expect(screen.getByRole('link', { name: 'Library' }).getAttribute('aria-current')).toBeNull();
 });
 
+test.each(['/collections', '/settings/organisation', '/offline'])(
+  'on %s, Library stays marked as the section, not as the page',
+  async (route) => {
+    renderWithProviders(<AppDock />, { route });
+    expect((await screen.findByRole('link', { name: 'Library' })).getAttribute('aria-current')).toBe('true');
+  },
+);
+
 test('every dock item is reachable with Tab', async () => {
   renderWithProviders(<AppDock />, { route: '/recipes' });
   await screen.findByRole('navigation', { name: 'Main' });

@@ -70,18 +70,16 @@ export const DockIcon = ({
         transition={springSoft}
         activeOptions={{ exact: true }}
         aria-label={item.label}
-        // Only when true: passing undefined would override the router's own aria-current.
-        {...(within ? { 'aria-current': 'page' as const } : {})}
+        // Marked as holding the current page, not as being it. Spread only then, or it would override the router's.
+        {...(within ? { 'aria-current': 'true' as const } : {})}
         onFocus={onFocusItem}
         className={cn(
           'group relative flex size-full items-center justify-center rounded-full outline-none transition-[background-color,color,box-shadow] duration-150 ease-out focus-visible:ring-3 focus-visible:ring-dock-ring focus-visible:ring-offset-2 focus-visible:ring-offset-dock motion-reduce:transition-none [&_svg]:size-5',
           item.primary
             ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
-            : 'text-dock-foreground aria-[current=page]:bg-dock-foreground aria-[current=page]:text-dock',
+            : 'text-dock-foreground aria-[current]:bg-dock-foreground aria-[current]:text-dock',
           // The glow: the dock-hover pill with a faint halo. The current page keeps its own fill.
-          active &&
-            !item.primary &&
-            'not-aria-[current=page]:bg-dock-hover not-aria-[current=page]:text-dock-hover-foreground',
+          active && !item.primary && 'not-aria-[current]:bg-dock-hover not-aria-[current]:text-dock-hover-foreground',
           active && 'shadow-[0_0_10px_0_color-mix(in_oklab,var(--dock-hover)_45%,transparent)]',
         )}
       >
@@ -89,7 +87,7 @@ export const DockIcon = ({
         {/* The current page also gets a dot, so it never rests on colour alone. */}
         <span
           aria-hidden
-          className="absolute -bottom-1.5 left-1/2 hidden size-1 -translate-x-1/2 rounded-full bg-dock-foreground group-aria-[current=page]:block"
+          className="absolute -bottom-1.5 left-1/2 hidden size-1 -translate-x-1/2 rounded-full bg-dock-foreground group-aria-[current]:block"
         />
       </MotionLink>
     </m.div>
