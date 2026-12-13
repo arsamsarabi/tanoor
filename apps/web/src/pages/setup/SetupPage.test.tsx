@@ -54,7 +54,7 @@ test('a signed-in admin resumes at step 2 and posts name and purpose to onboard'
     '/api/auth/get-session': () => Response.json(admin),
     '/api/admin/instance/onboard': () => Response.json({}),
   });
-  const { router } = renderWithProviders(<SetupPage />, { route: '/setup' });
+  renderWithProviders(<SetupPage />, { route: '/setup' });
   const finish = await screen.findByRole('button', { name: 'Finish setup' });
   expect((finish as HTMLButtonElement).disabled).toBe(true);
   expect(screen.getByRole('listitem', { current: 'step' }).textContent).toContain("What's this Tanoor for?");
@@ -65,12 +65,13 @@ test('a signed-in admin resumes at step 2 and posts name and purpose to onboard'
   await userEvent.clear(name);
   await userEvent.type(name, 'Our kitchen');
   await userEvent.click(finish);
-  await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+  const title = await screen.findByRole('heading', { level: 2, name: 'Get your Tanoor ready' });
+  await waitFor(() => expect(document.activeElement).toBe(title));
   const sent = api.requests.find((r) => r.url.endsWith('/onboard'));
   expect(await sent?.json()).toEqual({ name: 'Our kitchen', purpose: 'private_community' });
 });
 
-test('a 409 from onboard refreshes the instance and goes home', async () => {
+test('a 409 from onboard refreshes the instance and goes to the library', async () => {
   let onboarded = false;
   const api = fakeApi({
     '/api/instance': () => Response.json(instanceBody({ onboarded })),
@@ -83,7 +84,7 @@ test('a 409 from onboard refreshes the instance and goes home', async () => {
   const { router } = renderWithProviders(<SetupPage />, { route: '/setup' });
   await userEvent.click(await screen.findByRole('radio', { name: 'Just me' }));
   await userEvent.click(screen.getByRole('button', { name: 'Finish setup' }));
-  await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+  await waitFor(() => expect(router.state.location.pathname).toBe('/recipes'));
   expect(api.requests.filter((r) => r.url.endsWith('/api/instance')).length).toBeGreaterThan(1);
 });
 
@@ -196,4 +197,48 @@ test('while the instance and then the session load, the card shows a skeleton wi
     expect(screen.getByRole('heading', { level: 1, name: 'Set up Tanoor' })).toBeTruthy();
     releaseInstance();
   }
+});
+
+/** Onboards as the signed-in admin, with the instance then reporting `after`. */
+async function finishSetup(after: Parameters<typeof instanceBody>[0]): Promise<ReturnType<typeof renderWithProviders>> {
+  let onboarded = false;
+  fakeApi({
+    '/api/instance': () => Response.json(instanceBody(onboarded ? after : { onboarded: false })),
+    '/api/auth/get-session': () => Response.json(admin),
+    '/api/admin/instance/onboard': () => {
+      onboarded = true;
+      return Response.json({});
+    },
+    '/api/admin/invites': () =>
+      Response.json(
+        {
+          invite: { id: 'a1', createdAt: '2026-12-10T10:00:00Z', expiresAt: '2026-12-17T10:00:00Z' },
+          url: 'http://localhost/sign-up?invite=abc',
+        },
+        { status: 201 },
+      ),
+  });
+  const rendered = renderWithProviders(<SetupPage />, { route: '/setup' });
+  await userEvent.click(await screen.findByRole('radio', { name: 'Just me' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Finish setup' }));
+  await screen.findByRole('heading', { level: 2, name: 'Get your Tanoor ready' });
+  return rendered;
+}
+
+test('the last step offers an invite and explains missing email, then opens the library', async () => {
+  const { router } = await finishSetup({ registration: 'invite_only', passwordReset: false });
+  expect(screen.getByRole('heading', { name: "Email isn't set up" })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Backup and restore' }).getAttribute('href')).toBe('/admin/backup');
+  await userEvent.click(screen.getByRole('button', { name: 'Create invite link' }));
+  const link = (await screen.findByLabelText('Invite link')) as HTMLInputElement;
+  expect(link.value).toBe('http://localhost/sign-up?invite=abc');
+  await userEvent.click(screen.getByRole('link', { name: 'Go to your library' }));
+  await waitFor(() => expect(router.state.location.pathname).toBe('/recipes'));
+});
+
+test('a single-user instance with email shows only the backup pointer', async () => {
+  await finishSetup({ registration: 'single_user', passwordReset: true });
+  expect(screen.queryByRole('button', { name: 'Create invite link' })).toBeNull();
+  expect(screen.queryByRole('heading', { name: "Email isn't set up" })).toBeNull();
+  expect(screen.getByRole('link', { name: 'Backup and restore' })).toBeTruthy();
 });

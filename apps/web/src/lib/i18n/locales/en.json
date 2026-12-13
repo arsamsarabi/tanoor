@@ -212,7 +212,19 @@
     "stepsLabel": "Setup progress",
     "steps": {
       "account": "Your admin account",
-      "purpose": "What's this Tanoor for?"
+      "purpose": "What's this Tanoor for?",
+      "ready": "Get your Tanoor ready"
+    },
+    "ready": {
+      "intro": "Your Tanoor is set up. Everything here is optional and can wait.",
+      "inviteTitle": "Invite someone",
+      "inviteBody": "Make a link and send it to one person you want to cook with.",
+      "emailTitle": "Email isn't set up",
+      "emailBody": "Nobody can reset a forgotten password, and new accounts aren't asked to confirm their address. To turn email on, set TANOOR_SMTP_URL and TANOOR_MAIL_FROM in deploy/docker/.env, then run docker compose -f deploy/docker/compose.yaml up -d again.",
+      "backupTitle": "Back up your recipes",
+      "backupBody": "One file holds everything, photos included. Download one now and then, and before every upgrade.",
+      "backupLink": "Backup and restore",
+      "done": "Go to your library"
     },
     "code": "Setup code",
     "retryHint": "Your account is created. Signing in failed, so these details are locked. Press Continue to try again.",

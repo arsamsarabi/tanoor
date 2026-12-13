@@ -12,12 +12,17 @@ import { cn } from '@/lib';
 const isPurpose = (v: string): v is Purpose => (PURPOSES as readonly string[]).includes(v);
 
 /** Step 2: name the instance and pick the preset that sets registration, Explore and reporting. */
-export function PurposeStep({ defaultName }: { readonly defaultName: string }): ReactElement {
+export function PurposeStep({
+  defaultName,
+  onDone,
+}: {
+  readonly defaultName: string;
+  readonly onDone: () => void;
+}): ReactElement {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const onboard = useOnboard();
   const [purpose, setPurpose] = useState<Purpose | undefined>();
-  const home = (): void => void navigate({ to: '/' });
 
   const submit = (e: FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
@@ -26,9 +31,9 @@ export function PurposeStep({ defaultName }: { readonly defaultName: string }): 
     onboard.mutate(
       { name: name || defaultName, purpose },
       {
-        onSuccess: home,
-        // Set up already (another tab, or a double submit): the instance was refreshed, so just go home.
-        onError: (err: Error) => (err instanceof AlreadyOnboardedError ? home() : undefined),
+        onSuccess: onDone,
+        // Set up already (another tab, or a double submit): the instance was refreshed, so just go to the library.
+        onError: (err: Error) => (err instanceof AlreadyOnboardedError ? void navigate({ to: '/recipes' }) : undefined),
       },
     );
   };

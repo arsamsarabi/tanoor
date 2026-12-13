@@ -22,6 +22,8 @@ How a new Tanoor instance gets its admin, who can sign up, and what email does.
 
 The Public community preset opens registration to anyone. Before you choose it, plan for spam and moderation. You can switch to invite-only at any time in Admin, People.
 
+Setup ends with an optional step: an invite link (unless you chose Personal), a note if email is not set up, and a link to Backup and restore.
+
 The admin's email address counts as confirmed, so a mail server that is not working yet cannot lock you out.
 
 ## Registration

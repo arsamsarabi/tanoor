@@ -11,9 +11,9 @@ test.describe.configure({ retries: 0 });
 
 test.describe
   .serial('@onboarding', () => {
-    test('@onboarding first run: setup code, admin, purpose, sign out, sign in', async ({ page }) => {
+    test('@onboarding first run: setup code, admin, purpose, get ready, sign out, sign in', async ({ page }) => {
       // Axe runs in every palette at each checkpoint, which outlasts the default 30 s on a slow runner.
-      test.setTimeout(180_000);
+      test.setTimeout(240_000);
       await page.goto('/');
       await expect(page).toHaveURL(/\/setup$/);
       await expect(page.getByLabel('Setup code')).toBeVisible();
@@ -29,8 +29,13 @@ test.describe
       await expectNoAxeViolations(page, 'setup step 2');
       await page.getByRole('radio', { name: 'Family and friends' }).check();
       await page.getByRole('button', { name: 'Finish setup' }).click();
-      // Signed in, home is Explore.
-      await expect(page).toHaveURL(/\/$/);
+      // The optional last step: an invite link for this invite-only instance, then the library.
+      await expect(page.getByRole('heading', { level: 2, name: 'Get your Tanoor ready' })).toBeVisible();
+      await page.getByRole('button', { name: 'Create invite link' }).click();
+      await expect(page.getByLabel('Invite link')).toBeVisible();
+      await expectNoAxeViolations(page, 'setup step 3');
+      await page.getByRole('link', { name: 'Go to your library' }).click();
+      await expect(page).toHaveURL(/\/recipes$/);
 
       await page.getByRole('button', { name: 'Your account' }).click();
       await page.getByRole('menuitem', { name: 'Admin' }).click();
