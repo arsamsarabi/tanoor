@@ -43,7 +43,6 @@ test('an empty library offers import first, then writing a recipe', async () => 
       .getAllByRole('link')
       .map((a) => a.getAttribute('href')),
   ).toEqual(['/recipes/import', '/recipes/new']);
-  expect(screen.queryByRole('searchbox')).toBeNull();
 });
 
 test('loading shows a skeleton, not Loading… text', async () => {

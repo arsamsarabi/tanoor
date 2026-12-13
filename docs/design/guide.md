@@ -208,7 +208,7 @@ The same form (`components/converter`) on `/convert`, which anyone can open, and
 
 - **Loading:** a Content Skeleton with the same shape as the content. No spinners for content. The skeleton fades in once and never pulses; it is hidden from screen readers, which hear a busy container and a "Loading…" status instead.
 - **Empty:** `EmptyState`. A new person's first look is onboarding, so it has a `title`, a sentence saying what will appear here and why it's worth it, and the next action:
-  - **Library:** the watercolour chef's hat, "Your recipes will live here", **Import from a link**, then **New recipe** (outline). The filter bar is left out: there is nothing to search.
+  - **Library:** the watercolour chef's hat (from `sm` up), "Your recipes will live here", **Import from a link**, then **New recipe** (outline).
   - **Explore:** **Go to your library**; a signed-out visitor gets **Sign in**.
   - **A collection:** **Go to your recipes**.
   - **Collections:** text only, since the add field sits just above. An action already in view is never repeated (Create invite link too).

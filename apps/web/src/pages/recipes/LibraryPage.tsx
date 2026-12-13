@@ -43,22 +43,18 @@ export function LibraryPage(): ReactElement {
   const items = pagesItems<RecipeSummary>(recipes.data);
   const loadMore = useLoadMore(list, items.length, recipes.fetchNextPage);
   const filtered = hasFilters(filters);
-  // Nothing to search yet, and on a phone the search bar would push Import behind the dock.
-  const firstUse = recipes.data !== undefined && !items.length && !filtered;
 
   return (
     <Page title={t('nav.library')} tabs={<SectionTabs section="library" />} width="grid">
       <UsageNotice />
-      {firstUse ? null : (
-        <RecipeFilters
-          mode="library"
-          filters={filters}
-          onChange={setFilters}
-          categories={categories}
-          tags={tags}
-          {...(recipes.data ? { resultCount: items.length, hasMore: recipes.hasNextPage } : {})}
-        />
-      )}
+      <RecipeFilters
+        mode="library"
+        filters={filters}
+        onChange={setFilters}
+        categories={categories}
+        tags={tags}
+        {...(recipes.data ? { resultCount: items.length, hasMore: recipes.hasNextPage } : {})}
+      />
       {favourite.isError ? <FormError message={t('organisation.favourite.error')} /> : null}
       {recipes.data ? (
         items.length ? (
@@ -98,7 +94,14 @@ export function LibraryPage(): ReactElement {
           />
         ) : (
           <EmptyState
-            art={<RecipePlaceholder seed="Tanoor" shape="tile" sizes="9rem" className="aspect-4/3 w-36 rounded-lg" />}
+            art={
+              <RecipePlaceholder
+                seed="Tanoor"
+                shape="tile"
+                sizes="9rem"
+                className="hidden aspect-4/3 w-36 rounded-lg sm:block"
+              />
+            }
             title={t('recipes.library.emptyTitle')}
             message={t('recipes.library.empty')}
             action={
