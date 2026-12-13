@@ -15,6 +15,7 @@ export function AppDock(): ReactElement {
       also: ['/collections', '/settings/organisation', '/offline'],
     },
     { id: 'explore', label: t('nav.explore'), icon: <IconCompass aria-hidden />, to: '/' },
+    { id: 'new', label: t('nav.new'), icon: <IconPlus aria-hidden />, to: '/recipes/new', primary: true },
     {
       id: 'shopping',
       label: t('nav.shopping'),
@@ -23,7 +24,6 @@ export function AppDock(): ReactElement {
       also: ['/shopping'],
     },
     { id: 'convert', label: t('nav.converter'), icon: <IconScale aria-hidden />, to: '/convert' },
-    { id: 'new', label: t('nav.new'), icon: <IconPlus aria-hidden />, to: '/recipes/new', primary: true },
   ];
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center">

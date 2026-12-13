@@ -47,19 +47,13 @@ test('on one list, Shopping stays marked', async () => {
   expect((await screen.findByRole('link', { name: 'Shopping' })).getAttribute('aria-current')).toBe('true');
 });
 
-test('every dock item is reachable with Tab', async () => {
+test('every dock item is reachable with Tab, with New in the middle', async () => {
   renderWithProviders(<AppDock />, { route: '/recipes' });
   await screen.findByRole('navigation', { name: 'Main' });
-  await userEvent.tab();
-  expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Library' }));
-  await userEvent.tab();
-  expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Explore' }));
-  await userEvent.tab();
-  expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Shopping' }));
-  await userEvent.tab();
-  expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Converter' }));
-  await userEvent.tab();
-  expect(document.activeElement).toBe(screen.getByRole('link', { name: 'New' }));
+  for (const name of ['Library', 'Explore', 'New', 'Shopping', 'Converter']) {
+    await userEvent.tab();
+    expect(document.activeElement).toBe(screen.getByRole('link', { name }));
+  }
 });
 
 test('keyboard focus shows the tile name; a tap focus does not, so it cannot stick', async () => {

@@ -31,6 +31,18 @@ test('@lists start a list, add, tick off, change, remove and delete it on a phon
   const name = `Weekly ${Date.now()}`;
   await signIn(page);
 
+  await test.step('the dock fits the narrowest phone, with New in the middle', async () => {
+    const size = page.viewportSize() ?? { width: 412, height: 839 };
+    await page.setViewportSize({ width: 320, height: 640 });
+    const dock = page.getByRole('navigation', { name: 'Main' });
+    const links = dock.getByRole('link');
+    await expect(links).toHaveCount(5);
+    await expect(links.nth(2)).toHaveAccessibleName('New');
+    const box = await dock.boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= 320).toBe(true);
+    await page.setViewportSize(size);
+  });
+
   await test.step('the dock leads to the lists; a new one opens', async () => {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Shopping' }).click();
     await page.getByLabel('List name').fill(name);
