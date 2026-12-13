@@ -216,7 +216,7 @@
     },
     "code": "Setup code",
     "retryHint": "Your account is created. Signing in failed, so these details are locked. Press Continue to try again.",
-    "codeHint": "The 4-digit code in the server log. Run: docker compose logs app | grep \"setup code\"",
+    "codeHint": "The 4-digit code in the server log. Run: docker compose -f deploy/docker/compose.yaml logs api | grep \"setup code\"",
     "instanceName": "Name this Tanoor",
     "purpose": {
       "personal": {
