@@ -109,16 +109,30 @@ describe.skipIf(!testDatabaseUrl)('recipe version restore API', () => {
 
   test('a version-1 snapshot without photo fields, with an empty group, restores', async () => {
     const r = await create();
-    const { gallery: _, image, ...old } = recipeBody({ name: 'From before photos' });
+    // Written out, not built from recipeBody(): a field added to RecipeInput without a default in
+    // snapshot.ts must fail here, as it would for every version already stored.
     await storeOld(r, {
       schemaVersion: 1,
       document: {
-        ...old,
-        image,
+        name: 'From before photos',
+        description: null,
+        image: null,
+        recipeIngredient: [],
         recipeInstructions: [
           { name: null, itemListElement: [{ id: crypto.randomUUID(), text: 'Stir.' }] },
           { name: null, itemListElement: [] },
         ],
+        recipeYield: null,
+        prepTime: null,
+        cookTime: null,
+        totalTime: null,
+        recipeCuisine: null,
+        suitableForDiet: [],
+        allergens: [],
+        difficulty: null,
+        notes: null,
+        citation: null,
+        additionalProperty: [],
       },
     });
     const res = await restore(r, OLD);
