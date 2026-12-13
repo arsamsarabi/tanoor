@@ -595,7 +595,7 @@
     },
     "colours": {
       "title": "Colours",
-      "hint": "Applies straight away, on this device only.",
+      "hint": "Follows your device's light or dark setting until you pick one. A pick applies straight away, on this device only.",
       "families": {
         "dusk": {
           "name": "Dusk"
@@ -615,7 +615,8 @@
       },
       "light": "Light",
       "dark": "Dark",
-      "system": "Match this device"
+      "search": "Search themes",
+      "none": "No themes match."
     },
     "diet": "Diet and allergens",
     "saving": "Saving…",

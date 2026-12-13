@@ -52,17 +52,6 @@ export function setPalette(id: PaletteId): Palette {
   return applyPalette();
 }
 
-/** Forgets the choice, so the palette follows the system's light or dark setting again. */
-export function followSystem(): Palette {
-  try {
-    localStorage.removeItem(PALETTE_KEY);
-    localStorage.removeItem(FAMILY_KEY);
-  } catch {
-    // Storage blocked: nothing was saved.
-  }
-  return applyPalette();
-}
-
 /** Call once before the app renders. */
 export function initPalette(): void {
   applyPalette();

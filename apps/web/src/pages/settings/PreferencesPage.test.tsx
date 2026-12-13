@@ -14,15 +14,24 @@ test('choosing a dark palette switches it at once and keeps it for this browser'
   document.documentElement.removeAttribute('data-palette');
 });
 
-test('Match this device is the default, and choosing it again forgets the palette', async () => {
+test('until one is picked the showing palette is checked and nothing is saved; picking it saves it', async () => {
   renderWithProviders(<PreferencesPage />);
-  const system = await screen.findByRole('radio', { name: 'Match this device' });
-  expect(system.getAttribute('aria-checked')).toBe('true');
-  await userEvent.click(within(screen.getByRole('region', { name: 'Light' })).getByRole('radio', { name: 'Gruvbox' }));
-  expect(system.getAttribute('aria-checked')).toBe('false');
-  await userEvent.click(system);
-  expect(system.getAttribute('aria-checked')).toBe('true');
+  const dusk = within(await screen.findByRole('region', { name: 'Light' })).getByRole('radio', { name: 'Dusk' });
+  expect(dusk.getAttribute('aria-checked')).toBe('true');
   expect(localStorage.getItem('tanoor-palette')).toBeNull();
+  await userEvent.click(dusk);
+  expect(localStorage.getItem('tanoor-palette')).toBe('dusk-light');
   localStorage.clear();
   document.documentElement.removeAttribute('data-palette');
+});
+
+test('search narrows the themes by name, ignoring accents, and says when none match', async () => {
+  renderWithProviders(<PreferencesPage />);
+  const search = await screen.findByRole('searchbox', { name: 'Search themes' });
+  await userEvent.type(search, 'frappe');
+  expect(screen.getAllByRole('radio')).toHaveLength(2);
+  expect(screen.getAllByRole('radio', { name: 'Frappé' })).toHaveLength(2);
+  await userEvent.type(search, 'x');
+  expect(screen.queryAllByRole('radio')).toHaveLength(0);
+  expect(screen.getByRole('status').textContent).toBe('No themes match.');
 });
