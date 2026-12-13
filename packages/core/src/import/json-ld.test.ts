@@ -67,6 +67,15 @@ describe('recipeFromJsonLd', () => {
     expect(out?.unverifiedFields).not.toContain('image');
   });
 
+  test("the page's own recipe notes become the notes", () => {
+    const out = recipeFromJsonLd(
+      page({ '@type': 'Recipe', name: 'Rice', recipeIngredient: ['1 cup rice'] }),
+      id,
+      '<br>1. Or jasmine.<br><br>2. Rinse&nbsp;well.',
+    );
+    expect(out?.document.notes).toBe('1. Or jasmine.\n2. Rinse well.');
+  });
+
   test('over-long and over-many content is kept within the limits, not dropped', () => {
     const long = 'word '.repeat(100).trim();
     const out = recipeFromJsonLd(
