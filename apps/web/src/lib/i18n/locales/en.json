@@ -554,10 +554,11 @@
       "restoring": "Restoring…",
       "restoreHint": "Your recipe as it is now stays in the history.",
       "restored": "Restored version {{n}}.",
-      "restoredWithoutPhotos": "Restored version {{n}}. Photos that no longer exist were left out: {{missing}}.",
+      "restoredWithoutPhotos": "Restored version {{n}}. Photos that couldn't be brought back were left out: {{missing}}.",
       "unchanged": "Your recipe already matches version {{n}}.",
       "restoreStale": "This recipe changed since you opened this page. Check the history, then try again.",
-      "restoreRefused": "This version can't be restored. A shared recipe needs a cover photo: if this version has none, make the recipe Private first.",
+      "restoreRefused": "This version can't be restored.",
+      "restoreRefusedShared": "This version can't be restored. A shared recipe needs a cover photo: if this version has none, make the recipe Private first.",
       "restoreError": "Couldn't restore this version. Try again."
     },
     "fields": {

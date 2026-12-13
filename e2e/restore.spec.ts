@@ -71,7 +71,7 @@ test('@restore an old version comes back as a new one, and history keeps the res
   await restore.click();
 
   await expect(page).toHaveURL(new RegExp(`/recipes/${id}$`));
-  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
   await expect(page.getByText('Restored version 1.')).toBeVisible();
 
   await page.goto(`/recipes/${id}/history`);

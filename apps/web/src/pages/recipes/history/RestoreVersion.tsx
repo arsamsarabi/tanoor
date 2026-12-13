@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError, LoadError } from '@/components';
 import { Button } from '@/components/ui/button';
-import { type Recipe, type RecipeVersion, useRecipeVersions, useRestoreRecipeVersion } from '@/hooks';
+import { type Recipe, type RecipeVersion, useRecipe, useRestoreRecipeVersion } from '@/hooks';
 import { toastSuccess } from '@/lib';
 import { missingPhotos } from '@/services';
 
@@ -15,27 +15,32 @@ export interface RestoreVersionProps {
   readonly document: RecipeVersion['document'];
 }
 
-const ERRORS: Partial<Record<number, 'restoreStale' | 'restoreRefused'>> = {
-  400: 'restoreRefused',
-  409: 'restoreStale',
+/** What to say when a restore fails. Only a shared recipe can be refused for lack of a cover. */
+const errorKey = (
+  status: number,
+  visibility: Recipe['visibility'],
+): 'restoreStale' | 'restoreRefused' | 'restoreRefusedShared' | 'restoreError' => {
+  if (status === 409) return 'restoreStale';
+  if (status === 400) return visibility === 'private' ? 'restoreRefused' : 'restoreRefusedShared';
+  return 'restoreError';
 };
 
 /** Restore on an older version's page. No confirmation: restoring the previous version undoes it. */
 export function RestoreVersion({ recipeId, version, document }: RestoreVersionProps): ReactElement | null {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const versions = useRecipeVersions(recipeId);
+  const live = useRecipe(recipeId);
   const restore = useRestoreRecipeVersion(recipeId);
-  // Newest first, so the first entry is the recipe as it is now.
-  const currentVersion = versions.data?.[0]?.version;
-  if (versions.isError && !versions.data)
-    return <LoadError message={t('recipes.history.loadError')} onRetry={() => void versions.refetch()} />;
-  if (currentVersion === undefined || currentVersion === version) return null;
+  if (live.isError && !live.data)
+    return <LoadError message={t('recipes.history.loadError')} onRetry={() => void live.refetch()} />;
+  if (!live.data || live.data.version === version) return null;
+  const { version: currentVersion, visibility } = live.data;
 
   const onRestored = (recipe: Recipe): void => {
     const lost = missingPhotos(document, recipe);
-    if (recipe.version === currentVersion) toastSuccess(t('recipes.history.unchanged', { n: version }));
-    else if (lost) toastSuccess(t('recipes.history.restoredWithoutPhotos', { n: version, missing: lost }));
+    // Lost photos first: a version that differs only by them restores as no change.
+    if (lost) toastSuccess(t('recipes.history.restoredWithoutPhotos', { n: version, missing: lost }));
+    else if (recipe.version === currentVersion) toastSuccess(t('recipes.history.unchanged', { n: version }));
     else toastSuccess(t('recipes.history.restored', { n: version }));
     void navigate({ to: '/recipes/$recipeId', params: { recipeId } });
   };
@@ -56,7 +61,7 @@ export function RestoreVersion({ recipeId, version, document }: RestoreVersionPr
         {t('recipes.history.restoreHint')}
       </p>
       {restore.error ? (
-        <FormError message={t(`recipes.history.${ERRORS[restore.error.status] ?? 'restoreError'}`)} />
+        <FormError message={t(`recipes.history.${errorKey(restore.error.status, visibility)}`)} />
       ) : null}
     </div>
   );

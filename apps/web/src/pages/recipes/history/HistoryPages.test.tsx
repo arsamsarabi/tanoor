@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Toaster } from '@/components/ui/sonner';
 import { fakeApi, renderWithProviders } from '@/testing';
 import { HistoryPage, VersionPage } from './HistoryPages';
 
@@ -32,7 +33,7 @@ test('versions newest first with editor, time and changes, each linking to its s
 
 test('a snapshot is read-only, with no edit controls', async () => {
   fakeApi({
-    [`/api/recipes/${ID}/versions`]: () => Response.json([v(1, [], 'Ada')]),
+    [`/api/recipes/${ID}`]: () => Response.json({ id: ID, version: 1, visibility: 'private' }),
     [`/api/recipes/${ID}/versions/1`]: () =>
       Response.json({
         ...v(1, [], 'Ada'),
@@ -107,36 +108,71 @@ const snapshot = (over: Record<string, unknown> = {}): Record<string, unknown> =
   ...over,
 });
 
-const restoreApi = (restore: () => Response): ReturnType<typeof fakeApi> =>
+const restoreApi = (
+  restore: () => Response,
+  { visibility = 'private', gallery = [] as string[] } = {},
+): ReturnType<typeof fakeApi> =>
   fakeApi({
-    [`/api/recipes/${ID}/versions`]: () => Response.json([v(2, ['name'], 'Ada'), v(1, [], 'Ada')]),
-    [`/api/recipes/${ID}/versions/1`]: () => Response.json({ ...v(1, [], 'Ada'), document: snapshot() }),
+    [`/api/recipes/${ID}`]: () => Response.json({ ...snapshot(), id: ID, version: 2, visibility }),
+    [`/api/recipes/${ID}/versions/1`]: () => Response.json({ ...v(1, [], 'Ada'), document: snapshot({ gallery }) }),
     [`/api/recipes/${ID}/versions/2`]: () => Response.json({ ...v(2, [], 'Ada'), document: snapshot() }),
     [`/api/recipes/${ID}/versions/1/restore`]: restore,
   });
 
-test('restoring an older version sends the current version', async () => {
-  const api = restoreApi(() => Response.json({ ...snapshot(), id: ID, version: 3 }));
-  renderWithProviders(<VersionPage recipeId={ID} version={1} />);
+const restored = (version: number): Response =>
+  Response.json({ ...snapshot(), id: ID, version, visibility: 'private' });
+
+/** Opens version 1 beside a Toaster and presses Restore. */
+async function pressRestore(): Promise<ReturnType<typeof renderWithProviders>> {
+  const view = renderWithProviders(
+    <>
+      <VersionPage recipeId={ID} version={1} />
+      <Toaster />
+    </>,
+  );
   await userEvent.click(await screen.findByRole('button', { name: 'Restore this version' }));
-  await waitFor(() => expect(api.requests.some((r: Request) => r.method === 'POST')).toBe(true));
+  return view;
+}
+
+test('restoring an older version sends the current version, says so and goes to the recipe', async () => {
+  const api = restoreApi(() => restored(3));
+  const { router } = await pressRestore();
+  expect(await screen.findByText('Restored version 1.')).toBeTruthy();
   const post = api.requests.find((r: Request) => r.method === 'POST') as Request;
   expect(new URL(post.url).pathname).toBe(`/api/recipes/${ID}/versions/1/restore`);
   expect(await post.json()).toEqual({ currentVersion: 2 });
-  expect(screen.queryByRole('alert')).toBeNull();
+  await waitFor(() => expect(router.state.location.pathname).toBe(`/recipes/${ID}`));
 });
 
-test('a stale restore says so', async () => {
-  restoreApi(() => Response.json({ error: 'Stale' }, { status: 409 }));
-  renderWithProviders(<VersionPage recipeId={ID} version={1} />);
-  await userEvent.click(await screen.findByRole('button', { name: 'Restore this version' }));
-  expect((await screen.findByRole('alert')).textContent).toContain('changed since you opened this page');
+test('a restore that changes nothing says the recipe already matches', async () => {
+  restoreApi(() => restored(2));
+  await pressRestore();
+  expect(await screen.findByText('Your recipe already matches version 1.')).toBeTruthy();
+});
+
+test('a photo that could not come back is reported, even when nothing else changed', async () => {
+  restoreApi(() => restored(2), { gallery: ['7b0c9a52-0000-4c55-9d8e-2f7a1b6c4d10'] });
+  await pressRestore();
+  expect(await screen.findByText(/were left out: 1\./)).toBeTruthy();
+});
+
+test.each([
+  [409, 'private', 'changed since you opened this page'],
+  [400, 'private', "This version can't be restored."],
+  [400, 'public', 'A shared recipe needs a cover photo'],
+  [500, 'private', "Couldn't restore this version."],
+])('a %i on a %s recipe says why', async (status: number, visibility: string, message: string) => {
+  restoreApi(() => Response.json({ error: 'server text' }, { status }), { visibility });
+  await pressRestore();
+  const alert = await screen.findByRole('alert');
+  expect(alert.textContent).toContain(message);
+  if (visibility === 'private') expect(alert.textContent).not.toContain('cover');
 });
 
 test('the current version has no Restore button', async () => {
-  const api = restoreApi(() => Response.json({}));
+  const api = restoreApi(() => restored(2));
   renderWithProviders(<VersionPage recipeId={ID} version={2} />);
   await screen.findByText('Old soup');
-  await waitFor(() => expect(api.requests.some((r: Request) => r.url.endsWith('/versions'))).toBe(true));
+  await waitFor(() => expect(api.requests.some((r: Request) => r.url.endsWith(`/recipes/${ID}`))).toBe(true));
   expect(screen.queryByRole('button', { name: 'Restore this version' })).toBeNull();
 });

@@ -155,6 +155,23 @@ describe.skipIf(!testDatabaseUrl)('recipe version restore API', () => {
     expect(await res.json()).toMatchObject({ name: 'Old', image: kept, gallery: [], version: 2 });
   });
 
+  test("another recipe's photo and another cook's photo are not brought back", async () => {
+    const elsewhere = await api.readyPhoto(ann);
+    await create({ image: elsewhere });
+    const bobs = await api.readyPhoto(bob);
+    const r = await create();
+    await storeOld(r, {
+      schemaVersion: 2,
+      document: recipeBody({ image: elsewhere, gallery: [bobs], name: 'Borrowed' }),
+    });
+
+    const res = await restore(r, OLD);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ name: 'Borrowed', image: null, gallery: [] });
+    expect((await repo.findAsset(t.db, elsewhere))?.recipeId).not.toBe(r.id);
+    expect((await repo.findAsset(t.db, bobs))?.recipeId).toBeNull();
+  });
+
   test('a shared recipe keeps a cover: a version without a usable one is refused and nothing changes', async () => {
     const first = await create();
     const second = await edit(first, { image: await api.readyPhoto(ann), name: 'With cover' });
