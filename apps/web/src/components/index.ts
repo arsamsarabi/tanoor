@@ -19,3 +19,4 @@ export { type FilterOption, RecipeFilters } from './recipe-filters';
 export { SaveBar, UnsavedTag } from './save-bar';
 export { SectionTabs } from './section-tabs';
 export { TextField } from './text-field';
+export { UserAvatar } from './user-avatar';

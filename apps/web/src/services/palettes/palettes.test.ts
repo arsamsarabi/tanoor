@@ -6,8 +6,8 @@ const stylesDir = new URL('../../styles/', import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, stylesDir), 'utf8');
 
 test('with no choice, the first palette of the system scheme shows; a choice ignores the system', () => {
-  expect(resolvePalette(null, 'light').id).toBe('dusk-light');
-  expect(resolvePalette(null, 'dark').id).toBe('dusk-dark');
+  expect(resolvePalette(null, 'light').id).toBe('citron-light');
+  expect(resolvePalette(null, 'dark').id).toBe('citron-dark');
   expect(resolvePalette('gruvbox-light', 'dark').id).toBe('gruvbox-light');
 });
 
@@ -16,13 +16,14 @@ test('stored values: missing or unknown mean no choice; older values still read'
   expect(parsePalettePreference('neon', 'sepia', 'dark')).toBeNull();
   expect(parsePalettePreference('ember-dark', null, 'light')).toBe('ember-dark');
   expect(parsePalettePreference('dark', 'ember', 'light')).toBe('ember-dark');
-  expect(parsePalettePreference('light', null, 'dark')).toBe('dusk-light');
+  expect(parsePalettePreference('light', null, 'dark')).toBe('citron-light');
   expect(parsePalettePreference(null, 'ember', 'dark')).toBe('ember-dark');
+  expect(parsePalettePreference('dusk-dark', null, 'light')).toBe('citron-dark');
 });
 
-test('the palettes are split by scheme, each led by Dusk', () => {
+test('the palettes are split by scheme, each led by Citron', () => {
   expect(PALETTES_BY_SCHEME.light.map((p) => p.scheme)).toEqual(PALETTES_BY_SCHEME.light.map(() => 'light'));
-  expect(PALETTES_BY_SCHEME.dark[0]?.id).toBe('dusk-dark');
+  expect(PALETTES_BY_SCHEME.dark[0]?.id).toBe('citron-dark');
 });
 
 test('every family has a light and a dark palette, with unique ids', () => {

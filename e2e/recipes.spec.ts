@@ -146,9 +146,12 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
 
   await test.step('preferences', async () => {
     await page.getByRole('button', { name: 'Your account' }).click();
-    await expect(page.getByRole('menuitem', { name: 'Preferences' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Profile' })).toBeVisible();
     await expectNoAxeViolations(page, 'user menu');
-    await page.getByRole('menuitem', { name: 'Preferences' }).click();
+    await page.getByRole('menuitem', { name: 'Profile' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Your profile' })).toBeVisible();
+    await expectNoAxeViolations(page, 'profile');
+    await page.getByRole('link', { name: 'Appearance' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Preferences' })).toBeVisible();
     await expectNoAxeViolations(page, 'preferences appearance');
     await page.getByRole('link', { name: 'Food' }).click();

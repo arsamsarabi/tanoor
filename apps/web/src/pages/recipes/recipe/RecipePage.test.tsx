@@ -192,6 +192,7 @@ test('the owner gets Edit, and History and Delete under More; Delete confirms, a
   expect((await screen.findByRole('link', { name: 'Edit' })).getAttribute('href')).toBe(`/recipes/${ID}/edit`);
   expect(screen.queryByRole('button', { name: 'Adapt' })).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+  expect((await screen.findByRole('menuitem', { name: 'Full screen' })).getAttribute('href')).toMatch(/\/full$/);
   expect((await screen.findByRole('menuitem', { name: 'History' })).getAttribute('href')).toBe(
     `/recipes/${ID}/history`,
   );

@@ -12,6 +12,7 @@ export * from './offline';
 export * from './onboarding';
 export * from './organisation';
 export * from './preferences';
+export * from './profile';
 export * from './recipes';
 export * from './session';
 export * from './url';

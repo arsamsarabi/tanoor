@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { createRootRouteWithContext, Outlet, useLocation } from '@tanstack/react-router';
 import { type FeatureBundle, LazyMotion, MotionConfig } from 'motion/react';
 import { Direction } from 'radix-ui';
-import { lazy, type ReactElement, Suspense } from 'react';
+import { lazy, type ReactElement, Suspense, useEffect } from 'react';
 import { AppHeader, NeedsConnection, OfflineBanner } from '@/components';
 import { useDocumentDirection, useOnline, useSession } from '@/hooks';
 import { LiveRegion, setupGuard } from '@/lib';
@@ -25,8 +25,8 @@ const NO_DOCK: ReadonlySet<string> = new Set([
   '/welcome',
 ]);
 
-// Cooking mode is full screen: no header, no dock.
-const isCooking = (pathname: string): boolean => /^\/recipes\/[^/]+\/cook\/?$/.test(pathname);
+// Cooking mode and the full-screen recipe take the whole screen: no header, no dock.
+const isCooking = (pathname: string): boolean => /^\/recipes\/[^/]+\/(cook|full)\/?$/.test(pathname);
 
 function Root(): ReactElement {
   const { pathname } = useLocation();
@@ -34,6 +34,10 @@ function Root(): ReactElement {
   const docked = Boolean(useSession().data) && !NO_DOCK.has(pathname) && !cooking;
   const dir = useDocumentDirection();
   const online = useOnline();
+  // The full-screen recipe asks the browser to fill the screen; leaving it and cooking mode gives the screen back.
+  useEffect(() => {
+    if (!cooking && document.fullscreenElement) void document.exitFullscreen().catch((): void => {});
+  }, [cooking]);
   return (
     // Radix menus, tabs and their arrow keys follow <html dir>, as does the dock.
     // Every animation honours the OS Reduce Motion setting: state still changes, just instantly.

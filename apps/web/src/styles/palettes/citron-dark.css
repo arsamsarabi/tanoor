@@ -1,0 +1,44 @@
+/* Citron dark: the default dark palette. A near-black plum page with plum surfaces, so photos stay the
+   loudest thing after the bright yellow #faed26 primary. Every text pair meets WCAG AA; checked in
+   palettes.test.ts. */
+[data-palette="citron-dark"] {
+  color-scheme: dark;
+  --background: #1c141f;
+  --foreground: #f4f0f2;
+  --card: #2a1f30;
+  --card-foreground: #f4f0f2;
+  --popover: #2a1f30;
+  --popover-foreground: #f4f0f2;
+  --primary: #faed26;
+  --primary-foreground: #2c2033;
+  --primary-hover: #fff45c;
+  --secondary: #5a5560;
+  --secondary-foreground: #f4f0f2;
+  --muted: #33273a;
+  --muted-foreground: #bfb2bb;
+  --accent: #46344e;
+  --accent-foreground: #f4f0f2;
+  --destructive: #f28b8b;
+  --border: #43344c;
+  --input: #9d8d8f;
+  --ring: #faed26;
+  --chart-1: #faed26;
+  --chart-2: #9b786f;
+  --chart-3: #f4f0f2;
+  --chart-4: #9d8d8f;
+  --chart-5: #c9a99f;
+  --dock: #46344e;
+  --dock-foreground: #f4f0f2;
+  --dock-border: #9d8d8f;
+  --dock-ring: #faed26;
+  --dock-hover: #b9aaad;
+  --dock-hover-foreground: #1c141f;
+  --sidebar: #2a1f30;
+  --sidebar-foreground: #f4f0f2;
+  --sidebar-primary: #faed26;
+  --sidebar-primary-foreground: #2c2033;
+  --sidebar-accent: #46344e;
+  --sidebar-accent-foreground: #f4f0f2;
+  --sidebar-border: #43344c;
+  --sidebar-ring: #faed26;
+}

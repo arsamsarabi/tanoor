@@ -13,6 +13,7 @@ const SECTIONS: Readonly<Record<Section, readonly Tab[]>> = {
     ['/offline', 'offline'],
   ],
   preferences: [
+    ['/settings/profile', 'profile'],
     ['/settings/preferences', 'appearance'],
     ['/settings/food', 'food'],
     ['/settings/data', 'data'],

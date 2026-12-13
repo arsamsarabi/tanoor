@@ -35,7 +35,8 @@ export async function createExport(
   userId: string,
   now: Date = new Date(),
 ): Promise<{ filename: string; body: Readable }> {
-  const owner = (await repo.findUserName(db, userId)) ?? '';
+  const profile = await repo.findProfile(db, userId);
+  const owner = profile?.name ?? '';
   const [rows, versions, notes, originals, preferences, filing] = await Promise.all([
     repo.listRecipesForExport(db, userId),
     repo.listVersionsForExport(db, userId),
@@ -129,7 +130,7 @@ export async function createExport(
         formatVersion: EXPORT_FORMAT_VERSION,
         createdAt: now.toISOString(),
         generator: `tanoor ${version}`,
-        owner: { name: owner },
+        owner: { name: owner, bio: profile?.bio ?? '' },
         recipes: recipes.length,
         preferences,
         media,

@@ -18,9 +18,9 @@ All tokens are CSS variables in `apps/web/src/styles/`. Components use the Tailw
 
 ### Colour: palette families
 
-Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick under Preferences, Appearance (per browser): one palette from a Light section and a Dark section, each listing the families in the same order, with a search field that filters them by family name. Until they choose, Tanoor follows the device's light or dark setting and shows the first palette of that section (Dusk), which is the one checked. `palettes.test.ts` checks every text pair for AA contrast.
+Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick under Preferences, Appearance (per browser): one palette from a Light section and a Dark section, each listing the families in the same order, with a search field that filters them by family name. Until they choose, Tanoor follows the device's light or dark setting and shows the first palette of that section (Citron), which is the one checked. `palettes.test.ts` checks every text pair for AA contrast.
 
-- **Dusk** (the default): cream #FCF9EC and navy #00105B, marigold #E8A823 as the primary with navy text (warm, near-opposite the logo's violet so the main action is the first thing you see, food-like, and apart from the red of destructive actions), lavender #C9B5E0 for chips and highlights.
+- **Citron** (the default): plum #46344E on a pale mauve-grey #F6F3F3 (near-black plum #1C141F when dark), bright yellow #FAED26 as the primary with plum text, slate #5A5560 and clay #9B786F as the quiet colours.
 - **Ember**: built from the tanoor oven. Flatbread #F7F1E6, charred brown #2A1D17, ember terracotta #A8432A as the primary, saffron #E8B04B for chips and highlights.
 - **Catppuccin**: the Catppuccin palette (catppuccin.com/palette), Latte for light and Mocha for dark, with mauve (#8839EF, #CBA6F7) as the primary. Pages sit on Mantle and cards on Base, so the card is the lighter surface in both.
 - **Frappé**: Latte for light and Catppuccin Frappé, the softer and bluer dark, with blue (#1E66F5, #8CAAEE) as the primary.
@@ -28,21 +28,21 @@ Tanoor ships palette families, each with a light and a dark palette in `styles/p
 
 The three community palettes follow their source's colours; only these were adjusted for contrast: the reds (the destructive button's text sits on a wash of its own colour, so Latte's is a darker #AC0C2F, Frappé dark's a lighter #F0B3B4 and Gruvbox dark's a coral #FD8E81), Gruvbox light's primary text (near-white #FFFBEA) and Frappé light's primary text (#F9FBFF). Their token values live in the CSS files, not in the table below.
 
-| Token | Use it for | Dusk light | Dusk dark | Ember light | Ember dark |
+| Token | Use it for | Citron light | Citron dark | Ember light | Ember dark |
 | --- | --- | --- | --- | --- | --- |
-| `background` | the page | cream | near-black navy #03051A | flatbread | smoke #17110E |
-| `card` | raised surfaces: cards, the title card, sheets | #FFFDF6 | #151937 | #FFFBF4 | #241A15 |
-| `foreground` | text | navy | cream | charred brown | #F3E9DA |
-| `muted-foreground` | secondary text: metadata, ingredient names, notes | #4A4F7A | #BCB8D6 | #6B5547 | #C4B3A2 |
-| `primary` | the one main action per view; the focus ring too, except Dusk light, where the ring is navy (marigold is 2:1 on cream) | marigold | #F0B84A | terracotta | #E8875C |
-| `primary-hover` | primary on hover (solid, never translucent) | #D4961A | #F5C866 | #923822 | #F09A73 |
-| `secondary` | chips and a second, softer action | lavender | indigo | saffron | clay #4A3328 |
-| `accent` | selected and hovered rows, menu items in focus | pale lavender | #262B55 | #F3E4CF | #3A2A22 |
-| `muted` | tinted panels: chips, the ingredient panel | #F2EDDB | #1D2247 | #EFE5D3 | #2E221C |
+| `background` | the page | mauve-white #F6F3F3 | near-black plum #1C141F | flatbread | smoke #17110E |
+| `card` | raised surfaces: cards, the title card, sheets | #FFFDFD | #2A1F30 | #FFFBF4 | #241A15 |
+| `foreground` | text | plum | mauve-white | charred brown | #F3E9DA |
+| `muted-foreground` | secondary text: metadata, ingredient names, notes | slate #5A5560 | #BFB2BB | #6B5547 | #C4B3A2 |
+| `primary` | the one main action per view; the focus ring too, except Citron light, where the ring is plum (yellow is near 1:1 on the pale page) | yellow | yellow | terracotta | #E8875C |
+| `primary-hover` | primary on hover (solid, never translucent) | #EBDD0F | #FFF45C | #923822 | #F09A73 |
+| `secondary` | chips and a second, softer action | pale mauve | slate | saffron | clay #4A3328 |
+| `accent` | selected and hovered rows, menu items in focus | pale clay | plum | #F3E4CF | #3A2A22 |
+| `muted` | tinted panels: chips, the ingredient panel | #ECE7E8 | #33273A | #EFE5D3 | #2E221C |
 | `destructive` | delete and irreversible actions only: a true red, never the primary | | | | |
-| `dock`, `dock-foreground`, `dock-border` | the floating dock: its surface, icons and edge | navy, cream | #232A66, #7378AD hairline | brown, cream | clay, #7A6454 hairline |
-| `dock-hover`, `dock-hover-foreground` | a dock tile under the pointer or keyboard focus | lavender, navy | periwinkle, navy | saffron, brown | saffron, near-black |
-| `dock-ring` | focus rings on the dock, where the page ring would vanish | lavender | marigold | saffron | ember |
+| `dock`, `dock-foreground`, `dock-border` | the floating dock: its surface, icons and edge | plum, mauve-white | plum, #9D8D8F hairline | brown, cream | clay, #7A6454 hairline |
+| `dock-hover`, `dock-hover-foreground` | a dock tile under the pointer or keyboard focus | pale mauve, plum | mauve, near-black | saffron, brown | saffron, near-black |
+| `dock-ring` | focus rings on the dock, where the page ring would vanish | yellow | yellow | saffron | ember |
 
 Rules:
 - Use one `primary` button per view. Use `secondary` or outline for the rest.
@@ -73,7 +73,7 @@ Rules:
 
 - **Space:** the Tailwind 4 px scale. Page gutter is 16 px on phones and 32 px from `md`. Vertical rhythm between sections is 48 px.
 - **Radius:** `--radius` is 0.75rem. Cards and sheets use `rounded-xl`, buttons and inputs `rounded-lg`, chips `rounded-full`.
-- **Depth:** a soft navy-tinted shadow for floating things only: the dock, the title card, popovers and dialogs. Cards in a grid get a hairline `border` and a resting `shadow-card` (the palette's text colour at 8–10%, so each palette tints its own), and on hover lift 4 px and take `shadow-float`. Card against page is only about 1.1:1 in Dusk light, so the border and shadow together do the separating. Lists use hairline dividers, not cards.
+- **Depth:** a soft shadow tinted with the text colour for floating things only: the dock, the title card, popovers and dialogs. Cards in a grid get a hairline `border` and a resting `shadow-card` (the palette's text colour at 8–10%, so each palette tints its own), and on hover lift 4 px and take `shadow-float`. Card against page is only about 1.1:1 in Citron light, so the border and shadow together do the separating. Lists use hairline dividers, not cards.
 
 ### Motion
 
@@ -245,6 +245,13 @@ What "polished" means for the main paths. Each needs to feel finished at 375 px 
 4. **View:** the recipe page pattern above. Cook is the main action.
 5. **Edit, then History:** edits save with a toast, and history lists versions with who changed what and when. An older version's page has a Restore button (no confirm: the restore is a new version, undone by restoring the one before).
 6. **Share:** a sheet with the visibility options. A cover photo is not needed to share. A recipe hidden by an admin says so and offers no link to copy. Copying the link uses `CopyLinkField`: the button reads Copied for a moment and the status line announces it.
+
+## Full-screen recipe
+
+`/recipes/:id/full`, from **Full screen** in the recipe's More menu (signed-in cooks): the whole recipe for a tablet or laptop on the counter, with no header or dock. It asks the browser to fill the screen where the browser can.
+
+- From `md`, a slim bar over two panes that scroll on their own: the cover photo, square, above the ingredients (scale and ticks, shared with cooking mode), and the method. From `2xl` the method takes two columns, read across. Phones stack them in one page.
+- A step's number marks it as where you are; **Step by step** opens cooking mode there. Timers are cooking mode's.
 
 ## Cooking mode
 

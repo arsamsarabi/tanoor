@@ -33,9 +33,11 @@ import { Route as SettingsDataRouteImport } from './routes/settings/data'
 import { Route as SettingsFoodRouteImport } from './routes/settings/food'
 import { Route as SettingsOrganisationRouteImport } from './routes/settings/organisation'
 import { Route as SettingsPreferencesRouteImport } from './routes/settings/preferences'
+import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as RecipesRecipeIdIndexRouteImport } from './routes/recipes/$recipeId/index'
 import { Route as RecipesRecipeIdCookRouteImport } from './routes/recipes/$recipeId/cook'
 import { Route as RecipesRecipeIdEditRouteImport } from './routes/recipes/$recipeId/edit'
+import { Route as RecipesRecipeIdFullRouteImport } from './routes/recipes/$recipeId/full'
 import { Route as RecipesRecipeIdHistoryIndexRouteImport } from './routes/recipes/$recipeId/history/index'
 import { Route as RecipesRecipeIdHistoryVersionRouteImport } from './routes/recipes/$recipeId/history/$version'
 
@@ -159,6 +161,11 @@ const SettingsPreferencesRoute = SettingsPreferencesRouteImport.update({
   path: '/settings/preferences',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsProfileRoute = SettingsProfileRouteImport.update({
+  id: '/settings/profile',
+  path: '/settings/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecipesRecipeIdIndexRoute = RecipesRecipeIdIndexRouteImport.update({
   id: '/recipes/$recipeId/',
   path: '/recipes/$recipeId/',
@@ -172,6 +179,11 @@ const RecipesRecipeIdCookRoute = RecipesRecipeIdCookRouteImport.update({
 const RecipesRecipeIdEditRoute = RecipesRecipeIdEditRouteImport.update({
   id: '/recipes/$recipeId/edit',
   path: '/recipes/$recipeId/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecipesRecipeIdFullRoute = RecipesRecipeIdFullRouteImport.update({
+  id: '/recipes/$recipeId/full',
+  path: '/recipes/$recipeId/full',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecipesRecipeIdHistoryIndexRoute =
@@ -210,10 +222,12 @@ export interface FileRoutesByFullPath {
   '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/collections/': typeof CollectionsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
+  '/recipes/$recipeId/full': typeof RecipesRecipeIdFullRoute
   '/recipes/$recipeId/': typeof RecipesRecipeIdIndexRoute
   '/recipes/$recipeId/history/$version': typeof RecipesRecipeIdHistoryVersionRoute
   '/recipes/$recipeId/history/': typeof RecipesRecipeIdHistoryIndexRoute
@@ -241,10 +255,12 @@ export interface FileRoutesByTo {
   '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/collections': typeof CollectionsIndexRoute
   '/recipes': typeof RecipesIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
+  '/recipes/$recipeId/full': typeof RecipesRecipeIdFullRoute
   '/recipes/$recipeId': typeof RecipesRecipeIdIndexRoute
   '/recipes/$recipeId/history/$version': typeof RecipesRecipeIdHistoryVersionRoute
   '/recipes/$recipeId/history': typeof RecipesRecipeIdHistoryIndexRoute
@@ -273,10 +289,12 @@ export interface FileRoutesById {
   '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/collections/': typeof CollectionsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
+  '/recipes/$recipeId/full': typeof RecipesRecipeIdFullRoute
   '/recipes/$recipeId/': typeof RecipesRecipeIdIndexRoute
   '/recipes/$recipeId/history/$version': typeof RecipesRecipeIdHistoryVersionRoute
   '/recipes/$recipeId/history/': typeof RecipesRecipeIdHistoryIndexRoute
@@ -306,10 +324,12 @@ export interface FileRouteTypes {
     | '/settings/food'
     | '/settings/organisation'
     | '/settings/preferences'
+    | '/settings/profile'
     | '/collections/'
     | '/recipes/'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
+    | '/recipes/$recipeId/full'
     | '/recipes/$recipeId/'
     | '/recipes/$recipeId/history/$version'
     | '/recipes/$recipeId/history/'
@@ -337,10 +357,12 @@ export interface FileRouteTypes {
     | '/settings/food'
     | '/settings/organisation'
     | '/settings/preferences'
+    | '/settings/profile'
     | '/collections'
     | '/recipes'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
+    | '/recipes/$recipeId/full'
     | '/recipes/$recipeId'
     | '/recipes/$recipeId/history/$version'
     | '/recipes/$recipeId/history'
@@ -368,10 +390,12 @@ export interface FileRouteTypes {
     | '/settings/food'
     | '/settings/organisation'
     | '/settings/preferences'
+    | '/settings/profile'
     | '/collections/'
     | '/recipes/'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
+    | '/recipes/$recipeId/full'
     | '/recipes/$recipeId/'
     | '/recipes/$recipeId/history/$version'
     | '/recipes/$recipeId/history/'
@@ -400,10 +424,12 @@ export interface RootRouteChildren {
   SettingsFoodRoute: typeof SettingsFoodRoute
   SettingsOrganisationRoute: typeof SettingsOrganisationRoute
   SettingsPreferencesRoute: typeof SettingsPreferencesRoute
+  SettingsProfileRoute: typeof SettingsProfileRoute
   CollectionsIndexRoute: typeof CollectionsIndexRoute
   RecipesIndexRoute: typeof RecipesIndexRoute
   RecipesRecipeIdCookRoute: typeof RecipesRecipeIdCookRoute
   RecipesRecipeIdEditRoute: typeof RecipesRecipeIdEditRoute
+  RecipesRecipeIdFullRoute: typeof RecipesRecipeIdFullRoute
   RecipesRecipeIdIndexRoute: typeof RecipesRecipeIdIndexRoute
   RecipesRecipeIdHistoryVersionRoute: typeof RecipesRecipeIdHistoryVersionRoute
   RecipesRecipeIdHistoryIndexRoute: typeof RecipesRecipeIdHistoryIndexRoute
@@ -579,6 +605,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsPreferencesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings/profile': {
+      id: '/settings/profile'
+      path: '/settings/profile'
+      fullPath: '/settings/profile'
+      preLoaderRoute: typeof SettingsProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recipes/$recipeId/': {
       id: '/recipes/$recipeId/'
       path: '/recipes/$recipeId'
@@ -598,6 +631,13 @@ declare module '@tanstack/react-router' {
       path: '/recipes/$recipeId/edit'
       fullPath: '/recipes/$recipeId/edit'
       preLoaderRoute: typeof RecipesRecipeIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recipes/$recipeId/full': {
+      id: '/recipes/$recipeId/full'
+      path: '/recipes/$recipeId/full'
+      fullPath: '/recipes/$recipeId/full'
+      preLoaderRoute: typeof RecipesRecipeIdFullRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recipes/$recipeId/history/': {
@@ -640,10 +680,12 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsFoodRoute: SettingsFoodRoute,
   SettingsOrganisationRoute: SettingsOrganisationRoute,
   SettingsPreferencesRoute: SettingsPreferencesRoute,
+  SettingsProfileRoute: SettingsProfileRoute,
   CollectionsIndexRoute: CollectionsIndexRoute,
   RecipesIndexRoute: RecipesIndexRoute,
   RecipesRecipeIdCookRoute: RecipesRecipeIdCookRoute,
   RecipesRecipeIdEditRoute: RecipesRecipeIdEditRoute,
+  RecipesRecipeIdFullRoute: RecipesRecipeIdFullRoute,
   RecipesRecipeIdIndexRoute: RecipesRecipeIdIndexRoute,
   RecipesRecipeIdHistoryVersionRoute: RecipesRecipeIdHistoryVersionRoute,
   RecipesRecipeIdHistoryIndexRoute: RecipesRecipeIdHistoryIndexRoute,
