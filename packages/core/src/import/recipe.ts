@@ -42,14 +42,18 @@ const decode = (s: string): string =>
  */
 export function clean(value: unknown): string {
   if (typeof value !== 'string' && typeof value !== 'number') return '';
-  return decode(String(value))
-    .replace(/<(br|\/p|\/li)\b[^<>]*>/gi, '\n')
-    .replace(/<\/?[a-z][^<>]*>/gi, '')
-    .toWellFormed()
-    .replace(/(?!\n)\p{Cc}/gu, ' ')
-    .replace(/[^\S\n]+/g, ' ')
-    .replace(/ ?\n[\n ]*/g, '\n')
-    .trim();
+  return (
+    decode(String(value))
+      .replace(/<(br|\/p|\/li)\b[^<>]*>/gi, '\n')
+      .replace(/<\/?[a-z][^<>]*>/gi, '')
+      // Removing a tag can join the pieces of another around it: no "<" is left touching a tag name.
+      .replace(/<(?=[a-z/!?])/gi, '< ')
+      .toWellFormed()
+      .replace(/(?!\n)\p{Cc}/gu, ' ')
+      .replace(/[^\S\n]+/g, ' ')
+      .replace(/ ?\n[\n ]*/g, '\n')
+      .trim()
+  );
 }
 
 /** `text` as pieces of at most `max` characters, cut at a space where there is one. Nothing is lost. */

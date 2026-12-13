@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { RECIPE_LIMITS } from '../recipes';
 import { sourceUrl } from './job';
 import { recipeFromJsonLd } from './json-ld';
+import { clean } from './recipe';
 import { youtubeRecipe, youtubeWatchUrl } from './youtube';
 
 let n = 0;
@@ -147,4 +148,10 @@ test('a long emoji channel name is not cut through a character', () => {
   const citation = youtubeRecipe({ title: 'x', author_name: `a${'😀'.repeat(150)}` })?.document.citation ?? '';
   expect(citation.isWellFormed()).toBe(true);
   expect(citation.length).toBeLessThanOrEqual(RECIPE_LIMITS.name);
+});
+
+test('markup nested to survive one pass leaves no tag opening behind', () => {
+  expect(clean('<<b>script>alert(1)')).not.toMatch(/<[a-z/!?]/i);
+  expect(clean('<<<i>/p> done <3')).not.toMatch(/<[a-z/!?]/i);
+  expect(clean('Bake < 5 min <3')).toBe('Bake < 5 min <3');
 });
