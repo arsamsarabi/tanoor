@@ -40,7 +40,8 @@ function preparationAt(line: string): number {
     else if (line[i] === ')') depth -= 1;
     else if (line[i] === ',' && depth <= 0) return i;
   }
-  return -1;
+  // A bracket left open must not hide the comma.
+  return depth > 0 ? line.indexOf(',') : -1;
 }
 
 /** Null when the line is blank. Amounts that don't parse stay in the name. Nothing is cut to length here. */

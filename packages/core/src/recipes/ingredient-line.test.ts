@@ -33,6 +33,10 @@ describe('splitIngredientLine, lines as recipe plugins write them', () => {
     expect(parts('2 eggs (large, free range), beaten')).toEqual(['2', '', 'eggs (large, free range)', 'beaten', false]);
   });
 
+  test('a bracket left open does not hide the comma', () => {
+    expect(parts('1 onion (about 200g, chopped')).toEqual(['1', '', 'onion (about 200g', 'chopped', false]);
+  });
+
   test('a slash that is not a second measure stays in the name', () => {
     expect(parts('1 cup / your favourite stock')).toEqual(['1', 'cup', '/ your favourite stock', '', false]);
   });
