@@ -1,15 +1,11 @@
 # Tanoor — Architecture
 
-> Mirror of `tanoor-infra/docs/architecture/ARCHITECTURE.md`, which is canonical. Change that file first, then copy it here.
-
 **Status:** Approved for MVP scaffolding  
 **Last updated:** 2026-12-06  
 **Product input:** `tanoor-infra` PRODUCT_SPECIFICATION.md  
 **Decision log:** `tanoor-infra` decisions.md
 
 This document is the engineering source of truth for stack, topology, domain shape, and non-negotiable implementation practices. It does **not** replace the product roadmap; it constrains how that roadmap is built.
-
-When the `tanoor` application repository is scaffolded, mirror this file to `tanoor/docs/product/architecture.md` (Homa convention) and keep the two in sync or designate one canonical copy.
 
 ---
 
@@ -31,9 +27,9 @@ Architecture goals:
 | Repository | Responsibility |
 | ---------- | ---------------- |
 | **`tanoor`** | Application monorepo: web, API, worker, shared packages, Docker deploy templates for the app |
-| **`tanoor-infra`** | Product & architecture docs, brand, public site/docs (later), OpenTofu / managed provisioning (later), ops runbooks |
+| **`tanoor-infra`** | Product docs and decision records, brand, public site/docs (later), OpenTofu / managed provisioning (later), ops runbooks |
 
-Canonical product and architecture docs live in `tanoor-infra` until/unless the app repo takes ownership of contributor-facing technical docs.
+This file is the only copy of the architecture and lives in `tanoor`. Product docs and decision records live in `tanoor-infra`.
 
 ---
 
