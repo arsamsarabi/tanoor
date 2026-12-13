@@ -4,6 +4,7 @@ import {
   documentProblems,
   type IngredientItem,
   ingredientText,
+  keepPhotos,
   mediaIdsOf,
   type RecipeDocument,
   toSnapshot,
@@ -169,4 +170,25 @@ test('a gallery over the limit or with a repeated photo is a problem', () => {
   const many = Array.from({ length: RECIPE_LIMITS.gallery + 1 }, (_, i) => `g${i}`);
   expect(documentProblems(doc({ gallery: many }))).toEqual([{ field: 'gallery', code: 'too_many' }]);
   expect(documentProblems(doc({ gallery: ['g', 'g'] }))).toEqual([{ field: 'gallery', code: 'duplicate_id' }]);
+});
+
+test('keepPhotos blanks every photo that is not listed and keeps the rest', () => {
+  const d = doc({
+    image: 'gone',
+    gallery: ['g1', 'gone'],
+    recipeInstructions: [
+      {
+        name: null,
+        itemListElement: [
+          { id: 's1', text: 'Bake.', image: 'gone' },
+          { id: 's2', text: 'Rest.', image: 's' },
+        ],
+      },
+    ],
+  });
+  const kept = keepPhotos(d, ['g1', 's']);
+  expect(mediaIdsOf(kept)).toEqual(['s', 'g1']);
+  expect(kept.image).toBeNull();
+  expect(kept.recipeInstructions[0]?.itemListElement.map((x) => x.text)).toEqual(['Bake.', 'Rest.']);
+  expect(changedFields(d, keepPhotos(d, ['gone', 'g1', 's']))).toEqual([]);
 });

@@ -12,6 +12,8 @@ test.describe.configure({ retries: 0 });
 test.describe
   .serial('@onboarding', () => {
     test('@onboarding first run: setup code, admin, purpose, sign out, sign in', async ({ page }) => {
+      // Axe runs in every palette at each checkpoint, which outlasts the default 30 s on a slow runner.
+      test.setTimeout(180_000);
       await page.goto('/');
       await expect(page).toHaveURL(/\/setup$/);
       await expect(page.getByLabel('Setup code')).toBeVisible();
