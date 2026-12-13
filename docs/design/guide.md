@@ -18,7 +18,7 @@ All tokens are CSS variables in `apps/web/src/styles/`. Components use the Tailw
 
 ### Colour: palette families
 
-Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick under Preferences, Appearance (per browser): **Match this device**, or one palette from a Light section and a Dark section; each lists the families in the same order. Until they choose, Tanoor follows the device's light or dark setting and shows the first palette of that section (Dusk). `palettes.test.ts` checks every text pair for AA contrast.
+Tanoor ships palette families, each with a light and a dark palette in `styles/palettes/<family>-<scheme>.css`. People pick under Preferences, Appearance (per browser): one palette from a Light section and a Dark section, each listing the families in the same order, with a search field that filters them by family name. Until they choose, Tanoor follows the device's light or dark setting and shows the first palette of that section (Dusk), which is the one checked. `palettes.test.ts` checks every text pair for AA contrast.
 
 - **Dusk** (the default): cream #FCF9EC and navy #00105B, marigold #E8A823 as the primary with navy text (warm, near-opposite the logo's violet so the main action is the first thing you see, food-like, and apart from the red of destructive actions), lavender #C9B5E0 for chips and highlights.
 - **Ember**: built from the tanoor oven. Flatbread #F7F1E6, charred brown #2A1D17, ember terracotta #A8432A as the primary, saffron #E8B04B for chips and highlights.
@@ -124,7 +124,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 | Editor text fields | SmoothUI **Float Input**, or shadcn Input |
 | Cover upload (E03) | SmoothUI **Animated File Upload** |
 | Copy a link (share sheet, invite links) | `CopyLinkField`: SmoothUI **Button Copy**'s pattern on a shadcn Button. The label turns to Copied with a tick for 2 s, the button's name stays Copy link, and a status line announces it. If the clipboard refuses, it says so and selects the link |
-| Palette (light and dark sections) | shadcn Radio Group cards under Preferences, Appearance: Match this device, then swatch cards |
+| Palette (light and dark sections) | shadcn Radio Group cards under Preferences, Appearance: a search field, then swatch cards |
 | One of a few, each needing a line of explanation (registration, measurements) | `ChoiceCards`: shadcn Radio Group, each card wholly clickable |
 | Several of a list (diets, allergens) | `MultiSelect`: a searchable shadcn Popover of checkboxes, with the choices as removable chips |
 | A group of related settings | `SettingsCard` |
