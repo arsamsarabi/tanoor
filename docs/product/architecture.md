@@ -185,6 +185,7 @@ How the signed-in app is put together. The look and the rules for each piece are
 - A **household** is a schema.org `Organization`; a membership is an `OrganizationRole` whose `roleName` is `owner`, `admin`, `member` or `viewer`. A user may be in several. Joining shares nothing.
 - A **grant** is a `DigitalDocumentPermission`: one recipe or collection shared with one household. `resource_grants` has one nullable foreign key per shareable type, so deleting the resource deletes its grants.
 - Each role has a default `permissionType` per resource type (read, for both today); a grant stores per-role overrides (`none`, `ReadPermission`, and for collections `WritePermission`: add and remove recipes). Grants add up: the strongest wins.
+- Someone with write on a shared collection adds recipes they can read, never the owner's own.
 - A grant conveys only what its resource's owner owns, and only while that owner is a member. A collection grant conveys the owner's own recipes in it. In someone else's collection, a third cook's recipe shows only when Public, the viewer's own or granted to them.
 - Only the owner creates, changes or revokes a grant. Leaving or removal drops that person's grants and unused invites.
 - **Invites** are one single-use code (60 bits, stored hashed, 7 days), handed over or emailed as a link when a mailer is configured. On an invite-only instance, a code the instance admin made also admits the sign-up.

@@ -137,6 +137,7 @@ export interface SharedRow {
   dateShared: string;
 }
 
+// shortcut: capped at 200 with no paging; page it if a household ever shares more.
 /** Everything shared with one household, newest first. The service keeps what the viewer's role may see. */
 export async function listSharedWith(db: Executor, householdId: string): Promise<SharedRow[]> {
   const res = await db.execute<SharedRow & Record<string, unknown>>(sql`

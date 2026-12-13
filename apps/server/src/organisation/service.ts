@@ -120,12 +120,8 @@ export async function setLabels(
 export async function addToCollection(db: Db, userId: string, collectionId: string, recipeId: string): Promise<void> {
   const collection = await writableCollection(db, userId, collectionId);
   const recipe = await getRecipe(db, recipeId, userId);
-  // Putting the owner's recipe in would share what they didn't choose to.
-  if (
-    collection.ownerUserId !== userId &&
-    recipe.ownerUserId === collection.ownerUserId &&
-    recipe.visibility !== 'public'
-  )
+  // Putting the owner's recipe in would share what they didn't choose to, now or once they make it Private.
+  if (collection.ownerUserId !== userId && recipe.ownerUserId === collection.ownerUserId)
     throw new ForbiddenError('Only its owner can add that recipe to this collection.');
   await repo.addToCollection(db, collectionId, recipeId);
 }

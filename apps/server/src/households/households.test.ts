@@ -332,6 +332,10 @@ describe.skipIf(!testDatabaseUrl)('grants: what a household can reach, and nothi
     expect((await api.call('DELETE', `/collections/${cid}/recipes/${later}`, bob)).status).toBe(204);
     expect(await get(vic, later)).toBe(404);
 
+    // Nor put back the owner's own, Public or not: it would stay shared after they made it Private.
+    await api.call('PUT', `/recipes/${later}/visibility`, ann, { visibility: 'public' });
+    expect(await put(bob, cid, later)).toBe(403);
+
     // A recipe Ann saved from someone else conveys nothing even when Dan is nowhere near the household.
     expect(await get(bob, linked)).toBe(200); // Unlisted: the link itself still opens, as before.
     await api.call('PUT', `/recipes/${linked}/visibility`, dan, { visibility: 'private' });

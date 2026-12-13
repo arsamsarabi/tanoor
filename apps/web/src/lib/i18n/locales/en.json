@@ -571,7 +571,7 @@
       "intro": "Choose who can open this recipe. Changing this does not create a new version.",
       "who": "Who can see this recipe",
       "about": {
-        "private": "Only you.",
+        "private": "Only you, and any household you share it with.",
         "unlisted": "Anyone with the link. It is not listed or searchable.",
         "public": "Anyone. It can appear in Explore and search."
       },
