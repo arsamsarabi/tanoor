@@ -153,6 +153,11 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 5. Steps have `muted-foreground` numbers (solid, never faded: a cook glancing back at the counter finds their place by them) and a group heading per section.
 6. With no cover photo, the title card sits at the top with a `muted` band behind it, not an empty photo frame.
 
+### Welcome
+
+- `/welcome`, for every new account: two short steps, no tour, no dock. **How you cook** is the Food tab's own form (changes save themselves), then **Next** or **Skip welcome**. **Your first recipe** offers **Import from a link** (primary) and **Write it yourself** (outline), a line naming **Paste a list**, one line about cooking mode, and **Not now**.
+- Only `/` and the library send someone there, until they finish or skip; deep links, being offline and a failed check never do. Focus moves to the second step's title.
+
 ### Editor
 
 - A tabbed form: **Basics**, **Ingredients**, **Method**, **Details**. Save and Cancel are always visible.

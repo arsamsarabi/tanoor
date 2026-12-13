@@ -12,3 +12,6 @@ export const Preferences = z
   })
   .strict()
   .openapi('Preferences');
+
+/** Whether this account has finished or skipped the welcome. Kept apart from Preferences, which is saved whole. */
+export const Onboarding = z.object({ done: z.boolean() }).strict().openapi('Onboarding');

@@ -35,3 +35,12 @@ export async function findUserName(db: Executor, userId: string): Promise<string
   const [row] = await db.select({ name: users.name }).from(users).where(eq(users.id, userId));
   return row?.name;
 }
+
+export async function isWelcomeDone(db: Executor, userId: string): Promise<boolean> {
+  const [row] = await db.select({ done: users.welcomeDone }).from(users).where(eq(users.id, userId));
+  return row?.done ?? false;
+}
+
+export async function setWelcomeDone(db: Executor, userId: string, done: boolean): Promise<void> {
+  await db.update(users).set({ welcomeDone: done }).where(eq(users.id, userId));
+}

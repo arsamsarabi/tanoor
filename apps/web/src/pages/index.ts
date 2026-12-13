@@ -10,3 +10,4 @@ export { EditRecipePage, HistoryPage, LibraryPage, NewRecipePage, RecipePage, Ve
 export { DataPage, FoodPage, OrganisationPage, PreferencesPage } from './settings';
 export { SetupPage } from './setup';
 export { StyleguidePage } from './styleguide';
+export { WelcomePage } from './welcome';

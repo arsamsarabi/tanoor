@@ -64,6 +64,8 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
     api = recipeApi(t);
     ann = await api.signUp('Ann'); // the first account is the admin
     bob = await api.signUp('Bob');
+    // One account past the welcome and one not, so a restore must keep the difference.
+    await api.call('PUT', '/me/onboarding', ann, { done: true });
     photo = await api.readyPhoto(ann);
     const res = await api.call('POST', '/recipes', ann, recipeBody({ image: photo }));
     const { id } = (await res.json()) as { id: string };

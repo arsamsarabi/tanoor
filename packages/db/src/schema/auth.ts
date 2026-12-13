@@ -22,6 +22,8 @@ export const users = pgTable('users', {
   banned: boolean('banned').notNull().default(false),
   banReason: text('ban_reason'),
   banExpires: timestamp('ban_expires', { withTimezone: true }),
+  /** The welcome was finished or skipped; false for a new account. */
+  welcomeDone: boolean('welcome_done').notNull().default(false),
   ...timestamps,
 });
 
