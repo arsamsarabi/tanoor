@@ -59,7 +59,6 @@
     "loadMoreError": "Couldn't load more recipes."
   },
   "organisation": {
-    "title": "Categories and tags",
     "nameRequired": "Enter a name.",
     "saveError": "Couldn't save that. Try again.",
     "save": "Save",
@@ -113,7 +112,6 @@
       "loadError": "Couldn't load your tags."
     },
     "collections": {
-      "title": "Collections",
       "nameLabel": "Collection name",
       "newLabel": "New collection",
       "add": "Add collection",
@@ -206,10 +204,7 @@
     "new": "New",
     "account": "Your account",
     "preferences": "Preferences",
-    "collections": "Collections",
-    "organisation": "Categories and tags",
     "admin": "Admin",
-    "moderation": "Moderation",
     "converter": "Converter"
   },
   "setup": {
@@ -251,7 +246,6 @@
     "followInstance": "Use this Tanoor's default ({{value}})"
   },
   "admin": {
-    "title": "Instance settings",
     "sections": {
       "general": "General",
       "registration": "Registration",
@@ -331,7 +325,6 @@
   },
   "recipes": {
     "library": {
-      "title": "My recipes",
       "empty": "No recipes yet. Add your first one.",
       "loadError": "Couldn't load your recipes.",
       "new": "New recipe"
@@ -692,7 +685,6 @@
   "offline": {
     "banner": "You're offline. Saved recipes still open, but edits need a connection.",
     "bannerLink": "Saved on this device",
-    "menu": "Saved on this device",
     "title": "Saved on this device",
     "intro": "Recipes you keep offline, and the ones you opened recently, open here without a connection. They are read-only.",
     "needsConnection": {
@@ -835,7 +827,6 @@
     "openSettings": "Open instance settings"
   },
   "moderation": {
-    "title": "Moderation",
     "intro": "Recipes people reported, and recipes you hid. A hidden recipe stays with its owner but disappears for everyone else. You can open a hidden recipe to judge it, but its photos stay hidden.",
     "empty": "Nothing to review.",
     "loadError": "Couldn't load the moderation queue.",
@@ -989,5 +980,15 @@
       "cocoa": "Cocoa powder",
       "salt": "Table salt"
     }
+  },
+  "sections": {
+    "library": "Library sections",
+    "admin": "Admin sections",
+    "recipes": "Recipes",
+    "collections": "Collections",
+    "labels": "Labels",
+    "offline": "Offline",
+    "instance": "Instance",
+    "moderation": "Moderation"
   }
 }

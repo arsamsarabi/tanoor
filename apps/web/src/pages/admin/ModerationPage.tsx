@@ -2,7 +2,7 @@ import { IconEye, IconEyeOff, IconTrash } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, FormError, LoadError, Page } from '@/components';
+import { EmptyState, FormError, LoadError, Page, SectionTabs } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import {
   AlertDialog,
@@ -143,7 +143,7 @@ export function ModerationPage(): ReactElement {
   const { t } = useTranslation();
   const queue = useModerationQueue();
   return (
-    <Page title={t('moderation.title')}>
+    <Page title={t('nav.admin')} tabs={<SectionTabs section="admin" />}>
       <p className="text-body text-muted-foreground">{t('moderation.intro')}</p>
       {queue.data ? (
         queue.data.length === 0 ? (

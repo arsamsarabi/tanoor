@@ -30,7 +30,7 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
     // Signing in lands on Explore; the dock's Library is one tap away and marks the current page.
     await dock.getByRole('link', { name: 'Library' }).click();
     await expect(dock.getByRole('link', { name: 'Library' })).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByRole('heading', { level: 1, name: 'My recipes' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Library' })).toBeVisible();
     await expectNoAxeViolations(page, 'library');
   });
 
@@ -174,7 +174,7 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
       await fits(path);
     };
-    await visit('/recipes', 'My recipes');
+    await visit('/recipes', 'Library');
     await visit(`/recipes/${recipeId}`, renamed);
     await page.getByRole('button', { name: 'Share' }).click();
     const sheet = page.getByRole('dialog');
@@ -189,14 +189,14 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
     }
     await visit(`/recipes/${recipeId}/history`, 'Version history');
     await visit('/settings/preferences', 'Preferences');
-    await visit('/admin/instance', 'Instance settings');
+    await visit('/admin/instance', 'Admin');
     await visit('/styleguide', 'Styleguide');
   });
 
   await test.step('right to left: library, recipe page and editor still fit and pass axe', async () => {
     // No RTL language ships yet; flipping <html dir> is what one would do, and the app follows it.
     for (const [path, heading] of [
-      ['/recipes', 'My recipes'],
+      ['/recipes', 'Library'],
       [`/recipes/${recipeId}`, renamed],
       [`/recipes/${recipeId}/edit`, 'Edit recipe'],
     ] as const) {

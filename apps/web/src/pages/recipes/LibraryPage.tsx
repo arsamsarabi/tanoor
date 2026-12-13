@@ -12,6 +12,7 @@ import {
   RecipeCard,
   RecipeFilters,
   RecipeGridSkeleton,
+  SectionTabs,
 } from '@/components';
 import { Button } from '@/components/ui/button';
 import {
@@ -43,7 +44,7 @@ export function LibraryPage(): ReactElement {
   const filtered = hasFilters(filters);
 
   return (
-    <Page title={t('recipes.library.title')} width="grid">
+    <Page title={t('nav.library')} tabs={<SectionTabs section="library" />} width="grid">
       <UsageNotice />
       <RecipeFilters
         mode="library"

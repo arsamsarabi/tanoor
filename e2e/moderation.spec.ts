@@ -134,7 +134,7 @@ test('@moderation measurements, report, review, hide and lock sign-ups', async (
   await test.step('the admin sees it in the queue, and only the admin', async () => {
     expect((await bobPage.request.get('/api/admin/moderation')).status()).toBe(403);
     await page.goto('/admin/moderation');
-    await expect(page.getByRole('heading', { level: 1, name: 'Moderation' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Admin' })).toBeVisible();
     const item = page.getByRole('listitem').filter({ hasText: name });
     await expect(item).toContainText('Selling things');
     await expectNoAxeViolations(page, 'moderation queue');

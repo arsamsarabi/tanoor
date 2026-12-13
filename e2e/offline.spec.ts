@@ -81,9 +81,10 @@ test('@offline keep a recipe offline, read and cook it with no network, and sign
   });
 
   await test.step('the saved page passes axe, online', async () => {
-    await page.getByRole('button', { name: 'Your account' }).click();
-    await page.getByRole('menuitem', { name: 'Saved on this device' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Saved on this device' })).toBeVisible();
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Library' }).click();
+    const tab = page.getByRole('navigation', { name: 'Library sections' }).getByRole('link', { name: 'Offline' });
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('link', { name })).toBeVisible();
     await expectNoAxeViolations(page, 'saved on this device');
   });

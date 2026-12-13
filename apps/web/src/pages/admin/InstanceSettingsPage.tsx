@@ -1,7 +1,7 @@
 import type { Schemas } from '@tanoor/api-client';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LoadError, Page } from '@/components';
+import { LoadError, Page, SectionTabs } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { useInstanceSettings, useUpdateInstanceSettings } from '@/hooks';
 import { BackupPanel } from './BackupPanel';
@@ -34,7 +34,7 @@ export function InstanceSettingsPage(): ReactElement {
   const registration = settings.data?.registration;
   const update = useUpdateInstanceSettings();
   return (
-    <Page title={t('admin.title')}>
+    <Page title={t('nav.admin')} tabs={<SectionTabs section="admin" />}>
       {settings.data ? (
         <InstanceSettingsForm
           settings={settings.data}

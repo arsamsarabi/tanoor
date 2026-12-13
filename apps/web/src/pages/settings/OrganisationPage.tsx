@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LabelManager, LoadError, Page } from '@/components';
+import { LabelManager, LoadError, Page, SectionTabs } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import {
   type KindHooks,
@@ -54,7 +54,7 @@ function Section({
 export function OrganisationPage(): ReactElement {
   const { t } = useTranslation();
   return (
-    <Page title={t('organisation.title')}>
+    <Page title={t('nav.library')} tabs={<SectionTabs section="library" />}>
       <Section
         kind="categories"
         list={useCategories}

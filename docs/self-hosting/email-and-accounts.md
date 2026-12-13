@@ -12,7 +12,7 @@ How a new Tanoor instance gets its admin, who can sign up, and what email does.
    ```
 
    The code proves you run the server. Five wrong tries replace the code with a new one, and 25 lock setup until you restart Tanoor.
-3. Create the admin account, then choose what the instance is for. The choice sets starting values, and you can change each one later in Admin, Instance settings.
+3. Create the admin account, then choose what the instance is for. The choice sets starting values, and you can change each one later in Admin, Instance.
 
 | Purpose | Registration | Explore without signing in | New recipes start as | Report button |
 | --- | --- | --- | --- | --- |
@@ -20,14 +20,14 @@ How a new Tanoor instance gets its admin, who can sign up, and what email does.
 | Private community | Invite only | Off | Private | On |
 | Public community | Open (anyone can sign up) | On | Private | On |
 
-The Public community preset opens registration to anyone. Before you choose it, plan for spam and moderation. You can switch to invite-only at any time in Admin, Instance settings.
+The Public community preset opens registration to anyone. Before you choose it, plan for spam and moderation. You can switch to invite-only at any time in Admin, Instance.
 
 The admin's email address counts as confirmed, so a mail server that is not working yet cannot lock you out.
 
 ## Registration
 
 - **Single user**: nobody can sign up once the admin exists.
-- **Invite only**: a sign-up needs an invite link, made by the admin in Admin, Instance settings. Each link works once and expires after 7 days.
+- **Invite only**: a sign-up needs an invite link, made by the admin in Admin, Instance. Each link works once and expires after 7 days.
 - **Open**: anyone can sign up.
 
 Accounts the admin creates skip these rules.

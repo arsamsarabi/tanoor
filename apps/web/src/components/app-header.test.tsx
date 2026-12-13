@@ -59,6 +59,14 @@ test('the menu shows the initials, Preferences, and Admin only to admins', async
   expect((await screen.findByRole('menuitem', { name: 'Admin' })).getAttribute('href')).toBe('/admin/instance');
 });
 
+test('the menu holds only Preferences, Admin and Sign out', async () => {
+  fakeApi(base(sessionOf('admin')));
+  renderWithProviders(<AppHeader />);
+  await openMenu();
+  const items = await screen.findAllByRole('menuitem');
+  expect(items.map((i) => i.textContent)).toEqual(['Preferences', 'Admin', 'Sign out']);
+});
+
 test('the account menu has no light or dark switch; the palette is under Preferences', async () => {
   fakeApi(base(sessionOf('user')));
   renderWithProviders(<AppHeader />);

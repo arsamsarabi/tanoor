@@ -1,6 +1,6 @@
 // One dock tile: a router link that lifts 4 px onto the dock-hover pill on hover, with its name above. Keyboard
 // focus shows the pill and name at once (the parent passes shouldReduceMotion for it).
-import { Link, type LinkProps } from '@tanstack/react-router';
+import { Link, type LinkProps, useLocation } from '@tanstack/react-router';
 import { AnimatePresence, m } from 'motion/react';
 import type { ReactElement, FocusEvent as ReactFocusEvent, ReactNode } from 'react';
 import { easeOut, springSoft } from '@/lib/motion';
@@ -15,6 +15,8 @@ export interface DockItem {
   /** The view's main action: drawn on `primary`. */
   primary?: boolean;
   to: LinkProps['to'];
+  /** Other addresses that belong to this tile, so it stays marked there. */
+  also?: readonly string[];
 }
 
 export interface DockIconProps {
@@ -34,56 +36,62 @@ export const DockIcon = ({
   onPointerEnter,
   onPointerLeave,
   shouldReduceMotion,
-}: DockIconProps): ReactElement => (
-  <m.div
-    className="relative size-12"
-    animate={{ y: active && !shouldReduceMotion ? -4 : 0 }}
-    transition={springSoft}
-    onPointerEnter={onPointerEnter}
-    onPointerLeave={onPointerLeave}
-  >
-    <AnimatePresence>
-      {active ? (
-        // The link carries the name; this is the sighted hint for an icon-only tile.
-        <m.span
-          aria-hidden
-          key="tooltip"
-          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={shouldReduceMotion ? { duration: 0 } : { ...easeOut, duration: 0.15 }}
-          className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-small font-medium text-background shadow-float"
-        >
-          {item.label}
-        </m.span>
-      ) : null}
-    </AnimatePresence>
-    {/* The press is on the link itself: whileTap on a wrapper div would make Motion give it a tab stop. */}
-    <MotionLink
-      to={item.to}
-      whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+}: DockIconProps): ReactElement => {
+  const { pathname } = useLocation();
+  const within = item.also?.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  return (
+    <m.div
+      className="relative size-12"
+      animate={{ y: active && !shouldReduceMotion ? -4 : 0 }}
       transition={springSoft}
-      activeOptions={{ exact: true }}
-      aria-label={item.label}
-      onFocus={onFocusItem}
-      className={cn(
-        'group relative flex size-full items-center justify-center rounded-full outline-none transition-[background-color,color,box-shadow] duration-150 ease-out focus-visible:ring-3 focus-visible:ring-dock-ring focus-visible:ring-offset-2 focus-visible:ring-offset-dock motion-reduce:transition-none [&_svg]:size-5',
-        item.primary
-          ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
-          : 'text-dock-foreground aria-[current=page]:bg-dock-foreground aria-[current=page]:text-dock',
-        // The glow: the dock-hover pill with a faint halo. The current page keeps its own fill.
-        active &&
-          !item.primary &&
-          'not-aria-[current=page]:bg-dock-hover not-aria-[current=page]:text-dock-hover-foreground',
-        active && 'shadow-[0_0_10px_0_color-mix(in_oklab,var(--dock-hover)_45%,transparent)]',
-      )}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
     >
-      {item.icon}
-      {/* The current page also gets a dot, so it never rests on colour alone. */}
-      <span
-        aria-hidden
-        className="absolute -bottom-1.5 left-1/2 hidden size-1 -translate-x-1/2 rounded-full bg-dock-foreground group-aria-[current=page]:block"
-      />
-    </MotionLink>
-  </m.div>
-);
+      <AnimatePresence>
+        {active ? (
+          // The link carries the name; this is the sighted hint for an icon-only tile.
+          <m.span
+            aria-hidden
+            key="tooltip"
+            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={shouldReduceMotion ? { duration: 0 } : { ...easeOut, duration: 0.15 }}
+            className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-small font-medium text-background shadow-float"
+          >
+            {item.label}
+          </m.span>
+        ) : null}
+      </AnimatePresence>
+      {/* The press is on the link itself: whileTap on a wrapper div would make Motion give it a tab stop. */}
+      <MotionLink
+        to={item.to}
+        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+        transition={springSoft}
+        activeOptions={{ exact: true }}
+        aria-label={item.label}
+        // Only when true: passing undefined would override the router's own aria-current.
+        {...(within ? { 'aria-current': 'page' as const } : {})}
+        onFocus={onFocusItem}
+        className={cn(
+          'group relative flex size-full items-center justify-center rounded-full outline-none transition-[background-color,color,box-shadow] duration-150 ease-out focus-visible:ring-3 focus-visible:ring-dock-ring focus-visible:ring-offset-2 focus-visible:ring-offset-dock motion-reduce:transition-none [&_svg]:size-5',
+          item.primary
+            ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
+            : 'text-dock-foreground aria-[current=page]:bg-dock-foreground aria-[current=page]:text-dock',
+          // The glow: the dock-hover pill with a faint halo. The current page keeps its own fill.
+          active &&
+            !item.primary &&
+            'not-aria-[current=page]:bg-dock-hover not-aria-[current=page]:text-dock-hover-foreground',
+          active && 'shadow-[0_0_10px_0_color-mix(in_oklab,var(--dock-hover)_45%,transparent)]',
+        )}
+      >
+        {item.icon}
+        {/* The current page also gets a dot, so it never rests on colour alone. */}
+        <span
+          aria-hidden
+          className="absolute -bottom-1.5 left-1/2 hidden size-1 -translate-x-1/2 rounded-full bg-dock-foreground group-aria-[current=page]:block"
+        />
+      </MotionLink>
+    </m.div>
+  );
+};

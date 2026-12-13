@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LabelManager, LoadError, Page } from '@/components';
+import { LabelManager, LoadError, Page, SectionTabs } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { useCollections, useCreateCollection, useDeleteCollection, useRenameCollection } from '@/hooks';
 
@@ -15,7 +15,7 @@ export function CollectionsPage(): ReactElement {
   const { t } = useTranslation();
   const collections = useCollections();
   return (
-    <Page title={t('organisation.collections.title')}>
+    <Page title={t('nav.library')} tabs={<SectionTabs section="library" />}>
       {collections.data ? (
         <LabelManager kind="collections" hooks={HOOKS} labels={collections.data} linkToCollections />
       ) : collections.isError ? (
