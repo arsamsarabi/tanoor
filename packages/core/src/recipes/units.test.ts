@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
-import { convertAmount } from './units';
+import { DENSITIES } from './densities';
+import { convertAmount, convertUnit, unitOf } from './units';
 
 const q = (value: number, maxValue?: number) => (maxValue === undefined ? { value } : { value, maxValue });
 
@@ -65,4 +66,34 @@ test('edge cases: zero, a unit named by a stray letter, and a figure that rounds
   expect(convertAmount(q(2), 'ls', 'metric').converted).toBe(false);
   expect(convertAmount(q(2), 'mls', 'imperial').unitText).toBe('tsp');
   expect(convertAmount(q(35.2), 'oz', 'metric')).toEqual({ quantity: q(1), unitText: 'kg', converted: true });
+});
+
+test('lengths and temperatures in a recipe line stay as written', () => {
+  for (const unit of ['in', 'inches', 'cm', '°C', '°F', 'fahrenheit']) {
+    for (const system of ['metric', 'imperial'] as const) {
+      expect(convertAmount(q(2), unit, system)).toEqual({ quantity: q(2), unitText: unit, converted: false });
+    }
+  }
+  expect(unitOf('c')).toBeNull();
+});
+
+test('convertUnit is exact within a dimension', () => {
+  expect(convertUnit(1, 'lb', 'g')).toBeCloseTo(453.592);
+  expect(convertUnit(3, 'tsp', 'tbsp')).toBeCloseTo(1);
+  expect(convertUnit(1, 'gal', 'l')).toBeCloseTo(3.78541);
+  expect(convertUnit(9, 'in', 'cm')).toBeCloseTo(22.86);
+  expect(convertUnit(212, '°f', '°c')).toBeCloseTo(100);
+  expect(convertUnit(-40, '°c', '°f')).toBeCloseTo(-40);
+  expect(convertUnit(0, '°c', '°f')).toBeCloseTo(32);
+  expect(convertUnit(2, 'Cups', 'millilitres')).toBeCloseTo(473.176);
+});
+
+test('mass and volume cross only with a density', () => {
+  expect(convertUnit(1, 'cup', 'g')).toBeNull();
+  expect(convertUnit(1, 'cup', 'g', 0.53)).toBeCloseTo(125.39, 1);
+  expect(convertUnit(125.39164, 'g', 'cup', 0.53)).toBeCloseTo(1);
+  expect(convertUnit(1, 'cm', 'g', 1)).toBeNull();
+  expect(convertUnit(1, '°c', 'ml', 1)).toBeNull();
+  expect(convertUnit(1, 'pinch', 'g', 1)).toBeNull();
+  for (const d of Object.values(DENSITIES)) expect(d).toBeGreaterThan(0.3);
 });
