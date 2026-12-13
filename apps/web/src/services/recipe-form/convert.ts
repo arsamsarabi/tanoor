@@ -33,7 +33,8 @@ const read = <T>(t: Typed<T>, parse: (s: string) => T | null): T | null | undefi
   t.kept && t.text === t.kept.text ? t.kept.value : text(t.text) === null ? null : (parse(t.text.trim()) ?? undefined);
 const minutes = (s: string): string | null => (/^\d+$/.test(s) && Number(s) > 0 ? minutesDuration(Number(s)) : null);
 
-export function draftToDocument(draft: RecipeDraft): ConvertResult {
+/** `coverRequired`: the stored recipe is Unlisted or Public now, so it can't be saved without a cover. */
+export function draftToDocument(draft: RecipeDraft, coverRequired = false): ConvertResult {
   const errors: FieldError[] = [];
   const fail = (field: string, key: string): null => {
     errors.push({ field, key: `recipes.editor.errors.${key}` });
@@ -41,6 +42,7 @@ export function draftToDocument(draft: RecipeDraft): ConvertResult {
   };
 
   const name = text(draft.name) ?? fail('name', 'nameRequired') ?? '';
+  if (coverRequired && draft.image === null) fail('image', 'coverRequired');
 
   const yieldValue = text(draft.yieldValue);
   const yieldUnit = text(draft.yieldUnit);

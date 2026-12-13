@@ -18,15 +18,19 @@ export interface RecipeEditor {
 }
 
 /** The editor's draft, its errors and the open tab. A new `initial` needs a remount (key the form). */
-export function useRecipeEditor(initial: RecipeDraft): RecipeEditor {
+export function useRecipeEditor(
+  initial: RecipeDraft,
+  initialTab: EditorView = 'basics',
+  coverRequired = false,
+): RecipeEditor {
   const [draft, setDraft] = useState<RecipeDraft>(initial);
   const [errors, setErrors] = useState<readonly FieldError[]>([]);
-  const [tab, setTab] = useState<EditorView>('basics');
+  const [tab, setTab] = useState<EditorView>(initialTab);
   const formRef = useRef<HTMLFormElement>(null);
   const update = (patch: Partial<RecipeDraft>): void => setDraft((d: RecipeDraft): RecipeDraft => ({ ...d, ...patch }));
   const errorFor = (field: string): string | undefined => errors.find((e: FieldError) => e.field === field)?.key;
   const submit = (): RecipeInput | null => {
-    const result = draftToDocument(draft);
+    const result = draftToDocument(draft, coverRequired);
     // Rendered now, with the first error's tab open, so its first invalid field can take focus.
     flushSync((): void => {
       setErrors(result.ok ? [] : result.errors);
