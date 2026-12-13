@@ -8,6 +8,7 @@ import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-sk
 import { Button } from '@/components/ui/button';
 import { type RecipeVersionSummary, useRecipeVersion, useRecipeVersions } from '@/hooks';
 import { RecipeContent, RecipeSkeleton } from '@/pages/recipes/recipe';
+import { RestoreVersion } from './RestoreVersion';
 
 // British dates, as in the admin's invite list: day before month.
 const when = (iso: string): string =>
@@ -124,7 +125,7 @@ export function HistoryPage({ recipeId }: { readonly recipeId: string }): ReactE
   );
 }
 
-/** One version's read-only snapshot: the recipe view without any controls. */
+/** One version's read-only snapshot: the recipe view, with Restore above it when it is an older version. */
 export function VersionPage({
   recipeId,
   version,
@@ -148,6 +149,7 @@ export function VersionPage({
               {t('recipes.history.all')}
             </Link>
           </div>
+          <RestoreVersion recipeId={recipeId} version={version} document={snapshot.data.document} />
           <article>
             {/* The page's h1 is the version, so the recipe title is not a heading here. */}
             <RecipeContent recipe={snapshot.data.document} titleAs="p" />

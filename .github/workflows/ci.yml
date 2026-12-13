@@ -93,6 +93,10 @@ jobs:
           BASE_URL: http://localhost:3000
       # It restores a backup, which signs everyone out.
       - run: bun run e2e:portability
+      # After onboarding too: it signs in as the admin onboarding created.
+      - run: bun run e2e:restore
+        env:
+          BASE_URL: http://localhost:3000
       # Last on purpose: it locks sign-ups on the stack.
       - run: bun run e2e:moderation
         env:
