@@ -89,7 +89,7 @@ flowchart LR
 | ------- | ---- |
 | `apps/web` | Vite build served by the API container (no separate web container) |
 | `apps/server` | HTTP API, auth, authorisation, enqueue jobs, optional sync fast-path for tiny images |
-| `apps/worker` | pg-boss consumers: image variants; later URL import / AI assist |
+| `apps/worker` | pg-boss consumers: image variants and URL import (public addresses only, checked on every redirect hop; no downloads of third-party images); later AI assist |
 | Postgres | Primary data store + job queue |
 | Media storage | Local filesystem default; S3-compatible optional via storage port |
 
