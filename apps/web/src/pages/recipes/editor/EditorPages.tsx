@@ -50,12 +50,13 @@ function EditForm({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const edit = useEditRecipe(recipe.id);
-  const [initial] = useState(() => recipeDraftOf(recipe, recipe.visibility !== 'private'));
+  const [initial] = useState(() => recipeDraftOf(recipe));
   const stale = edit.error instanceof ApiError && edit.error.status === 409;
   return (
     <RecipeEditor
       initial={initial}
       initialTab={tab}
+      coverRequired={recipe.visibility !== 'private'}
       saving={edit.isPending}
       onCancel={(): void => void navigate({ to: '/recipes/$recipeId', params: { recipeId: recipe.id } })}
       saveError={

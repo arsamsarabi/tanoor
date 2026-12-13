@@ -118,13 +118,18 @@ export function createApp(deps: AppDeps): OpenAPIHono {
     // Shared recipe pages carry their JSON-LD in the HTML, for crawlers that don't run the app.
     const { db, appUrl } = deps;
     if (db && appUrl) {
-      app.get('/recipes/:id', async (c, next) => {
-        const html = await Bun.file(`${webDir}/index.html`).text();
-        const page = await recipePage(db, html, c.req.param('id'), appUrl.replace(/\/$/, ''));
-        if (page === html) return next();
-        c.header('Cache-Control', 'no-cache');
-        return c.html(page);
-      });
+      for (const [path, jsonLd] of [
+        ['/recipes/:id', true],
+        ['/recipes/:id/cook', false],
+      ] as const) {
+        app.get(path, async (c, next) => {
+          const html = await Bun.file(`${webDir}/index.html`).text();
+          const page = await recipePage(db, html, c.req.param('id'), appUrl.replace(/\/$/, ''), { jsonLd });
+          if (page === html) return next();
+          c.header('Cache-Control', 'no-cache');
+          return c.html(page);
+        });
+      }
     }
     app.get(
       '/*',

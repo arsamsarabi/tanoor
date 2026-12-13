@@ -201,7 +201,7 @@ test('each field error maps to the editor tab that holds its field', () => {
 
 test('a shared recipe needs a cover; a Private one does not', () => {
   const noCover = { ...stored, image: null };
-  const shared = draftToDocument(recipeDraftOf(noCover, true));
+  const shared = draftToDocument(recipeDraftOf(noCover), true);
   expect(shared.ok ? [] : shared.errors).toEqual([{ field: 'image', key: 'recipes.editor.errors.coverRequired' }]);
   expect(draftToDocument(recipeDraftOf(noCover)).ok).toBe(true);
 });

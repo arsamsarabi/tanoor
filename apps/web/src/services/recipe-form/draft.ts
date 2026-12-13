@@ -42,8 +42,6 @@ export interface RecipeDraft {
   readonly name: string;
   /** Media id of the cover. */
   readonly image: string | null;
-  /** The recipe is Unlisted or Public, so it can't be saved without a cover. Not part of the document. */
-  readonly coverRequired?: boolean;
   readonly gallery: readonly string[];
   readonly description: string;
   readonly ingredients: readonly SectionDraft<IngredientDraft>[];
@@ -113,7 +111,7 @@ export const newRecipeDraft = (): RecipeDraft => ({
 });
 
 /** The editor's state for a stored recipe. A recipe with no ingredients or steps gets an empty line to type in. */
-export function recipeDraftOf(recipe: RecipeInput, coverRequired = false): RecipeDraft {
+export function recipeDraftOf(recipe: RecipeInput): RecipeDraft {
   const ingredients = recipe.recipeIngredient.map(
     (s): SectionDraft<IngredientDraft> => ({
       key: crypto.randomUUID(),
@@ -148,7 +146,6 @@ export function recipeDraftOf(recipe: RecipeInput, coverRequired = false): Recip
   return {
     name: recipe.name,
     image: recipe.image,
-    coverRequired,
     gallery: recipe.gallery,
     description: recipe.description ?? '',
     ingredients: ingredients.length ? ingredients : [newSection(newIngredient())],

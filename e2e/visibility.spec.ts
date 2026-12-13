@@ -83,7 +83,10 @@ test('@visibility add the missing cover from Share, open the link signed out, ke
     await page.keyboard.press('Escape');
   });
 
-  await test.step('signed out, the link opens and asks not to be indexed', async () => {
+  await test.step('it is not in Explore; signed out, the link opens and asks not to be indexed', async () => {
+    const explore = await page.request.get(`/api/explore?q=${encodeURIComponent(name)}`);
+    expect(explore.status()).toBe(200);
+    expect(await explore.text()).not.toContain(id);
     const context = await browser.newContext({ baseURL: page.url() });
     expect(await (await context.request.get(url)).text()).toContain('<meta name="robots" content="noindex">');
     const visitor = await context.newPage();
@@ -102,5 +105,16 @@ test('@visibility add the missing cover from Share, open the link signed out, ke
     await expect(page.getByRole('tab', { name: 'Photos' })).toHaveAttribute('aria-selected', 'true');
     await expect(photos.getByText('A shared recipe needs a cover photo.')).toBeVisible();
     await expectNoAxeViolations(page, 'editor, shared recipe without its cover');
+  });
+
+  await test.step('Private again: the link is 404 signed out', async () => {
+    await page.goto(url);
+    // The unsaved cover removal is dropped with the page; Chromium's leave prompt is accepted by Playwright.
+    await page.getByRole('button', { name: 'Share' }).click();
+    await sheet.getByRole('radio', { name: 'Private' }).click();
+    await expect(sheet.getByRole('radio', { name: 'Private' })).toBeChecked();
+    const context = await browser.newContext({ baseURL: page.url() });
+    expect((await context.request.get(`/api/recipes/${id}`)).status()).toBe(404);
+    await context.close();
   });
 });

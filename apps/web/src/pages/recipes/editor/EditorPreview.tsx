@@ -6,14 +6,15 @@ import { draftToDocument, type RecipeDraft } from '@/services';
 
 interface Props {
   readonly draft: RecipeDraft;
+  readonly coverRequired?: boolean | undefined;
   /** Shows the draft's errors and opens the tab with the first one. */
   readonly onFix: () => void;
 }
 
 /** The unsaved draft as the recipe page shows it, read-only. A draft that can't be saved can't be shown either. */
-export function EditorPreview({ draft, onFix }: Props): ReactElement {
+export function EditorPreview({ draft, coverRequired, onFix }: Props): ReactElement {
   const { t } = useTranslation();
-  const result = draftToDocument(draft);
+  const result = draftToDocument(draft, coverRequired);
   if (!result.ok)
     return (
       <div className="flex flex-col items-start gap-4 py-6">
