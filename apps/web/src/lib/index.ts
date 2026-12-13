@@ -6,6 +6,6 @@ export { easeOut, springSoft, stagger } from './motion';
 export { applyPalette, currentPalette, getPalettePreference, initPalette, setPalette } from './palette';
 export { cropToBlob } from './photo';
 export { createQueryClient } from './query-client';
-export { adminGuard, exploreGuard, setupGuard, signedInGuard } from './router';
+export { adminGuard, exploreGuard, setupGuard, signedInGuard, welcomeGuard } from './router';
 export { toastSuccess } from './toast';
 export { cn } from './utils';

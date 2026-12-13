@@ -9,6 +9,7 @@ export * from './invites';
 export * from './media';
 export * from './moderation';
 export * from './offline';
+export * from './onboarding';
 export * from './organisation';
 export * from './preferences';
 export * from './recipes';

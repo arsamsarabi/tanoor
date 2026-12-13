@@ -237,6 +237,23 @@
     "pending": "Setting up…",
     "finish": "Finish setup"
   },
+  "welcome": {
+    "step": "Step {{n}} of 2",
+    "skip": "Skip welcome",
+    "cook": {
+      "title": "How you cook",
+      "intro": "Choose how amounts show and what you avoid. You can change this later under Preferences.",
+      "next": "Next"
+    },
+    "recipe": {
+      "title": "Your first recipe",
+      "intro": "Bring one you already love, from a web page or from memory.",
+      "write": "Write it yourself",
+      "paste": "Already have the ingredients as text? In the Ingredients tab, choose Paste a list.",
+      "cooking": "When it's time to cook, open the recipe and choose Cook for one step at a time, with timers.",
+      "later": "Not now"
+    }
+  },
   "measurement": {
     "metric": "Metric (g, ml)",
     "imperial": "US customary (oz, lb, cups, spoons)",

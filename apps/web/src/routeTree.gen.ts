@@ -19,6 +19,7 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as StyleguideRouteImport } from './routes/styleguide'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdminBackupRouteImport } from './routes/admin/backup'
 import { Route as AdminInstanceRouteImport } from './routes/admin/instance'
 import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
@@ -86,6 +87,11 @@ const StyleguideRoute = StyleguideRouteImport.update({
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
   id: '/verify-email',
   path: '/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminBackupRoute = AdminBackupRouteImport.update({
@@ -192,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignUpRoute
   '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/backup': typeof AdminBackupRoute
   '/admin/instance': typeof AdminInstanceRoute
   '/admin/moderation': typeof AdminModerationRoute
@@ -222,6 +229,7 @@ export interface FileRoutesByTo {
   '/sign-up': typeof SignUpRoute
   '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/backup': typeof AdminBackupRoute
   '/admin/instance': typeof AdminInstanceRoute
   '/admin/moderation': typeof AdminModerationRoute
@@ -253,6 +261,7 @@ export interface FileRoutesById {
   '/sign-up': typeof SignUpRoute
   '/styleguide': typeof StyleguideRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/backup': typeof AdminBackupRoute
   '/admin/instance': typeof AdminInstanceRoute
   '/admin/moderation': typeof AdminModerationRoute
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/styleguide'
     | '/verify-email'
+    | '/welcome'
     | '/admin/backup'
     | '/admin/instance'
     | '/admin/moderation'
@@ -315,6 +325,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/styleguide'
     | '/verify-email'
+    | '/welcome'
     | '/admin/backup'
     | '/admin/instance'
     | '/admin/moderation'
@@ -345,6 +356,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/styleguide'
     | '/verify-email'
+    | '/welcome'
     | '/admin/backup'
     | '/admin/instance'
     | '/admin/moderation'
@@ -376,6 +388,7 @@ export interface RootRouteChildren {
   SignUpRoute: typeof SignUpRoute
   StyleguideRoute: typeof StyleguideRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  WelcomeRoute: typeof WelcomeRoute
   AdminBackupRoute: typeof AdminBackupRoute
   AdminInstanceRoute: typeof AdminInstanceRoute
   AdminModerationRoute: typeof AdminModerationRoute
@@ -466,6 +479,13 @@ declare module '@tanstack/react-router' {
       path: '/verify-email'
       fullPath: '/verify-email'
       preLoaderRoute: typeof VerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/backup': {
@@ -608,6 +628,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignUpRoute: SignUpRoute,
   StyleguideRoute: StyleguideRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  WelcomeRoute: WelcomeRoute,
   AdminBackupRoute: AdminBackupRoute,
   AdminInstanceRoute: AdminInstanceRoute,
   AdminModerationRoute: AdminModerationRoute,
