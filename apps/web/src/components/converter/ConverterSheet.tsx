@@ -26,7 +26,11 @@ export function ConverterSheet({
           {t('converter.open')}
         </Button>
       </SheetTrigger>
-      <SheetContent side={side} closeLabel={t('converter.close')} className="overflow-y-auto p-4">
+      <SheetContent
+        side={side}
+        closeLabel={t('converter.close')}
+        className="overflow-y-auto p-4 data-[side=left]:w-full data-[side=right]:w-full"
+      >
         <SheetHeader className="p-0">
           <SheetTitle className="font-heading text-section">{t('converter.title')}</SheetTitle>
           <SheetDescription>{t('converter.intro')}</SheetDescription>

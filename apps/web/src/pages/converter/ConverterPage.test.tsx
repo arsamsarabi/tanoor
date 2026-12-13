@@ -39,5 +39,5 @@ test('an unreadable amount says what to type instead of a number', async () => {
   await userEvent.clear(amount);
   await userEvent.type(amount, 'lots');
   expect(amount.getAttribute('aria-invalid')).toBe('true');
-  expect(screen.getByRole('status').textContent).toContain('Enter a number');
+  expect(screen.getByRole('status').textContent).toContain('Enter an amount above zero');
 });

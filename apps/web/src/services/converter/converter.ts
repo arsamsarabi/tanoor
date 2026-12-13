@@ -25,7 +25,7 @@ const UNITS: Readonly<Record<ConverterCategory, readonly string[]>> = {
   liquid: LIQUID,
   temperature: ['°c', '°f'],
   length: ['mm', 'cm', 'in'],
-  ingredient: [...WEIGHT, 'tsp', 'tbsp', 'cup', 'fl oz', 'ml', 'l'],
+  ingredient: [...WEIGHT, 'tsp', 'tbsp', ...LIQUID],
 };
 
 export interface ConverterForm {
@@ -79,11 +79,20 @@ export function withCategory(form: ConverterForm, category: ConverterCategory): 
 /** How a unit is written beside a number. */
 export const unitSymbol = (unit: string): string => (unit.startsWith('°') ? unit.toUpperCase() : unit);
 
-/** Amounts as recipes write them ("1 1/2", "½", "2-3"); a temperature may also be zero or below. */
+/**
+ * Amounts as recipes write them ("1 1/2", "½", "2-3") or keyboards type them (".5", "1.", "1,5").
+ * A temperature may also be zero or below, with a hyphen, dash or minus sign.
+ */
 function parseAmount(text: string, signed: boolean): Quantity | null {
-  const quantity = parseQuantity(text);
+  const plain = text
+    .trim()
+    .replace(/^[−–]/, '-')
+    // One or two digits after a comma are a decimal; three would be thousands, so those stay unread.
+    .replace(/^(-?\d*),(\d{1,2})$/, '$1.$2')
+    .replace(/^(-?)\./, '$10.')
+    .replace(/(\d)\.$/, '$1');
+  const quantity = parseQuantity(plain);
   if (quantity || !signed) return quantity;
-  const plain = text.trim().replace('−', '-');
   return /^-?\d+(\.\d+)?$/.test(plain) ? { value: Number(plain) } : null;
 }
 
@@ -97,7 +106,13 @@ function format(value: number, approximate: boolean): string {
 
 export type ConverterResult =
   | { readonly status: 'empty' | 'invalid' }
-  | { readonly status: 'ok'; readonly text: string; readonly approximate: boolean };
+  /** One figure, or the two ends of a range; `plural` when the unit after them takes one ("2 cups"). */
+  | {
+      readonly status: 'ok';
+      readonly parts: readonly string[];
+      readonly plural: boolean;
+      readonly approximate: boolean;
+    };
 
 export function converterResult(form: ConverterForm): ConverterResult {
   if (!form.amount.trim()) return { status: 'empty' };
@@ -112,7 +127,7 @@ export function converterResult(form: ConverterForm): ConverterResult {
     if (out === null) return { status: 'invalid' };
     parts.push(format(out, approximate));
   }
-  return { status: 'ok', text: parts.join('–'), approximate };
+  return { status: 'ok', parts, plural: Number(parts.at(-1)) > 1, approximate };
 }
 
 export interface ConverterLine {
@@ -120,6 +135,14 @@ export interface ConverterLine {
   readonly label: string;
   /** The form this line fills in. It never picks the ingredient: a name is not a density. */
   readonly form: ConverterForm;
+}
+
+/** A picked recipe line fills the form; someone already converting by ingredient stays there, with theirs. */
+export function withLine(form: ConverterForm, line: ConverterLine): ConverterForm {
+  const next = { ...line.form, ingredient: form.ingredient };
+  return form.category === 'ingredient' && UNITS.ingredient.includes(next.from)
+    ? withFrom({ ...form, amount: next.amount }, next.from)
+    : next;
 }
 
 interface Line {

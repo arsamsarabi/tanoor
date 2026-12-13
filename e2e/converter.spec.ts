@@ -95,6 +95,16 @@ test('@converter from the nav, a recipe and cooking mode, and with no network', 
     await expect(sheet.locator('output')).toContainText('354.88 ml');
     await choose(page, 'What to convert', 'Weight and volume, by ingredient');
     await expect(sheet.locator('output')).toContainText('188 g');
+    // At phone width no chosen name is cut off: the unit's symbol is at its end.
+    const clipped = await sheet
+      .locator('[data-slot="select-value"]')
+      .evaluateAll((all) =>
+        all
+          .filter((el) => el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth)
+          .map((el) => el.textContent),
+      );
+    expect(clipped).toEqual([]);
+    await page.screenshot({ path: 'test-results/converter-sheet-375.png' });
     await expectNoAxeViolations(page, 'the converter sheet');
     await page.keyboard.press('Escape');
     await expect(sheet).toHaveCount(0);

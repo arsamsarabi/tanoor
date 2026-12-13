@@ -8,9 +8,13 @@ import {
   unitsTo,
   withCategory,
   withFrom,
+  withLine,
 } from './converter';
 
-const ok = (text: string, approximate = false) => ({ status: 'ok', text, approximate }) as const;
+const ok = (text: string | string[], approximate = false) => {
+  const parts = [text].flat();
+  return { status: 'ok', parts, plural: Number(parts.at(-1)) > 1, approximate } as const;
+};
 
 test('every offered pair of units converts, and only ingredient ones are approximate', () => {
   for (const category of CONVERTER_CATEGORIES) {
@@ -30,7 +34,7 @@ test('universal results', () => {
   expect(converterResult({ ...converterStart('temperature'), amount: '−18' })).toEqual(ok('-0.4'));
   expect(converterResult({ ...converterStart('temperature'), amount: '32', from: '°f', to: '°c' })).toEqual(ok('0'));
   expect(converterResult({ ...converterStart('weight'), amount: '1 1/2' })).toEqual(ok('42.52'));
-  expect(converterResult({ ...converterStart('length'), amount: '8-9' })).toEqual(ok('20.32–22.86'));
+  expect(converterResult({ ...converterStart('length'), amount: '8-9' })).toEqual(ok(['20.32', '22.86']));
 });
 
 test('an ingredient result is rounded as the estimate it is', () => {
@@ -43,6 +47,37 @@ test('a tiny result keeps its figures instead of reading as 0', () => {
     ok('0.0026', true),
   );
   expect(converterResult({ ...converterStart('liquid'), from: 'ml', to: 'gal' })).toEqual(ok('0.0002642'));
+});
+
+test('keyboard spellings of a number are read', () => {
+  const weight = (amount: string) => converterResult({ ...converterStart('weight'), from: 'g', to: 'g', amount });
+  for (const [typed, read] of [
+    ['.5', '0.5'],
+    ['1.', '1'],
+    ['1,5', '1.5'],
+    [',5', '0.5'],
+  ] as const) {
+    expect(weight(typed)).toEqual(ok(read));
+  }
+  expect(weight('1,500')).toEqual({ status: 'invalid' });
+  expect(converterResult({ ...converterStart('temperature'), amount: '–18', to: '°c' })).toEqual(ok('-18'));
+});
+
+test('a picked line keeps the ingredient, and stays by ingredient when that is where the cook is', () => {
+  const [milk] = converterLines([{ items: [{ id: 'm', name: 'milk', quantity: { value: 2 }, unitText: 'pints' }] }]);
+  if (!milk) throw new Error('no line');
+  const byIngredient = { ...converterStart('ingredient'), ingredient: 'milk' } as const;
+  expect(withLine(byIngredient, milk)).toMatchObject({
+    category: 'ingredient',
+    ingredient: 'milk',
+    amount: '2',
+    from: 'pt',
+    to: 'g',
+  });
+  expect(withLine({ ...converterStart('weight'), ingredient: 'milk' }, milk)).toMatchObject({
+    category: 'liquid',
+    ingredient: 'milk',
+  });
 });
 
 test('empty and unreadable amounts give no number', () => {
