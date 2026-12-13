@@ -25,6 +25,9 @@ A gzip-compressed ustar tar. Every name is a plain relative path (letters, digit
   "owner": { "name": "Ann" },
   "recipes": 12,
   "preferences": { "suitableForDiet": ["VeganDiet"], "allergens": ["peanuts"] },
+  "households": [
+    { "name": "Home", "roleName": "owner", "dateJoined": "2026-12-13T10:00:00.000Z", "sharedRecipes": ["<recipeId>"], "sharedCollections": ["Weeknights"] }
+  ],
   "media": [
     { "id": "<assetId>", "file": "media/<assetId>.webp", "bytes": 48213, "sha256": "<hex>", "width": 1600, "height": 1200 }
   ]
@@ -32,6 +35,8 @@ A gzip-compressed ustar tar. Every name is a plain relative path (letters, digit
 ```
 
 `media[].sha256` and `bytes` are the checksum and size of the file in the bundle.
+
+`households` lists the households you belong to, your role (`roleName`) in each, when you joined (`dateJoined`), and which of **your own** recipes (ids) and collections (names) you shared with it. Other members and what they shared are not in your export.
 
 ## `recipes.json`
 
@@ -57,7 +62,7 @@ Each recipe:
 
 ## What is never included
 
-Other people's recipes, their notes and names, editor ids, account ids and emails, sessions and passwords.
+Other people's recipes, their notes and names (household members included), editor ids, account ids and emails, sessions and passwords. A recipe shared with you stays its owner's and is not in your export; an adaptation you made of it is yours and is.
 
 ## Version policy
 
@@ -73,7 +78,7 @@ Other people's recipes, their notes and names, editor ids, account ids and email
 
 ## Instance backup (`tanoor-backup`, version 1)
 
-`GET /api/admin/backup` (admin only) and `POST /api/admin/restore`. A gzip tar with `manifest.json` first (`format: "tanoor-backup"`, `formatVersion`, `createdAt`, `appVersion`, `schemaMigrations`, per-table `rows` and `sha256`, and every photo file's `key`, `bytes` and `sha256`), `data/<table>.json` for `users`, `accounts`, `instance_settings`, `user_preferences`, `categories`, `tags`, `collections`, `recipes`, `recipe_versions`, `recipe_tags`, `collection_recipes`, `recipe_favourites`, `recipe_reports`, `media_assets`, `media_variants`, `cooking_notes` and `recipe_imports`, and `media/<storageKey>` for every stored photo file. Sessions, verification tokens and invites are not saved, and neither is `recipes.search_vector`, which the database generates.
+`GET /api/admin/backup` (admin only) and `POST /api/admin/restore`. A gzip tar with `manifest.json` first (`format: "tanoor-backup"`, `formatVersion`, `createdAt`, `appVersion`, `schemaMigrations`, per-table `rows` and `sha256`, and every photo file's `key`, `bytes` and `sha256`), `data/<table>.json` for `users`, `accounts`, `instance_settings`, `user_preferences`, `categories`, `tags`, `collections`, `recipes`, `recipe_versions`, `recipe_tags`, `collection_recipes`, `recipe_favourites`, `recipe_reports`, `media_assets`, `media_variants`, `cooking_notes`, `recipe_imports`, `households`, `household_members` and `resource_grants`, and `media/<storageKey>` for every stored photo file. Sessions, verification tokens and invites (instance and household) are not saved, and neither is `recipes.search_vector`, which the database generates.
 
 A backup restores only into a Tanoor with the same number of database migrations (the same version); otherwise the restore is refused with `409` naming both counts. The archive holds every password hash and all private recipes and is not encrypted: store it like a password file, or encrypt it yourself.
 

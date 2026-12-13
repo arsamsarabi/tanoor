@@ -13,12 +13,15 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError } from 'better-auth/api';
 import { admin } from 'better-auth/plugins';
 import { type AccountEmailKind, accountEmail, type SendMail } from '@/email';
+import { HOUSEHOLD_INVITE_HEADER, hashHouseholdCode } from '@/households/codes';
 import { hashInviteToken, INVITE_HEADER } from '@/instance/invites';
 import { SETUP_CODE_HEADER, type SetupGate } from '@/instance/setup-code';
 
 export const SIGN_UPS_CLOSED = 'Sign-ups are closed on this Tanoor. Ask its admin if you need an account.';
 export const INVITE_REQUIRED = 'This Tanoor is invite-only. Ask its admin for an invite link.';
 export const INVITE_INVALID = 'That invite link has expired or has already been used. Ask for a new one.';
+export const HOUSEHOLD_CODE_REFUSED =
+  "That household code can't create an account: it may have expired or been used. Ask the admin for an invite link.";
 export const WRONG_SETUP_CODE = "That setup code isn't right. Find the current one in the server log.";
 export const NAME_TOO_LONG = 'Use a name of 100 characters or fewer.';
 export const SETUP_LOCKED = 'Too many wrong setup codes. Restart Tanoor, then use the new code from the server log.';
@@ -76,6 +79,7 @@ function authConfig(db: Db, opts: AuthOptions) {
   const { sendMail } = opts;
   // Invites claimed in create.before, by the request context Better Auth also passes to create.after.
   const claimedInvites = new WeakMap<object, string>();
+  const claimedHouseholds = new WeakMap<object, string>();
   return {
     secret: opts.secret,
     baseURL: opts.baseURL,
@@ -121,6 +125,17 @@ function authConfig(db: Db, opts: AuthOptions) {
             // Not FORBIDDEN: with confirmation on, Better Auth turns a 403 from here into its
             // "check your email" reply, and the message would be lost.
             let hasInvite = false;
+            // A household code joins the new account to that household. On an invite-only instance one the
+            // admin made, without an account invite, also admits the sign-up.
+            const householdCode = selfSignUp ? ctx.headers?.get(HOUSEHOLD_INVITE_HEADER) : null;
+            if (householdCode && users > 0 && settings.registration !== 'single_user') {
+              const hash = await hashHouseholdCode(householdCode);
+              const adminOnly = settings.registration === 'invite_only' && !inviteToken;
+              if (!(await repo.claimHouseholdInvite(db, hash, { adminOnly })))
+                throw new APIError('BAD_REQUEST', { message: HOUSEHOLD_CODE_REFUSED });
+              if (ctx) claimedHouseholds.set(ctx, hash);
+              hasInvite = adminOnly;
+            }
             if (inviteToken && users > 0 && settings.registration === 'invite_only') {
               const hash = await hashInviteToken(inviteToken);
               hasInvite = await repo.claimInvite(db, hash);
@@ -149,6 +164,8 @@ function authConfig(db: Db, opts: AuthOptions) {
           after: async (user: { id: string }, ctx: { path: string; headers?: Headers } | null): Promise<void> => {
             const claimed = ctx && claimedInvites.get(ctx);
             if (claimed) await repo.recordInviteUser(db, claimed, user.id);
+            const household = ctx && claimedHouseholds.get(ctx);
+            if (household) await repo.joinByClaimedInvite(db, household, user.id);
             if ((await repo.findUserRole(db, user.id)) === 'admin' && (await repo.demoteIfAdminTaken(db, user.id)))
               log.warn('a second first sign-up became a user', { userId: user.id });
           },

@@ -7,7 +7,9 @@ import { secureHeaders } from 'hono/secure-headers';
 import { type Auth, CLIENT_IP_HEADER } from '@/auth';
 import { backupApi } from '@/backup';
 import { cookingNotesApi } from '@/cooking-notes';
+import type { SendMail } from '@/email';
 import { exportApi } from '@/export';
+import { householdsApi } from '@/households';
 import { type EnqueueImport, importsApi } from '@/imports';
 import { instanceApi } from '@/instance';
 import { type MediaDeps, mediaApi } from '@/media';
@@ -32,8 +34,8 @@ export interface AppDeps {
   readonly auth?: Auth;
   /** TANOOR_URL, for invite links. */
   readonly appUrl?: string;
-  /** Whether email is set up (password reset is offered). */
-  readonly emailEnabled?: boolean;
+  /** The mailer, when email is set up: password reset is offered and household invites can be emailed. */
+  readonly sendMail?: SendMail;
   readonly requireEmailVerification?: boolean;
   /** TANOOR_TRUSTED_PROXY. */
   readonly trustedProxy?: boolean;
@@ -57,7 +59,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
             db: deps.db,
             auth: deps.auth,
             appUrl: deps.appUrl,
-            emailEnabled: Boolean(deps.emailEnabled),
+            emailEnabled: Boolean(deps.sendMail),
             requireEmailVerification: Boolean(deps.requireEmailVerification),
           }
         : undefined,
@@ -68,6 +70,10 @@ export function createApp(deps: AppDeps): OpenAPIHono {
       ? { db: deps.db, auth: deps.auth, requireEmailVerification: Boolean(deps.requireEmailVerification) }
       : undefined;
   api.route('/', recipesApi(userDeps));
+  api.route(
+    '/',
+    householdsApi(userDeps && deps.appUrl ? { ...userDeps, appUrl: deps.appUrl, sendMail: deps.sendMail } : undefined),
+  );
   api.route(
     '/',
     importsApi(userDeps && deps.enqueueImport ? { ...userDeps, enqueueImport: deps.enqueueImport } : undefined),

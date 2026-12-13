@@ -76,7 +76,8 @@ function MoreMenu({ recipe }: { readonly recipe: Recipe }): ReactElement {
     if (!open) setPanel(null);
   };
   const pinned = snapshot.data?.pinned ?? false;
-  const canReport = !recipe.isOwner && online && instance.data?.reportButton;
+  // A Private recipe here is one a household shares with you: there is nothing public to report.
+  const canReport = !recipe.isOwner && recipe.visibility !== 'private' && online && instance.data?.reportButton;
   return (
     <>
       <DropdownMenu modal={false}>

@@ -44,6 +44,8 @@ function open(over: Record<string, unknown>, refuse = false): ReturnType<typeof 
   const fake = fakeApi({
     '/api/auth/get-session': () => Response.json({ user: { id: '1', name: 'Ada' }, session: {} }),
     [`/api/recipes/${ID}`]: () => Response.json(recipe(over)),
+    '/api/households': () => Response.json([]),
+    [`/api/grants/recipe/${ID}`]: () => Response.json([]),
     [`/api/recipes/${ID}/visibility`]: async (req: Request) =>
       refuse
         ? Response.json({ error: 'Add a cover before sharing this recipe.' }, { status: 400 })

@@ -52,7 +52,9 @@ export function useSignIn(): UseMutationResult<unknown, AuthError, Credentials> 
 export interface SignUpInput extends Credentials {
   readonly name: string;
   /** Sent as `x-tanoor-invite`. */
-  readonly invite?: string;
+  readonly invite?: string | undefined;
+  /** Sent as `x-tanoor-household-invite`: the new account joins that household. */
+  readonly household?: string | undefined;
   /** Sent as `x-tanoor-setup-code` (the first account only). */
   readonly setupCode?: string;
 }
@@ -66,10 +68,12 @@ export function useSignUp(): UseMutationResult<{ token: string | null }, AuthErr
       email,
       password,
       invite,
+      household,
       setupCode,
     }: SignUpInput): Promise<{ token: string | null }> => {
       const headers: Record<string, string> = {};
       if (invite) headers['x-tanoor-invite'] = invite;
+      if (household) headers['x-tanoor-household-invite'] = household;
       if (setupCode) headers['x-tanoor-setup-code'] = setupCode;
       return unwrap(await authClient.signUp.email({ name, email, password }, { headers }));
     },

@@ -1,7 +1,8 @@
 // Organisation rules on top of the repositories. Every row here belongs to one user; anything that isn't
 // the caller's is "not found", never "forbidden", like recipes.
 import type { z } from '@hono/zod-openapi';
-import { ConflictError, NotFoundError, ValidationError } from '@tanoor/core/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@tanoor/core/errors';
+import { permissionFor, strongest } from '@tanoor/core/households';
 import { type Db, repo } from '@tanoor/db';
 import { getRecipe } from '@/recipes/recipes-service';
 import { ORGANISATION_LIMITS, type Organisation } from './schemas';
@@ -30,6 +31,31 @@ export async function createNamed(db: Db, kind: Kind, userId: string, name: stri
 export async function getNamed(db: Db, kind: Kind, userId: string, id: string): Promise<repo.NamedRow> {
   const row = (await repo.listNamed(db, kind, userId)).find((r) => r.id === id);
   if (!row) throw notFound(kind);
+  return row;
+}
+
+/** The user's own collection, or one shared with a household of theirs, else not found. */
+export async function getCollection(
+  db: Db,
+  userId: string,
+  id: string,
+): Promise<repo.NamedRow & { ownerUserId: string | null }> {
+  const row = await repo.findCollectionFor(db, id, userId);
+  if (!row) throw notFound('collections');
+  return row;
+}
+
+/** getCollection, and the user may change what is in it. */
+async function writableCollection(
+  db: Db,
+  userId: string,
+  id: string,
+): Promise<repo.NamedRow & { ownerUserId: string | null }> {
+  const row = await getCollection(db, userId, id);
+  if (row.ownerUserId === userId) return row;
+  const grants = await repo.collectionGrantsFor(db, id, userId);
+  const permission = strongest(grants.map((g) => permissionFor('collection', g.role, g.permissions)));
+  if (permission !== 'WritePermission') throw new ForbiddenError("You can't change this collection.");
   return row;
 }
 
@@ -92,8 +118,15 @@ export async function setLabels(
 
 /** Saves a link, not a copy: no recipe and no adaptation is created. The recipe must be readable by the user. */
 export async function addToCollection(db: Db, userId: string, collectionId: string, recipeId: string): Promise<void> {
-  await getNamed(db, 'collections', userId, collectionId);
-  await getRecipe(db, recipeId, userId);
+  const collection = await writableCollection(db, userId, collectionId);
+  const recipe = await getRecipe(db, recipeId, userId);
+  // Putting the owner's recipe in would share what they didn't choose to.
+  if (
+    collection.ownerUserId !== userId &&
+    recipe.ownerUserId === collection.ownerUserId &&
+    recipe.visibility !== 'public'
+  )
+    throw new ForbiddenError('Only its owner can add that recipe to this collection.');
   await repo.addToCollection(db, collectionId, recipeId);
 }
 
@@ -103,7 +136,7 @@ export async function removeFromCollection(
   collectionId: string,
   recipeId: string,
 ): Promise<void> {
-  await getNamed(db, 'collections', userId, collectionId);
+  await writableCollection(db, userId, collectionId);
   await repo.removeFromCollection(db, collectionId, recipeId);
 }
 
