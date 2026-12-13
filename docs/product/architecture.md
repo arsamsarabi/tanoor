@@ -121,7 +121,7 @@ Domain logic belongs in `packages/core` and is tested without HTTP. `apps/server
 How the signed-in app is put together. The look and the rules for each piece are in the [design guide](../design/guide.md).
 
 - **Header and user menu** (`components/app-header.tsx`, `user-menu.tsx`): the logo and instance name on the start side, the account menu (Preferences, Admin for admins, Sign out) on the end. Signed out, a Sign in link instead. No navigation lives here.
-- **Dock** (`components/app-dock.tsx` on `smoothui/dock`): Library, Explore, Search and + New, for signed-in cooks. The root route hides it on setup and the account pages (`NO_DOCK` in `routes/__root.tsx`: sign in, sign up, forgot and reset password, verify email) and pads the content so it never covers the last item.
+- **Dock** (`components/app-dock.tsx` on `smoothui/dock`): Library, Explore, Converter and + New, for signed-in cooks. The root route hides it on setup and the account pages (`NO_DOCK` in `routes/__root.tsx`: sign in, sign up, forgot and reset password, verify email) and pads the content so it never covers the last item.
 - **Page layout** (`components/page.tsx`): the gutter, the H1 and the gap below it, in three widths (reading, recipe, grid). Account pages use `AuthCard` instead.
 - **States kit**: `ContentSkeleton` for loading, `EmptyState`, `LoadError` with Try again, `FormError` for inline errors, and Sonner toasts above the dock. `/styleguide` shows each one.
 - **Motion loading:** the root wraps the app in `LazyMotion` (strict) with `MotionConfig reducedMotion="user"`, and loads Motion's features after first render. Use `m.*`, never `motion.*`; the dock and the toaster are lazy chunks too, so Motion stays out of the first bundle.
