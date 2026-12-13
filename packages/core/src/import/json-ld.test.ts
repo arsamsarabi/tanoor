@@ -153,5 +153,5 @@ test('a long emoji channel name is not cut through a character', () => {
 test('markup nested to survive one pass leaves no tag opening behind', () => {
   expect(clean('<<b>script>alert(1)')).not.toMatch(/<[a-z/!?]/i);
   expect(clean('<<<i>/p> done <3')).not.toMatch(/<[a-z/!?]/i);
-  expect(clean('Bake < 5 min <3')).toBe('Bake < 5 min <3');
+  expect(clean('Bake < 5 min <3')).toBe('Bake < 5 min < 3');
 });

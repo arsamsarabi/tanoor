@@ -46,8 +46,8 @@ export function clean(value: unknown): string {
     decode(String(value))
       .replace(/<(br|\/p|\/li)\b[^<>]*>/gi, '\n')
       .replace(/<\/?[a-z][^<>]*>/gi, '')
-      // Removing a tag can join the pieces of another around it: no "<" is left touching a tag name.
-      .replace(/<(?=[a-z/!?])/gi, '< ')
+      // Removing a tag can join the pieces of another around it: no "<" is left touching what follows it.
+      .replace(/</g, '< ')
       .toWellFormed()
       .replace(/(?!\n)\p{Cc}/gu, ' ')
       .replace(/[^\S\n]+/g, ' ')

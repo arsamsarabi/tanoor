@@ -14,6 +14,7 @@ import {
   canVerify,
   changedFields,
   documentProblems,
+  keepPhotos,
   mediaIdsOf,
   publishedAt,
   type RecipeDocument,
@@ -23,6 +24,7 @@ import {
 } from '@tanoor/core/recipes';
 import { type Db, type Executor, repo } from '@tanoor/db';
 import type { Recipe, RecipeCreate, RecipeEdit } from './schemas';
+import { StoredDocument } from './snapshot';
 import { documentOf, type Original, recipeView } from './view';
 
 type Row = repo.RecipeRow;
@@ -150,6 +152,32 @@ export async function editRecipe(db: Db, id: string, userId: string, edit: z.inf
     // A shared recipe keeps a cover.
     assertCoverFor(row.visibility, after.image);
     await attachPhotos(tx, id, userId, after);
+    return saveDocument(tx, row, after, userId);
+  });
+}
+
+/**
+ * Restore: writes an old version's document to the live recipe as version n+1; history is only added to.
+ * A photo that is gone, or now on another recipe, is left out. `currentVersion` is the save's optimistic lock.
+ */
+export async function restoreVersion(
+  db: Db,
+  id: string,
+  userId: string,
+  version: number,
+  currentVersion: number,
+): Promise<Row> {
+  return db.transaction(async (tx) => {
+    const row = await lockOwn(tx, id, userId);
+    if (row.version !== currentVersion) throw new ConflictError(STALE);
+    const stored = await repo.findVersion(tx, id, version);
+    if (!stored) throw notFound();
+    const parsed = StoredDocument.safeParse(stored.snapshot.document);
+    if (!parsed.success) throw new ValidationError("This version can't be restored.");
+    const attached = await repo.attachAssets(tx, id, userId, mediaIdsOf(parsed.data));
+    const after = keepPhotos(parsed.data, attached);
+    assertSound(after);
+    assertCoverFor(row.visibility, after.image);
     return saveDocument(tx, row, after, userId);
   });
 }

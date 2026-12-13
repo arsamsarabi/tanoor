@@ -16,6 +16,7 @@ import { ALLERGENS, DOCUMENT_FIELDS, RESTRICTED_DIETS } from '@tanoor/core/recip
 import { repo } from '@tanoor/db';
 import { z } from 'zod';
 import { RecipeInput } from '@/recipes/schemas';
+import { withStepImages } from '@/recipes/snapshot';
 
 export const BACKUP_FORMAT = 'tanoor-backup';
 export const BACKUP_FORMAT_VERSION = 1;
@@ -46,21 +47,6 @@ export const BackupManifest = z
   })
   .strict();
 export type BackupManifest = z.infer<typeof BackupManifest>;
-
-// Steps saved before photos existed have no image key; the API reads them as null.
-const withStepImages = (v: unknown): unknown => {
-  if (typeof v !== 'object' || v === null || !('recipeInstructions' in v) || !Array.isArray(v.recipeInstructions)) {
-    return v;
-  }
-  return {
-    ...v,
-    recipeInstructions: v.recipeInstructions.map((s: Record<string, unknown>) =>
-      Array.isArray(s.itemListElement)
-        ? { ...s, itemListElement: s.itemListElement.map((x: Record<string, unknown>) => ({ image: null, ...x })) }
-        : s,
-    ),
-  };
-};
 
 const recipeRow = z.preprocess(
   withStepImages,

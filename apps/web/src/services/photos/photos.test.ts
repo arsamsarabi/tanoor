@@ -4,6 +4,7 @@ import {
   clampArea,
   exportSize,
   MAX_EDGE,
+  missingPhotos,
   moveAt,
   photoSrcSet,
   placeholderIndex,
@@ -72,4 +73,14 @@ test('placeholderLook is stable per name and gives a library many looks, not one
   const looks = new Set(names.map((n) => JSON.stringify(placeholderLook(n, 2))));
   expect(looks.size).toBeGreaterThan(20);
   expect(placeholderLook('x', 0).picture).toBe(0);
+});
+
+test('missingPhotos counts the photos a restore could not bring back', () => {
+  const doc = (image: string | null, gallery: string[]): Parameters<typeof missingPhotos>[0] => ({
+    image,
+    gallery,
+    recipeInstructions: [],
+  });
+  expect(missingPhotos(doc('a', ['b', 'c']), doc('a', ['c']))).toBe(1);
+  expect(missingPhotos(doc(null, []), doc(null, []))).toBe(0);
 });

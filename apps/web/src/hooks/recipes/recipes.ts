@@ -128,6 +128,35 @@ export function useVerifyRecipe(id: string) {
   });
 }
 
+export interface RestoreRequest {
+  /** The version to bring back. */
+  readonly version: number;
+  /** The recipe's version now; a stale one fails with 409. */
+  readonly currentVersion: number;
+}
+
+/**
+ * Restores an old version as a new one.
+ * @example restore.mutate({ version: 1, currentVersion: 3 })
+ */
+// biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
+export function useRestoreRecipeVersion(id: string) {
+  const qc = useQueryClient();
+  return useMutation<Recipe, ApiError, RestoreRequest>({
+    mutationFn: async ({ version, currentVersion }: RestoreRequest): Promise<Recipe> =>
+      unwrap(
+        await api.POST('/recipes/{id}/versions/{version}/restore', {
+          params: { path: { id, version } },
+          body: { currentVersion },
+        }),
+      ),
+    onSuccess: (recipe: Recipe) => saved(qc, recipe),
+    // Someone saved meanwhile: fetch the history again, so the next try starts from what is there now.
+    onError: (error: ApiError) =>
+      error.status === 409 ? qc.invalidateQueries({ queryKey: recipeKey(id) }) : undefined,
+  });
+}
+
 // biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
 export function useAdaptRecipe(id: string) {
   const qc = useQueryClient();
