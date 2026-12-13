@@ -12,7 +12,7 @@
     "@tanoor/core": "workspace:*",
     "@tanoor/db": "workspace:*",
     "@tanoor/media": "workspace:*",
-    "pg-boss": "12.40.0"
+    "pg-boss": "12.41.0"
   },
   "devDependencies": {
     "sharp": "0.35.6"
