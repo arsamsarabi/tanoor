@@ -85,8 +85,10 @@ export interface RecipeContentProps {
   readonly titleAs?: 'h1' | 'p';
   /** Byline and credits, shown in the title card under the description. */
   readonly byline?: ReactNode;
-  /** Shown under the title card; read-only views leave it out. */
+  /** Closes the title card; read-only views leave it out. */
   readonly actions?: ReactNode;
+  /** Beside the Ingredients heading: the converter, on the recipe page. */
+  readonly ingredientsAction?: ReactNode;
   /** False where the recipe changes as you watch (the editor's preview), so lines don't enter again. */
   readonly animate?: boolean;
   /** Ingredient ids to mark as kept as written. */
@@ -99,6 +101,7 @@ export function RecipeContent({
   titleAs: Title = 'h1',
   byline,
   actions,
+  ingredientsAction,
   animate = true,
   flagged = [],
 }: RecipeContentProps): ReactElement {
@@ -154,8 +157,8 @@ export function RecipeContent({
             </div>
           ) : null}
           {facts.length ? <InfoRow facts={facts} /> : null}
+          {actions}
         </div>
-        {actions}
       </div>
 
       <div className="grid items-start gap-12 md:grid-cols-[1fr_1.6fr] md:gap-10">
@@ -168,9 +171,12 @@ export function RecipeContent({
           tabIndex={0}
           className="flex flex-col gap-4 rounded-xl bg-muted p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring md:sticky md:top-[var(--sticky-top,1.5rem)] md:max-h-[calc(100dvh-var(--sticky-top,1.5rem)-6.5rem-env(safe-area-inset-bottom))] md:overflow-y-auto"
         >
-          <h2 id="ingredients" className={SECTION}>
-            {t('recipes.view.ingredients')}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="ingredients" className={SECTION}>
+              {t('recipes.view.ingredients')}
+            </h2>
+            {ingredientsAction}
+          </div>
           {recipe.recipeIngredient.map((s, i: number) => (
             // Sections have no id; their order is their identity.
             <div key={i} className="flex flex-col gap-1">

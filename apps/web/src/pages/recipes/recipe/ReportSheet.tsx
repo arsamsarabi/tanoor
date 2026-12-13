@@ -1,4 +1,3 @@
-import { IconFlag } from '@tabler/icons-react';
 import { REPORT_NOTE_MAX, REPORT_REASONS } from '@tanoor/core/instance';
 import { Direction } from 'radix-ui';
 import { type ChangeEvent, type FormEvent, type ReactElement, useState } from 'react';
@@ -8,9 +7,9 @@ import { FormError } from '@/components';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
-import { type Recipe, type ReportReason, useInstance, useReportRecipe, useSession } from '@/hooks';
+import { type Recipe, type ReportReason, useReportRecipe } from '@/hooks';
 
 const isReason = (v: string): v is ReportReason => (REPORT_REASONS as readonly string[]).includes(v);
 
@@ -66,23 +65,35 @@ function ReportForm({ recipe, onDone }: { readonly recipe: Recipe; readonly onDo
   );
 }
 
-/** Signed-in cooks see Report on other people's recipes when the instance has the button on. */
-export function ReportAction({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
+/** Report someone else's recipe. Opened from the More menu, which decides who is offered it. */
+export function ReportSheet({
+  recipe,
+  open,
+  onOpenChange,
+  onCloseAutoFocus,
+}: {
+  readonly recipe: Recipe;
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly onCloseAutoFocus: (e: Event) => void;
+}): ReactElement {
   const { t } = useTranslation();
-  const instance = useInstance();
-  const session = useSession();
   const side = Direction.useDirection() === 'rtl' ? 'left' : 'right';
   const [sent, setSent] = useState(false);
-  if (recipe.isOwner || !session.data || !instance.data?.reportButton) return null;
   return (
-    <Sheet onOpenChange={(open: boolean): void => (open ? undefined : setSent(false))}>
-      <SheetTrigger asChild>
-        <Button type="button" variant="ghost" className="h-11 px-4">
-          <IconFlag aria-hidden />
-          {t('report.open')}
-        </Button>
-      </SheetTrigger>
-      <SheetContent side={side} closeLabel={t('report.close')} className="overflow-y-auto">
+    <Sheet
+      open={open}
+      onOpenChange={(next: boolean): void => {
+        if (!next) setSent(false);
+        onOpenChange(next);
+      }}
+    >
+      <SheetContent
+        side={side}
+        closeLabel={t('report.close')}
+        className="overflow-y-auto"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <SheetHeader>
           <SheetTitle className="font-heading text-section">{t('report.title', { name: recipe.name })}</SheetTitle>
           <SheetDescription>{t('report.intro')}</SheetDescription>

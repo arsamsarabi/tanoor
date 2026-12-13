@@ -110,7 +110,8 @@ test('@organisation Explore lists only Public recipes; favourite, filter, sort, 
 
   await test.step('organise: a collection from the recipe page', async () => {
     await page.getByRole('link', { name: pub }).click();
-    await page.getByRole('button', { name: 'Organise' }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Organise' }).click();
     const sheet = page.getByRole('dialog');
     await sheet.getByLabel('New collection').fill(`Weeknights ${stamp}`);
     await sheet.getByRole('button', { name: 'Add collection' }).click();

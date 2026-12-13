@@ -1,13 +1,11 @@
-import { IconFolders } from '@tabler/icons-react';
 import { Direction } from 'radix-ui';
 import { type ReactElement, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError, LoadError, NameForm } from '@/components';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import {
   type Label as Named,
   type RecipeOrganisation,
@@ -203,23 +201,28 @@ export function OrganiseSheet({
   recipeId,
   isOwner,
   org,
+  open,
+  onOpenChange,
+  onCloseAutoFocus,
 }: {
   readonly recipeId: string;
   readonly isOwner: boolean;
   readonly org: RecipeOrganisation;
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly onCloseAutoFocus: (e: Event) => void;
 }): ReactElement {
   const { t } = useTranslation();
   // Opens from the inline-end edge: the right in LTR, the left in RTL.
   const side = Direction.useDirection() === 'rtl' ? 'left' : 'right';
   return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button type="button" variant="outline" className="h-11 px-4">
-          <IconFolders aria-hidden />
-          {t('organisation.sheet.open')}
-        </Button>
-      </SheetTrigger>
-      <SheetContent side={side} closeLabel={t('organisation.sheet.close')} className="overflow-y-auto">
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side={side}
+        closeLabel={t('organisation.sheet.close')}
+        className="overflow-y-auto"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <SheetHeader>
           <SheetTitle className="font-heading text-section">{t('organisation.sheet.title')}</SheetTitle>
           <SheetDescription>{t('organisation.sheet.intro')}</SheetDescription>

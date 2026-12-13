@@ -705,6 +705,7 @@
     "notesNeedConnection": "You can read your note offline. Editing it needs a connection.",
     "keep": "Keep offline",
     "kept": "Kept offline",
+    "unkept": "No longer kept offline",
     "recent": "Recently opened",
     "savedOn": "Saved {{date}}",
     "remove": "Remove",
