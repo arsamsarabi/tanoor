@@ -1,4 +1,3 @@
-import { ValidationError } from '../errors';
 import type { Visibility } from '../instance';
 
 export interface Shared {
