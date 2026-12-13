@@ -23,6 +23,7 @@ export function EditorPhotos({ draft, update, err }: Props): ReactElement {
       <section className="flex flex-col gap-3">
         <h2 className="font-heading text-section">{t('photos.cover.label')}</h2>
         <p className="text-small text-muted-foreground">{t('photos.cover.hint')}</p>
+        <ListError message={err('image')} />
         <PhotoPicker
           value={draft.image}
           onChange={(image: string | null): void => update({ image })}

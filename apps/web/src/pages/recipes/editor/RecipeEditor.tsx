@@ -39,6 +39,9 @@ import { type EditorView, useRecipeEditor } from './useRecipeEditor';
 
 interface Props {
   readonly initial: RecipeDraft;
+  readonly initialTab?: EditorView | undefined;
+  /** Read live, not from the draft: a visibility change bumps no version, so the form isn't rebuilt. */
+  readonly coverRequired?: boolean;
   readonly onSave: (document: RecipeInput) => void;
   readonly onCancel: () => void;
   readonly saving: boolean;
@@ -89,9 +92,17 @@ const LONG: number = RECIPE_LIMITS.longText;
 const BLOCK = (): boolean => true;
 
 /** The full-page recipe form (Decision 10), in tabs under a sticky action bar. Nothing is sent while a field has an error. */
-export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: Props): ReactElement {
+export function RecipeEditor({
+  initial,
+  initialTab,
+  coverRequired,
+  onSave,
+  onCancel,
+  saving,
+  saveError,
+}: Props): ReactElement {
   const { t } = useTranslation();
-  const { draft, update, errorFor, tab, setTab, formRef, submit } = useRecipeEditor(initial);
+  const { draft, update, errorFor, tab, setTab, formRef, submit } = useRecipeEditor(initial, initialTab, coverRequired);
   const err = (field: string): string | undefined => {
     const key = errorFor(field);
     return key ? t(key) : undefined;
@@ -270,7 +281,9 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
         </Panel>
 
         <Panel value="preview" tab={tab}>
-          {tab === 'preview' ? <EditorPreview draft={draft} onFix={(): void => void submit()} /> : null}
+          {tab === 'preview' ? (
+            <EditorPreview draft={draft} coverRequired={coverRequired} onFix={(): void => void submit()} />
+          ) : null}
         </Panel>
       </Tabs>
     </form>

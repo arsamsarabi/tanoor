@@ -44,11 +44,35 @@ jobs:
           TEST_DATABASE_URL: postgres://tanoor:tanoor@localhost:5432/tanoor
       - run: bun run build
 
+  changes:
+    name: Find what changed
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+    outputs:
+      docs_only: ${{ steps.files.outputs.docs_only }}
+    steps:
+      - id: files
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate -q '.[] | .filename, (.previous_filename // empty)')
+          if [ -n "$files" ] && ! grep -qvE '^docs/|\.md$' <<< "$files"; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+          fi
+
   e2e:
     name: Docker image and smoke test
     runs-on: ubuntu-24.04
+    needs: changes
+    # Skipped for a docs-only pull request. If finding the changes fails, the tests run.
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     env:
       COMPOSE_FILE: deploy/docker/compose.yaml
+      AXE_QUICK: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Throwaway database password and auth secret for this run
@@ -81,6 +105,10 @@ jobs:
           BASE_URL: http://localhost:3000
       # After onboarding too, and needs the worker: it waits for each photo's sizes.
       - run: bun run e2e:media
+        env:
+          BASE_URL: http://localhost:3000
+      # After onboarding too, and needs the worker for the cover.
+      - run: bun run e2e:visibility
         env:
           BASE_URL: http://localhost:3000
       # After onboarding too: it signs in as the admin onboarding created.

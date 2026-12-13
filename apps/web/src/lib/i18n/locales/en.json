@@ -431,6 +431,7 @@
         "fix": "Show what to fix"
       },
       "errors": {
+        "coverRequired": "A shared recipe needs a cover photo. To remove it, make the recipe Private first.",
         "nameRequired": "Give the recipe a name.",
         "ingredientName": "Name the ingredient.",
         "quantity": "Enter an amount such as 2, 1 1/2, ½ or 2-3.",
@@ -538,6 +539,8 @@
         "public": "Anyone. It can appear in Explore and search."
       },
       "needsCover": "Add a cover photo to share this recipe as Unlisted or Public.",
+      "addCover": "Add a cover photo",
+      "hidden": "An admin has hidden this recipe, so its link opens for nobody but you.",
       "link": "Link to this recipe",
       "saved": "Saved.",
       "saveError": "Couldn't change who can see this recipe. Try again."
