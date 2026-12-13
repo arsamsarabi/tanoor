@@ -398,11 +398,15 @@
       },
       "sections": {
         "labels": "Diets and allergens",
-        "more": "Notes and source"
+        "more": "Notes and source",
+        "about": "The recipe",
+        "servesAndTime": "Serves and time"
       },
       "name": "Recipe name",
       "description": "Description",
       "cuisine": "Cuisine",
+      "fewer": "Make one fewer",
+      "more": "Make one more",
       "difficulty": "Difficulty",
       "yieldValue": "Makes",
       "yieldUnit": "Of what",
@@ -452,6 +456,7 @@
       "steps": {
         "item": "Step {{n}}",
         "text": "Step {{n}}",
+        "placeholder": "What happens in this step?",
         "add": "Add step",
         "moveUp": "Move step {{n}} up",
         "moveDown": "Move step {{n}} down",

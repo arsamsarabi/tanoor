@@ -162,7 +162,10 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 - A tabbed form: **Basics**, **Ingredients**, **Method**, **Details**. Save and Cancel are always visible.
 - **Preview** is the last tab on every screen size (the tab list scrolls sideways on phones). It renders the real recipe page from unsaved input, read-only.
-- Ingredient rows are amount, unit, name and note, with groups. Keep the existing labels and focus rules.
+- **Basics:** two headed parts, the recipe, then serves and time. Difficulty is a row of pills (`components/pill-choice`); **Makes** has − and + beside it.
+- **Ingredients and Method:** one numbered row per line in a bordered card, with Move and Remove (and a line's extras) in its ⋯ menu. A group name field appears once there is a second group or a name.
+- **Details:** diets and allergens use the same dropdown with removable chips as the Food preferences.
+- **Photos:** the gallery is a two-column grid from `sm`, moved with arrow buttons.
 - A stale save (409) keeps the current Reload flow.
 - Leaving with unsaved changes, by Cancel, the dock, the logo or closing the tab, asks "Discard your changes?" first (the router's blocker). Saving leaves without asking.
 
@@ -195,7 +198,7 @@ A heart on the photo's top-end corner of a card, shown only when signed in. It i
 
 ### Households
 
-`/households` (from the account menu) lists your households, with a field to start one and one to join with a code. A household's page stacks cards: **Shared here** (links, with Stop sharing on your own), **People** (a role Select where you may change it, Remove, and Leave on yourself), and for owners and admins **Invite someone** (role, an email field only when the server can send mail, then the code and `CopyLinkField`, shown once) and **Settings**. Leave, Remove, Revoke and Delete household ask first in an AlertDialog. The join page does nothing until **Join** is pressed. Sharing is a Switch per household that saves at once: in a recipe's Share sheet, and behind **Share with household** on your own collection.
+`/households` (from the account menu) lists your households, with a field to start one and one to join with a code. A household may have a picture (round, initials without one), shown on the list and above its name; owners and admins change it under **Settings**, members only see it. A household's page stacks cards: **Shared here** (links, with Stop sharing on your own), **People** (a role Select where you may change it, Remove, and Leave on yourself), and for owners and admins **Invite someone** (role, an email field only when the server can send mail, then the code and `CopyLinkField`, shown once) and **Settings**. Leave, Remove, Revoke and Delete household ask first in an AlertDialog. The join page does nothing until **Join** is pressed. Sharing is a Switch per household that saves at once: in a recipe's Share sheet, and behind **Share with household** on your own collection.
 
 ### Organise sheet
 

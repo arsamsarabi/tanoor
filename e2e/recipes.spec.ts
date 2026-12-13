@@ -53,7 +53,9 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
     await page.getByRole('textbox', { name: 'Step 1' }).fill('Simmer the lentils until soft.');
     await expectNoAxeViolations(page, 'editor method');
     await page.getByRole('tab', { name: 'Details' }).click();
+    await page.getByRole('button', { name: 'Choose diets' }).click();
     await page.getByRole('checkbox', { name: 'Vegan' }).check();
+    await page.keyboard.press('Escape');
     await expectNoAxeViolations(page, 'editor details');
     await page.getByRole('tab', { name: 'Preview' }).click();
     await expect(
