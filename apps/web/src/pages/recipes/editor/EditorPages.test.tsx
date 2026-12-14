@@ -92,8 +92,12 @@ test('diet and allergen fields carry the disclaimer', async () => {
   await userEvent.click(await screen.findByRole('tab', { name: 'Details' }));
   expect(await screen.findByText(/labels come from the recipe's author\. They are not a guarantee/)).toBeTruthy();
   expect(screen.getByRole('group', { name: 'Suitable for' })).toBeTruthy();
-  expect(screen.getByRole('checkbox', { name: 'Vegan' })).toBeTruthy();
-  expect(screen.getByRole('checkbox', { name: 'Peanuts' })).toBeTruthy();
+  await userEvent.click(screen.getByRole('button', { name: 'Choose diets' }));
+  expect(await screen.findByRole('checkbox', { name: 'Vegan' })).toBeTruthy();
+  await userEvent.keyboard('{Escape}');
+  await userEvent.click(screen.getByRole('button', { name: 'Choose allergens' }));
+  expect(await screen.findByRole('checkbox', { name: 'Peanuts' })).toBeTruthy();
+  await userEvent.keyboard('{Escape}');
 });
 
 test('a bad amount saved from Basics opens Ingredients and focuses the amount; nothing is sent', async () => {
@@ -118,7 +122,8 @@ test('steps reorder with labelled Move buttons', async () => {
   await userEvent.type(box('Step 1'), 'First');
   await userEvent.click(screen.getByRole('button', { name: 'Add step' }));
   await userEvent.type(box('Step 2'), 'Second');
-  await userEvent.click(screen.getByRole('button', { name: 'Move step 2 up' }));
+  await userEvent.click(screen.getByRole('button', { name: 'More options for step 2' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Move step 2 up' }));
   expect((box('Step 1') as HTMLTextAreaElement).value).toBe('Second');
   expect((box('Step 2') as HTMLTextAreaElement).value).toBe('First');
 });

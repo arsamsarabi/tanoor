@@ -26,6 +26,9 @@ import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
 import { Route as AdminPeopleRouteImport } from './routes/admin/people'
 import { Route as CollectionsIndexRouteImport } from './routes/collections/index'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections/$collectionId'
+import { Route as HouseholdsIndexRouteImport } from './routes/households/index'
+import { Route as HouseholdsHouseholdIdRouteImport } from './routes/households/$householdId'
+import { Route as HouseholdsJoinRouteImport } from './routes/households/join'
 import { Route as RecipesIndexRouteImport } from './routes/recipes/index'
 import { Route as RecipesImportRouteImport } from './routes/recipes/import'
 import { Route as RecipesNewRouteImport } from './routes/recipes/new'
@@ -33,11 +36,13 @@ import { Route as SettingsDataRouteImport } from './routes/settings/data'
 import { Route as SettingsFoodRouteImport } from './routes/settings/food'
 import { Route as SettingsOrganisationRouteImport } from './routes/settings/organisation'
 import { Route as SettingsPreferencesRouteImport } from './routes/settings/preferences'
+import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as ShoppingIndexRouteImport } from './routes/shopping/index'
 import { Route as ShoppingListIdRouteImport } from './routes/shopping/$listId'
 import { Route as RecipesRecipeIdIndexRouteImport } from './routes/recipes/$recipeId/index'
 import { Route as RecipesRecipeIdCookRouteImport } from './routes/recipes/$recipeId/cook'
 import { Route as RecipesRecipeIdEditRouteImport } from './routes/recipes/$recipeId/edit'
+import { Route as RecipesRecipeIdFullRouteImport } from './routes/recipes/$recipeId/full'
 import { Route as RecipesRecipeIdHistoryIndexRouteImport } from './routes/recipes/$recipeId/history/index'
 import { Route as RecipesRecipeIdHistoryVersionRouteImport } from './routes/recipes/$recipeId/history/$version'
 
@@ -126,6 +131,21 @@ const CollectionsCollectionIdRoute = CollectionsCollectionIdRouteImport.update({
   path: '/collections/$collectionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HouseholdsIndexRoute = HouseholdsIndexRouteImport.update({
+  id: '/households/',
+  path: '/households/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HouseholdsHouseholdIdRoute = HouseholdsHouseholdIdRouteImport.update({
+  id: '/households/$householdId',
+  path: '/households/$householdId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HouseholdsJoinRoute = HouseholdsJoinRouteImport.update({
+  id: '/households/join',
+  path: '/households/join',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecipesIndexRoute = RecipesIndexRouteImport.update({
   id: '/recipes/',
   path: '/recipes/',
@@ -161,6 +181,11 @@ const SettingsPreferencesRoute = SettingsPreferencesRouteImport.update({
   path: '/settings/preferences',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsProfileRoute = SettingsProfileRouteImport.update({
+  id: '/settings/profile',
+  path: '/settings/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShoppingIndexRoute = ShoppingIndexRouteImport.update({
   id: '/shopping/',
   path: '/shopping/',
@@ -184,6 +209,11 @@ const RecipesRecipeIdCookRoute = RecipesRecipeIdCookRouteImport.update({
 const RecipesRecipeIdEditRoute = RecipesRecipeIdEditRouteImport.update({
   id: '/recipes/$recipeId/edit',
   path: '/recipes/$recipeId/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecipesRecipeIdFullRoute = RecipesRecipeIdFullRouteImport.update({
+  id: '/recipes/$recipeId/full',
+  path: '/recipes/$recipeId/full',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecipesRecipeIdHistoryIndexRoute =
@@ -216,18 +246,23 @@ export interface FileRoutesByFullPath {
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/people': typeof AdminPeopleRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/households/$householdId': typeof HouseholdsHouseholdIdRoute
+  '/households/join': typeof HouseholdsJoinRoute
   '/recipes/import': typeof RecipesImportRoute
   '/recipes/new': typeof RecipesNewRoute
   '/settings/data': typeof SettingsDataRoute
   '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/shopping/$listId': typeof ShoppingListIdRoute
   '/collections/': typeof CollectionsIndexRoute
+  '/households/': typeof HouseholdsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
   '/shopping/': typeof ShoppingIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
+  '/recipes/$recipeId/full': typeof RecipesRecipeIdFullRoute
   '/recipes/$recipeId/': typeof RecipesRecipeIdIndexRoute
   '/recipes/$recipeId/history/$version': typeof RecipesRecipeIdHistoryVersionRoute
   '/recipes/$recipeId/history/': typeof RecipesRecipeIdHistoryIndexRoute
@@ -249,18 +284,23 @@ export interface FileRoutesByTo {
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/people': typeof AdminPeopleRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/households/$householdId': typeof HouseholdsHouseholdIdRoute
+  '/households/join': typeof HouseholdsJoinRoute
   '/recipes/import': typeof RecipesImportRoute
   '/recipes/new': typeof RecipesNewRoute
   '/settings/data': typeof SettingsDataRoute
   '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/shopping/$listId': typeof ShoppingListIdRoute
   '/collections': typeof CollectionsIndexRoute
+  '/households': typeof HouseholdsIndexRoute
   '/recipes': typeof RecipesIndexRoute
   '/shopping': typeof ShoppingIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
+  '/recipes/$recipeId/full': typeof RecipesRecipeIdFullRoute
   '/recipes/$recipeId': typeof RecipesRecipeIdIndexRoute
   '/recipes/$recipeId/history/$version': typeof RecipesRecipeIdHistoryVersionRoute
   '/recipes/$recipeId/history': typeof RecipesRecipeIdHistoryIndexRoute
@@ -283,18 +323,23 @@ export interface FileRoutesById {
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/people': typeof AdminPeopleRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/households/$householdId': typeof HouseholdsHouseholdIdRoute
+  '/households/join': typeof HouseholdsJoinRoute
   '/recipes/import': typeof RecipesImportRoute
   '/recipes/new': typeof RecipesNewRoute
   '/settings/data': typeof SettingsDataRoute
   '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
   '/settings/preferences': typeof SettingsPreferencesRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/shopping/$listId': typeof ShoppingListIdRoute
   '/collections/': typeof CollectionsIndexRoute
+  '/households/': typeof HouseholdsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
   '/shopping/': typeof ShoppingIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
+  '/recipes/$recipeId/full': typeof RecipesRecipeIdFullRoute
   '/recipes/$recipeId/': typeof RecipesRecipeIdIndexRoute
   '/recipes/$recipeId/history/$version': typeof RecipesRecipeIdHistoryVersionRoute
   '/recipes/$recipeId/history/': typeof RecipesRecipeIdHistoryIndexRoute
@@ -318,18 +363,23 @@ export interface FileRouteTypes {
     | '/admin/moderation'
     | '/admin/people'
     | '/collections/$collectionId'
+    | '/households/$householdId'
+    | '/households/join'
     | '/recipes/import'
     | '/recipes/new'
     | '/settings/data'
     | '/settings/food'
     | '/settings/organisation'
     | '/settings/preferences'
+    | '/settings/profile'
     | '/shopping/$listId'
     | '/collections/'
+    | '/households/'
     | '/recipes/'
     | '/shopping/'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
+    | '/recipes/$recipeId/full'
     | '/recipes/$recipeId/'
     | '/recipes/$recipeId/history/$version'
     | '/recipes/$recipeId/history/'
@@ -351,18 +401,23 @@ export interface FileRouteTypes {
     | '/admin/moderation'
     | '/admin/people'
     | '/collections/$collectionId'
+    | '/households/$householdId'
+    | '/households/join'
     | '/recipes/import'
     | '/recipes/new'
     | '/settings/data'
     | '/settings/food'
     | '/settings/organisation'
     | '/settings/preferences'
+    | '/settings/profile'
     | '/shopping/$listId'
     | '/collections'
+    | '/households'
     | '/recipes'
     | '/shopping'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
+    | '/recipes/$recipeId/full'
     | '/recipes/$recipeId'
     | '/recipes/$recipeId/history/$version'
     | '/recipes/$recipeId/history'
@@ -384,18 +439,23 @@ export interface FileRouteTypes {
     | '/admin/moderation'
     | '/admin/people'
     | '/collections/$collectionId'
+    | '/households/$householdId'
+    | '/households/join'
     | '/recipes/import'
     | '/recipes/new'
     | '/settings/data'
     | '/settings/food'
     | '/settings/organisation'
     | '/settings/preferences'
+    | '/settings/profile'
     | '/shopping/$listId'
     | '/collections/'
+    | '/households/'
     | '/recipes/'
     | '/shopping/'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
+    | '/recipes/$recipeId/full'
     | '/recipes/$recipeId/'
     | '/recipes/$recipeId/history/$version'
     | '/recipes/$recipeId/history/'
@@ -418,18 +478,23 @@ export interface RootRouteChildren {
   AdminModerationRoute: typeof AdminModerationRoute
   AdminPeopleRoute: typeof AdminPeopleRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
+  HouseholdsHouseholdIdRoute: typeof HouseholdsHouseholdIdRoute
+  HouseholdsJoinRoute: typeof HouseholdsJoinRoute
   RecipesImportRoute: typeof RecipesImportRoute
   RecipesNewRoute: typeof RecipesNewRoute
   SettingsDataRoute: typeof SettingsDataRoute
   SettingsFoodRoute: typeof SettingsFoodRoute
   SettingsOrganisationRoute: typeof SettingsOrganisationRoute
   SettingsPreferencesRoute: typeof SettingsPreferencesRoute
+  SettingsProfileRoute: typeof SettingsProfileRoute
   ShoppingListIdRoute: typeof ShoppingListIdRoute
   CollectionsIndexRoute: typeof CollectionsIndexRoute
+  HouseholdsIndexRoute: typeof HouseholdsIndexRoute
   RecipesIndexRoute: typeof RecipesIndexRoute
   ShoppingIndexRoute: typeof ShoppingIndexRoute
   RecipesRecipeIdCookRoute: typeof RecipesRecipeIdCookRoute
   RecipesRecipeIdEditRoute: typeof RecipesRecipeIdEditRoute
+  RecipesRecipeIdFullRoute: typeof RecipesRecipeIdFullRoute
   RecipesRecipeIdIndexRoute: typeof RecipesRecipeIdIndexRoute
   RecipesRecipeIdHistoryVersionRoute: typeof RecipesRecipeIdHistoryVersionRoute
   RecipesRecipeIdHistoryIndexRoute: typeof RecipesRecipeIdHistoryIndexRoute
@@ -556,6 +621,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CollectionsCollectionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/households/': {
+      id: '/households/'
+      path: '/households'
+      fullPath: '/households/'
+      preLoaderRoute: typeof HouseholdsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/households/$householdId': {
+      id: '/households/$householdId'
+      path: '/households/$householdId'
+      fullPath: '/households/$householdId'
+      preLoaderRoute: typeof HouseholdsHouseholdIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/households/join': {
+      id: '/households/join'
+      path: '/households/join'
+      fullPath: '/households/join'
+      preLoaderRoute: typeof HouseholdsJoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recipes/': {
       id: '/recipes/'
       path: '/recipes'
@@ -605,6 +691,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsPreferencesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings/profile': {
+      id: '/settings/profile'
+      path: '/settings/profile'
+      fullPath: '/settings/profile'
+      preLoaderRoute: typeof SettingsProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shopping/': {
       id: '/shopping/'
       path: '/shopping'
@@ -638,6 +731,13 @@ declare module '@tanstack/react-router' {
       path: '/recipes/$recipeId/edit'
       fullPath: '/recipes/$recipeId/edit'
       preLoaderRoute: typeof RecipesRecipeIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recipes/$recipeId/full': {
+      id: '/recipes/$recipeId/full'
+      path: '/recipes/$recipeId/full'
+      fullPath: '/recipes/$recipeId/full'
+      preLoaderRoute: typeof RecipesRecipeIdFullRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recipes/$recipeId/history/': {
@@ -674,18 +774,23 @@ const rootRouteChildren: RootRouteChildren = {
   AdminModerationRoute: AdminModerationRoute,
   AdminPeopleRoute: AdminPeopleRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
+  HouseholdsHouseholdIdRoute: HouseholdsHouseholdIdRoute,
+  HouseholdsJoinRoute: HouseholdsJoinRoute,
   RecipesImportRoute: RecipesImportRoute,
   RecipesNewRoute: RecipesNewRoute,
   SettingsDataRoute: SettingsDataRoute,
   SettingsFoodRoute: SettingsFoodRoute,
   SettingsOrganisationRoute: SettingsOrganisationRoute,
   SettingsPreferencesRoute: SettingsPreferencesRoute,
+  SettingsProfileRoute: SettingsProfileRoute,
   ShoppingListIdRoute: ShoppingListIdRoute,
   CollectionsIndexRoute: CollectionsIndexRoute,
+  HouseholdsIndexRoute: HouseholdsIndexRoute,
   RecipesIndexRoute: RecipesIndexRoute,
   ShoppingIndexRoute: ShoppingIndexRoute,
   RecipesRecipeIdCookRoute: RecipesRecipeIdCookRoute,
   RecipesRecipeIdEditRoute: RecipesRecipeIdEditRoute,
+  RecipesRecipeIdFullRoute: RecipesRecipeIdFullRoute,
   RecipesRecipeIdIndexRoute: RecipesRecipeIdIndexRoute,
   RecipesRecipeIdHistoryVersionRoute: RecipesRecipeIdHistoryVersionRoute,
   RecipesRecipeIdHistoryIndexRoute: RecipesRecipeIdHistoryIndexRoute,

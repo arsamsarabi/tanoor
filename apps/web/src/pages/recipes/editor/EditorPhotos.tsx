@@ -35,9 +35,9 @@ export function EditorPhotos({ draft, update, err }: Props): ReactElement {
         <h2 className="font-heading text-section">{t('photos.gallery.label')}</h2>
         <p className="text-small text-muted-foreground">{t('photos.gallery.hint', { max: MAX_GALLERY })}</p>
         <ListError message={err('gallery')} />
-        <ol className="flex flex-col gap-6">
+        <ol className="grid gap-4 empty:hidden sm:grid-cols-2">
           {gallery.map((id: string, i: number) => (
-            <li key={id} className="flex flex-col gap-2">
+            <li key={id} className="flex flex-col gap-2 rounded-xl border bg-card p-3">
               <PhotoPicker
                 value={id}
                 onChange={(next: string | null): void =>
@@ -53,22 +53,24 @@ export function EditorPhotos({ draft, update, err }: Props): ReactElement {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 px-3"
+                  className="size-11"
+                  aria-label={t('photos.gallery.moveUp', { n: i + 1 })}
+                  title={t('photos.gallery.moveUp', { n: i + 1 })}
                   disabled={i === 0}
                   onClick={(): void => set(moveAt(gallery, i, -1))}
                 >
                   <IconArrowUp aria-hidden />
-                  {t('photos.gallery.moveUp', { n: i + 1 })}
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 px-3"
+                  className="size-11"
+                  aria-label={t('photos.gallery.moveDown', { n: i + 1 })}
+                  title={t('photos.gallery.moveDown', { n: i + 1 })}
                   disabled={i === gallery.length - 1}
                   onClick={(): void => set(moveAt(gallery, i, 1))}
                 >
                   <IconArrowDown aria-hidden />
-                  {t('photos.gallery.moveDown', { n: i + 1 })}
                 </Button>
               </div>
             </li>

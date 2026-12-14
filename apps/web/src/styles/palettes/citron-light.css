@@ -1,0 +1,44 @@
+/* Citron light: the default light palette. A pale mauve-grey page, plum #46344e text, bright yellow
+   #faed26 as the primary fill with plum text, slate and clay as the quieter colours. Yellow is a fill only
+   here, never text or a ring on the pale page. Every text pair meets WCAG AA; checked in palettes.test.ts. */
+[data-palette="citron-light"] {
+  color-scheme: light;
+  --background: #f6f3f3;
+  --foreground: #46344e;
+  --card: #fffdfd;
+  --card-foreground: #46344e;
+  --popover: #fffdfd;
+  --popover-foreground: #46344e;
+  --primary: #faed26;
+  --primary-foreground: #46344e;
+  --primary-hover: #ebdd0f;
+  --secondary: #d9cdce;
+  --secondary-foreground: #46344e;
+  --muted: #ece7e8;
+  --muted-foreground: #5a5560;
+  --accent: #efe5e2;
+  --accent-foreground: #46344e;
+  --destructive: #a82c2c;
+  --border: #dcd3d4;
+  --input: #8e7d80;
+  --ring: #46344e;
+  --chart-1: #faed26;
+  --chart-2: #9b786f;
+  --chart-3: #46344e;
+  --chart-4: #9d8d8f;
+  --chart-5: #5a5560;
+  --dock: #46344e;
+  --dock-foreground: #f6f3f3;
+  --dock-border: #46344e;
+  --dock-ring: #faed26;
+  --dock-hover: #d9cdce;
+  --dock-hover-foreground: #46344e;
+  --sidebar: #fffdfd;
+  --sidebar-foreground: #46344e;
+  --sidebar-primary: #faed26;
+  --sidebar-primary-foreground: #46344e;
+  --sidebar-accent: #efe5e2;
+  --sidebar-accent-foreground: #46344e;
+  --sidebar-border: #dcd3d4;
+  --sidebar-ring: #46344e;
+}

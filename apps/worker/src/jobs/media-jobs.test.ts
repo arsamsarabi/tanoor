@@ -105,7 +105,13 @@ describe.skipIf(!testDatabaseUrl)('media jobs', () => {
   });
 
   test('the sweep deletes old unattached assets and their files, and leaves attached ones', async () => {
-    const [old, attached] = [await uploaded(), await uploaded()];
+    const [old, attached, avatar, household] = [await uploaded(), await uploaded(), await uploaded(), await uploaded()];
+    await t.pool.query('insert into households (id, name, image) values ($1, $2, $3)', [
+      crypto.randomUUID(),
+      'Home',
+      household,
+    ]);
+    await t.pool.query("update users set image = $1 where id = 'ann'", [avatar]);
     const recipe = crypto.randomUUID();
     await t.pool.query(
       `insert into recipes (id, owner_user_id, name, recipe_ingredient, recipe_instructions, suitable_for_diet,
@@ -114,9 +120,11 @@ describe.skipIf(!testDatabaseUrl)('media jobs', () => {
     );
     await repo.attachAssets(t.db, recipe, 'ann', [attached]);
     await t.pool.query("update media_assets set date_created = now() - interval '2 days' where id = any($1)", [
-      [old, attached],
+      [old, attached, avatar, household],
     ]);
     await sweepMedia(deps);
+    expect(await repo.findAsset(t.db, avatar)).toBeDefined();
+    expect(await repo.findAsset(t.db, household)).toBeDefined();
     expect(await repo.findAsset(t.db, old)).toBeUndefined();
     expect(await deps.storage.get(storageKey(old, 'original', PIPELINE_VERSION))).toBeNull();
     expect((await repo.findAsset(t.db, attached))?.recipeId).toBe(recipe);

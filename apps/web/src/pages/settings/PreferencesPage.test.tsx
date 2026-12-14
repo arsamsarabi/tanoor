@@ -16,11 +16,11 @@ test('choosing a dark palette switches it at once and keeps it for this browser'
 
 test('until one is picked the showing palette is checked and nothing is saved; picking it saves it', async () => {
   renderWithProviders(<PreferencesPage />);
-  const dusk = within(await screen.findByRole('region', { name: 'Light' })).getByRole('radio', { name: 'Dusk' });
-  expect(dusk.getAttribute('aria-checked')).toBe('true');
+  const citron = within(await screen.findByRole('region', { name: 'Light' })).getByRole('radio', { name: 'Citron' });
+  expect(citron.getAttribute('aria-checked')).toBe('true');
   expect(localStorage.getItem('tanoor-palette')).toBeNull();
-  await userEvent.click(dusk);
-  expect(localStorage.getItem('tanoor-palette')).toBe('dusk-light');
+  await userEvent.click(citron);
+  expect(localStorage.getItem('tanoor-palette')).toBe('citron-light');
   localStorage.clear();
   document.documentElement.removeAttribute('data-palette');
 });

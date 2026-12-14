@@ -125,7 +125,7 @@
       "one": "Collection",
       "back": "All collections",
       "notFoundTitle": "Collection not found",
-      "notFound": "This collection doesn't exist, or it isn't yours.",
+      "notFound": "This collection doesn't exist, or it isn't shared with you.",
       "emptyTitle": "No collections yet",
       "emptyHelp": "A collection is a list you put together, such as Weeknights or Baking, from your own recipes and ones other cooks share. Name your first one above.",
       "emptyRecipesTitle": "No recipes here yet",
@@ -162,7 +162,8 @@
       "haveAccount": "Already have an account?",
       "inviteOnly": "This Tanoor is invite-only. Open the invite link you were sent.",
       "closed": "Sign-ups are closed on this Tanoor.",
-      "checkEmail": "Check your email. We sent a link to {{email}} to confirm your address."
+      "checkEmail": "Check your email. We sent a link to {{email}} to confirm your address.",
+      "household": "Creating this account also joins you to the household that invited you."
     },
     "signOut": "Sign out",
     "loading": "Loading…",
@@ -209,9 +210,10 @@
     "explore": "Explore",
     "new": "New",
     "account": "Your account",
-    "preferences": "Preferences",
+    "profile": "Profile",
     "admin": "Admin",
     "converter": "Converter",
+    "households": "Households",
     "shopping": "Shopping"
   },
   "setup": {
@@ -397,11 +399,15 @@
       },
       "sections": {
         "labels": "Diets and allergens",
-        "more": "Notes and source"
+        "more": "Notes and source",
+        "about": "The recipe",
+        "servesAndTime": "Serves and time"
       },
       "name": "Recipe name",
       "description": "Description",
       "cuisine": "Cuisine",
+      "fewer": "Make one fewer",
+      "more": "Make one more",
       "difficulty": "Difficulty",
       "yieldValue": "Makes",
       "yieldUnit": "Of what",
@@ -451,6 +457,7 @@
       "steps": {
         "item": "Step {{n}}",
         "text": "Step {{n}}",
+        "placeholder": "What happens in this step?",
         "add": "Add step",
         "moveUp": "Move step {{n}} up",
         "moveDown": "Move step {{n}} down",
@@ -570,7 +577,7 @@
       "intro": "Choose who can open this recipe. Changing this does not create a new version.",
       "who": "Who can see this recipe",
       "about": {
-        "private": "Only you.",
+        "private": "Only you, and any household you share it with.",
         "unlisted": "Anyone with the link. It is not listed or searchable.",
         "public": "Anyone. It can appear in Explore and search."
       },
@@ -617,6 +624,45 @@
       "additionalProperty": "Extra details"
     }
   },
+  "profile": {
+    "title": "Your profile",
+    "intro": "Your name shows on recipes you share. Your photo and bio are only visible to you for now.",
+    "loadError": "Couldn't load your profile.",
+    "photo": {
+      "add": "Add a photo",
+      "change": "Change photo",
+      "remove": "Remove photo"
+    },
+    "name": "Name",
+    "nameRequired": "Enter your name.",
+    "bio": "About you",
+    "bioHint": "What you like to cook, for example.",
+    "signsInAs": "You sign in as",
+    "save": "Save profile",
+    "saving": "Saving…",
+    "saved": "Profile saved.",
+    "password": {
+      "title": "Password",
+      "intro": "Changing it signs you out on your other devices.",
+      "current": "Current password",
+      "new": "New password",
+      "hint": "At least {{min}} characters.",
+      "short": "Use at least {{min}} characters.",
+      "wrong": "That isn't your current password.",
+      "failed": "Couldn't change your password. Try again.",
+      "change": "Change password",
+      "changed": "Password changed."
+    }
+  },
+  "kitchen": {
+    "open": "Full screen",
+    "title": "{{name}}, full screen",
+    "close": "Close full screen",
+    "stepByStep": "Step by step",
+    "mark": "I'm on step {{n}}",
+    "fillScreen": "Fill the screen",
+    "leaveScreen": "Leave full screen"
+  },
   "preferences": {
     "title": "Preferences",
     "diets": "Diets I follow",
@@ -634,8 +680,8 @@
       "title": "Colours",
       "hint": "Follows your device's light or dark setting until you pick one. A pick applies straight away, on this device only.",
       "families": {
-        "dusk": {
-          "name": "Dusk"
+        "citron": {
+          "name": "Citron"
         },
         "ember": {
           "name": "Ember"
@@ -1043,6 +1089,7 @@
     "offline": "Offline",
     "moderation": "Moderation",
     "preferences": "Preference sections",
+    "profile": "Profile",
     "appearance": "Appearance",
     "food": "Food",
     "data": "Your data",
@@ -1054,6 +1101,109 @@
     "search": "Search",
     "none": "Nothing matches.",
     "remove": "Remove {{name}}"
+  },
+  "households": {
+    "title": "Households",
+    "one": "Household",
+    "back": "Households",
+    "intro": "Share chosen recipes and collections with the people you cook with. Joining shares nothing of yours by itself.",
+    "none": "You're not in a household yet. Start one, or join with a code.",
+    "start": "Start a household",
+    "name": "Household name",
+    "create": "Create household",
+    "rename": "Rename",
+    "settings": "Settings",
+    "delete": "Delete household",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "Everyone leaves it and nothing is shared through it any more. Recipes and collections stay with their owners.",
+    "cancel": "Cancel",
+    "loadError": "Couldn't load your households.",
+    "saveError": "Couldn't save that. Try again.",
+    "notFound": "This household doesn't exist, or you're not in it.",
+    "peopleOne": "{{count}} person",
+    "peopleOther": "{{count}} people",
+    "role": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member",
+      "viewer": "Viewer"
+    },
+    "members": {
+      "title": "People",
+      "roles": "Owners and admins invite people. Viewers can see what is shared but don't share anything themselves.",
+      "you": "{{name}} (you)",
+      "roleOf": "Role of {{name}}",
+      "leave": "Leave",
+      "leaveTitle": "Leave {{name}}?",
+      "leaveBody": "You'll lose what is shared here, and what you shared stops being shared.",
+      "remove": "Remove",
+      "removeNamed": "Remove {{name}}",
+      "removeTitle": "Remove {{name}}?",
+      "removeBody": "They lose what is shared here, and what they shared stops being shared."
+    },
+    "invite": {
+      "title": "Invite someone",
+      "intro": "Each code works once and lasts 7 days.",
+      "role": "They join as",
+      "email": "Their email (optional)",
+      "emailHint": "Leave it empty to hand over the code yourself.",
+      "create": "Create invite",
+      "once": "Copy this now: it isn't shown again.",
+      "sent": "We're emailing {{email}}. The code is here too, and isn't shown again.",
+      "link": "Invite link",
+      "expires": "Expires {{date}}",
+      "revoke": "Revoke",
+      "revokeNamed": "Revoke invite created {{date}}",
+      "revokeTitle": "Revoke this invite?",
+      "revokeBody": "The code and link stop working.",
+      "loadError": "Couldn't load the invites."
+    },
+    "join": {
+      "title": "Join a household",
+      "byCode": "Someone sent you a code? Enter it here.",
+      "code": "Invite code",
+      "submit": "Join",
+      "confirm": "You've been invited to a household. Joining shares nothing of yours.",
+      "signedOut": "Already have an account? Sign in, then enter {{code}} under Households. No account yet? Create one with this invite; if this Tanoor only takes invited people and that doesn't work, ask its admin for an account invite first.",
+      "createAccount": "Create account",
+      "signIn": "Sign in",
+      "noCode": "This link has no invite code. Ask for a new one.",
+      "sessionError": "Couldn't check whether you're signed in."
+    },
+    "shared": {
+      "title": "Shared here",
+      "intro": "Share a recipe or a collection from its own page.",
+      "none": "Nothing is shared here yet.",
+      "recipe": "Recipe by {{name}}",
+      "collection": "Collection by {{name}}",
+      "stop": "Stop sharing",
+      "stopNamed": "Stop sharing {{name}}",
+      "loadError": "Couldn't load what is shared."
+    },
+    "share": {
+      "open": "Share with household",
+      "close": "Close",
+      "title": "Share {{name}}",
+      "intro": "Choose which households can see it.",
+      "heading": "Households",
+      "none": "You're not in a household you can share with.",
+      "with": "Share with {{name}}",
+      "about": {
+        "recipe": "Everyone in the household can see it. Only you can change it.",
+        "collection": "Everyone in the household can see your recipes in this collection, including ones you add later."
+      },
+      "loadError": "Couldn't load your households.",
+      "saveError": "Couldn't change sharing. Try again."
+    },
+    "errors": {
+      "notAllowed": "Your role in this household doesn't allow that.",
+      "wait": "Too many tries. Wait a while, then try again.",
+      "code": "That code didn't work: it may have expired or been used, or you're in too many households.",
+      "alreadyMember": "You're already in this household.",
+      "lastOwner": "Make someone else an owner first.",
+      "tooMany": "You're in as many households as you can be.",
+      "inviteLimit": "Couldn't make an invite: the household is full or has too many unused ones."
+    }
   },
   "shopping": {
     "offline": "You are offline. Changes need a connection.",

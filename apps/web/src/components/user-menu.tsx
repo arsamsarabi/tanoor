@@ -1,9 +1,8 @@
-import { IconAdjustmentsHorizontal, IconLogout, IconShield } from '@tabler/icons-react';
+import { IconHome, IconLogout, IconShield, IconUser } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Session } from '@/api';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,17 +11,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { UserAvatar } from '@/components/user-avatar';
 import { isAdmin } from '@/hooks';
-
-/** Up to two initials from the cook's name: "Ada Lovelace" → "AL". */
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase())
-    .join('');
-}
 
 interface UserMenuProps {
   readonly session: Session;
@@ -30,7 +20,7 @@ interface UserMenuProps {
   readonly signingOut: boolean;
 }
 
-/** The avatar in the header: account links and sign out. The colour palette is under Preferences. */
+/** The avatar in the header: account links and sign out. Preferences are tabs beside the profile. */
 export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): ReactElement {
   const { t } = useTranslation();
   return (
@@ -40,19 +30,21 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
         aria-label={t('nav.account')}
         className="inline-flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring"
       >
-        <Avatar>
-          <AvatarFallback className="bg-secondary font-medium text-secondary-foreground">
-            {initials(session.user.name)}
-          </AvatarFallback>
-        </Avatar>
+        <UserAvatar name={session.user.name} image={session.user.image} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="text-small text-foreground">{session.user.name}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link to="/settings/preferences">
-            <IconAdjustmentsHorizontal aria-hidden />
-            {t('nav.preferences')}
+          <Link to="/settings/profile">
+            <IconUser aria-hidden />
+            {t('nav.profile')}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/households">
+            <IconHome aria-hidden />
+            {t('nav.households')}
           </Link>
         </DropdownMenuItem>
         {isAdmin(session) ? (

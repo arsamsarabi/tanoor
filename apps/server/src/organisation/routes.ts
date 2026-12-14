@@ -100,7 +100,7 @@ const r = {
     path: '/collections/{id}',
     operationId: 'getCollection',
     tags: ['Collections'],
-    summary: 'One of your collections',
+    summary: 'Your collection, or one shared with your household',
     request: { params: Id },
     responses: { 200: jsonContent(Collection, 'The collection'), 400: errors[400], ...signedIn, 404: errors[404] },
   }),
@@ -109,7 +109,7 @@ const r = {
     path: '/collections/{id}/recipes',
     operationId: 'listCollectionRecipes',
     tags: ['Collections'],
-    summary: 'The recipes in your collection that you can still read, filtered like the library',
+    summary: 'The recipes you may see in your collection or a shared one, filtered like the library',
     request: { params: Id, query: LibraryQuery },
     responses: {
       200: jsonContent(RecipeSummaryPage, 'A page of recipes'),
@@ -123,7 +123,7 @@ const r = {
     path: '/collections/{id}/recipes/{recipeId}',
     operationId: 'addRecipeToCollection',
     tags: ['Collections'],
-    summary: 'Save a recipe you can read to your collection. A link, not a copy: no adaptation is made.',
+    summary: 'Save a recipe you can read to a collection you may change. A link, not a copy: no adaptation is made.',
     request: { params: CollectionRecipeParams },
     responses: { 204: { description: 'Saved' }, 400: errors[400], ...signedIn, 404: errors[404] },
   }),
@@ -132,7 +132,7 @@ const r = {
     path: '/collections/{id}/recipes/{recipeId}',
     operationId: 'removeRecipeFromCollection',
     tags: ['Collections'],
-    summary: 'Take a recipe out of your collection',
+    summary: 'Take a recipe out of a collection you may change',
     request: { params: CollectionRecipeParams },
     responses: { 204: { description: 'Removed' }, 400: errors[400], ...signedIn, 404: errors[404] },
   }),
@@ -205,12 +205,13 @@ export function organisationApi(deps?: {
 
   for (const n of NAMES) mountNamed(app, n, db);
   return app
-    .openapi(r.collection, async (c) =>
-      c.json(await org.getNamed(db(), 'collections', c.var.userId, c.req.valid('param').id), 200),
-    )
+    .openapi(r.collection, async (c) => {
+      const { ownerUserId: _o, ...row } = await org.getCollection(db(), c.var.userId, c.req.valid('param').id);
+      return c.json(row, 200);
+    })
     .openapi(r.collectionRecipes, async (c) => {
       const { id } = c.req.valid('param');
-      await org.getNamed(db(), 'collections', c.var.userId, id);
+      await org.getCollection(db(), c.var.userId, id);
       return c.json(
         await searchOwn(db(), { kind: 'collection', userId: c.var.userId, collectionId: id }, c.req.valid('query')),
         200,

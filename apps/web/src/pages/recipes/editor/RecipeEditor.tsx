@@ -1,9 +1,10 @@
 import { IconCheck, IconX } from '@tabler/icons-react';
-import { RECIPE_LIMITS } from '@tanoor/core/recipes';
+import { ALLERGENS, type Allergen, RECIPE_LIMITS, RESTRICTED_DIETS, type RestrictedDiet } from '@tanoor/core/recipes';
 import type { ChangeEvent, FormEvent, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LabelFields, PhotoPicker, TextField, UnsavedTag } from '@/components';
+import { PhotoPicker, TextField, UnsavedTag } from '@/components';
 import { LeaveGuard } from '@/components/leave-guard';
+import { MultiSelect } from '@/components/multi-select';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { RecipeInput } from '@/hooks';
@@ -21,7 +22,7 @@ import {
 import { EditorBasics } from './EditorBasics';
 import { EditorPhotos } from './EditorPhotos';
 import { EditorPreview } from './EditorPreview';
-import { ListError, TextAreaField } from './fields';
+import { Group, ListError, TextAreaField } from './fields';
 import { IngredientFields, IngredientMenuItems } from './IngredientFields';
 import { PasteList } from './PasteList';
 import { SectionsEditor } from './SectionsEditor';
@@ -62,15 +63,6 @@ function Panel({
     >
       {children}
     </TabsContent>
-  );
-}
-
-function Group({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
-  return (
-    <section className="flex flex-col gap-4 border-t pt-6 first:border-t-0 first:pt-0">
-      <h2 className="font-heading text-section">{title}</h2>
-      {children}
-    </section>
   );
 }
 
@@ -138,7 +130,6 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
           <ListError message={err('recipeIngredient')} />
           <p className="text-small text-muted-foreground">{t('recipes.editor.ingredients.amountHint')}</p>
           <SectionsEditor
-            variant="row"
             sections={draft.ingredients}
             onChange={(ingredients: RecipeDraft['ingredients']): void => update({ ingredients })}
             newItem={newIngredient}
@@ -182,7 +173,9 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
             renderItem={(step: StepDraft, n: number): ReactNode => (
               <div className="flex flex-col gap-3">
                 <TextAreaField
+                  labelHidden
                   label={t('recipes.editor.steps.text', { n })}
+                  placeholder={t('recipes.editor.steps.placeholder')}
                   value={step.text}
                   maxLength={LONG}
                   onChange={(e: ChangeEvent<HTMLTextAreaElement>): void =>
@@ -205,13 +198,22 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
 
         <Panel value="details" tab={tab}>
           <Group title={t('recipes.editor.sections.labels')}>
-            <LabelFields
-              dietsLegend={t('recipes.editor.diets')}
-              allergensLegend={t('recipes.editor.allergens')}
-              diets={draft.suitableForDiet}
-              allergens={draft.allergens}
-              onDiets={(suitableForDiet: RecipeDraft['suitableForDiet']): void => update({ suitableForDiet })}
-              onAllergens={(allergens: RecipeDraft['allergens']): void => update({ allergens })}
+            <p className="text-small text-muted-foreground">{t('recipes.labels.disclaimer')}</p>
+            <MultiSelect
+              legend={t('recipes.editor.diets')}
+              placeholder={t('preferences.chooseDiets')}
+              options={RESTRICTED_DIETS}
+              label={(d: RestrictedDiet): string => t(`recipes.diets.${d}`)}
+              value={draft.suitableForDiet}
+              onChange={(suitableForDiet: RestrictedDiet[]): void => update({ suitableForDiet })}
+            />
+            <MultiSelect
+              legend={t('recipes.editor.allergens')}
+              placeholder={t('preferences.chooseAllergens')}
+              options={ALLERGENS}
+              label={(a: Allergen): string => t(`recipes.allergens.${a}`)}
+              value={draft.allergens}
+              onChange={(allergens: Allergen[]): void => update({ allergens })}
             />
           </Group>
           <Group title={t('recipes.editor.sections.more')}>

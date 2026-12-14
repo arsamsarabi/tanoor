@@ -1,4 +1,5 @@
 import {
+  IconArrowsMaximize,
   IconChefHat,
   IconCopyPlus,
   IconDots,
@@ -76,7 +77,8 @@ function MoreMenu({ recipe }: { readonly recipe: Recipe }): ReactElement {
     if (!open) setPanel(null);
   };
   const pinned = snapshot.data?.pinned ?? false;
-  const canReport = !recipe.isOwner && online && instance.data?.reportButton;
+  // A Private recipe here is one a household shares with you: there is nothing public to report.
+  const canReport = !recipe.isOwner && recipe.visibility !== 'private' && online && instance.data?.reportButton;
   return (
     <>
       <DropdownMenu modal={false}>
@@ -93,6 +95,17 @@ function MoreMenu({ recipe }: { readonly recipe: Recipe }): ReactElement {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">
+          <DropdownMenuItem asChild>
+            <Link
+              to="/recipes/$recipeId/full"
+              params={{ recipeId: recipe.id }}
+              // Asked for here, on the click: a browser only fills the screen for a gesture.
+              onClick={(): void => void document.documentElement.requestFullscreen?.().catch((): void => {})}
+            >
+              <IconArrowsMaximize aria-hidden />
+              {t('kitchen.open')}
+            </Link>
+          </DropdownMenuItem>
           {/* Local only, so it works offline. It waits for the snapshot an online open makes, and says so. */}
           <DropdownMenuCheckboxItem
             checked={pinned}

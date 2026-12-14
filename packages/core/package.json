@@ -6,6 +6,7 @@
     ".": "./src/index.ts",
     "./archive": "./src/archive/index.ts",
     "./errors": "./src/errors/index.ts",
+    "./households": "./src/households/index.ts",
     "./import": "./src/import/index.ts",
     "./instance": "./src/instance/index.ts",
     "./log": "./src/log/index.ts",

@@ -1,5 +1,5 @@
 // Whole-instance backup and restore (E06). Dumps rows by Drizzle property names (dates become ISO strings
-// in JSON) and replaces them in one transaction. Sessions, verifications and invites are never saved:
+// in JSON) and replaces them in one transaction. Sessions, verifications and invites (household ones too) are never saved:
 // restoring clears them, so everyone signs in again.
 import { sql } from 'drizzle-orm';
 import type { Db, Executor, Tx } from '../client';
@@ -9,6 +9,8 @@ import {
   collectionRecipes,
   collections,
   cookingNotes,
+  householdMembers,
+  households,
   instanceSettings,
   mediaAssets,
   mediaVariants,
@@ -18,6 +20,7 @@ import {
   recipes,
   recipeTags,
   recipeVersions,
+  resourceGrants,
   shoppingListItems,
   shoppingLists,
   tags,
@@ -44,6 +47,9 @@ const TABLES = {
   media_variants: mediaVariants,
   cooking_notes: cookingNotes,
   recipe_imports: recipeImports,
+  households,
+  household_members: householdMembers,
+  resource_grants: resourceGrants,
   shopping_lists: shoppingLists,
   shopping_list_items: shoppingListItems,
 } as const;
@@ -80,7 +86,7 @@ const BATCH = 500;
  */
 export async function replaceInstance(tx: Tx, rows: BackupRows): Promise<Record<BackupTable, number>> {
   await tx.execute(
-    sql`truncate table users, accounts, instance_settings, user_preferences, categories, tags, collections, recipes, recipe_versions, recipe_tags, collection_recipes, recipe_favourites, recipe_reports, media_assets, media_variants, cooking_notes, recipe_imports, shopping_lists, shopping_list_items, sessions, verifications, invites cascade`,
+    sql`truncate table users, accounts, instance_settings, user_preferences, categories, tags, collections, recipes, recipe_versions, recipe_tags, collection_recipes, recipe_favourites, recipe_reports, media_assets, media_variants, cooking_notes, recipe_imports, households, household_members, resource_grants, shopping_lists, shopping_list_items, sessions, verifications, invites, household_invites cascade`,
   );
   const counts = {} as Record<BackupTable, number>;
   for (const name of BACKUP_TABLES) {

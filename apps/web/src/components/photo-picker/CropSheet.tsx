@@ -12,18 +12,20 @@ import { type Area, CROP_PRESETS, type CropPreset } from '@/services';
 export interface CropSheetProps {
   readonly file: File | null;
   readonly busy: boolean;
+  /** A profile photo: always square, shown with a round guide, and no shape to choose. */
+  readonly avatar?: boolean;
   readonly onCancel: () => void;
   /** The crop in the photo's pixels; null until the cropper has measured the photo (the whole photo is used). */
   readonly onConfirm: (area: Area | null) => void;
 }
 
 /** Crops a chosen photo: a preset shape (4:3 by default, like the cards) or the photo's own, moved and zoomed. */
-export function CropSheet({ file, busy, onCancel, onConfirm }: CropSheetProps): ReactElement {
+export function CropSheet({ file, busy, avatar = false, onCancel, onConfirm }: CropSheetProps): ReactElement {
   const { t } = useTranslation();
   const id = useId();
   const side = Direction.useDirection() === 'rtl' ? 'left' : 'right';
   const [url, setUrl] = useState<string | null>(null);
-  const [preset, setPreset] = useState<CropPreset>('landscape');
+  const [preset, setPreset] = useState<CropPreset>(avatar ? 'square' : 'landscape');
   const [own, setOwn] = useState(4 / 3);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -32,11 +34,11 @@ export function CropSheet({ file, busy, onCancel, onConfirm }: CropSheetProps): 
     if (!file) return;
     const next = URL.createObjectURL(file);
     setUrl(next);
-    setPreset('landscape');
+    setPreset(avatar ? 'square' : 'landscape');
     setZoom(1);
     setCrop({ x: 0, y: 0 });
     return (): void => URL.revokeObjectURL(next);
-  }, [file]);
+  }, [file, avatar]);
   const aspect = CROP_PRESETS.find((p) => p.id === preset)?.aspect ?? own;
 
   return (
@@ -54,6 +56,7 @@ export function CropSheet({ file, busy, onCancel, onConfirm }: CropSheetProps): 
                 crop={crop}
                 zoom={zoom}
                 aspect={aspect}
+                cropShape={avatar ? 'round' : 'rect'}
                 onCropChange={setCrop}
                 onZoomChange={setZoom}
                 onCropComplete={(_: CropArea, pixels: CropArea): void => setArea(pixels)}
@@ -61,23 +64,25 @@ export function CropSheet({ file, busy, onCancel, onConfirm }: CropSheetProps): 
               />
             ) : null}
           </div>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-label">{t('photos.crop.shape')}</legend>
-            <RadioGroup
-              value={preset}
-              onValueChange={(v: string): void => setPreset(v as CropPreset)}
-              className="flex flex-wrap gap-x-5 gap-y-2"
-            >
-              {CROP_PRESETS.map((p) => (
-                <div key={p.id} className="flex items-center gap-2">
-                  <RadioGroupItem id={`${id}-${p.id}`} value={p.id} />
-                  <Label htmlFor={`${id}-${p.id}`} className="h-11">
-                    {t(`photos.crop.presets.${p.id}`)}
-                  </Label>
-                </div>
-              ))}
-            </RadioGroup>
-          </fieldset>
+          {avatar ? null : (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 text-label">{t('photos.crop.shape')}</legend>
+              <RadioGroup
+                value={preset}
+                onValueChange={(v: string): void => setPreset(v as CropPreset)}
+                className="flex flex-wrap gap-x-5 gap-y-2"
+              >
+                {CROP_PRESETS.map((p) => (
+                  <div key={p.id} className="flex items-center gap-2">
+                    <RadioGroupItem id={`${id}-${p.id}`} value={p.id} />
+                    <Label htmlFor={`${id}-${p.id}`} className="h-11">
+                      {t(`photos.crop.presets.${p.id}`)}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </fieldset>
+          )}
           <div className="flex flex-col gap-2">
             <Label htmlFor={`${id}-zoom`}>{t('photos.crop.zoom')}</Label>
             <input

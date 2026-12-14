@@ -11,8 +11,8 @@ test('the manifest has what Chrome needs to offer an install', () => {
   expect(manifest).toMatchObject({ id: '/', start_url: '/', scope: '/', display: 'standalone', lang: 'en' });
   expect(manifest.name).toBeTruthy();
   expect(manifest.short_name).toBeTruthy();
-  expect(manifest.theme_color).toBe('#fcf9ec');
-  expect(manifest.background_color).toBe('#fcf9ec');
+  expect(manifest.theme_color).toBe('#f6f3f3');
+  expect(manifest.background_color).toBe('#f6f3f3');
   const sizes = manifest.icons.map((i) => i.sizes);
   expect(sizes).toContain('192x192');
   expect(sizes).toContain('512x512');

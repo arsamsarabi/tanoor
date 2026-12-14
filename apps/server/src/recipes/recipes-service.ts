@@ -56,7 +56,7 @@ export async function present(db: Executor, row: Row, viewerId: string | null): 
   if (row.parentRecipeId) {
     const parent = await repo.findRecipe(db, row.parentRecipeId);
     original =
-      parent && canLinkOriginal(parent, viewerId)
+      parent && canLinkOriginal(parent, viewerId, await grantedFor(db, parent, viewerId))
         ? { row: parent, author: (await repo.findUserName(db, parent.ownerUserId)) ?? '' }
         : null;
   }
@@ -88,10 +88,20 @@ export async function verifyRecipe(db: Db, id: string, userId: string): Promise<
   });
 }
 
-/** Readable by the viewer (canRead), else not found. */
+/** Whether a household grant shows the viewer this recipe: never needed for their own, never for a visitor. */
+export async function grantedFor(db: Executor, row: Row, viewerId: string | null): Promise<boolean> {
+  return viewerId !== null && row.ownerUserId !== viewerId && repo.isRecipeGranted(db, row.id, viewerId);
+}
+
+/** core's canRead for a loaded row, household grants included. */
+export async function mayRead(db: Executor, row: Row, viewerId: string | null): Promise<boolean> {
+  return canRead(row, viewerId, await grantedFor(db, row, viewerId));
+}
+
+/** Readable by the viewer, else not found. */
 export async function getRecipe(db: Executor, id: string, viewerId: string | null): Promise<Row> {
   const row = await repo.findRecipe(db, id);
-  if (!row || !canRead(row, viewerId)) throw notFound();
+  if (!row || !(await mayRead(db, row, viewerId))) throw notFound();
   return row;
 }
 
@@ -106,7 +116,7 @@ export async function adminMayReview(db: Executor, row: Row, viewerId: string | 
 export async function getRecipeForReading(db: Executor, id: string, viewerId: string | null): Promise<Row> {
   const row = await repo.findRecipe(db, id);
   if (!row) throw notFound();
-  if (canRead(row, viewerId) || (await adminMayReview(db, row, viewerId))) return row;
+  if ((await mayRead(db, row, viewerId)) || (await adminMayReview(db, row, viewerId))) return row;
   throw notFound();
 }
 

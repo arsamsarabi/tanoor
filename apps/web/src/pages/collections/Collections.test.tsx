@@ -57,6 +57,7 @@ test('delete asks first, says recipes stay, then deletes', async () => {
 test('a collection page shows its title and recipes; 404 shows not found', async () => {
   fakeApi({
     '/api/collections': () => Response.json(list),
+    [`/api/collections/${K1}`]: () => Response.json(list[0]),
     [`/api/collections/${K1}/recipes`]: () =>
       Response.json({
         items: [
@@ -82,5 +83,5 @@ test('a collection page shows its title and recipes; 404 shows not found', async
   first.unmount();
   fakeApi({ [`/api/collections/${K1}/recipes`]: () => jsonError(404, 'nope') });
   renderWithProviders(<CollectionPage collectionId={K1} />, { route: `/collections/${K1}` });
-  expect(await screen.findByText("This collection doesn't exist, or it isn't yours.")).toBeTruthy();
+  expect(await screen.findByText("This collection doesn't exist, or it isn't shared with you.")).toBeTruthy();
 });

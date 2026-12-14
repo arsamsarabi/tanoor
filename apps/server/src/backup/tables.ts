@@ -2,6 +2,7 @@
 // a restore refuses anything it does not recognise before it changes anything. Rows use the Drizzle
 // property names; timestamps arrive as ISO strings and leave as Dates for the insert.
 
+import { HOUSEHOLD_ROLES, PERMISSIONS } from '@tanoor/core/households';
 import { IMPORT_FAILURES, IMPORT_STATES } from '@tanoor/core/import';
 import {
   MEASUREMENTS,
@@ -101,6 +102,7 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       banReason: nullableText,
       banExpires: nullableDate,
       welcomeDone: z.boolean(),
+      bio: text,
       createdAt: date,
       updatedAt: date,
     })
@@ -203,6 +205,21 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       dateCreated: date,
     })
     .strict(),
+  households: z.object({ id, name: text, image: text.nullable(), dateCreated: date }).strict(),
+  household_members: z
+    .object({ householdId: id, userId: text, role: z.enum(HOUSEHOLD_ROLES), dateJoined: date })
+    .strict(),
+  resource_grants: z
+    .object({
+      id,
+      householdId: id,
+      recipeId: id.nullable(),
+      collectionId: id.nullable(),
+      permissions: z.partialRecord(z.enum(HOUSEHOLD_ROLES), z.enum(PERMISSIONS)),
+      dateCreated: date,
+    })
+    .strict()
+    .refine((g) => (g.recipeId === null) !== (g.collectionId === null), 'a grant names exactly one resource'),
   shopping_lists: z.object({ id, ownerUserId: text, name: text, dateCreated: date }).strict(),
   shopping_list_items: z
     .object({
