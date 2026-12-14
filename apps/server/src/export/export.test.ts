@@ -184,7 +184,18 @@ describe.skipIf(!testDatabaseUrl)('per-user export', () => {
         name: 'Pantry',
         kind: 'pantry',
         dateCreated: expect.any(String),
-        itemListElement: [{ name: 'rice', quantity: null, unitText: null, checked: false }],
+        itemListElement: [
+          {
+            name: 'rice',
+            quantity: null,
+            unitText: null,
+            checked: false,
+            expires: null,
+            location: null,
+            description: null,
+            image: null,
+          },
+        ],
       },
     ]);
   });

@@ -1,7 +1,8 @@
 // Uploads and reads. An upload is made safe (normalise) before anything is stored, then its row, its
 // original and its variants job are written in one transaction (ARCH §8.4). A variant is readable by
-// the uploader, by anyone who can read the recipe whose current document names it (ARCH §8.10), or by the
-// members of a household whose picture it is; everyone else gets "not found", as for recipes.
+// the uploader, by anyone who can read the recipe whose current document names it (ARCH §8.10), by the
+// members of a household whose picture it is, or by whoever may view the pantry it is in; everyone else gets
+// "not found", as for recipes.
 import { NotFoundError } from '@tanoor/core/errors';
 import { storageKey, type VariantKind } from '@tanoor/core/media';
 import { mediaIdsOf } from '@tanoor/core/recipes';
@@ -79,6 +80,7 @@ export async function readVariant(
   const readable =
     asset.ownerUserId === viewerId ||
     (viewerId !== null && (await repo.isHouseholdPictureFor(db, id, viewerId))) ||
+    (viewerId !== null && (await repo.isPantryPhotoFor(db, id, viewerId))) ||
     (recipe && onRecipe && ((await mayRead(db, recipe, viewerId)) || (await adminMayReview(db, recipe, viewerId))));
   if (!readable) throw notFound();
   const variant = await repo.findVariant(db, id, kind);

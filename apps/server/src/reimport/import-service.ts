@@ -291,6 +291,41 @@ async function update(tx: Executor, userId: string, p: Planned, id: string, resu
 
 type ListItems = z.infer<typeof ListEntry>['itemListElement'];
 
+type PantryPhotos = Map<string, string[]>;
+
+/** The photos of a pantry about to be filled, one asset per item that names one. */
+async function addPantryPhotos(
+  db: Db,
+  media: MediaDeps,
+  userId: string,
+  path: string,
+  bundle: Bundle,
+  result: Result,
+): Promise<PantryPhotos> {
+  const assets: PantryPhotos = new Map();
+  const lists = await repo.listShoppingListsForExport(db, userId);
+  if (lists.some((l) => l.kind === 'pantry' && l.items.length > 0)) return assets;
+  const entry = bundle.lists.map((l) => ListEntry.safeParse(l)).find((l) => l.data?.kind === 'pantry');
+  const wanted = new Map<string, number>();
+  for (const { image } of entry?.data?.itemListElement ?? []) {
+    if (!image) continue;
+    if (bundle.photos.has(image)) wanted.set(image, (wanted.get(image) ?? 0) + 1);
+    else result.photosLeftOut++;
+  }
+  for await (const photo of readPhotos(path, new Set(wanted.keys()))) {
+    for (let i = 0; i < (wanted.get(photo.id) ?? 0); i++) {
+      try {
+        const asset = await upload(db, media, userId, photo.bytes, bundle.photos.get(photo.id));
+        assets.set(photo.id, [...(assets.get(photo.id) ?? []), asset.id]);
+      } catch (e) {
+        if (!(e instanceof ValidationError)) throw e;
+        result.photosLeftOut++;
+      }
+    }
+  }
+  return assets;
+}
+
 /** Items sort by dateCreated, and now() is one instant for a whole transaction. */
 async function addItems(tx: Executor, listId: string, items: ListItems): Promise<void> {
   const start = Date.now() - items.length;
@@ -299,23 +334,29 @@ async function addItems(tx: Executor, listId: string, items: ListItems): Promise
   }
 }
 
-/** The file's pantry fills an empty or missing one, as names only, each thing once. */
-async function fillPantry(tx: Executor, userId: string, items: ListItems): Promise<void> {
-  const names: string[] = [];
-  for (const { name } of items) if (!onHandMatcher(names)(name)) names.push(name);
-  const id = await repo.ensurePantry(tx, userId);
-  await addItems(
-    tx,
-    id,
-    names.map((name) => ({ name, checked: false })),
-  );
+/** The file's pantry fills an empty or missing one; a name with nothing else to say is kept once. */
+async function fillPantry(tx: Executor, userId: string, items: ListItems, photos: PantryPhotos): Promise<void> {
+  const kept: ListItems = [];
+  for (const { checked: _, image, ...item } of items) {
+    const photo = image ? (photos.get(image)?.shift() ?? null) : null;
+    const bare = !(item.quantity || item.expires || item.location || item.description || photo);
+    if (bare && onHandMatcher(kept.map((k) => k.name))(item.name)) continue;
+    kept.push({ ...item, image: photo, checked: false });
+  }
+  await addItems(tx, await repo.ensurePantry(tx, userId), kept);
 }
 
 /**
  * A list is added unless the importer already has one of that name, and the pantry only when theirs is
  * empty: both are live, so neither is merged.
  */
-async function addLists(tx: Executor, userId: string, raw: unknown[], result: Result): Promise<void> {
+async function addLists(
+  tx: Executor,
+  userId: string,
+  raw: unknown[],
+  photos: PantryPhotos,
+  result: Result,
+): Promise<void> {
   const before = await repo.listShoppingListsForExport(tx, userId);
   const lists = before.filter((l) => l.kind === 'list');
   const have = new Set(lists.map((l) => l.name.toLowerCase()));
@@ -335,7 +376,7 @@ async function addLists(tx: Executor, userId: string, raw: unknown[], result: Re
         result.shoppingLists.skipped.push({ name, reason: 'exists' });
         continue;
       }
-      await fillPantry(tx, userId, itemListElement);
+      await fillPantry(tx, userId, itemListElement, photos);
       stocked = true;
       result.shoppingLists.added.push(name);
       continue;
@@ -346,7 +387,12 @@ async function addLists(tx: Executor, userId: string, raw: unknown[], result: Re
       continue;
     }
     const list = await repo.insertShoppingList(tx, userId, name, dateCreated);
-    await addItems(tx, list.id, itemListElement);
+    // Only a pantry item has these, whatever the file says.
+    await addItems(
+      tx,
+      list.id,
+      itemListElement.map(({ name, quantity, unitText, checked }) => ({ name, quantity, unitText, checked })),
+    );
     count++;
     result.shoppingLists.added.push(name);
   }
@@ -399,13 +445,14 @@ export function createImporter({ db, media }: ImportDeps, maxBytes: number = MAX
         const planned = await plan(db, userId, bundle, updateChanged, result);
         // Photos first: if anything later fails they are unattached, and the daily sweep removes them.
         await addPhotos(db, media, userId, path, bundle, planned, result);
+        const pantryPhotos = await addPantryPhotos(db, media, userId, path, bundle, result);
         await db.transaction(async (tx) => {
           const named = await namer(tx, userId);
           for (const p of planned) {
             if (p.existing) await update(tx, userId, p, p.existing.id, result);
             else await create(tx, userId, p, named, result);
           }
-          await addLists(tx, userId, bundle.lists, result);
+          await addLists(tx, userId, bundle.lists, pantryPhotos, result);
         });
         log.info('export imported', {
           userId,

@@ -238,6 +238,10 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       quantity: Quantity.nullable(),
       unitText: nullableText,
       checked: z.boolean(),
+      expires: z.iso.date().nullable(),
+      location: nullableText,
+      description: nullableText,
+      image: id.nullable(),
       dateCreated: date,
     })
     .strict(),

@@ -37,7 +37,7 @@ export function PhotoPicker({
   const state = p.asset?.state;
   const status = p.busy
     ? t('photos.uploading')
-    : value && state !== 'ready' && state !== 'failed'
+    : value && state !== 'ready' && state !== 'failed' && !p.unknown
       ? t('photos.processing')
       : '';
   const chooser = (
@@ -58,7 +58,7 @@ export function PhotoPicker({
           <div className="aspect-[4/3] w-full max-w-64 overflow-hidden rounded-xl bg-muted">
             {p.preview ? (
               <img src={p.preview} alt={alt} className="size-full object-cover" />
-            ) : state === 'ready' ? (
+            ) : state === 'ready' || p.unknown ? (
               <Photo id={value} alt={alt} sizes="16rem" className="size-full object-cover" />
             ) : null}
           </div>

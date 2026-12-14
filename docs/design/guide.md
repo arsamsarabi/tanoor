@@ -220,12 +220,16 @@ The library card plus one line under the metadata: "By {author}". Explore opens 
 
 ### Pantry
 
-What you already have at home: names only, never amounts, dates or ticks. It lives under Shopping, never in the dock.
+What you already have at home: each thing with, if you like, an amount, an expiry date, a place, notes and one photo. It lives under Shopping, never in the dock.
 
-- `/shopping/pantry` (tab **Pantry**): one line on what it does, **Add to the pantry**, a status line, the rows, **Share with household** (owner), then **Shared with you** as list rows named by owner.
+- `/shopping/pantry` (tab **Pantry**): one line on what it does, **Add to the pantry**, a status line, the shelves, **Share with household** (owner), then **Shared with you** as list rows named by owner.
 - A shared pantry opens at `/shopping/{id}` with **Pantry** as the back link. A household viewer gets no add field and no bins.
-- Each row is at least 56 px: the name and a bin. No confirm; focus moves to the next bin, else the previous, else the field. Adding something already there says so in the status line.
-- On a shopping list, an unticked item you already have carries an **Already have** chip (`secondary`, words, no icon) under its name, inside the checkbox's label. Nothing is ticked, hidden or struck through.
+- **Shelves:** H2 per place (Fridge, Freezer, Cupboard, the cook's own A to Z, then **No place set**), no heading while nothing has a place. In a shelf, earliest date first, undated last.
+- **Row** (at least 56 px): the whole row opens the item (a button over the row, as a planned meal's card does); a small photo if there is one, the amount in bold, the name, then the date. The bin sits above that button: no confirm; focus moves to the next bin, else the previous, else the field.
+- **Dates** are judged by the viewer's own day. **Expired** (before today) and **Expires soon** (today and the next 3 days) are `secondary` chips with a word, an icon and the date; a later date is plain muted text. Never colour alone.
+- **Item sheet** (inline end): name, amount with − and +, unit, **Expiry date**, **Where it's kept** pills (Not set, the three presets, Somewhere else with its own field), notes, photo, **Save** (only what changed is sent). A viewer, or anyone offline, gets the same sheet to read. Closing returns focus to the row.
+- Adding something already there says so in the status line, or that the amount was updated.
+- On a shopping list, an unticked item you already have carries an **Already have** chip (`secondary`, words, no icon) under its name, inside the checkbox's label. If everything that matches is past its date it reads **Already have · expired**. Nothing is ticked, hidden or struck through.
 
 ### Meal planner
 

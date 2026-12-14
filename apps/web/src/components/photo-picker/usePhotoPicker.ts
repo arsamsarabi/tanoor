@@ -17,6 +17,8 @@ export interface PhotoPicker {
   /** A local preview of the photo just uploaded, until the server's sizes are ready. */
   readonly preview: string | null;
   readonly asset: MediaAsset | undefined;
+  /** The photo is someone else's (a household member added it): its state can't be asked, only shown. */
+  readonly unknown: boolean;
   readonly error: string | undefined;
 }
 
@@ -65,6 +67,7 @@ export function usePhotoPicker(value: string | null, onChange: (id: string | nul
     busy: exporting || upload.isPending,
     preview: preview && preview.id === value ? preview.url : null,
     asset: asset.data,
+    unknown: asset.isError,
     error: error ?? (asset.data?.state === 'failed' ? (asset.data.failure ?? t('photos.unreadable')) : undefined),
   };
 }

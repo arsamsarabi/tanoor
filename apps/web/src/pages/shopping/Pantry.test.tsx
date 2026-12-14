@@ -13,7 +13,12 @@ const item = (id: string, name: string, over: object = {}): object => ({
   quantity: null,
   unitText: null,
   checked: false,
+  expires: null,
+  location: null,
+  description: null,
+  image: null,
   onHand: false,
+  onHandExpires: null,
   ...over,
 });
 const potatoes = item('a', 'potatoes');
@@ -38,7 +43,7 @@ const renderPantry = (): void => {
   renderWithProviders(<PantryPage />, { route: '/shopping/pantry' });
 };
 
-test('the first visit makes the pantry; adding sends the name only', async () => {
+test('the first visit makes the pantry; adding sends the name and any amount', async () => {
   let items: object[] = [];
   const fake = fakeApi({
     '/api/shopping-lists': () => Response.json([]),
@@ -55,7 +60,11 @@ test('the first visit makes the pantry; adding sends the name only', async () =>
   const status = screen.getByRole('status');
   await userEvent.type(field, '2 kg potatoes{Enter}');
   expect(await screen.findByRole('button', { name: 'Remove potatoes' })).toBeTruthy();
-  expect(await fake.requests.find((r: Request) => r.method === 'POST')?.json()).toEqual({ name: 'potatoes' });
+  expect(await fake.requests.find((r: Request) => r.method === 'POST')?.json()).toEqual({
+    name: 'potatoes',
+    quantity: { value: 2 },
+    unitText: 'kg',
+  });
   expect(screen.queryByRole('checkbox')).toBeNull();
   // The same element that was there while empty, so the change is announced.
   expect(status.textContent).toBe('In your pantry: 1');
@@ -138,8 +147,13 @@ test('a viewer of a shared pantry can only look', async () => {
   expect(screen.getByText('Shared by Ann. You can look, but not change it.')).toBeTruthy();
   expect(screen.getByText('potatoes')).toBeTruthy();
   expect(screen.queryByRole('textbox')).toBeNull();
-  expect(screen.queryByRole('button')).toBeNull();
+  // Looking is all there is: the row opens, and nothing removes.
+  expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: 'Open potatoes' })]);
   expect(screen.getByRole('link', { name: 'Pantry' }).getAttribute('href')).toBe('/shopping/pantry');
+  await userEvent.click(screen.getByRole('button', { name: 'Open potatoes' }));
+  expect(await screen.findByRole('dialog', { name: 'potatoes' })).toBeTruthy();
+  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
 });
 
 test('your pantry by its own address offers sharing, never rename or delete', async () => {
@@ -175,4 +189,72 @@ test('a list marks what you already have, not what is ticked, and the lists page
   list.unmount();
   renderWithProviders(<ShoppingListsPage />, { route: '/shopping' });
   expect(await screen.findByRole('heading', { level: 2, name: 'No shopping lists yet' })).toBeTruthy();
+});
+
+// Far enough off that the real date never catches up with "later".
+const PAST = '2001-05-04';
+const LATER = '2999-01-31';
+
+test('rows are shelved by place, earliest first, and say in words what is past its date', async () => {
+  fakeApi({
+    '/api/shopping-lists': () => Response.json([summary()]),
+    [`/api/shopping-lists/${P}`]: () =>
+      detail([
+        item('a', 'salt'),
+        item('b', 'yoghurt', { location: 'fridge', expires: LATER }),
+        item('c', 'milk', { location: 'fridge', expires: PAST, quantity: { value: 2 }, unitText: 'l' }),
+      ]),
+  });
+  renderPantry();
+  await screen.findByRole('button', { name: 'Open milk' });
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Fridge', 'No place set']);
+  expect(screen.getAllByRole('button', { name: /^Open / }).map((b) => b.getAttribute('aria-label'))).toEqual([
+    'Open milk',
+    'Open yoghurt',
+    'Open salt',
+  ]);
+  expect(screen.getByText('Expired 4 May 2001')).toBeTruthy();
+  expect(screen.getByText('Expires 31 Jan 2999')).toBeTruthy();
+  expect(screen.getByText('2 l')).toBeTruthy();
+});
+
+test('the sheet saves only what was changed, and returns to its row', async () => {
+  let items = [item('a', 'potatoes', { quantity: { value: 2 } })];
+  const fake = fakeApi({
+    '/api/shopping-lists': () => Response.json([summary()]),
+    [`/api/shopping-lists/${P}`]: () => detail(items),
+    [`/api/shopping-lists/${P}/items/a`]: () => {
+      items = [item('a', 'potatoes', { quantity: { value: 2 }, location: 'Shed', description: 'new' })];
+      return Response.json(items[0]);
+    },
+  });
+  renderPantry();
+  await userEvent.click(await screen.findByRole('button', { name: 'Open potatoes' }));
+  await userEvent.click(await screen.findByRole('radio', { name: 'Somewhere else' }));
+  await userEvent.type(screen.getByRole('textbox', { name: 'Name of the place' }), 'Shed');
+  await userEvent.type(screen.getByRole('textbox', { name: 'Notes' }), ' new ');
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(await fake.requests.find((r: Request) => r.method === 'PATCH')?.json()).toEqual({
+    location: 'Shed',
+    description: 'new',
+  });
+  expect(await screen.findByRole('heading', { level: 2, name: 'Shed' })).toBeTruthy();
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open potatoes' })));
+});
+
+test('a list says when everything you have of something is past its date', async () => {
+  fakeApi({
+    [`/api/shopping-lists/${P}`]: () =>
+      detail(
+        [
+          item('a', 'milk', { onHand: true, onHandExpires: PAST }),
+          item('b', 'rice', { onHand: true, onHandExpires: LATER }),
+        ],
+        { kind: 'list', name: 'Weekly' },
+      ),
+  });
+  renderWithProviders(<ShoppingListPage listId={P} />, { route: `/shopping/${P}` });
+  expect(await screen.findByRole('checkbox', { name: 'milk Already have · expired' })).toBeTruthy();
+  expect(screen.getByRole('checkbox', { name: 'rice Already have' })).toBeTruthy();
 });

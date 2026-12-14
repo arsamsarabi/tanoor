@@ -1,7 +1,7 @@
 // The pantry: a shopping list of a second kind, and the "already have" marks it puts on lists.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { type FreshDb, freshDb, testDatabaseUrl } from '@tanoor/db/testing';
-import { type RecipeApi, recipeApi } from '@/testing';
+import { type RecipeApi, recipeApi, recipeBody } from '@/testing';
 import { SHOPPING_LIMITS } from './schemas';
 
 interface Item {
@@ -71,17 +71,23 @@ describe.skipIf(!testDatabaseUrl)('the pantry', () => {
     expect((await api.call('PUT', '/pantry')).status).toBe(401);
   });
 
-  test('names only: no amount or tick, and it cannot be renamed or deleted', async () => {
+  test('no tick, and it cannot be renamed or deleted; a list takes none of its details', async () => {
     const path = `/shopping-lists/${pantry}`;
     const item = await json<Item>(add(ann, pantry, 'Potatoes'));
-    expect(item).toMatchObject({ name: 'Potatoes', onHand: false });
+    expect(item).toMatchObject({ name: 'Potatoes', onHand: false, expires: null, image: null });
+    const list = await make(ann, '/shopping-lists', { name: 'No details' });
+    const onList = await json<Item>(add(ann, list, 'peas'));
     for (const [method, url, body] of [
-      ['POST', `${path}/items`, { name: 'flour', quantity: { value: 2 } }],
-      ['POST', `${path}/items`, { name: 'flour', unitText: 'kg' }],
       ['PATCH', `${path}/items/${item.id}`, { checked: true }],
-      ['PATCH', `${path}/items/${item.id}`, { quantity: { value: 1 } }],
       ['PATCH', path, { name: 'Larder' }],
       ['DELETE', path, undefined],
+      ['POST', `/shopping-lists/${list}/items`, { name: 'flour', expires: '2027-01-01' }],
+      ['POST', `/shopping-lists/${list}/items`, { name: 'flour', location: 'fridge' }],
+      ['PATCH', `/shopping-lists/${list}/items/${onList.id}`, { description: 'x' }],
+      ['POST', `${path}/items`, { name: 'flour', expires: '2027-02-30' }],
+      ['POST', `${path}/items`, { name: 'flour', location: 'x'.repeat(41) }],
+      ['POST', `${path}/items`, { name: 'flour', description: 'x'.repeat(1001) }],
+      ['POST', `${path}/items`, { name: 'flour', image: crypto.randomUUID() }],
     ] as const) {
       expect((await api.call(method, url, ann, body)).status, `${method} ${url} ${JSON.stringify(body)}`).toBe(400);
     }
@@ -90,6 +96,94 @@ describe.skipIf(!testDatabaseUrl)('the pantry', () => {
     expect(again.status).toBe(201);
     expect((await again.json()) as Item).toEqual(item);
     expect((await get(ann, pantry)).itemListElement).toEqual([item]);
+    expect((await api.call('DELETE', `/shopping-lists/${list}`, ann)).status).toBe(204);
+  });
+
+  test('details are kept and cleared; an undated match takes the amount, a dated one is another batch', async () => {
+    const carol = await api.signUp('Carol');
+    const id = (await ensure(carol)).id;
+    const post = (body: object): Promise<Item> =>
+      json<Item>(api.call('POST', `/shopping-lists/${id}/items`, carol, body));
+    const eggs = await post({ name: 'eggs', quantity: { value: 6 } });
+    expect(await post({ name: 'egg', quantity: { value: 12 } })).toMatchObject({
+      id: eggs.id,
+      quantity: { value: 12 },
+    });
+    expect(await post({ name: 'eggs' })).toMatchObject({ id: eggs.id, quantity: { value: 12 } });
+
+    const patch = (body: object): Promise<Item> =>
+      json<Item>(api.call('PATCH', `/shopping-lists/${id}/items/${eggs.id}`, carol, body));
+    expect(await patch({ expires: '2027-01-09', location: ' Fridge ', description: ' top shelf ' })).toMatchObject({
+      expires: '2027-01-09',
+      location: 'fridge',
+      description: 'top shelf',
+    });
+    expect((await post({ name: 'eggs' })).id).not.toBe(eggs.id);
+    expect(await patch({ expires: null, location: '', description: '  ' })).toMatchObject({
+      expires: null,
+      location: null,
+      description: null,
+      quantity: { value: 12 },
+    });
+  });
+
+  test('a mark carries the latest matching date, or none if any match has no date', async () => {
+    const cat = await api.signUp('Cat');
+    const id = (await ensure(cat)).id;
+    const list = await make(cat, '/shopping-lists', { name: 'Shop' });
+    const post = (body: object): Promise<Response> => api.call('POST', `/shopping-lists/${id}/items`, cat, body);
+    await post({ name: 'milk', expires: '2027-01-01' });
+    await post({ name: 'milk', expires: '2027-01-05' });
+    const mark = await json<{ id: string }>(add(cat, list, 'milk'));
+    const read = async (): Promise<object | undefined> =>
+      (await get(cat, list)).itemListElement.find((i) => i.id === mark.id);
+    expect(await read()).toMatchObject({ onHand: true, onHandExpires: '2027-01-05' });
+    await post({ name: 'milk' });
+    expect(await read()).toMatchObject({ onHand: true, onHandExpires: null });
+  });
+
+  test("a photo: your own unused upload, seen by whoever may view the pantry, and nobody else's by id", async () => {
+    const [eve, max, sue, out] = await Promise.all(['Eve', 'Max', 'Sue', 'Out'].map((n) => api.signUp(n)));
+    const hid = await make(eve as string, '/households', { name: 'Photos' });
+    for (const [who, roleName] of [
+      [max, 'member'],
+      [sue, 'viewer'],
+    ] as const) {
+      const { code } = await json<{ code: string }>(api.call('POST', `/households/${hid}/invites`, eve, { roleName }));
+      await api.call('POST', '/household-invites/accept', who, { code });
+    }
+    const id = (await ensure(eve as string)).id;
+    const post = (who: string | undefined, body: object): Promise<Response> =>
+      api.call('POST', `/shopping-lists/${id}/items`, who, body);
+    const see = async (who: string | undefined, photo: string): Promise<number> =>
+      (await api.call('GET', `/media/${photo}/thumb`, who)).status;
+    await api.call('PUT', `/households/${hid}/grants/shoppingList/${id}`, eve, {});
+
+    const eves = await api.readyPhoto(eve as string);
+    const maxes = await api.readyPhoto(max as string);
+    const used = await api.readyPhoto(eve as string);
+    await api.call('POST', '/recipes', eve, recipeBody({ image: used }));
+    // Somebody else's upload, or one on a recipe, is refused: it would open it to the whole household.
+    expect((await post(max, { name: 'jam', image: eves })).status).toBe(400);
+    expect((await post(eve, { name: 'jam', image: used })).status).toBe(400);
+    const jam = await json<Item>(post(eve, { name: 'jam', image: eves }));
+    expect((await post(eve, { name: 'ham', image: eves })).status).toBe(400);
+    const patch = (body: object): Promise<Response> =>
+      api.call('PATCH', `/shopping-lists/${id}/items/${jam.id}`, max, body);
+    // Keeping the photo while another member edits is fine.
+    expect((await patch({ image: eves, description: 'plum' })).status).toBe(200);
+    expect((await post(max, { name: 'pie', image: maxes })).status).toBe(201);
+
+    for (const who of [eve, max, sue]) {
+      expect(await see(who, eves)).toBe(200);
+      expect(await see(who, maxes)).toBe(200);
+    }
+    expect(await see(out, eves)).toBe(404);
+    await api.call('DELETE', `/households/${hid}/grants/shoppingList/${id}`, eve);
+    expect(await see(sue, eves)).toBe(404);
+    expect(await see(sue, maxes)).toBe(404);
+    // The uploader still has their own.
+    expect(await see(max, maxes)).toBe(200);
   });
 
   test('it is not one of the 50 lists, and a full one still answers for what it holds', async () => {

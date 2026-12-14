@@ -1291,7 +1291,8 @@
       "sharedBy": "Shared by {{name}}.",
       "sharedByReadOnly": "Shared by {{name}}. You can look, but not change it.",
       "emptyReadOnly": "Nothing has been added yet.",
-      "alreadyHave": "Already have"
+      "alreadyHave": "Already have",
+      "alreadyHaveExpired": "Already have · expired"
     },
     "item": {
       "title": "Edit item",
@@ -1310,7 +1311,7 @@
       "ownedBy": "{{name}}'s pantry",
       "intro": "What you already have at home. Matching things on your shopping lists are marked 'Already have'.",
       "addLabel": "Add to the pantry",
-      "addHint": "Just the name, such as potatoes. No need to say how much.",
+      "addHint": "Such as potatoes or 6 eggs. Open an item to add its expiry date, place and more.",
       "emptyTitle": "Your pantry is empty",
       "empty": "Add what you usually have in, and your lists will show what you don't need to buy.",
       "emptyShared": "Nothing in this pantry yet.",
@@ -1322,7 +1323,27 @@
       "loadError": "Couldn't load your pantry.",
       "sharedTitle": "Shared with you",
       "inIt": "In it: {{count}}",
-      "back": "Pantry"
+      "back": "Pantry",
+      "updated": "{{name}} is already in the pantry. Amount updated.",
+      "openNamed": "Open {{name}}",
+      "expired": "Expired {{date}}",
+      "soon": "Expires soon · {{date}}",
+      "expires": "Expires {{date}}",
+      "places": {
+        "fridge": "Fridge",
+        "freezer": "Freezer",
+        "cupboard": "Cupboard"
+      },
+      "noPlace": "No place set",
+      "sheetIntro": "What you have, and where.",
+      "expiryLabel": "Expiry date",
+      "placeLabel": "Where it's kept",
+      "placeNone": "Not set",
+      "placeOther": "Somewhere else",
+      "placeCustom": "Name of the place",
+      "notes": "Notes",
+      "photoAdd": "Add a photo",
+      "photoAlt": "Photo of {{name}}"
     }
   },
   "planner": {

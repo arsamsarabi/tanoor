@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { TextField } from '@/components';
 import { Button } from '@/components/ui/button';
 import { type ShoppingItem, useAddShoppingItem } from '@/hooks';
-import { pantryName, parseItemLine } from '@/services/shopping';
+import { parseItemLine, parsePantryLine } from '@/services/shopping';
 
 /** One field, "2 kg potatoes". It keeps focus after adding, so a whole list can be typed in one go. */
 export function AddItemForm({
@@ -15,7 +15,7 @@ export function AddItemForm({
 }: {
   readonly listId: string;
   readonly disabled: boolean;
-  /** A pantry keeps the name only: an amount or count is dropped. */
+  /** A pantry keeps a number that isn't clearly an amount as part of the name. */
   readonly pantry?: boolean;
   readonly onAdded?: (item: ShoppingItem) => void;
 }): ReactElement {
@@ -24,9 +24,7 @@ export function AddItemForm({
   const [line, setLine] = useState('');
   const submit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
-    // A pantry keeps names only.
-    const name = pantry ? pantryName(line) : null;
-    const item = pantry ? name && { name } : parseItemLine(line);
+    const item = pantry ? parsePantryLine(line) : parseItemLine(line);
     if (!item || add.isPending) return;
     // Cleared at once, so the next item can be typed while this one saves.
     setLine('');
