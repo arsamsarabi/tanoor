@@ -10,7 +10,7 @@ import {
   canShareInto,
   HOUSEHOLD_LIMITS,
   type HouseholdRole,
-  successor,
+  householdSuccessor,
 } from '@tanoor/core/households';
 import { type Db, type Executor, repo } from '@tanoor/db';
 import { PHOTO_UNAVAILABLE } from '@/recipes/recipes-service';
@@ -130,7 +130,7 @@ export async function removeMember(db: Db, userId: string, id: string, target: s
 }
 
 /**
- * Before an account is deleted: each household it leaves keeps an owner (see core's successor), and one with
+ * Before an account is deleted: each household it leaves keeps an owner (see core's householdSuccessor), and one with
  * nobody else in it goes.
  */
 export async function releaseHouseholds(db: Db, userId: string): Promise<void> {
@@ -138,7 +138,7 @@ export async function releaseHouseholds(db: Db, userId: string): Promise<void> {
     await db.transaction(async (tx) => {
       if (!(await repo.lockHousehold(tx, id))) return;
       const others = (await repo.listMembers(tx, id)).filter((m) => m.userId !== userId);
-      const heir = successor(others);
+      const heir = householdSuccessor(others);
       if (!heir) return repo.deleteHousehold(tx, id);
       if (heir.role !== 'owner') await repo.setMemberRole(tx, id, heir.userId, 'owner');
     });

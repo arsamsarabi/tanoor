@@ -6,13 +6,13 @@ import {
   canRemove,
   DEFAULT_PERMISSIONS,
   HOUSEHOLD_ROLES,
+  householdSuccessor,
   inviteCodeFrom,
   normaliseInviteCode,
   PERMISSIONS,
   permissionFor,
   RESOURCE_TYPES,
   strongest,
-  successor,
   withAdding,
 } from './index';
 
@@ -60,10 +60,10 @@ test('an invite code survives how people type it', () => {
 test('who takes over: an owner, else the longest-standing admin, member, then viewer', () => {
   const m = (id: string, role: (typeof HOUSEHOLD_ROLES)[number]) => ({ id, role });
   const list = [m('v', 'viewer'), m('m1', 'member'), m('a', 'admin'), m('m2', 'member')];
-  expect(successor(list)?.id).toBe('a');
-  expect(successor(list.filter((x) => x.id !== 'a'))?.id).toBe('m1');
-  expect(successor([...list, m('o', 'owner')])?.id).toBe('o');
-  expect(successor([])).toBeUndefined();
+  expect(householdSuccessor(list)?.id).toBe('a');
+  expect(householdSuccessor(list.filter((x) => x.id !== 'a'))?.id).toBe('m1');
+  expect(householdSuccessor([...list, m('o', 'owner')])?.id).toBe('o');
+  expect(householdSuccessor([])).toBeUndefined();
 });
 
 test('view or add: viewers never add, and a none survives the choice', () => {
