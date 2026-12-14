@@ -33,7 +33,10 @@ const Meal = z.object({
 type Meal = z.infer<typeof Meal>;
 
 const Label = z.object({
-  name: z.string().catch('Unnamed'),
+  name: z
+    .string()
+    .transform((s) => s.slice(0, MEAL_PLAN_LIMITS.name))
+    .catch('Unnamed'),
   startDate: z.iso.date().nullable().catch(null),
 });
 
