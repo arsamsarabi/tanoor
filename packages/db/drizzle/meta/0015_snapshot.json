@@ -1,5 +1,5 @@
 {
-  "id": "30c61afe-131e-411a-a2f8-3fb4db69251d",
+  "id": "9f71c452-f8c5-4702-b63c-c417c28276ef",
   "prevId": "840f04bc-6c79-42f2-9da2-29f79ec5478a",
   "version": "7",
   "dialect": "postgresql",
@@ -1189,262 +1189,6 @@
           "columns": ["token_hash"]
         }
       },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.meal_plan_entries": {
-      "name": "meal_plan_entries",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "owner_user_id": {
-          "name": "owner_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "household_id": {
-          "name": "household_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_by_user_id": {
-          "name": "created_by_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "start_date": {
-          "name": "start_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "start_time": {
-          "name": "start_time",
-          "type": "time",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "meal_slot": {
-          "name": "meal_slot",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "recipe_id": {
-          "name": "recipe_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "recipe_yield": {
-          "name": "recipe_yield",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "date_created": {
-          "name": "date_created",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "date_modified": {
-          "name": "date_modified",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "meal_plan_entries_owner_idx": {
-          "name": "meal_plan_entries_owner_idx",
-          "columns": [
-            {
-              "expression": "owner_user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "start_date",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "meal_plan_entries_household_idx": {
-          "name": "meal_plan_entries_household_idx",
-          "columns": [
-            {
-              "expression": "household_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "start_date",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "meal_plan_entries_creator_idx": {
-          "name": "meal_plan_entries_creator_idx",
-          "columns": [
-            {
-              "expression": "created_by_user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "date_created",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "meal_plan_entries_recipe_idx": {
-          "name": "meal_plan_entries_recipe_idx",
-          "columns": [
-            {
-              "expression": "recipe_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "meal_plan_entries_owner_user_id_users_id_fk": {
-          "name": "meal_plan_entries_owner_user_id_users_id_fk",
-          "tableFrom": "meal_plan_entries",
-          "tableTo": "users",
-          "columnsFrom": ["owner_user_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "meal_plan_entries_household_id_households_id_fk": {
-          "name": "meal_plan_entries_household_id_households_id_fk",
-          "tableFrom": "meal_plan_entries",
-          "tableTo": "households",
-          "columnsFrom": ["household_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "meal_plan_entries_created_by_user_id_users_id_fk": {
-          "name": "meal_plan_entries_created_by_user_id_users_id_fk",
-          "tableFrom": "meal_plan_entries",
-          "tableTo": "users",
-          "columnsFrom": ["created_by_user_id"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "meal_plan_entries_recipe_id_recipes_id_fk": {
-          "name": "meal_plan_entries_recipe_id_recipes_id_fk",
-          "tableFrom": "meal_plan_entries",
-          "tableTo": "recipes",
-          "columnsFrom": ["recipe_id"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "meal_plan_entries_one_plan": {
-          "name": "meal_plan_entries_one_plan",
-          "value": "num_nonnulls(\"meal_plan_entries\".\"owner_user_id\", \"meal_plan_entries\".\"household_id\") = 1"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.meal_plan_settings": {
-      "name": "meal_plan_settings",
-      "schema": "",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "slots": {
-          "name": "slots",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "meal_plan_settings_user_id_users_id_fk": {
-          "name": "meal_plan_settings_user_id_users_id_fk",
-          "tableFrom": "meal_plan_settings",
-          "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -2840,6 +2584,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'list'"
+        },
         "date_created": {
           "name": "date_created",
           "type": "timestamp with time zone",
@@ -2863,6 +2614,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "shopping_lists_pantry_idx": {
+          "name": "shopping_lists_pantry_idx",
+          "columns": [
+            {
+              "expression": "owner_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"shopping_lists\".\"kind\" = 'pantry'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -2879,7 +2646,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "shopping_lists_kind": {
+          "name": "shopping_lists_kind",
+          "value": "\"shopping_lists\".\"kind\" in ('list', 'pantry')"
+        }
+      },
       "isRLSEnabled": false
     }
   },

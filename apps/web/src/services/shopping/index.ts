@@ -1,1 +1,1 @@
-export { amountText, type ItemFields, parseItemLine, stepAmount } from './shopping';
+export { amountText, type ItemFields, pantryName, parseItemLine, stepAmount } from './shopping';

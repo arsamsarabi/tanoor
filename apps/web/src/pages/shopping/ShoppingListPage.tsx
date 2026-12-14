@@ -10,6 +10,7 @@ import { AddItemForm } from './AddItemForm';
 import { ItemRow } from './ItemRow';
 import { ItemSheet } from './ItemSheet';
 import { ListActions } from './ListActions';
+import { PantryContents } from './PantryContents';
 
 /**
  * One shopping list: add, tick off, change and remove items. Items never move when ticked. A household viewer only
@@ -25,15 +26,30 @@ export function ShoppingListPage({ listId }: { readonly listId: string }): React
   const notFound = list.error instanceof ApiError && list.error.status === 404;
   const items = list.data?.itemListElement ?? [];
   const canEdit = list.data?.canEdit ?? false;
+  // Only once the list is known: a 404 says nothing about what kind it was.
+  const pantry = !notFound && list.data?.kind === 'pantry';
   const back = (
     <Link
-      to="/shopping"
+      to={pantry ? '/shopping/pantry' : '/shopping'}
       className="inline-flex min-h-11 items-center gap-1 rounded-sm text-small underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
     >
       <IconArrowLeft aria-hidden className="rtl:-scale-x-100" />
-      {t('shopping.list.back')}
+      {t(pantry ? 'shopping.pantry.back' : 'shopping.list.back')}
     </Link>
   );
+
+  if (pantry && list.data) {
+    return (
+      <Page
+        title={
+          list.data.isOwner ? t('shopping.pantry.title') : t('shopping.pantry.ownedBy', { name: list.data.ownerName })
+        }
+        before={back}
+      >
+        <PantryContents listId={listId} />
+      </Page>
+    );
+  }
 
   return (
     <Page

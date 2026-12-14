@@ -60,6 +60,8 @@ export const SharedResourceSchema = z
     name: z.string(),
     ownerName: z.string(),
     isOwner: z.boolean(),
+    /** A shopping list that is a pantry: it is worded as one. */
+    isPantry: z.boolean(),
     permissionType: permission,
     permissions: PermissionOverridesSchema,
   })

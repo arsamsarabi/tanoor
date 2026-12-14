@@ -18,6 +18,7 @@ import { moderationApi } from '@/moderation';
 import { organisationApi } from '@/organisation';
 import { preferencesApi } from '@/preferences';
 import { recipePage, recipesApi } from '@/recipes';
+import { reimportApi } from '@/reimport';
 import { searchApi } from '@/search';
 import { shoppingApi } from '@/shopping';
 import { clientIp } from './client-ip';
@@ -99,6 +100,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
         : undefined,
     ),
   );
+  api.route('/', reimportApi(userDeps && deps.media ? { ...userDeps, media: deps.media } : undefined));
   api.route('/', mediaApi(userDeps && deps.media ? { ...userDeps, media: deps.media } : undefined));
   api.doc('/openapi.json', { openapi: '3.1.0', info: { title: 'Tanoor API', version } });
 

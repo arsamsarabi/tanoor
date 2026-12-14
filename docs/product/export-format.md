@@ -1,6 +1,6 @@
 # Export format (`tanoor-export`, version 1)
 
-What **Export my recipes** (Preferences, `GET /api/me/export`) downloads: one `tanoor-export-<date>.tar.gz` with your own recipes, photos, shopping lists and meal plan, readable without a Tanoor server. A future import (Phase 4) reads this format, so it is a contract.
+What **Export my recipes** (Preferences, `GET /api/me/export`) downloads: one `tanoor-export-<date>.tar.gz` with your own recipes, photos, shopping lists and meal plan, readable without a Tanoor server. **Import** on the same page reads it back (below), so it is a contract.
 
 The instance-wide admin backup (`tanoor-backup`, below) is a different archive for restoring a whole Tanoor, not for sharing recipes.
 
@@ -12,7 +12,7 @@ A gzip-compressed ustar tar. Every name is a plain relative path (letters, digit
 | --- | --- |
 | `manifest.json` | First entry. Describes the bundle (below). |
 | `recipes.json` | A JSON array, one object per recipe. |
-| `shopping-lists.json` | A JSON array of your shopping lists (schema.org `ItemList`): `{ name, dateCreated, itemListElement: [{ name, quantity, unitText, checked }] }`. `quantity` is `{ value, maxValue? }` or `null`. |
+| `shopping-lists.json` | A JSON array of your shopping lists and your pantry (schema.org `ItemList`): `{ name, kind, dateCreated, itemListElement: [{ name, quantity, unitText, checked }] }`. `kind` is `list` or `pantry` (our extension: schema.org has no term for what you already have); a pantry's items are names only. `quantity` is `{ value, maxValue? }` or `null`. |
 | `meal-plan.json` | A JSON array of the meals on your own plan, by day and time: `{ startDate, startTime, mealSlot, name, recipeId, recipeYield, description, dateCreated, dateModified }`. Names follow schema.org `Event`; `mealSlot` (`breakfast`, `lunch`, `snack`, `dinner`) is Tanoor's own. `recipeId` is `null` for a meal written as text, and for another cook's recipe you can't be given a link to. Household plans are not included. |
 | `media/<assetId>.webp` | The stored original of each photo the recipes use (EXIF already stripped). |
 
@@ -31,14 +31,14 @@ A gzip-compressed ustar tar. Every name is a plain relative path (letters, digit
     { "name": "Home", "roleName": "owner", "dateJoined": "2026-12-13T10:00:00.000Z", "sharedRecipes": ["<recipeId>"], "sharedCollections": ["Weeknights"], "sharedShoppingLists": ["Weekly"] }
   ],
   "media": [
-    { "id": "<assetId>", "file": "media/<assetId>.webp", "bytes": 48213, "sha256": "<hex>", "width": 1600, "height": 1200 }
+    { "id": "<assetId>", "identifier": "<assetId>", "file": "media/<assetId>.webp", "bytes": 48213, "sha256": "<hex>", "width": 1600, "height": 1200 }
   ]
 }
 ```
 
-`media[].sha256` and `bytes` are the checksum and size of the file in the bundle.
+`media[].sha256` and `bytes` are the checksum and size of the file in the bundle. `media[].identifier` (schema.org `identifier`, optional) is the id the photo had where it was first uploaded.
 
-`households` lists the households you belong to, your role (`roleName`) in each, when you joined (`dateJoined`), and which of **your own** recipes (ids, `sharedRecipes`), collections (names, `sharedCollections`) and shopping lists (names, `sharedShoppingLists`) you shared with it. Lists others shared with you are not in `shopping-lists.json`. Other members and what they shared are not in your export.
+`households` lists the households you belong to, your role (`roleName`) in each, when you joined (`dateJoined`), and which of **your own** recipes (ids, `sharedRecipes`), collections (names, `sharedCollections`) and shopping lists (names, `sharedShoppingLists`) you shared with it. Lists and pantries others shared with you are not in `shopping-lists.json`; your own pantry, if shared, is named among `sharedShoppingLists`. Other members and what they shared are not in your export.
 
 ## `recipes.json`
 
@@ -47,6 +47,7 @@ Each recipe:
 | Field | Meaning |
 | --- | --- |
 | `id` | The recipe's id on the instance it came from. |
+| `identifier` | schema.org `identifier`, optional: the id the recipe had where it was first made. It equals `id` unless the recipe was itself imported. |
 | `document` | The Tanoor `RecipeDocument` exactly as stored: the lossless source for re-import. Photo fields (`image`, `gallery`, step `image`) hold media ids. |
 | `jsonLd` | A `schema.org/Recipe` JSON-LD document built from `document`. Lossy (Tanoor's allergens, difficulty, notes and extra properties have no schema.org term). `image` URLs are bundle-relative, such as `media/<assetId>.webp`. |
 | `visibility` | `private`, `unlisted` or `public`. |
@@ -70,13 +71,18 @@ Other people's recipes, their notes and names (the author named in `isBasedOn` o
 
 `formatVersion` rises only for a breaking change (a field removed or its meaning changed). New optional fields are added without a bump, so readers ignore unknown fields and refuse a `formatVersion` they do not know.
 
-## Re-import contract (Phase 4, E04)
+## Re-import
 
+`POST /api/me/import` (Preferences, **Import**) takes this archive as an `application/gzip` body and writes it into the signed-in account. `?updateChanged=true` also updates recipes that changed. The response lists what was added, updated and skipped, with the reason.
+
+- **Already here:** you own a recipe whose id or `identifier` matches the file's `id` or `identifier`. Another account's recipe is never matched or changed.
+- **Identical** content (`document`, photos compared by `identifier`) is always skipped. **Changed** content is skipped and listed, or, with the option, saved as a new version of your recipe; its visibility, filing and notes stay as they are. There is never a second copy, also when the same file is imported twice elsewhere.
+- **A new recipe** is Private, keeps its dates and version history, and gets its category, tags, collections and cooking note by name. A recipe that breaks the rules of a save is listed and left out.
+- **Photos** go through the normal upload pipeline (re-encoded, variants made); only those of recipes being added or updated are uploaded. Photos only an earlier version used are not in the bundle, so that history comes back without them.
+- **Shopping lists** are added unless you already have a list of that name (ignoring case). Lists are never merged. The pantry (`kind: "pantry"`) comes back as your pantry, as names only, and only when yours is empty or missing; an entry without `kind` is a list.
+- **Not restored:** the link to the recipe an adaptation was based on (`isBasedOn`; `isBasedOnUrl` is kept), favourites, preferences, households, sharing and the meal plan (`meal-plan.json` is not read).
+- **The archive** is checked whole before anything is written: format and version, only listed files (other `.json` files at the root are ignored), sizes and `media[].sha256`. Limits: 1 GiB upload, 2 GiB unpacked, 5,000 recipes.
 - Read `document`, not `jsonLd`.
-- Upload the `media/` files through the normal photo pipeline and map each old media id to the new id before saving.
-- Use `id` and `version` to detect "already here" and apply the importer's own conflict policy.
-- `isBasedOn.id` refers to the originating instance; it need not exist where the bundle is imported.
-- Check `media[].sha256` before trusting a file.
 
 ## Instance backup (`tanoor-backup`, version 1)
 

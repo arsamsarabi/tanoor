@@ -40,6 +40,7 @@ import { Route as SettingsPreferencesRouteImport } from './routes/settings/prefe
 import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as ShoppingIndexRouteImport } from './routes/shopping/index'
 import { Route as ShoppingListIdRouteImport } from './routes/shopping/$listId'
+import { Route as ShoppingPantryRouteImport } from './routes/shopping/pantry'
 import { Route as RecipesRecipeIdIndexRouteImport } from './routes/recipes/$recipeId/index'
 import { Route as RecipesRecipeIdCookRouteImport } from './routes/recipes/$recipeId/cook'
 import { Route as RecipesRecipeIdEditRouteImport } from './routes/recipes/$recipeId/edit'
@@ -202,6 +203,11 @@ const ShoppingListIdRoute = ShoppingListIdRouteImport.update({
   path: '/shopping/$listId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShoppingPantryRoute = ShoppingPantryRouteImport.update({
+  id: '/shopping/pantry',
+  path: '/shopping/pantry',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecipesRecipeIdIndexRoute = RecipesRecipeIdIndexRouteImport.update({
   id: '/recipes/$recipeId/',
   path: '/recipes/$recipeId/',
@@ -263,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/settings/preferences': typeof SettingsPreferencesRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/shopping/$listId': typeof ShoppingListIdRoute
+  '/shopping/pantry': typeof ShoppingPantryRoute
   '/collections/': typeof CollectionsIndexRoute
   '/households/': typeof HouseholdsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
@@ -302,6 +309,7 @@ export interface FileRoutesByTo {
   '/settings/preferences': typeof SettingsPreferencesRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/shopping/$listId': typeof ShoppingListIdRoute
+  '/shopping/pantry': typeof ShoppingPantryRoute
   '/collections': typeof CollectionsIndexRoute
   '/households': typeof HouseholdsIndexRoute
   '/recipes': typeof RecipesIndexRoute
@@ -342,6 +350,7 @@ export interface FileRoutesById {
   '/settings/preferences': typeof SettingsPreferencesRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/shopping/$listId': typeof ShoppingListIdRoute
+  '/shopping/pantry': typeof ShoppingPantryRoute
   '/collections/': typeof CollectionsIndexRoute
   '/households/': typeof HouseholdsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
@@ -383,6 +392,7 @@ export interface FileRouteTypes {
     | '/settings/preferences'
     | '/settings/profile'
     | '/shopping/$listId'
+    | '/shopping/pantry'
     | '/collections/'
     | '/households/'
     | '/recipes/'
@@ -422,6 +432,7 @@ export interface FileRouteTypes {
     | '/settings/preferences'
     | '/settings/profile'
     | '/shopping/$listId'
+    | '/shopping/pantry'
     | '/collections'
     | '/households'
     | '/recipes'
@@ -461,6 +472,7 @@ export interface FileRouteTypes {
     | '/settings/preferences'
     | '/settings/profile'
     | '/shopping/$listId'
+    | '/shopping/pantry'
     | '/collections/'
     | '/households/'
     | '/recipes/'
@@ -501,6 +513,7 @@ export interface RootRouteChildren {
   SettingsPreferencesRoute: typeof SettingsPreferencesRoute
   SettingsProfileRoute: typeof SettingsProfileRoute
   ShoppingListIdRoute: typeof ShoppingListIdRoute
+  ShoppingPantryRoute: typeof ShoppingPantryRoute
   CollectionsIndexRoute: typeof CollectionsIndexRoute
   HouseholdsIndexRoute: typeof HouseholdsIndexRoute
   RecipesIndexRoute: typeof RecipesIndexRoute
@@ -732,6 +745,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShoppingListIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shopping/pantry': {
+      id: '/shopping/pantry'
+      path: '/shopping/pantry'
+      fullPath: '/shopping/pantry'
+      preLoaderRoute: typeof ShoppingPantryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recipes/$recipeId/': {
       id: '/recipes/$recipeId/'
       path: '/recipes/$recipeId'
@@ -805,6 +825,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsPreferencesRoute: SettingsPreferencesRoute,
   SettingsProfileRoute: SettingsProfileRoute,
   ShoppingListIdRoute: ShoppingListIdRoute,
+  ShoppingPantryRoute: ShoppingPantryRoute,
   CollectionsIndexRoute: CollectionsIndexRoute,
   HouseholdsIndexRoute: HouseholdsIndexRoute,
   RecipesIndexRoute: RecipesIndexRoute,

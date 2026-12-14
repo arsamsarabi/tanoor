@@ -23,6 +23,7 @@ export function listShoppingLists(db: Executor, userId: string): Promise<Shoppin
       id: shoppingLists.id,
       ownerUserId: shoppingLists.ownerUserId,
       name: shoppingLists.name,
+      kind: shoppingLists.kind,
       dateCreated: shoppingLists.dateCreated,
       ownerName: users.name,
       itemCount: count(shoppingListItems.id),
@@ -45,13 +46,51 @@ export async function findShoppingList(db: Executor, id: string): Promise<OwnedS
   return row;
 }
 
+/** Lists only: the pantry is not one of the user's limited lists. */
 export async function countShoppingLists(db: Executor, ownerUserId: string): Promise<number> {
-  const [row] = await db.select({ n: count() }).from(shoppingLists).where(eq(shoppingLists.ownerUserId, ownerUserId));
+  const [row] = await db
+    .select({ n: count() })
+    .from(shoppingLists)
+    .where(and(eq(shoppingLists.ownerUserId, ownerUserId), eq(shoppingLists.kind, 'list')));
   return row?.n ?? 0;
 }
 
-export async function insertShoppingList(db: Executor, ownerUserId: string, name: string): Promise<ShoppingListRow> {
-  const [row] = await db.insert(shoppingLists).values({ id: crypto.randomUUID(), ownerUserId, name }).returning();
+/** The user's pantry, made empty and unshared if they have none. Safe to repeat and to race. */
+export async function ensurePantry(db: Executor, ownerUserId: string): Promise<string> {
+  await db
+    .insert(shoppingLists)
+    .values({ id: crypto.randomUUID(), ownerUserId, name: 'Pantry', kind: 'pantry' })
+    .onConflictDoNothing({ target: shoppingLists.ownerUserId, where: sql`kind = 'pantry'` });
+  const [row] = await db
+    .select({ id: shoppingLists.id })
+    .from(shoppingLists)
+    .where(and(eq(shoppingLists.ownerUserId, ownerUserId), eq(shoppingLists.kind, 'pantry')));
+  if (!row) throw new Error('insert returned no pantry');
+  return row.id;
+}
+
+/** What is in every pantry the viewer may view: their own and those shared with them. */
+export async function listPantryNames(db: Executor, viewerId: string): Promise<string[]> {
+  const rows = await db
+    .select({ name: shoppingListItems.name })
+    .from(shoppingListItems)
+    .innerJoin(shoppingLists, eq(shoppingLists.id, shoppingListItems.listId))
+    .where(
+      and(eq(shoppingLists.kind, 'pantry'), or(eq(shoppingLists.ownerUserId, viewerId), shoppingListGranted(viewerId))),
+    );
+  return rows.map((r) => r.name);
+}
+
+export async function insertShoppingList(
+  db: Executor,
+  ownerUserId: string,
+  name: string,
+  dateCreated?: Date,
+): Promise<ShoppingListRow> {
+  const [row] = await db
+    .insert(shoppingLists)
+    .values({ id: crypto.randomUUID(), ownerUserId, name, dateCreated })
+    .returning();
   if (!row) throw new Error('insert returned no shopping list');
   return row;
 }
@@ -81,7 +120,7 @@ export async function countShoppingListItems(db: Executor, listId: string): Prom
 export async function insertShoppingListItem(
   db: Executor,
   listId: string,
-  values: ShoppingListItemValues & { name: string },
+  values: ShoppingListItemValues & { name: string; dateCreated?: Date },
 ): Promise<ShoppingListItemRow> {
   const [row] = await db
     .insert(shoppingListItems)

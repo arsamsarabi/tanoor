@@ -38,9 +38,20 @@ export function ItemRow({
           className="size-7 [&_span>svg]:size-5"
           onCheckedChange={(checked: boolean | 'indeterminate'): void => onTick(checked === true)}
         />
-        <span className={cn('min-w-0 break-words', item.checked && 'text-muted-foreground line-through')}>
-          {amount ? <strong className="tabular-nums">{amount} </strong> : null}
-          {item.name}
+        <span className="flex min-w-0 flex-col items-start gap-1">
+          <span className={cn('max-w-full break-words', item.checked && 'text-muted-foreground line-through')}>
+            {amount ? <strong className="tabular-nums">{amount} </strong> : null}
+            {item.name}
+          </span>
+          {/* Not on a ticked item, so an optimistic tick hides it at once. */}
+          {item.onHand && !item.checked ? (
+            <>
+              {' '}
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-small text-secondary-foreground">
+                {t('shopping.list.alreadyHave')}
+              </span>
+            </>
+          ) : null}
         </span>
       </label>
       {readOnly ? null : (

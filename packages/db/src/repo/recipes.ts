@@ -86,6 +86,11 @@ export interface RecipeFilter {
   allergenFree?: readonly Allergen[];
 }
 
+/** Every recipe the user owns: what a re-import matches against. */
+export function listOwnRecipes(db: Executor, ownerUserId: string): Promise<RecipeRow[]> {
+  return db.select().from(recipes).where(eq(recipes.ownerUserId, ownerUserId));
+}
+
 /** The owner's recipes, most recently changed first. */
 export async function listRecipesByOwner(
   db: Executor,

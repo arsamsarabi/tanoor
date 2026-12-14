@@ -39,12 +39,16 @@ export const ShoppingItem = z
     quantity: Quantity.nullable(),
     unitText: z.string().nullable(),
     checked: z.boolean(),
+    /** Already in a pantry you can see; never true on a pantry or a ticked item. */
+    onHand: z.boolean(),
   })
   .openapi('ShoppingItem');
 
 const head = {
   id: z.uuid(),
   name: z.string(),
+  /** Extension on ItemList: a pantry lists what you already have. */
+  kind: z.enum(['list', 'pantry']),
   dateCreated: z.iso.datetime(),
   /** False for a list someone shared with you through a household; only its owner renames, deletes or shares it. */
   isOwner: z.boolean(),

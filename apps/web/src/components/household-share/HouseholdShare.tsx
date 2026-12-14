@@ -14,9 +14,12 @@ import { type Household, type ResourceGrant, useHouseholds, useResourceGrants, u
 export function HouseholdShare({
   resourceType,
   resourceId,
+  variant,
 }: {
   readonly resourceType: ResourceType;
   readonly resourceId: string;
+  /** A pantry is a shopping list to the server, but is worded as itself. */
+  readonly variant?: 'pantry';
 }): ReactElement {
   const { t } = useTranslation();
   const households = useHouseholds();
@@ -90,7 +93,7 @@ export function HouseholdShare({
   return (
     <section aria-label={t('households.share.heading')} className="flex flex-col gap-3">
       <h3 className="font-medium">{t('households.share.heading')}</h3>
-      <p className="text-small text-muted-foreground">{t(`households.share.about.${resourceType}`)}</p>
+      <p className="text-small text-muted-foreground">{t(`households.share.about.${variant ?? resourceType}`)}</p>
       {set.isError ? <FormError message={t('households.share.saveError')} /> : null}
       {body()}
     </section>

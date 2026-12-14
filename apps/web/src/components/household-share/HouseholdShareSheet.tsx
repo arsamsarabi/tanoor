@@ -12,10 +12,12 @@ export function HouseholdShareSheet({
   resourceType,
   resourceId,
   name,
+  variant,
 }: {
   readonly resourceType: ResourceType;
   readonly resourceId: string;
   readonly name: string;
+  readonly variant?: 'pantry';
 }): ReactElement {
   const { t } = useTranslation();
   // Opens from the inline-end edge: the right in LTR, the left in RTL.
@@ -30,11 +32,13 @@ export function HouseholdShareSheet({
       </SheetTrigger>
       <SheetContent side={side} closeLabel={t('households.share.close')} className="overflow-y-auto">
         <SheetHeader>
-          <SheetTitle className="font-heading text-section">{t('households.share.title', { name })}</SheetTitle>
+          <SheetTitle className="font-heading text-section">
+            {variant ? t('households.share.pantryTitle') : t('households.share.title', { name })}
+          </SheetTitle>
           <SheetDescription>{t('households.share.intro')}</SheetDescription>
         </SheetHeader>
         <div className="px-4 pb-6">
-          <HouseholdShare resourceType={resourceType} resourceId={resourceId} />
+          <HouseholdShare resourceType={resourceType} resourceId={resourceId} {...(variant ? { variant } : {})} />
         </div>
       </SheetContent>
     </Sheet>

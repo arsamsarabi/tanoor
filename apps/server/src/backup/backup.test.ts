@@ -80,6 +80,8 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
     await api.call('PUT', `/recipes/${id}/favourite`, ann);
     const list = await named('/shopping-lists', ann, 'Saturday');
     await api.call('POST', `/shopping-lists/${list}/items`, ann, { name: 'potatoes', quantity: { value: 2 } });
+    const { id: pantry } = (await (await api.call('PUT', '/pantry', ann)).json()) as { id: string };
+    await api.call('POST', `/shopping-lists/${pantry}/items`, ann, { name: 'rice' });
     await api.call('POST', '/recipes', bob, recipeBody({ name: 'Bob private' }));
     const household = await named('/households', ann, 'Home');
     await api.call('PUT', `/households/${household}/grants/collection/${collection}`, ann, {
@@ -87,6 +89,7 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
     });
     await api.call('PUT', `/households/${household}/grants/recipe/${id}`, ann, {});
     await api.call('PUT', `/households/${household}/grants/shoppingList/${list}`, ann, {});
+    await api.call('PUT', `/households/${household}/grants/shoppingList/${pantry}`, ann, {});
     // One meal on each kind of plan, and changed meal times.
     for (const householdId of [null, household]) {
       await api.call('POST', '/meal-plan/entries', ann, {
@@ -438,7 +441,7 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
       expect(body.restored.users).toBe(2);
       expect(body.restored.recipes).toBe(2);
       expect([body.restored.categories, body.restored.tags, body.restored.collections]).toEqual([1, 1, 1]);
-      expect([body.restored.shopping_lists, body.restored.shopping_list_items]).toEqual([1, 1]);
+      expect([body.restored.shopping_lists, body.restored.shopping_list_items]).toEqual([2, 2]);
       expect([body.restored.meal_plan_entries, body.restored.meal_plan_settings]).toEqual([2, 1]);
 
       const [a, b] = await Promise.all([repo.dumpTables(t.db), repo.dumpTables(t2.db)]);
