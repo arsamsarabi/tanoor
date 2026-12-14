@@ -10,6 +10,7 @@ import {
   canShareInto,
   HOUSEHOLD_LIMITS,
   type HouseholdRole,
+  successor,
 } from '@tanoor/core/households';
 import { type Db, type Executor, repo } from '@tanoor/db';
 import { PHOTO_UNAVAILABLE } from '@/recipes/recipes-service';
@@ -126,4 +127,20 @@ export async function removeMember(db: Db, userId: string, id: string, target: s
     await repo.deleteGrantsByOwner(tx, id, target);
     await repo.deletePendingInvitesBy(tx, id, target);
   });
+}
+
+/**
+ * Before an account is deleted: each household it leaves keeps an owner (see core's successor), and one with
+ * nobody else in it goes.
+ */
+export async function releaseHouseholds(db: Db, userId: string): Promise<void> {
+  for (const { id } of await repo.listHouseholdsOf(db, userId)) {
+    await db.transaction(async (tx) => {
+      if (!(await repo.lockHousehold(tx, id))) return;
+      const others = (await repo.listMembers(tx, id)).filter((m) => m.userId !== userId);
+      const heir = successor(others);
+      if (!heir) return repo.deleteHousehold(tx, id);
+      if (heir.role !== 'owner') await repo.setMemberRole(tx, id, heir.userId, 'owner');
+    });
+  }
 }

@@ -179,6 +179,23 @@ function CollectionsSection({
       ) : (
         <Pending query={collections} errorMessage={t('organisation.collections.loadError')} />
       )}
+      {org.sharedCollections.length ? (
+        <fieldset className="flex flex-col gap-1">
+          <legend className="font-medium">{t('organisation.sheet.shared')}</legend>
+          <p className="text-small text-muted-foreground">{t('organisation.sheet.sharedHint')}</p>
+          {org.sharedCollections.map((c: RecipeOrganisation['sharedCollections'][number]) => (
+            <Label key={c.id} className="min-h-11 gap-3 font-normal">
+              <Checkbox
+                checked={c.holds}
+                onCheckedChange={(on: boolean | 'indeterminate'): void =>
+                  (on === true ? add : remove).mutate({ collectionId: c.id, recipeId })
+                }
+              />
+              {t('organisation.sheet.sharedName', { name: c.name, owner: c.ownerName })}
+            </Label>
+          ))}
+        </fieldset>
+      ) : null}
       <NameForm
         kind="collections"
         label={t('organisation.collections.newLabel')}

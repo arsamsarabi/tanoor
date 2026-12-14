@@ -1,11 +1,11 @@
 import { Link } from '@tanstack/react-router';
-import type { ReactElement } from 'react';
+import { type ReactElement, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError, LoadError } from '@/components';
+import { FormError, LoadError, LoadMoreButton } from '@/components';
 import { SettingsCard } from '@/components/settings-card';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
-import { type SharedResource, useHouseholdShared, useSetShared } from '@/hooks';
+import { type SharedResource, useHouseholdShared, useLoadMore, useSetShared } from '@/hooks';
 
 const LINK =
   'rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring';
@@ -15,13 +15,16 @@ export function SharedCard({ householdId }: { readonly householdId: string }): R
   const { t } = useTranslation();
   const shared = useHouseholdShared(householdId);
   const set = useSetShared();
+  const list = useRef<HTMLUListElement>(null);
+  const items = shared.data?.pages.flatMap((p) => p.items);
+  const loadMore = useLoadMore(list, items?.length ?? 0, shared.fetchNextPage);
   return (
     <SettingsCard title={t('households.shared.title')} description={t('households.shared.intro')}>
       {set.isError ? <FormError message={t('households.share.saveError')} /> : null}
-      {shared.data ? (
-        shared.data.length ? (
-          <ul className="flex flex-col divide-y">
-            {shared.data.map((s: SharedResource) => (
+      {items ? (
+        items.length || shared.hasNextPage ? (
+          <ul ref={list} className="flex flex-col divide-y">
+            {items.map((s: SharedResource) => (
               <li key={`${s.resourceType}-${s.resourceId}`} className="flex flex-wrap items-center gap-2 py-2">
                 <div className="flex min-w-0 flex-1 flex-col">
                   {s.resourceType === 'recipe' ? (
@@ -35,6 +38,9 @@ export function SharedCard({ householdId }: { readonly householdId: string }): R
                   )}
                   <span className="text-small text-muted-foreground">
                     {t(`households.shared.${s.resourceType}`, { name: s.ownerName })}
+                    {s.resourceType === 'collection' && !s.isOwner && s.permissionType === 'WritePermission'
+                      ? ` · ${t('households.shared.canAdd')}`
+                      : null}
                   </span>
                 </div>
                 {s.isOwner ? (
@@ -69,6 +75,13 @@ export function SharedCard({ householdId }: { readonly householdId: string }): R
           <SkeletonBlock className="h-11 w-full" />
         </ContentSkeleton>
       )}
+      {shared.hasNextPage ? (
+        <LoadMoreButton
+          loading={shared.isFetchingNextPage}
+          failed={shared.isFetchNextPageError}
+          onClick={(): void => void loadMore()}
+        />
+      ) : null}
     </SettingsCard>
   );
 }

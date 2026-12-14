@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  allowsAdding,
   canChangeRole,
   canInviteAs,
   canRemove,
@@ -11,6 +12,8 @@ import {
   permissionFor,
   RESOURCE_TYPES,
   strongest,
+  successor,
+  withAdding,
 } from './index';
 
 describe('grant permissions', () => {
@@ -52,4 +55,21 @@ test('an invite code survives how people type it', () => {
   expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/);
   expect(normaliseInviteCode(` ${code.toLowerCase()} `)).toBe(code.replaceAll('-', ''));
   expect(normaliseInviteCode('oil')).toBe('011');
+});
+
+test('who takes over: an owner, else the longest-standing admin, member, then viewer', () => {
+  const m = (id: string, role: (typeof HOUSEHOLD_ROLES)[number]) => ({ id, role });
+  const list = [m('v', 'viewer'), m('m1', 'member'), m('a', 'admin'), m('m2', 'member')];
+  expect(successor(list)?.id).toBe('a');
+  expect(successor(list.filter((x) => x.id !== 'a'))?.id).toBe('m1');
+  expect(successor([...list, m('o', 'owner')])?.id).toBe('o');
+  expect(successor([])).toBeUndefined();
+});
+
+test('view or add: viewers never add, and a none survives the choice', () => {
+  const added = withAdding({ admin: 'none' }, true);
+  expect(added).toEqual({ owner: 'WritePermission', admin: 'none', member: 'WritePermission' });
+  expect(allowsAdding(added)).toBe(true);
+  expect(withAdding(added, false)).toEqual({ admin: 'none' });
+  expect(allowsAdding({})).toBe(false);
 });

@@ -5,7 +5,17 @@ import { type Auth, requireUser, type UserVars } from '@/auth';
 import { errorResponses as errors, jsonBody, jsonContent, newApi, writeLimit } from '@/http/openapi';
 import { RecipeId } from '@/recipes/schemas';
 import { LibraryQuery, RecipeSummaryPage, searchOwn } from '@/search';
-import { Category, Collection, CollectionRecipeParams, Id, LabelsInput, NameInput, Organisation, Tag } from './schemas';
+import {
+  Category,
+  Collection,
+  CollectionDetail,
+  CollectionRecipeParams,
+  Id,
+  LabelsInput,
+  NameInput,
+  Organisation,
+  Tag,
+} from './schemas';
 import * as org from './service';
 
 const signedIn = { 401: errors[401], 403: errors[403] } as const;
@@ -102,7 +112,12 @@ const r = {
     tags: ['Collections'],
     summary: 'Your collection, or one shared with your household',
     request: { params: Id },
-    responses: { 200: jsonContent(Collection, 'The collection'), 400: errors[400], ...signedIn, 404: errors[404] },
+    responses: {
+      200: jsonContent(CollectionDetail, 'The collection'),
+      400: errors[400],
+      ...signedIn,
+      404: errors[404],
+    },
   }),
   collectionRecipes: createRoute({
     method: 'get',
@@ -206,8 +221,10 @@ export function organisationApi(deps?: {
   for (const n of NAMES) mountNamed(app, n, db);
   return app
     .openapi(r.collection, async (c) => {
-      const { ownerUserId: _o, ...row } = await org.getCollection(db(), c.var.userId, c.req.valid('param').id);
-      return c.json(row, 200);
+      const found = await org.getCollection(db(), c.var.userId, c.req.valid('param').id);
+      const permissionType = await org.collectionPermission(db(), c.var.userId, found);
+      const { ownerUserId, ...row } = found;
+      return c.json({ ...row, isOwner: ownerUserId === c.var.userId, permissionType }, 200);
     })
     .openapi(r.collectionRecipes, async (c) => {
       const { id } = c.req.valid('param');

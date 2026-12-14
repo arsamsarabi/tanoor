@@ -1,4 +1,4 @@
-import { canShareInto, type ResourceType } from '@tanoor/core/households';
+import { allowsAdding, canShareInto, type ResourceType, withAdding } from '@tanoor/core/households';
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +6,7 @@ import { FormError } from '@/components/form-error';
 import { LoadError } from '@/components/load-error';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { type Household, type ResourceGrant, useHouseholds, useResourceGrants, useSetShared } from '@/hooks';
 
@@ -48,19 +49,38 @@ export function HouseholdShare({
       <ul className="flex flex-col gap-2">
         {mine.map((h: Household) => {
           const id = `share-household-${h.id}`;
+          const grant = grants.data.find((g: ResourceGrant) => g.householdId === h.id);
+          const change = { householdId: h.id, resourceType, resourceId };
           return (
-            <li key={h.id} className="flex min-h-11 items-center justify-between gap-3">
-              <Label htmlFor={id} className="text-base">
-                {t('households.share.with', { name: h.name })}
-              </Label>
-              <Switch
-                id={id}
-                checked={grants.data.some((g: ResourceGrant) => g.householdId === h.id)}
-                disabled={set.isPending}
-                onCheckedChange={(shared: boolean): void =>
-                  set.mutate({ householdId: h.id, resourceType, resourceId, shared })
-                }
-              />
+            <li key={h.id} className="flex flex-col gap-1">
+              <div className="flex min-h-11 items-center justify-between gap-3">
+                <Label htmlFor={id} className="text-base">
+                  {t('households.share.with', { name: h.name })}
+                </Label>
+                <Switch
+                  id={id}
+                  checked={Boolean(grant)}
+                  disabled={set.isPending}
+                  onCheckedChange={(shared: boolean): void => set.mutate({ ...change, shared })}
+                />
+              </div>
+              {resourceType === 'collection' && grant ? (
+                <Select
+                  value={allowsAdding(grant.permissions) ? 'add' : 'view'}
+                  disabled={set.isPending}
+                  onValueChange={(level: string): void =>
+                    set.mutate({ ...change, shared: true, permissions: withAdding(grant.permissions, level === 'add') })
+                  }
+                >
+                  <SelectTrigger className="min-h-11" aria-label={t('households.share.levelFor', { name: h.name })}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="view">{t('households.share.view')}</SelectItem>
+                    <SelectItem value="add">{t('households.share.add')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              ) : null}
             </li>
           );
         })}

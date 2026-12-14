@@ -2,7 +2,7 @@
 // the caller's is "not found", never "forbidden", like recipes.
 import type { z } from '@hono/zod-openapi';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@tanoor/core/errors';
-import { permissionFor, strongest } from '@tanoor/core/households';
+import { type Permission, permissionFor, strongest } from '@tanoor/core/households';
 import { type Db, repo } from '@tanoor/db';
 import { getRecipe } from '@/recipes/recipes-service';
 import { ORGANISATION_LIMITS, type Organisation } from './schemas';
@@ -45,6 +45,17 @@ export async function getCollection(
   return row;
 }
 
+/** What the user may do with a collection getCollection let them have. */
+export async function collectionPermission(
+  db: Db,
+  userId: string,
+  row: { id: string; ownerUserId: string | null },
+): Promise<Permission> {
+  if (row.ownerUserId === userId) return 'WritePermission';
+  const grants = await repo.collectionGrantsFor(db, row.id, userId);
+  return strongest(grants.map((g) => permissionFor('collection', g.role, g.permissions)));
+}
+
 /** getCollection, and the user may change what is in it. */
 async function writableCollection(
   db: Db,
@@ -52,10 +63,9 @@ async function writableCollection(
   id: string,
 ): Promise<repo.NamedRow & { ownerUserId: string | null }> {
   const row = await getCollection(db, userId, id);
-  if (row.ownerUserId === userId) return row;
-  const grants = await repo.collectionGrantsFor(db, id, userId);
-  const permission = strongest(grants.map((g) => permissionFor('collection', g.role, g.permissions)));
-  if (permission !== 'WritePermission') throw new ForbiddenError("You can't change this collection.");
+  if ((await collectionPermission(db, userId, row)) !== 'WritePermission') {
+    throw new ForbiddenError("You can't change this collection.");
+  }
   return row;
 }
 
@@ -80,13 +90,19 @@ export async function deleteNamed(db: Db, kind: Kind, userId: string, id: string
 
 async function organisationOf(db: Db, row: repo.RecipeRow, userId: string): Promise<z.infer<typeof Organisation>> {
   const own = row.ownerUserId === userId;
-  const [category, tags, collections, isFavourite] = await Promise.all([
+  const [category, tags, collections, isFavourite, reaching] = await Promise.all([
     own ? repo.categoryOf(db, row.categoryId) : null,
     own ? repo.tagsOf(db, row.id) : [],
     repo.collectionsHolding(db, userId, row.id),
     repo.isFavourite(db, userId, row.id),
+    repo.collectionGrantsReaching(db, userId, row.id, row.ownerUserId),
   ]);
-  return { category, tags, collections, isFavourite };
+  const writable = reaching.filter((g) => permissionFor('collection', g.role, g.permissions) === 'WritePermission');
+  // One entry each, however many households reach it.
+  const sharedCollections = [
+    ...new Map(writable.map(({ id, name, ownerName, holds }) => [id, { id, name, ownerName, holds }])).values(),
+  ];
+  return { category, tags, collections, sharedCollections, isFavourite };
 }
 
 /** Readable recipes only. Labels are shown to the owner alone. */

@@ -36,3 +36,10 @@ export const canDeleteHousehold = (actor: HouseholdRole): boolean => actor === '
 
 /** A viewer is read-only in the household, so shares nothing into it. */
 export const canShareInto = (actor: HouseholdRole): boolean => actor !== 'viewer';
+
+/**
+ * Who takes over a household its only owner can no longer run: an owner if there is one, else the
+ * longest-standing admin, then member, then viewer. `members` come longest-standing first.
+ */
+export const successor = <M extends { role: HouseholdRole }>(members: readonly M[]): M | undefined =>
+  HOUSEHOLD_ROLES.flatMap((role) => members.filter((m) => m.role === role))[0];

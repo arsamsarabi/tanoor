@@ -49,6 +49,7 @@ function show(
   collectionPost?: (req: Request) => Response,
   tags: () => Response = () =>
     Response.json([label(T1, 'quick'), label('44444444-4444-4444-8444-444444444444', 'slow')]),
+  sharedCollections: Record<string, unknown>[] = [],
 ): ReturnType<typeof fakeApi> {
   return fakeApi({
     '/api/auth/get-session': session,
@@ -58,6 +59,7 @@ function show(
         category: isOwner ? { id: C1, name: 'Dinner' } : null,
         tags: isOwner ? [{ id: T1, name: 'quick' }] : [],
         collections: [{ id: K1, name: 'Weeknights' }],
+        sharedCollections,
         isFavourite: false,
       }),
     [`/api/recipes/${ID}/labels`]: () => Response.json({}),
@@ -118,6 +120,19 @@ test('toggling a collection saves at once', async () => {
   await userEvent.click(await screen.findByRole('checkbox', { name: 'Weeknights' }));
   await waitFor(() =>
     expect(fake.requests.some((r: Request) => r.method === 'DELETE' && r.url.includes('/collections/'))).toBe(true),
+  );
+});
+
+test('a shared collection you may write to has its own checkbox', async () => {
+  const K2 = '55555555-5555-4555-8555-555555555555';
+  const fake = show(false, signedIn, undefined, undefined, [
+    { id: K2, name: 'Family', ownerName: 'Ada', holds: false },
+  ]);
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  await openOrganise();
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Family, by Ada' }));
+  await waitFor(() =>
+    expect(fake.requests.some((r: Request) => r.method === 'PUT' && r.url.includes(`/collections/${K2}/`))).toBe(true),
   );
 });
 

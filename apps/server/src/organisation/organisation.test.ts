@@ -109,7 +109,13 @@ describe.skipIf(!testDatabaseUrl)('categories, tags, collections and favourites'
     ).toBe(1);
     // A reader sees none of it.
     await share(id, ann, 'public');
-    expect(await org(id, bob)).toEqual({ category: null, tags: [], collections: [], isFavourite: false });
+    expect(await org(id, bob)).toEqual({
+      category: null,
+      tags: [],
+      collections: [],
+      sharedCollections: [],
+      isFavourite: false,
+    });
     // Deleting the category leaves the recipe and its tags.
     await api.call('DELETE', `/categories/${cat.id}`, ann);
     expect((await org(id, ann)).category).toBeNull();

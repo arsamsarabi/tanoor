@@ -29,25 +29,28 @@ const TARGETS: Record<ResourceType, Target> = {
   },
 };
 
-/** Grant row `g` lets the viewer's role (membership `m`) do something with a `type`. */
-const allows = (type: ResourceType): SQL => {
+/** Grant row `g` lets `role` (by default the viewer's membership `m`) do something with a `type`. */
+const allows = (type: ResourceType, role: SQL = sql`m.role`): SQL => {
   const byRole = sql.join(
     HOUSEHOLD_ROLES.map((r) => sql`when ${r} then ${DEFAULT_PERMISSIONS[type][r]}`),
     sql` `,
   );
-  return sql`coalesce(g.permissions ->> m.role, case m.role ${byRole} end) <> 'none'`;
+  return sql`coalesce(g.permissions ->> ${role}, case ${role} ${byRole} end) <> 'none'`;
 };
 
 /**
  * Whether a grant lets the viewer read the recipe in the outer query (the `recipes` table): shared itself, or
  * in a shared collection of its owner's. A grant conveys only what its owner owns, while they are a member.
+ * Within one household the recipe's own grant decides: its `none` isn't undone by a shared collection.
  */
 export const grantedTo = (viewerId: string): SQL => sql`exists (
   select 1 from resource_grants g
   join household_members m on m.household_id = g.household_id and m.user_id = ${viewerId}
   join household_members o on o.household_id = g.household_id and o.user_id = recipes.owner_user_id
   where (g.recipe_id = recipes.id and ${allows('recipe')})
-    or (${allows('collection')} and exists (
+    or (${allows('collection')} and not exists (
+      select 1 from resource_grants own where own.household_id = g.household_id and own.recipe_id = recipes.id
+    ) and exists (
       select 1 from collection_recipes cr join collections c on c.id = cr.collection_id
       where c.id = g.collection_id and cr.recipe_id = recipes.id and c.owner_user_id = recipes.owner_user_id)))`;
 
@@ -147,25 +150,72 @@ export interface SharedRow {
   name: string;
   ownerUserId: string;
   ownerName: string;
-  /** Hidden by an admin: then only its owner sees it. */
-  hidden: boolean;
   permissions: PermissionOverrides;
   dateShared: string;
 }
 
-// shortcut: capped at 200 with no paging; page it if a household ever shares more.
-/** Everything shared with one household, newest first. The service keeps what the viewer's role may see. */
-export async function listSharedWith(db: Executor, householdId: string): Promise<SharedRow[]> {
+/**
+ * What is shared with one household that this member may see, newest first: their own things, and others'
+ * that aren't hidden and that their role gets something from.
+ */
+export async function listSharedWith(
+  db: Executor,
+  householdId: string,
+  viewer: { userId: string; role: (typeof HOUSEHOLD_ROLES)[number] },
+  page: { offset: number; limit: number },
+): Promise<SharedRow[]> {
+  const role = sql`${viewer.role}::text`;
   const res = await db.execute<SharedRow & Record<string, unknown>>(sql`
     select 'recipe' as "resourceType", r.id as "resourceId", r.name, r.owner_user_id as "ownerUserId",
-      u.name as "ownerName", r.hidden_at is not null as hidden, g.permissions, g.date_created as "dateShared"
+      u.name as "ownerName", g.permissions, g.date_created as "dateShared"
     from resource_grants g join recipes r on r.id = g.recipe_id join users u on u.id = r.owner_user_id
     where g.household_id = ${householdId}
+      and (r.owner_user_id = ${viewer.userId} or (r.hidden_at is null and ${allows('recipe', role)}))
     union all
-    select 'collection', c.id, c.name, c.owner_user_id, u.name, false, g.permissions, g.date_created
+    select 'collection', c.id, c.name, c.owner_user_id, u.name, g.permissions, g.date_created
     from resource_grants g join collections c on c.id = g.collection_id join users u on u.id = c.owner_user_id
     where g.household_id = ${householdId}
-    order by "dateShared" desc
-    limit 200`);
+      and (c.owner_user_id = ${viewer.userId} or ${allows('collection', role)})
+    order by "dateShared" desc, "resourceId"
+    limit ${page.limit} offset ${page.offset}`);
+  return res.rows;
+}
+
+/**
+ * Each grant that reaches the viewer on another cook's collection, and whether that collection holds the
+ * recipe. The recipe owner's own collections are left out: only they may add it there.
+ */
+export async function collectionGrantsReaching(
+  db: Executor,
+  viewerId: string,
+  recipeId: string,
+  recipeOwnerId: string,
+): Promise<
+  {
+    id: string;
+    name: string;
+    ownerName: string;
+    holds: boolean;
+    role: (typeof HOUSEHOLD_ROLES)[number];
+    permissions: PermissionOverrides;
+  }[]
+> {
+  const res = await db.execute<{
+    id: string;
+    name: string;
+    ownerName: string;
+    holds: boolean;
+    role: (typeof HOUSEHOLD_ROLES)[number];
+    permissions: PermissionOverrides;
+  }>(sql`
+    select c.id, c.name, u.name as "ownerName", m.role, g.permissions,
+      exists (select 1 from collection_recipes cr where cr.collection_id = c.id and cr.recipe_id = ${recipeId}) as holds
+    from resource_grants g
+    join collections c on c.id = g.collection_id
+    join users u on u.id = c.owner_user_id
+    join household_members m on m.household_id = g.household_id and m.user_id = ${viewerId}
+    join household_members o on o.household_id = g.household_id and o.user_id = c.owner_user_id
+    where c.owner_user_id <> ${viewerId} and c.owner_user_id <> ${recipeOwnerId}
+    order by lower(c.name), c.id`);
   return res.rows;
 }

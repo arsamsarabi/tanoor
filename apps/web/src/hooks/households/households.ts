@@ -1,8 +1,17 @@
 // Households, their invites and what is shared with them. The server enforces every role rule; screens only
 // use the same core rules to hide what would be refused.
 import type { Schemas } from '@tanoor/api-client';
-import type { HouseholdRole, ResourceType } from '@tanoor/core/households';
-import { type QueryClient, type UseQueryResult, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { HouseholdRole, PermissionOverrides, ResourceType } from '@tanoor/core/households';
+import {
+  type InfiniteData,
+  type QueryClient,
+  type UseInfiniteQueryResult,
+  type UseQueryResult,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { type ApiError, api, unwrap } from '@/api';
 
 export type Household = Schemas['Household'];
@@ -11,6 +20,7 @@ export type HouseholdInvite = Schemas['HouseholdInvite'];
 export type CreatedHouseholdInvite = Schemas['CreatedHouseholdInvite'];
 export type SharedResource = Schemas['SharedResource'];
 export type ResourceGrant = Schemas['ResourceGrant'];
+type SharedPage = Schemas['SharedResourcePage'];
 
 const key = (...rest: string[]): string[] => ['households', ...rest];
 const grantsKey = (type: ResourceType, id: string): string[] => ['households', 'grants', type, id];
@@ -41,11 +51,13 @@ export const useHouseholdInvites = (id: string, enabled: boolean): UseQueryResul
       unwrap(await api.GET('/households/{id}/invites', { params: { path: { id } } })),
   });
 
-export const useHouseholdShared = (id: string): UseQueryResult<SharedResource[], ApiError> =>
-  useQuery({
+export const useHouseholdShared = (id: string): UseInfiniteQueryResult<InfiniteData<SharedPage>, ApiError> =>
+  useInfiniteQuery<SharedPage, ApiError, InfiniteData<SharedPage>, string[], number>({
     queryKey: key(id, 'shared'),
-    queryFn: async (): Promise<SharedResource[]> =>
-      unwrap(await api.GET('/households/{id}/shared', { params: { path: { id } } })),
+    queryFn: async ({ pageParam }: { pageParam: number }): Promise<SharedPage> =>
+      unwrap(await api.GET('/households/{id}/shared', { params: { path: { id }, query: { offset: pageParam } } })),
+    initialPageParam: 0,
+    getNextPageParam: (last: SharedPage): number | undefined => last.nextOffset ?? undefined,
   });
 
 /** The households one of your recipes or collections is shared with. */
@@ -130,13 +142,17 @@ export interface ShareChange {
   readonly resourceType: ResourceType;
   readonly resourceId: string;
   readonly shared: boolean;
+  /** Per-role overrides; left out, the role defaults apply. */
+  readonly permissions?: PermissionOverrides;
 }
 
-/** Shares with the role defaults, or stops sharing. */
+/** Shares (replacing the grant's overrides), or stops sharing. */
 // biome-ignore lint/nursery/useExplicitType: inferred from useChange.
 export const useSetShared = () =>
-  useChange(async ({ householdId: id, resourceType, resourceId, shared }: ShareChange): Promise<void> => {
-    const params = { path: { id, resourceType, resourceId } };
-    const path = '/households/{id}/grants/{resourceType}/{resourceId}';
-    unwrap(shared ? await api.PUT(path, { params, body: { permissions: {} } }) : await api.DELETE(path, { params }));
-  });
+  useChange(
+    async ({ householdId: id, resourceType, resourceId, shared, permissions = {} }: ShareChange): Promise<void> => {
+      const params = { path: { id, resourceType, resourceId } };
+      const path = '/households/{id}/grants/{resourceType}/{resourceId}';
+      unwrap(shared ? await api.PUT(path, { params, body: { permissions } }) : await api.DELETE(path, { params }));
+    },
+  );

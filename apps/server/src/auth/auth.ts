@@ -5,6 +5,7 @@
 // With email set up, Better Auth sends password reset links and, when required, new accounts confirm
 // their address before signing in. The admin's address counts as confirmed: the setup code already
 // proves they run the server, and a mail server that isn't working yet mustn't lock them out.
+import { HOUSEHOLD_LIMITS } from '@tanoor/core/households';
 import { admitSignUp } from '@tanoor/core/instance';
 import { log } from '@tanoor/core/log';
 import { type Db, repo, schema } from '@tanoor/db';
@@ -14,6 +15,7 @@ import { APIError } from 'better-auth/api';
 import { admin } from 'better-auth/plugins';
 import { type AccountEmailKind, accountEmail, type SendMail } from '@/email';
 import { HOUSEHOLD_INVITE_HEADER, hashHouseholdCode } from '@/households/codes';
+import { FULL, releaseHouseholds } from '@/households/members';
 import { hashInviteToken, INVITE_HEADER } from '@/instance/invites';
 import { SETUP_CODE_HEADER, type SetupGate } from '@/instance/setup-code';
 
@@ -139,6 +141,12 @@ function authConfig(db: Db, opts: AuthOptions) {
               if (householdCode && users > 0 && settings.registration !== 'single_user') {
                 const hash = await hashHouseholdCode(householdCode);
                 const adminOnly = settings.registration === 'invite_only' && !hasInvite;
+                // Household first, then the invite: the order accepting takes them in.
+                const found = await repo.findUsableHouseholdInvite(tx, hash);
+                const held = found && (await repo.lockHousehold(tx, found.householdId));
+                if (held && (await repo.listMembers(tx, found.householdId)).length >= HOUSEHOLD_LIMITS.members) {
+                  throw new APIError('BAD_REQUEST', { message: FULL });
+                }
                 if (!(await repo.claimHouseholdInvite(tx, hash, { adminOnly })))
                   throw new APIError('BAD_REQUEST', { message: HOUSEHOLD_CODE_REFUSED });
                 if (ctx) claimedHouseholds.set(ctx, hash);
@@ -171,6 +179,12 @@ function authConfig(db: Db, opts: AuthOptions) {
             if (household) await repo.joinByClaimedInvite(db, household, user.id);
             if ((await repo.findUserRole(db, user.id)) === 'admin' && (await repo.demoteIfAdminTaken(db, user.id)))
               log.warn('a second first sign-up became a user', { userId: user.id });
+          },
+        },
+        delete: {
+          // The admin plugin's remove-user. The cascade would otherwise leave households with no owner.
+          before: async (user: { id: string }): Promise<void> => {
+            await releaseHouseholds(db, user.id);
           },
         },
         update: {

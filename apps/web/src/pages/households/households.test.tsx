@@ -38,7 +38,7 @@ test('a new invite shows its code once; the email field appears only with a mail
   let sent: unknown;
   const handlers = (passwordReset: boolean): Parameters<typeof fakeApi>[0] => ({
     '/api/households/h1': () => Response.json(detail),
-    '/api/households/h1/shared': () => Response.json([]),
+    '/api/households/h1/shared': () => Response.json({ items: [], nextOffset: null }),
     '/api/households/h1/invites': async (req: Request) => {
       if (req.method === 'GET') return Response.json([]);
       sent = await req.json();
@@ -76,7 +76,7 @@ test('an owner can give the household a picture; a member sees it but cannot cha
   const show = (over: object): ReturnType<typeof renderWithProviders> => {
     fakeApi({
       '/api/households/h1': () => Response.json({ ...detail, ...over }),
-      '/api/households/h1/shared': () => Response.json([]),
+      '/api/households/h1/shared': () => Response.json({ items: [], nextOffset: null }),
       '/api/households/h1/invites': () => Response.json([]),
       '/api/instance': () => Response.json(instanceBody()),
       '/api/auth/get-session': signedIn,
@@ -145,4 +145,55 @@ test('sharing shows a failed load', async () => {
   fakeApi({ '/api/households': () => error(500), '/api/grants/recipe/r1': () => Response.json([]) });
   renderWithProviders(<HouseholdShare resourceType="recipe" resourceId="r1" />);
   expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
+});
+
+test('a shared collection is view only until its owner lets the household add', async () => {
+  let permissions: Record<string, string> = {};
+  const bodies: unknown[] = [];
+  fakeApi({
+    '/api/households': () => Response.json([home]),
+    '/api/grants/collection/c1': () => Response.json([{ householdId: 'h1', permissions }]),
+    '/api/households/h1/grants/collection/c1': async (req: Request) => {
+      const body = (await req.json()) as { permissions: Record<string, string> };
+      bodies.push(body);
+      permissions = body.permissions;
+      return new Response(null, { status: 204 });
+    },
+  });
+  renderWithProviders(<HouseholdShare resourceType="collection" resourceId="c1" />);
+  const level = await screen.findByRole('combobox', { name: 'What Home can do' });
+  expect(level.textContent).toBe('Can view');
+  await userEvent.click(level);
+  await userEvent.click(await screen.findByRole('option', { name: 'Can add recipes' }));
+  await waitFor(() => expect(level.textContent).toBe('Can add recipes'));
+  expect(bodies).toEqual([
+    { permissions: { owner: 'WritePermission', admin: 'WritePermission', member: 'WritePermission' } },
+  ]);
+});
+
+test('the shared list loads more, and says where you may add', async () => {
+  const item = (resourceId: string, name: string): Record<string, unknown> => ({
+    resourceType: 'collection',
+    resourceId,
+    name,
+    ownerName: 'Bo',
+    isOwner: false,
+    permissionType: 'WritePermission',
+    permissions: {},
+  });
+  fakeApi({
+    '/api/households/h1': () => Response.json(detail),
+    '/api/households/h1/invites': () => Response.json([]),
+    '/api/households/h1/shared': (req: Request) =>
+      new URL(req.url).searchParams.get('offset') === '1'
+        ? Response.json({ items: [item('c2', 'Baking')], nextOffset: null })
+        : Response.json({ items: [item('c1', 'Weeknights')], nextOffset: 1 }),
+    '/api/instance': () => Response.json(instanceBody({})),
+    '/api/auth/get-session': signedIn,
+  });
+  renderWithProviders(<HouseholdPage householdId="h1" />);
+  expect(await screen.findByRole('link', { name: 'Weeknights' })).toBeTruthy();
+  expect(screen.getByText(/You can add recipes/)).toBeTruthy();
+  await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
+  expect(await screen.findByRole('link', { name: 'Baking' })).toBeTruthy();
 });

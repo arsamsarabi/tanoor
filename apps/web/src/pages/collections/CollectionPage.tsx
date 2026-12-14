@@ -24,7 +24,6 @@ import {
   useCollection,
   useCollectionFilters,
   useCollectionRecipes,
-  useCollections,
   useFavouriteToggle,
   useLoadMore,
 } from '@/hooks';
@@ -35,9 +34,11 @@ export function CollectionPage({ collectionId }: { readonly collectionId: string
   const { t } = useTranslation();
   const { filters, setFilters } = useCollectionFilters();
   const recipes = useCollectionRecipes(collectionId, filters);
-  const name = useCollection(collectionId).data?.name;
-  // Only the owner's own list holds it: a collection shared with you can't be shared on.
-  const own = useCollections().data?.some((c) => c.id === collectionId);
+  // Someone else's collection can't be shared on; `shared` says what you may do in it.
+  const detail = useCollection(collectionId).data;
+  const name = detail?.name;
+  const own = detail?.isOwner;
+  const shared = detail && !detail.isOwner ? detail.permissionType : undefined;
   // Opens from the inline-end edge: the right in LTR, the left in RTL.
   const side = Direction.useDirection() === 'rtl' ? 'left' : 'right';
   const favourite = useFavouriteToggle();
@@ -86,6 +87,11 @@ export function CollectionPage({ collectionId }: { readonly collectionId: string
               </SheetContent>
             </Sheet>
           ) : null}
+          {shared ? (
+            <p className="text-small text-muted-foreground">
+              {t(`organisation.collections.${shared === 'WritePermission' ? 'sharedAdd' : 'sharedView'}`)}
+            </p>
+          ) : null}
           <RecipeFilters
             mode="explore"
             filters={filters}
@@ -129,6 +135,11 @@ export function CollectionPage({ collectionId }: { readonly collectionId: string
                     {t('filters.clear')}
                   </Button>
                 }
+              />
+            ) : shared === 'ReadPermission' ? (
+              <EmptyState
+                title={t('organisation.collections.emptyRecipesTitle')}
+                message={t('organisation.collections.emptyShared')}
               />
             ) : (
               <EmptyState

@@ -25,7 +25,8 @@ import {
   MemberParams,
   ResourceGrant,
   ResourceParams,
-  SharedResourceSchema,
+  SharedPage,
+  SharedQuery,
 } from './schemas';
 
 export const REDEEMS_PER_MINUTE = 10;
@@ -155,8 +156,8 @@ const r = {
     operationId: 'listHouseholdShared',
     tags,
     summary: 'The recipes and collections shared with this household that your role may see',
-    request: { params: HouseholdId },
-    responses: { 200: jsonContent(z.array(SharedResourceSchema), 'Shared'), ...base },
+    request: { params: HouseholdId, query: SharedQuery },
+    responses: { 200: jsonContent(SharedPage, 'A page of what is shared'), ...base },
   }),
   grants: createRoute({
     method: 'get',
@@ -277,7 +278,9 @@ export function householdsApi(deps?: {
       const row = await invites.acceptHouseholdInvite(db(), c.var.userId, c.req.valid('json').code);
       return c.json(householdOut(row), 200);
     })
-    .openapi(r.shared, async (c) => c.json(await grants.listShared(db(), c.var.userId, c.req.valid('param').id), 200))
+    .openapi(r.shared, async (c) =>
+      c.json(await grants.listShared(db(), c.var.userId, c.req.valid('param').id, c.req.valid('query').offset), 200),
+    )
     .openapi(r.grants, async (c) => {
       const { resourceType, resourceId } = c.req.valid('param');
       return c.json(await grants.listGrants(db(), c.var.userId, resourceType, resourceId), 200);

@@ -57,7 +57,7 @@ test('delete asks first, says recipes stay, then deletes', async () => {
 test('a collection page shows its title and recipes; 404 shows not found', async () => {
   fakeApi({
     '/api/collections': () => Response.json(list),
-    [`/api/collections/${K1}`]: () => Response.json(list[0]),
+    [`/api/collections/${K1}`]: () => Response.json({ ...list[0], isOwner: true, permissionType: 'WritePermission' }),
     [`/api/collections/${K1}/recipes`]: () =>
       Response.json({
         items: [
@@ -84,4 +84,15 @@ test('a collection page shows its title and recipes; 404 shows not found', async
   fakeApi({ [`/api/collections/${K1}/recipes`]: () => jsonError(404, 'nope') });
   renderWithProviders(<CollectionPage collectionId={K1} />, { route: `/collections/${K1}` });
   expect(await screen.findByText("This collection doesn't exist, or it isn't shared with you.")).toBeTruthy();
+});
+
+test("someone else's collection says what you may do in it, and offers no sharing", async () => {
+  fakeApi({
+    [`/api/collections/${K1}`]: () => Response.json({ ...list[0], isOwner: false, permissionType: 'ReadPermission' }),
+    [`/api/collections/${K1}/recipes`]: () => Response.json({ items: [], nextOffset: null }),
+  });
+  renderWithProviders(<CollectionPage collectionId={K1} />, { route: `/collections/${K1}` });
+  expect(await screen.findByText('Shared with your household. You can look, not change it.')).toBeTruthy();
+  expect(await screen.findByText('Nothing in this collection is visible to you yet.')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Share with household' })).toBeNull();
 });

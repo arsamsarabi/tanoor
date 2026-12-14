@@ -146,6 +146,10 @@ jobs:
       - run: bun run e2e:lists
         env:
           BASE_URL: http://localhost:3000
+      # After onboarding too: the admin it created shares a collection with a new cook.
+      - run: bun run e2e:shared-collections
+        env:
+          BASE_URL: http://localhost:3000
       # Last on purpose: it locks sign-ups on the stack.
       - run: bun run e2e:moderation
         env:

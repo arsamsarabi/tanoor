@@ -71,16 +71,24 @@ export interface SharedResource {
   permissions: PermissionOverrides;
 }
 
+export const SHARED_PAGE = 50;
+
 /** What is shared with the household that the asking member may see, and everything they shared themselves. */
-export async function listShared(db: Db, userId: string, householdId: string): Promise<SharedResource[]> {
+export async function listShared(
+  db: Db,
+  userId: string,
+  householdId: string,
+  offset: number,
+): Promise<{ items: SharedResource[]; nextOffset: number | null }> {
   const { role } = await membershipOf(db, householdId, userId);
-  const rows = await repo.listSharedWith(db, householdId);
-  return rows.flatMap((r) => {
+  // One more than a page tells whether another follows.
+  const rows = await repo.listSharedWith(db, householdId, { userId, role }, { offset, limit: SHARED_PAGE + 1 });
+  const items = rows.slice(0, SHARED_PAGE).map((r) => {
     const isOwner = r.ownerUserId === userId;
     const permissionType: Permission = isOwner ? 'WritePermission' : permissionFor(r.resourceType, role, r.permissions);
-    if (!isOwner && (r.hidden || permissionType === 'none')) return [];
     const { resourceType, resourceId, name, ownerName } = r;
     const permissions = isOwner ? r.permissions : {};
-    return [{ resourceType, resourceId, name, ownerName, isOwner, permissionType, permissions }];
+    return { resourceType, resourceId, name, ownerName, isOwner, permissionType, permissions };
   });
+  return { items, nextOffset: rows.length > SHARED_PAGE ? offset + SHARED_PAGE : null };
 }
