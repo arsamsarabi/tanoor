@@ -10,18 +10,15 @@ const RATE_WINDOW_MS = 11_000;
 // A phone: this is used in a shop.
 test.use({ viewport: devices['Pixel 7'].viewport, hasTouch: true });
 
-async function signIn(page: Page): Promise<void> {
+async function signIn(page: Page, email = admin.email): Promise<void> {
   await page.goto('/sign-in');
-  await page.getByLabel('Email').fill(admin.email);
+  await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(admin.password);
-  const submit = async (): Promise<number> => {
+  for (let attempt = 1; ; attempt++) {
     const answered = page.waitForResponse((r) => r.url().includes('/api/auth/sign-in/email'));
     await page.getByRole('button', { name: 'Sign in' }).click();
-    return (await answered).status();
-  };
-  if ((await submit()) === 429) {
+    if ((await answered).status() !== 429 || attempt === 3) break;
     await page.waitForTimeout(RATE_WINDOW_MS);
-    expect(await submit()).toBe(200);
   }
   await expect(page.getByRole('button', { name: 'Your account' })).toBeVisible();
 }
@@ -104,4 +101,74 @@ test('@lists start a list, add, tick off, change, remove and delete it on a phon
     await expect(page.getByRole('heading', { level: 1, name: 'Shopping lists' })).toBeVisible();
     await expect(page.getByRole('link', { name: `${name} shop` })).toHaveCount(0);
   });
+});
+
+test('@lists share a list with a household: a member shops from it, a viewer only reads', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(240_000);
+  const stamp = Date.now();
+  const name = `Shared shop ${stamp}`;
+  const email = `sam-${stamp}@example.com`;
+  const headers = { origin: baseURL ?? '' };
+  const post = async <T>(from: Page, url: string, data: object): Promise<T> => {
+    const res = await from.request.post(url, { headers, data });
+    expect(res.ok(), url).toBe(true);
+    return (await res.json()) as T;
+  };
+
+  await signIn(page);
+  await post(page, '/api/auth/admin/create-user', { email, password: admin.password, name: 'Sam', role: 'user' });
+  const household = await post<{ id: string }>(page, '/api/households', { name: `Home ${stamp}` });
+  const list = await post<{ id: string }>(page, '/api/shopping-lists', { name });
+  await post(page, `/api/shopping-lists/${list.id}/items`, { name: 'eggs' });
+  const { code } = await post<{ code: string }>(page, `/api/households/${household.id}/invites`, {
+    roleName: 'member',
+  });
+
+  const context = await browser.newContext({ baseURL: baseURL ?? '', viewport: devices['Pixel 7'].viewport });
+  const cook = await context.newPage();
+  await signIn(cook, email);
+  expect((await cook.request.get(`/api/shopping-lists/${list.id}`)).status()).toBe(404);
+  await post(cook, '/api/household-invites/accept', { code });
+
+  await test.step('the owner switches sharing on', async () => {
+    await page.goto(`/shopping/${list.id}`);
+    await page.getByRole('button', { name: 'Share with household' }).click();
+    const toggle = page.getByRole('switch', { name: `Share with Home ${stamp}` });
+    await toggle.click();
+    await expect(toggle).toBeChecked();
+    await expectNoAxeViolations(page, 'share a shopping list');
+  });
+
+  const eggs = cook.getByRole('checkbox', { name: 'eggs' });
+  await test.step('the member finds it in Shopping, ticks an item and adds one', async () => {
+    await cook.goto('/shopping');
+    await cook.getByRole('link', { name }).click();
+    await expect(cook.getByRole('button', { name: 'Delete list' })).toHaveCount(0);
+    const saved = cook.waitForResponse((r) => r.request().method() === 'PATCH');
+    await eggs.click();
+    expect((await saved).ok()).toBe(true);
+    await cook.getByLabel('Add an item').fill('flour');
+    await cook.getByLabel('Add an item').press('Enter');
+    await expect(cook.getByRole('checkbox', { name: 'flour' })).toBeVisible();
+    await expectNoAxeViolations(cook, 'shared shopping list');
+  });
+
+  await test.step('as a viewer they can only look', async () => {
+    const me = (await (await cook.request.get('/api/auth/get-session')).json()) as { user: { id: string } };
+    const role = await page.request.patch(`/api/households/${household.id}/members/${me.user.id}`, {
+      headers,
+      data: { roleName: 'viewer' },
+    });
+    expect(role.ok()).toBe(true);
+    await cook.reload();
+    await expect(eggs).toBeChecked();
+    await expect(eggs).toBeDisabled();
+    await expect(cook.getByLabel('Add an item')).toHaveCount(0);
+    await expectNoAxeViolations(cook, 'read-only shopping list');
+  });
+  await context.close();
 });

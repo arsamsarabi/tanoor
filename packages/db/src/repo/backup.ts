@@ -49,9 +49,9 @@ const TABLES = {
   recipe_imports: recipeImports,
   households,
   household_members: householdMembers,
-  resource_grants: resourceGrants,
   shopping_lists: shoppingLists,
   shopping_list_items: shoppingListItems,
+  resource_grants: resourceGrants,
 } as const;
 
 export type BackupTable = keyof typeof TABLES;

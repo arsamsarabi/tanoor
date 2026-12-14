@@ -9,13 +9,12 @@ import {
   normaliseInviteCode,
   PERMISSIONS,
   permissionFor,
-  RESOURCE_TYPES,
   strongest,
 } from './index';
 
 describe('grant permissions', () => {
   test('every role reads by default, and an override replaces the default for that role only', () => {
-    for (const type of RESOURCE_TYPES)
+    for (const type of ['recipe', 'collection'] as const)
       for (const role of HOUSEHOLD_ROLES) {
         expect(DEFAULT_PERMISSIONS[type][role]).toBe('ReadPermission');
         expect(permissionFor(type, role, {})).toBe('ReadPermission');
@@ -25,6 +24,15 @@ describe('grant permissions', () => {
           expect(permissionFor(type, other, { [role]: p })).toBe('ReadPermission');
         }
       }
+  });
+  test('a shared shopping list is written by default, and a viewer never writes it', () => {
+    for (const role of HOUSEHOLD_ROLES) {
+      const expected = role === 'viewer' ? 'ReadPermission' : 'WritePermission';
+      expect(DEFAULT_PERMISSIONS.shoppingList[role]).toBe(expected);
+      expect(permissionFor('shoppingList', role, {})).toBe(expected);
+      expect(permissionFor('shoppingList', role, { [role]: 'WritePermission' })).toBe(expected);
+      expect(permissionFor('shoppingList', role, { [role]: 'none' })).toBe('none');
+    }
   });
   test('the strongest of several grants wins', () => {
     expect(strongest([])).toBe('none');

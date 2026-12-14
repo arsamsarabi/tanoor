@@ -11,11 +11,14 @@ import { amountText } from '@/services/shopping';
 export function ItemRow({
   item,
   disabled,
+  readOnly,
   onTick,
   onEdit,
 }: {
   readonly item: ShoppingItem;
   readonly disabled: boolean;
+  /** A shared list the viewer may only look at: nothing to tick or edit. */
+  readonly readOnly: boolean;
   readonly onTick: (checked: boolean) => void;
   readonly onEdit: (opener: HTMLButtonElement) => void;
 }): ReactElement {
@@ -24,11 +27,14 @@ export function ItemRow({
   const amount = amountText(item);
   return (
     <li className="flex items-center gap-2 pe-2">
-      <label htmlFor={id} className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-4 px-4 py-2">
+      <label
+        htmlFor={id}
+        className={cn('flex min-h-14 min-w-0 flex-1 items-center gap-4 px-4 py-2', !readOnly && 'cursor-pointer')}
+      >
         <Checkbox
           id={id}
           checked={item.checked}
-          disabled={disabled}
+          disabled={disabled || readOnly}
           className="size-7 [&_span>svg]:size-5"
           onCheckedChange={(checked: boolean | 'indeterminate'): void => onTick(checked === true)}
         />
@@ -37,16 +43,18 @@ export function ItemRow({
           {item.name}
         </span>
       </label>
-      <Button
-        type="button"
-        variant="ghost"
-        className="size-11 shrink-0"
-        disabled={disabled}
-        aria-label={t('shopping.list.editNamed', { name: item.name })}
-        onClick={(e: MouseEvent<HTMLButtonElement>): void => onEdit(e.currentTarget)}
-      >
-        <IconPencil aria-hidden />
-      </Button>
+      {readOnly ? null : (
+        <Button
+          type="button"
+          variant="ghost"
+          className="size-11 shrink-0"
+          disabled={disabled}
+          aria-label={t('shopping.list.editNamed', { name: item.name })}
+          onClick={(e: MouseEvent<HTMLButtonElement>): void => onEdit(e.currentTarget)}
+        >
+          <IconPencil aria-hidden />
+        </Button>
+      )}
     </li>
   );
 }

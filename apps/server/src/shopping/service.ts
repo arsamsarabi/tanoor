@@ -19,14 +19,17 @@ type Summary = z.infer<typeof ShoppingListSummary>;
 const listNotFound = (): NotFoundError => new NotFoundError('shopping list not found');
 const itemNotFound = (): NotFoundError => new NotFoundError('item not found');
 
+type Allowed = repo.OwnedShoppingListRow & { actions: readonly ShoppingListAction[] };
+
 /** The list, if the user may do `action` to it. One they cannot even view does not exist, as with recipes. */
-async function allowed(db: Db, userId: string, id: string, action: ShoppingListAction): Promise<repo.ShoppingListRow> {
+async function allowed(db: Db, userId: string, id: string, action: ShoppingListAction): Promise<Allowed> {
   const row = await repo.findShoppingList(db, id);
   if (!row) throw listNotFound();
-  const actions = shoppingListActions(row, userId);
+  const grants = row.ownerUserId === userId ? [] : await repo.shoppingListGrantsFor(db, id, userId);
+  const actions = shoppingListActions(row, userId, grants);
   if (!actions.includes('view')) throw listNotFound();
   if (!actions.includes(action)) throw new ForbiddenError('You may not change this list.');
-  return row;
+  return { ...row, actions };
 }
 
 const itemView = (r: repo.ShoppingListItemRow): Item => ({
@@ -37,10 +40,13 @@ const itemView = (r: repo.ShoppingListItemRow): Item => ({
   checked: r.checked,
 });
 
-const listView = async (db: Db, row: repo.ShoppingListRow): Promise<List> => ({
+const listView = async (db: Db, row: Allowed): Promise<List> => ({
   id: row.id,
   name: row.name,
   dateCreated: row.dateCreated.toISOString(),
+  isOwner: row.actions.includes('manage'),
+  ownerName: row.ownerName,
+  canEdit: row.actions.includes('edit'),
   itemListElement: (await repo.listShoppingListItems(db, row.id)).map(itemView),
 });
 
@@ -49,6 +55,8 @@ export async function listLists(db: Db, userId: string): Promise<Summary[]> {
     id: r.id,
     name: r.name,
     dateCreated: r.dateCreated.toISOString(),
+    isOwner: r.ownerUserId === userId,
+    ownerName: r.ownerName,
     itemCount: r.itemCount,
     uncheckedCount: r.uncheckedCount,
   }));
@@ -58,7 +66,8 @@ export async function createList(db: Db, userId: string, name: string): Promise<
   if ((await repo.countShoppingLists(db, userId)) >= SHOPPING_LIMITS.lists) {
     throw new ValidationError(`You can have up to ${SHOPPING_LIMITS.lists} shopping lists.`);
   }
-  return listView(db, await repo.insertShoppingList(db, userId, name));
+  const { id } = await repo.insertShoppingList(db, userId, name);
+  return getList(db, userId, id);
 }
 
 export async function getList(db: Db, userId: string, id: string): Promise<List> {

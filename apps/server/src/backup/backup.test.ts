@@ -86,6 +86,7 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
       permissions: { member: 'WritePermission' },
     });
     await api.call('PUT', `/households/${household}/grants/recipe/${id}`, ann, {});
+    await api.call('PUT', `/households/${household}/grants/shoppingList/${list}`, ann, {});
     // A pending invite: truncated by a restore, never saved.
     await api.call('POST', `/households/${household}/invites`, ann, { roleName: 'member' });
     backup = await read(await api.call('GET', '/admin/backup', ann));

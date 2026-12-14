@@ -8,9 +8,26 @@ import { ShoppingListsPage } from './ShoppingListsPage';
 const L = '44444444-4444-4444-8444-444444444444';
 const I = '55555555-5555-4555-8555-555555555555';
 const potatoes = { id: I, name: 'potatoes', quantity: { value: 2 }, unitText: 'kg', checked: false };
-const summary = { id: L, name: 'Weekly', dateCreated: '2026-12-13T10:00:00.000Z', itemCount: 3, uncheckedCount: 2 };
-const detail = (items: unknown[] = [potatoes]): Response =>
-  Response.json({ id: L, name: 'Weekly', dateCreated: summary.dateCreated, itemListElement: items });
+const summary = {
+  id: L,
+  name: 'Weekly',
+  dateCreated: '2026-12-13T10:00:00.000Z',
+  itemCount: 3,
+  uncheckedCount: 2,
+  isOwner: true,
+  ownerName: 'Ann',
+};
+const detail = (items: unknown[] = [potatoes], over: object = {}): Response =>
+  Response.json({
+    id: L,
+    name: 'Weekly',
+    dateCreated: summary.dateCreated,
+    isOwner: true,
+    ownerName: 'Ann',
+    canEdit: true,
+    itemListElement: items,
+    ...over,
+  });
 
 afterEach(() => Object.defineProperty(navigator, 'onLine', { value: true, configurable: true }));
 
@@ -156,4 +173,30 @@ test('offline, an open list stays readable and its controls are off with the rea
   expect((box as HTMLButtonElement).disabled).toBe(true);
   expect((screen.getByRole('button', { name: 'Add' }) as HTMLButtonElement).disabled).toBe(true);
   expect(screen.getByText('You are offline. Changes need a connection.')).toBeTruthy();
+});
+
+test('a member of the household can change a shared list, but not rename, delete or share it', async () => {
+  fakeApi({ [`/api/shopping-lists/${L}`]: () => detail([potatoes], { isOwner: false }) });
+  renderList();
+  expect(await screen.findByText('Shared by Ann.')).toBeTruthy();
+  expect(screen.getByRole('textbox', { name: 'Add an item' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Edit potatoes' })).toBeTruthy();
+  for (const name of ['Rename list', 'Delete list', 'Share with household']) {
+    expect(screen.queryByRole('button', { name })).toBeNull();
+  }
+});
+
+test('a viewer of the household can only look', async () => {
+  fakeApi({ [`/api/shopping-lists/${L}`]: () => detail([potatoes], { isOwner: false, canEdit: false }) });
+  renderList();
+  const box = await screen.findByRole('checkbox', { name: '2 kg potatoes' });
+  expect((box as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByRole('textbox', { name: 'Add an item' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Edit potatoes' })).toBeNull();
+});
+
+test('the lists page names who shared a list with you', async () => {
+  fakeApi({ '/api/shopping-lists': () => Response.json([{ ...summary, isOwner: false }]) });
+  renderWithProviders(<ShoppingListsPage />, { route: '/shopping' });
+  expect((await screen.findByRole('link', { name: /Weekly/ })).textContent).toContain('Shared by Ann · To buy: 2');
 });
