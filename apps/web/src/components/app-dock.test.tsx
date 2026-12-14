@@ -47,10 +47,16 @@ test('on one list, Shopping stays marked', async () => {
   expect((await screen.findByRole('link', { name: 'Shopping' })).getAttribute('aria-current')).toBe('true');
 });
 
+test('Planner is in the dock, and the converter is not', async () => {
+  renderWithProviders(<AppDock />, { route: '/planner' });
+  expect((await screen.findByRole('link', { name: 'Planner' })).getAttribute('aria-current')).toBe('page');
+  expect(screen.queryByRole('link', { name: 'Converter' })).toBeNull();
+});
+
 test('every dock item is reachable with Tab, with New in the middle', async () => {
   renderWithProviders(<AppDock />, { route: '/recipes' });
   await screen.findByRole('navigation', { name: 'Main' });
-  for (const name of ['Library', 'Explore', 'New', 'Shopping', 'Converter']) {
+  for (const name of ['Library', 'Explore', 'New', 'Shopping', 'Planner']) {
     await userEvent.tab();
     expect(document.activeElement).toBe(screen.getByRole('link', { name }));
   }

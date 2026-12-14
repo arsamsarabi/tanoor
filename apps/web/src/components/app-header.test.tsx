@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fakeApi, instanceBody, jsonError, renderWithProviders, signedOut } from '@/testing';
 import { AppHeader } from './app-header';
@@ -57,12 +57,22 @@ test('the menu shows the initials, Profile, and Admin only to admins', async () 
   expect((await screen.findByRole('menuitem', { name: 'Admin' })).getAttribute('href')).toBe('/admin/instance');
 });
 
-test('the menu holds only Profile, Households, Admin and Sign out', async () => {
+test('the menu holds Profile, Households, Admin, the tools and Sign out', async () => {
   fakeApi(base(sessionOf('admin')));
   renderWithProviders(<AppHeader />);
   await openMenu();
   const items = await screen.findAllByRole('menuitem');
-  expect(items.map((i) => i.textContent)).toEqual(['Profile', 'Households', 'Admin', 'Sign out']);
+  expect(items.map((i) => i.textContent)).toEqual([
+    'Profile',
+    'Households',
+    'Admin',
+    'Converter',
+    'Planner',
+    'Sign out',
+  ]);
+  const tools = screen.getByRole('group', { name: 'Tools' });
+  expect(within(tools).getByRole('menuitem', { name: 'Converter' }).getAttribute('href')).toBe('/convert');
+  expect(within(tools).getByRole('menuitem', { name: 'Planner' }).getAttribute('href')).toBe('/planner');
 });
 
 test('the account menu has no light or dark switch; the palette is under the profile tabs', async () => {

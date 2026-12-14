@@ -2,6 +2,7 @@ export * from './backup';
 export * from './converter';
 export * from './cooking';
 export * from './instance-settings';
+export * from './meal-plan';
 export * from './measurement';
 export * from './offline';
 export * from './palettes';

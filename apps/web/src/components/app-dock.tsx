@@ -1,4 +1,4 @@
-import { IconBook2, IconCompass, IconPlus, IconScale, IconShoppingCart } from '@tabler/icons-react';
+import { IconBook2, IconCalendarWeek, IconCompass, IconPlus, IconShoppingCart } from '@tabler/icons-react';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import Dock, { type DockItem } from '@/components/smoothui/dock';
@@ -23,7 +23,7 @@ export function AppDock(): ReactElement {
       to: '/shopping',
       also: ['/shopping'],
     },
-    { id: 'convert', label: t('nav.converter'), icon: <IconScale aria-hidden />, to: '/convert' },
+    { id: 'planner', label: t('nav.planner'), icon: <IconCalendarWeek aria-hidden />, to: '/planner' },
   ];
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center">

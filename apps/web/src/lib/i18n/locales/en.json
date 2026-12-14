@@ -220,7 +220,9 @@
     "admin": "Admin",
     "converter": "Converter",
     "households": "Households",
-    "shopping": "Shopping"
+    "shopping": "Shopping",
+    "planner": "Planner",
+    "tools": "Tools"
   },
   "setup": {
     "title": "Set up Tanoor",
@@ -574,7 +576,8 @@
       "more": "More actions",
       "cook": "Cook",
       "hiddenTitle": "An admin has hidden this recipe",
-      "hiddenBody": "Only you can see it. It is out of Explore and search, and shared links no longer work. Contact the admin of this Tanoor if you think this is a mistake."
+      "hiddenBody": "Only you can see it. It is out of Explore and search, and shared links no longer work. Contact the admin of this Tanoor if you think this is a mistake.",
+      "plan": "Add to meal plan"
     },
     "share": {
       "open": "Share",
@@ -1155,7 +1158,7 @@
     "settings": "Settings",
     "delete": "Delete household",
     "deleteTitle": "Delete {{name}}?",
-    "deleteBody": "Everyone leaves it and nothing is shared through it any more. Recipes, collections, shopping lists and pantries stay with their owners.",
+    "deleteBody": "Everyone leaves it and nothing is shared through it any more. Recipes, collections, shopping lists and pantries stay with their owners. The household's meal plan is deleted.",
     "cancel": "Cancel",
     "loadError": "Couldn't load your households.",
     "saveError": "Couldn't save that. Try again.",
@@ -1321,5 +1324,72 @@
       "inIt": "In it: {{count}}",
       "back": "Pantry"
     }
+  },
+  "planner": {
+    "title": "Meal planner",
+    "add": "Add meal",
+    "addOn": "Add a meal on {{day}}",
+    "editNamed": "Edit {{name}}",
+    "views": "View",
+    "week": "Week",
+    "month": "Month",
+    "today": "Today",
+    "todayIs": "{{day}}, today",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "more": "{{count}} more",
+    "emptyWeek": "Nothing planned this week. Add a meal to any day.",
+    "emptyMonth": "Nothing planned this month. Choose a day to add to it.",
+    "loading": "Loading…",
+    "loadError": "Couldn't load your meal plan.",
+    "offline": "You are offline. Changes need a connection.",
+    "notSaved": "This part of your plan isn't on this device. It will show when you're back online.",
+    "close": "Close",
+    "mine": "My meals",
+    "slots": {
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "snack": "Snack",
+      "dinner": "Dinner"
+    },
+    "meal": {
+      "addTitle": "Add a meal",
+      "editTitle": "Edit meal",
+      "intro": "What you're eating, and when.",
+      "plan": "Plan for",
+      "name": "Recipe or meal",
+      "nameHint": "Type to find one of your recipes, or write anything, such as Leftovers.",
+      "suggestions": "Your matching recipes",
+      "linked": "Recipe: {{name}}",
+      "unlink": "Remove the recipe link",
+      "date": "Date",
+      "slot": "Meal",
+      "time": "Time",
+      "servings": "Servings (optional)",
+      "notes": "Notes (optional)",
+      "add": "Add to plan",
+      "save": "Save",
+      "remove": "Remove from plan",
+      "nameRequired": "Say what you're eating.",
+      "dateRequired": "Choose a date.",
+      "servingsError": "Use a number, such as 4.",
+      "saveError": "Couldn't save that. Try again.",
+      "stale": "This meal was changed somewhere else. Close this and open it again.",
+      "added": "Added to your plan for {{day}}."
+    },
+    "times": {
+      "title": "Meal times",
+      "intro": "Choose the meals you plan. New meals start at these times; planned ones don't move.",
+      "show": "Plan {{meal}}",
+      "time": "{{meal}} time",
+      "keepOne": "Keep at least one meal.",
+      "needTime": "Give every meal a time.",
+      "save": "Save times",
+      "saved": "Meal times saved."
+    },
+    "dayMealsOne": "{{day}}, {{count}} meal",
+    "dayMealsOther": "{{day}}, {{count}} meals"
   }
 }

@@ -27,6 +27,7 @@
     "e2e:portability": "playwright test --grep @portability",
     "e2e:organisation": "playwright test --grep @organisation",
     "e2e:converter": "playwright test --grep @converter",
+    "e2e:planner": "playwright test --grep @planner",
     "e2e:visibility": "playwright test --grep @visibility",
     "e2e:restore": "playwright test --grep @restore",
     "e2e:welcome": "playwright test --grep @welcome",

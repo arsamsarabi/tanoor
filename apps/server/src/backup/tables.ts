@@ -12,6 +12,7 @@ import {
   REPORT_STATUSES,
   VISIBILITIES,
 } from '@tanoor/core/instance';
+import { MEAL_SLOTS } from '@tanoor/core/meal-plans';
 import { MEDIA_KINDS, MEDIA_STATES } from '@tanoor/core/media';
 import { ALLERGENS, DOCUMENT_FIELDS, RESTRICTED_DIETS } from '@tanoor/core/recipes';
 import { repo } from '@tanoor/db';
@@ -238,6 +239,31 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       unitText: nullableText,
       checked: z.boolean(),
       dateCreated: date,
+    })
+    .strict(),
+  meal_plan_entries: z
+    .object({
+      id,
+      ownerUserId: nullableText,
+      householdId: id.nullable(),
+      createdByUserId: nullableText,
+      startDate: z.iso.date(),
+      startTime: z.iso.time(),
+      mealSlot: z.enum(MEAL_SLOTS),
+      recipeId: id.nullable(),
+      name: text,
+      recipeYield: z.number().nullable(),
+      description: nullableText,
+      version: int.positive(),
+      dateCreated: date,
+      dateModified: date,
+    })
+    .strict()
+    .refine((m) => (m.ownerUserId === null) !== (m.householdId === null), 'a meal is on exactly one plan'),
+  meal_plan_settings: z
+    .object({
+      userId: text,
+      slots: z.array(z.object({ slot: z.enum(MEAL_SLOTS), time: text, shown: z.boolean() }).strict()),
     })
     .strict(),
 };

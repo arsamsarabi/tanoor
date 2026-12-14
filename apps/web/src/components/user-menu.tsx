@@ -1,11 +1,12 @@
-import { IconHome, IconLogout, IconShield, IconUser } from '@tabler/icons-react';
+import { IconCalendarWeek, IconHome, IconLogout, IconScale, IconShield, IconUser } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
-import type { ReactElement } from 'react';
+import { type ReactElement, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Session } from '@/api';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -23,6 +24,7 @@ interface UserMenuProps {
 /** The avatar in the header: account links and sign out. Preferences are tabs beside the profile. */
 export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): ReactElement {
   const { t } = useTranslation();
+  const toolsId = useId();
   return (
     // Not modal: a modal menu aria-hides the page around it while its links stay focusable (axe aria-hidden-focus).
     <DropdownMenu modal={false}>
@@ -55,6 +57,22 @@ export function UserMenu({ session, onSignOut, signingOut }: UserMenuProps): Rea
             </Link>
           </DropdownMenuItem>
         ) : null}
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup aria-labelledby={toolsId}>
+          <DropdownMenuLabel id={toolsId}>{t('nav.tools')}</DropdownMenuLabel>
+          <DropdownMenuItem asChild>
+            <Link to="/convert">
+              <IconScale aria-hidden />
+              {t('nav.converter')}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link to="/planner">
+              <IconCalendarWeek aria-hidden />
+              {t('nav.planner')}
+            </Link>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={signingOut} onSelect={onSignOut}>
           <IconLogout aria-hidden className="rtl:-scale-x-100" />

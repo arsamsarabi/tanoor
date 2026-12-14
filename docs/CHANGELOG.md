@@ -7,6 +7,7 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 ### Added
 
 - Accounts: first-run setup, sign-up, sign-in, email confirmation and password reset.
+- Meal planner: plan recipes or anything else onto breakfast, lunch, snack or dinner, by week or month, on your own plan or a household's (viewers only look). It is in the dock in place of the converter, which now sits with the planner under Tools in the account menu. The export includes your own planned meals.
 - Import: bring an export back into your account, on the same Tanoor or another, under Preferences, Your data. Importing the same file twice adds nothing twice.
 - Pantry: keep the names of what you already have under Shopping, and your lists mark matching things **Already have**. Share it with a household like a list. No amounts or expiry dates.
 - Shopping lists: make lists, tick items off on a phone, and shop from one list together through a household (viewers only look).

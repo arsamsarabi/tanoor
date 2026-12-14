@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConvertRouteImport } from './routes/convert'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as OfflineRouteImport } from './routes/offline'
+import { Route as PlannerRouteImport } from './routes/planner'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as SignInRouteImport } from './routes/sign-in'
@@ -65,6 +66,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const OfflineRoute = OfflineRouteImport.update({
   id: '/offline',
   path: '/offline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlannerRoute = PlannerRouteImport.update({
+  id: '/planner',
+  path: '/planner',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -240,6 +246,7 @@ export interface FileRoutesByFullPath {
   '/convert': typeof ConvertRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/offline': typeof OfflineRoute
+  '/planner': typeof PlannerRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
   '/sign-in': typeof SignInRoute
@@ -279,6 +286,7 @@ export interface FileRoutesByTo {
   '/convert': typeof ConvertRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/offline': typeof OfflineRoute
+  '/planner': typeof PlannerRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
   '/sign-in': typeof SignInRoute
@@ -319,6 +327,7 @@ export interface FileRoutesById {
   '/convert': typeof ConvertRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/offline': typeof OfflineRoute
+  '/planner': typeof PlannerRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
   '/sign-in': typeof SignInRoute
@@ -360,6 +369,7 @@ export interface FileRouteTypes {
     | '/convert'
     | '/forgot-password'
     | '/offline'
+    | '/planner'
     | '/reset-password'
     | '/setup'
     | '/sign-in'
@@ -399,6 +409,7 @@ export interface FileRouteTypes {
     | '/convert'
     | '/forgot-password'
     | '/offline'
+    | '/planner'
     | '/reset-password'
     | '/setup'
     | '/sign-in'
@@ -438,6 +449,7 @@ export interface FileRouteTypes {
     | '/convert'
     | '/forgot-password'
     | '/offline'
+    | '/planner'
     | '/reset-password'
     | '/setup'
     | '/sign-in'
@@ -478,6 +490,7 @@ export interface RootRouteChildren {
   ConvertRoute: typeof ConvertRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   OfflineRoute: typeof OfflineRoute
+  PlannerRoute: typeof PlannerRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SetupRoute: typeof SetupRoute
   SignInRoute: typeof SignInRoute
@@ -541,6 +554,13 @@ declare module '@tanstack/react-router' {
       path: '/offline'
       fullPath: '/offline'
       preLoaderRoute: typeof OfflineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planner': {
+      id: '/planner'
+      path: '/planner'
+      fullPath: '/planner'
+      preLoaderRoute: typeof PlannerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -782,6 +802,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConvertRoute: ConvertRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   OfflineRoute: OfflineRoute,
+  PlannerRoute: PlannerRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SetupRoute: SetupRoute,
   SignInRoute: SignInRoute,
