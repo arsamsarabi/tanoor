@@ -14,6 +14,7 @@ import {
   type DavEtag,
   type DavObject,
   type DavStore,
+  MAX_SYNC_CHANGES,
   PreconditionFailed,
   type Preconditions,
   type TimeRange,
@@ -23,6 +24,8 @@ export const MY_MEALS = 'mine';
 const MY_MEALS_NAME = 'My meals';
 const MAX_NAME = 255;
 const DAY_MS = 86_400_000;
+/** Bounds what listing a calendar builds: past this a meal's extras are not kept, as with one too large. */
+export const MAX_CALENDAR_EXTRA = 4_000_000;
 
 const etag = (seq: number): string => `"${seq}"`;
 /** A day either side of the instant: meals are floating, and one too many beats one missing. */
@@ -112,7 +115,8 @@ export function davStore({ db, appUrl }: StoreDeps, user: { id: string; name: st
       });
     },
 
-    changes: (c: DavCollection, since: number): Promise<DavChange[]> => repo.listMealChanges(db, planOf(c), since),
+    changes: (c: DavCollection, since: number): Promise<DavChange[]> =>
+      repo.listMealChanges(db, planOf(c), since, MAX_SYNC_CHANGES + 1),
 
     async put(c: DavCollection, name: string, ics: string, pre: Preconditions): Promise<{ created: boolean }> {
       if (name.length > MAX_NAME) throw new ValidationError('That file name is too long');
@@ -124,6 +128,10 @@ export function davStore({ db, appUrl }: StoreDeps, user: { id: string; name: st
       return db.transaction(async (tx) => {
         const at = await lockedObject(tx, plan, name);
         checkPreconditions(at ? etag(at.seq) : null, pre);
+        const save = async (id: string): Promise<void> => {
+          const room = MAX_CALENDAR_EXTRA - (event.extra ? await repo.mealExtrasLength(tx, plan, id) : 0);
+          await repo.saveMealCaldav(tx, id, event.uid, event.extra && event.extra.length <= room ? event.extra : null);
+        };
         const fields = {
           startDate: event.startDate,
           name: event.name,
@@ -144,7 +152,7 @@ export function davStore({ db, appUrl }: StoreDeps, user: { id: string; name: st
             ...(startTime !== before ? { mealSlot: slotForTime(startTime, slots) } : {}),
           });
           if (!updated) throw new PreconditionFailed();
-          await repo.saveMealCaldav(tx, at.entry.id, event.uid, event.extra);
+          await save(at.entry.id);
           return { created: false };
         }
         if (await repo.mealUidTaken(tx, plan, event.uid)) {
@@ -167,7 +175,7 @@ export function davStore({ db, appUrl }: StoreDeps, user: { id: string; name: st
           },
           id,
         );
-        await repo.saveMealCaldav(tx, id, event.uid, event.extra);
+        await save(id);
         return { created: true };
       });
     },

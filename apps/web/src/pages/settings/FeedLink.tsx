@@ -99,7 +99,9 @@ export function FeedLink({ feed }: { readonly feed: CalendarConnections['feed'] 
           </Button>
         )}
       </div>
-      {create.isError || remove.isError ? <FormError message={t('calendarConnect.feed.error')} /> : null}
+      {create.isError || remove.isError ? (
+        <FormError message={create.error?.message || t('calendarConnect.feed.error')} />
+      ) : null}
       {create.data ? (
         <div className="flex flex-col gap-2 rounded-lg bg-muted p-3">
           <p className="text-small">{t('calendarConnect.feed.once')}</p>

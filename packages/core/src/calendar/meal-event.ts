@@ -36,7 +36,35 @@ const MANAGED = new Set([
  * Never kept: they could send invitations or point other members at a stranger's address. X-ALT-DESC is a
  * second, HTML description that would outlive a change to the first.
  */
-const DROPPED = new Set(['attendee', 'organizer', 'attach', 'method', 'image', 'conference', 'x-alt-desc']);
+const DROPPED = new Set([
+  'attendee',
+  'organizer',
+  'attach',
+  'method',
+  'image',
+  'conference',
+  'x-alt-desc',
+  'styled-description',
+  'link',
+]);
+/** All an alarm keeps. */
+const ALARM = new Set([
+  'action',
+  'trigger',
+  'description',
+  'duration',
+  'repeat',
+  'uid',
+  'acknowledged',
+  'x-wr-alarmuid',
+  'x-apple-default-alarm',
+]);
+
+/**
+ * Line breaks as `\n`, and no other control character, lone surrogate or non-character: they break the XML
+ * around an event, and Postgres text holds no NUL.
+ */
+const printable = (s: string): string => s.replace(/\r\n?/g, '\n').replace(/[^\P{Cc}\t\n]|[\p{Cs}\uFFFE\uFFFF]/gu, '');
 
 export interface CalendarMeal {
   uid: string;
@@ -89,8 +117,8 @@ function vevent(meal: CalendarMeal, uid: string, start: ICAL.Time, end: ICAL.Tim
   c.addPropertyWithValue('dtstamp', ICAL.Time.fromJSDate(meal.dateModified, true));
   c.addPropertyWithValue('dtstart', start);
   c.addPropertyWithValue('dtend', end);
-  c.addPropertyWithValue('summary', meal.name);
-  const description = describe(meal);
+  c.addPropertyWithValue('summary', printable(meal.name));
+  const description = printable(describe(meal));
   if (description) c.addPropertyWithValue('description', description);
   if (meal.url) c.addPropertyWithValue('url', meal.url);
   return c;
@@ -115,8 +143,9 @@ export function writeMealEvent(meal: CalendarMeal): string {
   const event = vevent(meal, meal.uid, floating(start), floating(start.add({ minutes: MINUTES })));
   if (meal.extra) {
     const kept = new ICAL.Component(ICAL.parse(meal.extra));
-    for (const p of kept.getAllProperties()) event.addProperty(p);
-    for (const sub of kept.getAllSubcomponents()) event.addSubcomponent(sub);
+    // Copies: adding moves it out of `kept`, and looping over the live list would skip every other one.
+    for (const p of [...kept.getAllProperties()]) event.addProperty(p);
+    for (const sub of [...kept.getAllSubcomponents()]) event.addSubcomponent(sub);
   }
   return calendar([event]);
 }
@@ -162,23 +191,21 @@ function startOf(event: ICAL.Component, timeZone: string): { startDate: string; 
   };
 }
 
-/** Control characters out (Postgres text holds no NUL), ends trimmed. */
-const clean = (value: unknown): string =>
-  String(value ?? '')
-    .replace(/\r\n?/g, '\n')
-    .replace(/[^\P{Cc}\t\n]/gu, '')
-    .trim();
+const clean = (value: unknown): string => printable(String(value ?? '')).trim();
 
 function extraOf(event: ICAL.Component): string | null {
   const kept = new ICAL.Component('vevent');
-  for (const p of event.getAllProperties()) {
-    if (!MANAGED.has(p.name) && !DROPPED.has(p.name)) kept.addProperty(p);
+  // Copies here and below: adding and removing change the lists being read.
+  for (const p of [...event.getAllProperties()]) {
+    // A dot is a group prefix (`item1.ATTENDEE`), which would slip past the names below.
+    if (!MANAGED.has(p.name) && !DROPPED.has(p.name) && !p.name.includes('.')) kept.addProperty(p);
   }
-  for (const alarm of event.getAllSubcomponents('valarm')) {
+  for (const alarm of [...event.getAllSubcomponents('valarm')]) {
     const action = String(alarm.getFirstPropertyValue('action') ?? '').toUpperCase();
     // Email and procedure alarms reach outside the calendar.
     if (action !== 'DISPLAY' && action !== 'AUDIO') continue;
-    for (const name of DROPPED) alarm.removeAllProperties(name);
+    alarm.removeAllSubcomponents();
+    for (const p of [...alarm.getAllProperties()]) if (!ALARM.has(p.name)) alarm.removeProperty(p);
     kept.addSubcomponent(alarm);
   }
   if (!kept.getAllProperties().length && !kept.getAllSubcomponents().length) return null;
@@ -196,7 +223,8 @@ export function readMealEvent(
 ): MealEvent {
   let root: ICAL.Component;
   try {
-    root = new ICAL.Component(ICAL.parse(ics));
+    // A bare CR or other control character would otherwise be kept in an unknown property and served back.
+    root = new ICAL.Component(ICAL.parse(ics.replace(/\r(?!\n)|[^\P{Cc}\t\r\n]|[\p{Cs}\uFFFE\uFFFF]/gu, '')));
   } catch {
     throw new ValidationError('Not a readable iCalendar file');
   }

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { ForbiddenError, NotFoundError, ValidationError } from '@tanoor/core/errors';
 import { DOMParser } from '@xmldom/xmldom';
-import { handleDav, parseFilter, parseSyncToken, parseUtc } from './handler';
+import { handleDav, MAX_SYNC_CHANGES, parseFilter, parseSyncToken, parseUtc } from './handler';
 import {
   checkPreconditions,
   type DavChange,
@@ -308,5 +308,53 @@ describe('helpers', () => {
     expect(() => checkPreconditions('"1"', { ifMatch: 'W/"1"', ifNoneMatch: null })).not.toThrow();
     expect(() => checkPreconditions('"1"', { ifMatch: null, ifNoneMatch: '*' })).toThrow(PreconditionFailed);
     expect(() => checkPreconditions(null, { ifMatch: null, ifNoneMatch: '*' })).not.toThrow();
+  });
+});
+
+describe('hostile requests', () => {
+  const ask = (store: DavStore, method: string, body: string): Promise<Response> =>
+    handleDav(new Request('http://x/dav/calendars/u1/cal/', { method, body, headers: { depth: '1' } }), store);
+  const propfind = (props: string): string => `<d:propfind xmlns:d="DAV:"><d:prop>${props}</d:prop></d:propfind>`;
+  const event = 'BEGIN:VCALENDAR\r\nX-A:\u0001\uFFFF\r\nEND:VCALENDAR\r\n';
+
+  test('a property asked for again is answered once; too many or too long are refused', async () => {
+    const store = new MemoryStore();
+    const twice = await (await ask(store, 'PROPFIND', propfind('<d:getetag/>'.repeat(5000)))).text();
+    expect(twice.match(/getetag/g)).toHaveLength(1);
+    const many = Array.from({ length: 65 }, (_, i) => `<d:p${i}/>`).join('');
+    expect((await ask(store, 'PROPFIND', propfind(many))).status).toBe(400);
+    const long = `<x:p xmlns:x="${'n'.repeat(5000)}"/>`;
+    expect((await ask(store, 'PROPFIND', propfind(long))).status).toBe(400);
+    const patch = `<d:propertyupdate xmlns:d="DAV:">${`<d:set><d:prop>${long}</d:prop></d:set>`}</d:propertyupdate>`;
+    expect((await ask(store, 'PROPPATCH', patch)).status).toBe(400);
+  });
+
+  test('characters XML cannot hold never reach an answer', async () => {
+    const store = new MemoryStore();
+    store.objects.set('cal', [{ name: 'a', ics: event, start: new Date(), end: new Date(), seq: 1, deleted: false }]);
+    const body = `<c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-data/></d:prop></c:calendar-query>`;
+    const out = await (await ask(store, 'REPORT', body)).text();
+    expect(out).toContain('X-A:');
+    expect(out).not.toMatch(/[^\P{Cc}\r\n]|\uFFFF/u);
+  });
+
+  test('a sync-token too far behind is refused rather than answered with every removal', async () => {
+    const store = new MemoryStore();
+    const gone = (n: number): Obj[] =>
+      Array.from({ length: n }, (_, i) => ({
+        name: `g${i}`,
+        ics: '',
+        start: new Date(),
+        end: new Date(),
+        seq: i + 1,
+        deleted: true,
+      }));
+    store.changes = async () => gone(700_000);
+    store.collections = async () => [{ id: 'cal', name: 'Work', color: null, readOnly: false, ctag: 700_000 }];
+    const body = `<d:sync-collection xmlns:d="DAV:"><d:sync-token>urn:tanoor:sync:0</d:sync-token><d:prop><d:getetag/></d:prop></d:sync-collection>`;
+    const refused = await ask(store, 'REPORT', body);
+    expect([refused.status, (await refused.text()).includes('valid-sync-token')]).toEqual([403, true]);
+    store.changes = async () => gone(MAX_SYNC_CHANGES);
+    expect((await ask(store, 'REPORT', body)).status).toBe(207);
   });
 });

@@ -178,17 +178,29 @@ export async function listMealObjects(
   return rows;
 }
 
-/** Names changed or removed after `since`. */
+/** Names changed or removed after `since`, the oldest `limit` of them. */
 export const listMealChanges = (
   db: Executor,
   plan: MealPlanTarget,
   since: number,
+  limit: number,
 ): Promise<{ name: string; deleted: boolean; seq: number }[]> =>
   db
     .select({ name: mealPlanChanges.name, deleted: mealPlanChanges.deleted, seq: mealPlanChanges.seq })
     .from(mealPlanChanges)
     .where(and(changesOf(plan), gt(mealPlanChanges.seq, since)))
-    .orderBy(asc(mealPlanChanges.seq));
+    .orderBy(asc(mealPlanChanges.seq))
+    .limit(limit);
+
+/** The characters of extras a calendar's other live meals hold. */
+export async function mealExtrasLength(tx: Executor, plan: MealPlanTarget, except: string): Promise<number> {
+  const [row] = await tx
+    .select({ n: sql<string>`coalesce(sum(length(${mealPlanCaldav.extra})), 0)` })
+    .from(mealPlanChanges)
+    .innerJoin(mealPlanCaldav, eq(mealPlanCaldav.entryId, mealPlanChanges.entryId))
+    .where(and(changesOf(plan), eq(mealPlanChanges.deleted, false), ne(mealPlanChanges.entryId, except)));
+  return Number(row?.n ?? 0);
+}
 
 /** The lock the change-log triggers take, so writes to one calendar run one at a time. */
 export async function lockMealCalendar(tx: Executor, plan: MealPlanTarget): Promise<void> {

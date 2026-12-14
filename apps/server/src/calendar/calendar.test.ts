@@ -4,6 +4,7 @@ import { type FreshDb, freshDb, testDatabaseUrl } from '@tanoor/db/testing';
 import { createDAVClient, type DAVCalendar } from 'tsdav';
 import { type RecipeApi, recipeApi, recipeBody } from '@/testing';
 import { DAV_LIMITS } from './dav-routes';
+import { MAX_CALENDAR_EXTRA } from './store';
 
 interface Meal {
   id: string;
@@ -396,6 +397,77 @@ describe.skipIf(!testDatabaseUrl)('calendar connections', () => {
     expect((await dav(bob, 'PROPFIND', '/dav/')).status).toBe(401);
   });
 
+  test('a meal moved between calendars never lands on a live name or UID', async () => {
+    const event = ics('shared-name', 'DTSTART:20270320T190000', 'SUMMARY:Twin');
+    expect((await dav(ann, 'PUT', at(ann, 'mine', 'shared-name'), event)).status).toBe(201);
+    expect((await dav(ann, 'PUT', at(ann, home, 'shared-name'), event)).status).toBe(201);
+    const mine = (await meals(ann)).find((m) => m.startDate === '2027-03-20' && !m.household) as Meal;
+    const moved = await api.call('PATCH', `/meal-plan/entries/${mine.id}`, ann.cookie, {
+      householdId: home,
+      version: 1,
+    });
+    expect(moved.status).toBe(200);
+    const { rows } = await t.pool.query(
+      'select name from meal_plan_changes where household_id = $1 and not deleted group by name having count(*) > 1',
+      [home],
+    );
+    expect(rows).toHaveLength(0);
+    expect((await object(ann, home, mine.id)).ics).toContain(`UID:${mine.id}`);
+    expect((await object(ann, home, 'shared-name')).ics).toContain('UID:shared-name');
+  });
+
+  test('a meal name or a property XML cannot hold leaves the calendar readable', async () => {
+    await plan(ann, { startDate: '2027-03-21', name: 'Bell\u0007 pie\uFFFF' });
+    const nul = ics('nul', 'DTSTART:20270322T190000', 'X-A:a\u0000b');
+    expect((await dav(ann, 'PUT', at(ann, 'mine', 'nul'), nul)).status).toBe(201);
+    const query = `<c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-data/></d:prop></c:calendar-query>`;
+    const out = await (await dav(ann, 'REPORT', at(ann, 'mine'), query, { depth: '1' })).text();
+    expect(out).toContain('Bell pie');
+    expect(out).toContain('X-A:ab');
+    expect(out).not.toMatch(/[^\P{Cc}\r\n]|\uFFFF/u);
+  });
+
+  test('a calendar stops keeping extras once it holds enough of them', async () => {
+    const zoe = await person('Zoe');
+    const put = async (name: string, day: string): Promise<string> => {
+      const event = ics(name, `DTSTART:202703${day}T190000`, `X-BIG:${'x'.repeat(9000)}`);
+      expect((await dav(zoe, 'PUT', at(zoe, 'mine', name), event)).status).toBe(201);
+      return (await object(zoe, 'mine', name)).ics;
+    };
+    expect(await put('first', '01')).toContain('X-BIG');
+    await t.pool.query("update meal_plan_caldav set extra = repeat('x', $1) where uid = 'first'", [MAX_CALENDAR_EXTRA]);
+    expect(await put('second', '02')).not.toContain('X-BIG');
+  });
+
+  test('signing out other devices, a revocation or a ban takes calendar secrets away', async () => {
+    const held = async (p: Person): Promise<number> =>
+      (await t.pool.query('select 1 from calendar_credentials where user_id = $1', [p.id])).rows.length;
+    const pat = await person('Pat');
+    expect((await api.call('POST', '/auth/revoke-other-sessions', pat.cookie, {})).status).toBe(200);
+    expect(await held(pat)).toBe(0);
+    const quin = await person('Quin');
+    expect((await api.call('POST', '/auth/revoke-sessions', quin.cookie, {})).status).toBe(200);
+    expect(await held(quin)).toBe(0);
+    for (const [name, path] of [
+      ['Rae', '/auth/admin/revoke-user-sessions'],
+      ['Sam', '/auth/admin/ban-user'],
+    ] as const) {
+      const p = await person(name);
+      expect((await api.call('POST', path, ann.cookie, { userId: p.id })).status).toBe(200);
+      expect(await held(p)).toBe(0);
+    }
+  });
+
+  test('a session signed in more than a day ago cannot make a secret', async () => {
+    const old = await person('Ola');
+    await t.pool.query("update sessions set created_at = now() - interval '25 hours' where user_id = $1", [old.id]);
+    for (const path of ['app-passwords', 'feed']) {
+      const body = { timeZone: ZONE, ...(path === 'feed' ? {} : { name: 'Late' }) };
+      const res = await api.call('POST', `/calendar-connections/${path}`, old.cookie, body);
+      expect([res.status, await res.text()]).toEqual([403, expect.stringContaining('sign in again')]);
+    }
+  });
+
   test('a household and an account can still be deleted, with their change logs', async () => {
     expect((await api.call('DELETE', `/households/${home}`, ann.cookie)).status).toBe(204);
     await t.pool.query('delete from users where id = $1', [bob.id]);
@@ -406,14 +478,21 @@ describe.skipIf(!testDatabaseUrl)('calendar connections', () => {
     expect(rows).toHaveLength(0);
   });
 
-  test('wrong passwords block that login from that address, even with the right one', async () => {
-    for (let i = 0; i < DAV_LIMITS.failures; i++) {
-      const res = await fetch(`${base}/dav/`, {
-        method: 'PROPFIND',
-        headers: { authorization: basic(ann, 'wrong') },
-      });
-      expect(res.status).toBe(401);
-    }
-    expect((await dav(ann, 'PROPFIND', '/dav/')).status).toBe(429);
+  test('wrong passwords are blocked without locking out the right one', async () => {
+    const guess = (): Promise<Response> =>
+      fetch(`${base}/dav/`, { method: 'PROPFIND', headers: { authorization: basic(ann, 'wrong') } });
+    for (let i = 0; i < DAV_LIMITS.failures; i++) expect((await guess()).status).toBe(401);
+    expect((await guess()).status).toBe(429);
+    expect((await dav(ann, 'PROPFIND', '/dav/')).status).toBe(207);
+  });
+
+  test('wrong feed addresses are blocked without blocking a real one', async () => {
+    const made = await api.call('POST', '/calendar-connections/feed', ann.cookie, { timeZone: ZONE });
+    const path = new URL(((await made.json()) as { url: string }).url).pathname;
+    const wrong = (): Promise<Response> => fetch(`${base}/feeds/${'b'.repeat(43)}.ics`);
+    let status = 404;
+    for (let i = 0; i <= 61 && status === 404; i++) status = (await wrong()).status;
+    expect(status).toBe(429);
+    expect((await fetch(`${base}${path}`)).status).toBe(200);
   });
 });

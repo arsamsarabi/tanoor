@@ -19,14 +19,17 @@ const TOKEN = /^([A-Za-z0-9_-]{43})\.ics$/;
 export function feedRoutes(deps: DavDeps): Hono {
   const app = new Hono();
   const requests = createLimiter({ limit: 60, windowMs: 60_000 });
+  const wrong = createLimiter({ limit: 60, windowMs: 60_000 });
 
   app.get(`${FEED_PATH}/:file`, async (c) => {
-    if (!requests.allow(clientIp(c, deps.trustedProxy))) {
-      return c.text('Too many requests', 429, { 'Retry-After': '60' });
-    }
     const token = TOKEN.exec(c.req.param('file'))?.[1];
     const found = token && (await repo.findCalendarCredential(deps.db, 'feed', await hashFeedToken(token)));
-    if (!found || !mayConnect(found.user, deps.requireEmailVerification)) return c.text('Not found', 404);
+    const limited = (): Response => c.text('Too many requests', 429, { 'Retry-After': '60' });
+    // Only wrong addresses count against an address, so junk from a shared one blocks no real link.
+    if (!found || !mayConnect(found.user, deps.requireEmailVerification)) {
+      return wrong.allow(clientIp(c, deps.trustedProxy)) ? c.text('Not found', 404) : limited();
+    }
+    if (!requests.allow(found.id)) return limited();
 
     const userId = found.user.id;
     const households = await repo.listHouseholdsOf(deps.db, userId);

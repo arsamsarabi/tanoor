@@ -403,7 +403,7 @@
     },
     "cancel": "Cancel",
     "loadError": "Couldn't load your calendar connections.",
-    "passwordNote": "Changing your Tanoor password disconnects every calendar app and turns the link off.",
+    "passwordNote": "Changing your Tanoor password, or signing out your other devices, disconnects every calendar app and turns the link off.",
     "fromPlanner": "Connect a calendar app"
   },
   "copyLink": {

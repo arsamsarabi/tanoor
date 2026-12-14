@@ -1,6 +1,7 @@
 // CalDAV at /dav, outside /api. HTTP Basic: the account's email and an app password, which opens nothing
-// else. Wrong sign-ins are counted per address and login, and per address with a higher cap. OPTIONS and
-// the /.well-known/caldav redirect need no sign-in.
+// else. Wrong sign-ins are counted per address and login, and per address with a higher cap; the right
+// password is let in whatever the count, so junk from a shared address locks nobody out. OPTIONS and the
+// /.well-known/caldav redirect need no sign-in.
 import { repo } from '@tanoor/db';
 import { type Context, Hono } from 'hono';
 import { clientIp } from '@/http/client-ip';
@@ -56,12 +57,12 @@ export function davRoutes(deps: DavDeps): Hono {
     const ip = clientIp(c, deps.trustedProxy);
     const login = credentials.login.trim().toLowerCase();
     const pair = `${ip}|${login}`;
-    if (addressFailures.blocked(ip) || failures.blocked(pair)) {
-      return new Response('Too many failed sign-ins. Try again later.', { status: 429 });
-    }
     // Looked up by the password's hash, so an unknown login takes as long as a wrong password.
     const found = await repo.findCalendarCredential(deps.db, 'password', await hashAppPassword(credentials.password));
     if (!found || found.user.email.toLowerCase() !== login || !mayConnect(found.user, deps.requireEmailVerification)) {
+      if (addressFailures.blocked(ip) || failures.blocked(pair)) {
+        return new Response('Too many failed sign-ins. Try again later.', { status: 429 });
+      }
       failures.fail(pair);
       addressFailures.fail(ip);
       return new Response('Wrong email or app password', { status: 401, headers: CHALLENGE });

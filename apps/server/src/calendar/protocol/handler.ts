@@ -16,6 +16,7 @@ import type { Element } from '@xmldom/xmldom';
 import { type DavCollection, type DavStore, PreconditionFailed, type TimeRange } from './store';
 import {
   APPLE,
+  boundedProps,
   CALDAV,
   CS,
   child,
@@ -23,17 +24,21 @@ import {
   DAV,
   type DavResponse,
   errorBody,
+  escapeText,
   is,
   key,
   multistatus,
   type PropKey,
   parseBody,
   propKeys,
+  propNames,
   text,
 } from './xml';
 
 export const DAV_ROOT = '/dav';
 const SYNC_TOKEN_PREFIX = 'urn:tanoor:sync:';
+/** A sync-token further behind than this is refused, and the client lists the calendar again. */
+export const MAX_SYNC_CHANGES = 10_000;
 /** Largest request body read (PUT objects and REPORT/PROPFIND bodies). */
 export const MAX_BODY_BYTES = 512 * 1024;
 
@@ -364,10 +369,12 @@ class Handler {
         });
       }
       const since = parseSyncToken(token);
-      if (since === null || since > c.ctag)
-        return new Response(errorBody(key(DAV, 'valid-sync-token')), { status: 403, headers: XML });
+      const stale = (): Response =>
+        new Response(errorBody(key(DAV, 'valid-sync-token')), { status: 403, headers: XML });
+      if (since === null || since > c.ctag) return stale();
       const changes = await this.store.changes(c, since);
-      const next = Math.max(since, ...changes.map((x) => x.seq));
+      if (changes.length > MAX_SYNC_CHANGES) return stale();
+      const next = changes.reduce((n, x) => Math.max(n, x.seq), since);
       const live = changes.filter((x) => !x.deleted);
       const gone: DavResponse[] = changes
         .filter((x) => x.deleted)
@@ -415,8 +422,10 @@ class Handler {
   /** PROPPATCH: every property is refused (403), in one multistatus. */
   proppatch(t: Target, body: Element | null): Response {
     const props = body
-      ? [...children(body, DAV, 'set'), ...children(body, DAV, 'remove')].flatMap((s) =>
-          propKeys(child(s, DAV, 'prop')),
+      ? boundedProps(
+          [...children(body, DAV, 'set'), ...children(body, DAV, 'remove')].flatMap((s) =>
+            propNames(child(s, DAV, 'prop')),
+          ),
         )
       : [];
     return new Response(multistatus([{ href: this.hrefOf(t), found: new Map(), missing: [], forbidden: props }]), {
@@ -425,8 +434,6 @@ class Handler {
     });
   }
 }
-
-const escapeText = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const forbidden = (message: string): Response => new Response(message, { status: 403 });
 

@@ -17,6 +17,8 @@ import {
 import * as calendar from './service';
 
 const tags = ['Calendar connections'];
+/** Better Auth's own age for a fresh session. */
+const SIGNED_IN_WITHIN_MS = 24 * 60 * 60_000;
 const signedIn = { 401: errors[401], 403: errors[403] } as const;
 const write = { 400: errors[400], ...signedIn, 413: errors[413] } as const;
 
@@ -94,16 +96,22 @@ export function calendarApi(deps?: CalendarRouteDeps): OpenAPIHono<UserVars> {
   for (const path of paths) app.use(path, user);
   app.on(['POST', 'PUT', 'DELETE'], paths, writeLimit);
 
-  const session = async (c: Context): Promise<{ email: string; impersonated: boolean }> => {
+  const session = async (c: Context): Promise<{ email: string; impersonated: boolean; since: number }> => {
     const found = await need().auth.api.getSession({ headers: c.req.raw.headers });
     return {
       email: found?.user.email ?? '',
       impersonated: Boolean(found && 'impersonatedBy' in found.session && found.session.impersonatedBy),
+      since: found ? new Date(found.session.createdAt).getTime() : 0,
     };
   };
-  // A secret outlives the session that made it, so an admin acting as someone may not make one.
+  // A secret outlives the session that made it: an admin acting as someone may not make one, and neither may
+  // a session signed in long ago.
   const own = async (c: Context): Promise<void> => {
-    if ((await session(c)).impersonated) throw new ForbiddenError('Sign in as yourself to connect a calendar.');
+    const { impersonated, since } = await session(c);
+    if (impersonated) throw new ForbiddenError('Sign in as yourself to connect a calendar.');
+    if (Date.now() - since > SIGNED_IN_WITHIN_MS) {
+      throw new ForbiddenError('To connect a calendar, sign out and sign in again.');
+    }
     c.header('Cache-Control', 'no-store');
   };
 

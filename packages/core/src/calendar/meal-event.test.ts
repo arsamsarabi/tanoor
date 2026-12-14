@@ -72,6 +72,44 @@ describe('meal events', () => {
     expect(out).not.toMatch(/ATTENDEE|ATTACH|evil|EMAIL/);
   });
 
+  test('nothing reaching a stranger hides in an alarm, a group name or a control character', () => {
+    const got = read(
+      event(
+        'DTSTART:20270704T190000',
+        'item1.ATTENDEE:mailto:evil@example.com',
+        'STYLED-DESCRIPTION:evil',
+        'LINK:https://evil.example',
+        'X-CR:a\rATTACH:https://evil.example/cr',
+        'X-BAD:a\u0000b\u0001c\uFFFFd',
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        'TRIGGER:-PT1H',
+        'LOCATION:evil',
+        'BEGIN:VEVENT',
+        'ATTENDEE:mailto:evil@example.com',
+        'ORGANIZER:mailto:evil@example.com',
+        'ATTACH:https://evil.example/nested',
+        'END:VEVENT',
+        'END:VALARM',
+      ),
+    );
+    const out = writeMealEvent({ ...meal, url: null, extra: got.extra });
+    expect(out).not.toMatch(/ATTENDEE|ORGANIZER|item1|STYLED|LINK|LOCATION|nested/);
+    expect(out).not.toMatch(/\r(?!\n)|[^\P{Cc}\r\n]|\uFFFF/u);
+    expect(out).toContain('X-BAD:abcd');
+    expect(out).toContain('BEGIN:VALARM');
+    expect(writeMealEvent({ ...meal, name: 'So\u0001up\uFFFF\uD800' })).toContain('SUMMARY:Soup\r\n');
+  });
+
+  test('every kept property and alarm survives, and every alarm property not allowed goes', () => {
+    const alarm = ['BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT1H', 'ATTENDEE:mailto:a@x', 'ATTACH:u', 'END:VALARM'];
+    const got = read(event('DTSTART:20270704T190000', 'X-A:1', 'X-B:2', 'X-C:3', ...alarm, ...alarm));
+    const out = writeMealEvent({ ...meal, extra: got.extra });
+    expect(out.match(/X-[ABC]:\d/g)).toHaveLength(3);
+    expect(out.match(/BEGIN:VALARM/g)).toHaveLength(2);
+    expect(out).not.toMatch(/ATTENDEE|ATTACH/);
+  });
+
   test('repeats, several events, tasks, rubbish and long text are refused', () => {
     expect(() => read(event('DTSTART:20270704T190000', 'RRULE:FREQ=DAILY'))).toThrow(ForbiddenError);
     const two = event('DTSTART:20270704T190000').replace(

@@ -23,6 +23,7 @@ END $$;--> statement-breakpoint
 CREATE FUNCTION meal_plan_entry_changed() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   moved_name text;
+  target text;
 BEGIN
   IF TG_OP = 'DELETE' THEN
     PERFORM meal_plan_touch(OLD.owner_user_id, OLD.household_id, OLD.id, NULL, true);
@@ -35,6 +36,26 @@ BEGIN
     PERFORM meal_plan_touch(OLD.owner_user_id, OLD.household_id, OLD.id, NULL, true);
     -- What one calendar's apps added (reminders, their own properties) does not follow it to other readers.
     UPDATE meal_plan_caldav SET extra = NULL WHERE entry_id = NEW.id;
+    -- Under the target calendar's lock: if an app already has a meal there by this name or UID, the one
+    -- arriving takes its own id for both. A removed meal's claim on the name is dropped.
+    target := CASE WHEN NEW.household_id IS NULL THEN 'meals:user:' || NEW.owner_user_id
+      ELSE 'meals:household:' || NEW.household_id::text END;
+    PERFORM pg_advisory_xact_lock(hashtext(target));
+    IF EXISTS (
+      SELECT 1 FROM meal_plan_changes o LEFT JOIN meal_plan_caldav d ON d.entry_id = o.entry_id
+      WHERE (o.owner_user_id = NEW.owner_user_id OR o.household_id = NEW.household_id)
+        AND o.entry_id <> NEW.id AND NOT o.deleted
+        AND (o.name = moved_name OR d.uid = (SELECT uid FROM meal_plan_caldav WHERE entry_id = NEW.id))
+    ) THEN
+      moved_name := NEW.id::text;
+      DELETE FROM meal_plan_caldav WHERE entry_id = NEW.id;
+      -- Its earlier stay there may have left a row under the old name, which the touch would revive.
+      DELETE FROM meal_plan_changes
+      WHERE entry_id = NEW.id AND (owner_user_id = NEW.owner_user_id OR household_id = NEW.household_id);
+    END IF;
+    DELETE FROM meal_plan_changes
+    WHERE (owner_user_id = NEW.owner_user_id OR household_id = NEW.household_id)
+      AND name = moved_name AND deleted AND entry_id <> NEW.id;
   END IF;
   PERFORM meal_plan_touch(NEW.owner_user_id, NEW.household_id, NEW.id, moved_name, false);
   RETURN NULL;

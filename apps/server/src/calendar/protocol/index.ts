@@ -1,5 +1,14 @@
 // Copied from Homa under AGPL-3.0: see NOTICE.md.
-export { DAV_HEADERS, DAV_ROOT, handleDav, MAX_BODY_BYTES, parseFilter, parseSyncToken, parseUtc } from './handler';
+export {
+  DAV_HEADERS,
+  DAV_ROOT,
+  handleDav,
+  MAX_BODY_BYTES,
+  MAX_SYNC_CHANGES,
+  parseFilter,
+  parseSyncToken,
+  parseUtc,
+} from './handler';
 export {
   checkPreconditions,
   type DavChange,
