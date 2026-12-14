@@ -266,8 +266,11 @@ async function create(tx: Executor, userId: string, p: Planned, named: Named, re
 /** The file's content as the next version. Filing, visibility and notes stay as they are. */
 async function update(tx: Executor, userId: string, p: Planned, id: string, result: Result): Promise<void> {
   const row = await repo.lockRecipe(tx, id);
-  // Deleted since the plan was made: leave it deleted.
-  if (!row || row.ownerUserId !== userId) return;
+  // Deleted since the plan was made: leave it deleted, and say so. Importing again adds it.
+  if (!row || row.ownerUserId !== userId) {
+    result.recipes.skipped.push({ id: null, name: p.entry.document.name, reason: 'changed' });
+    return;
+  }
   const attached = new Set(await repo.attachAssets(tx, id, userId, [...p.assets.values()]));
   const after = mapPhotos(p.entry.document, (media) => {
     const asset = p.assets.get(media);

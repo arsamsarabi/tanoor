@@ -179,6 +179,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 ### Import
 
 - `/recipes/import`, reached from **Import from a link** on the new-recipe page and the empty library. One labelled link field, **Import**, a polite status line, then recent imports as a hairline list. The draft opens as soon as it is ready. A failed one offers **Try again** and **Write it yourself**, which keeps the link with the recipe.
+- **Import an export** is a card under Export on Your data: a file drop zone, an **Update recipes that changed** checkbox with its consequence as visible text, and **Import**. The result stays in the card: a status line, then a headed list for each outcome; a long list nobody needs to read (already up to date) folds into a native `<details>` disclosure with its count in the summary.
 - On an unchecked import the owner sees a bordered notice above the recipe naming what to check, with **Edit and check**, **Mark as checked** and **Discard** (deletes the draft after a confirm, then returns to the import page). A line kept as written says so in words under it. The source shows in the byline as a link named by its site.
 
 ### Filter bar
