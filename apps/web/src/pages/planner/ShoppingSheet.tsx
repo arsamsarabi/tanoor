@@ -11,13 +11,13 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { type Household, type ShoppingFromPlan, useHouseholds, useOnline, useShoppingFromPlan } from '@/hooks';
-import { formatDay, rangeLabel } from '@/services/meal-plan';
-import { amountText } from '@/services/shopping';
+import { formatDay, rangeLabel, todayIso } from '@/services/meal-plan';
+import { amountText, expiryState } from '@/services/shopping';
 
 const ALL = 'all';
 const MINE = 'mine';
 type Range = { readonly from: string; readonly to: string };
-type Line = ShoppingFromPlan['onHand'][number];
+type Line = ShoppingFromPlan['optional'][number];
 
 function LeftOff({ title, rows }: { readonly title: string; readonly rows: readonly string[] }): ReactElement | null {
   const id = useId();
@@ -49,7 +49,14 @@ function Result({ made, onClose }: { readonly made: ShoppingFromPlan; readonly o
       <p ref={heading} tabIndex={-1} className="font-medium outline-none">
         {made.listId ? t('planner.shop.made', { count: made.itemCount }) : t('planner.shop.nothing')}
       </p>
-      <LeftOff title={t('planner.shop.onHand')} rows={made.onHand.map(written)} />
+      <LeftOff
+        title={t('planner.shop.onHand')}
+        rows={made.onHand.map((l) =>
+          expiryState(l.expires, todayIso()) === 'expired'
+            ? t('planner.shop.expired', { item: written(l) })
+            : written(l),
+        )}
+      />
       <LeftOff title={t('planner.shop.optional')} rows={made.optional.map(written)} />
       <LeftOff
         title={t('planner.shop.withoutIngredients')}

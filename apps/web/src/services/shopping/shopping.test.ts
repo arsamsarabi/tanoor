@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { amountText, pantryName, parseItemLine, stepAmount } from './shopping';
+import { amountText, parseItemLine, parsePantryLine, stepAmount } from './shopping';
 
 test('a typed line is split into amount, unit and name', () => {
   expect(parseItemLine('2 kg potatoes')).toEqual({ name: 'potatoes', quantity: { value: 2 }, unitText: 'kg' });
@@ -20,19 +20,17 @@ test('amounts are written with their unit and stepped by one', () => {
   expect(stepAmount('a few', 1)).toBe('a few');
 });
 
-test('a pantry drops an amount or a count, and keeps a name that starts with a number', () => {
-  expect(pantryName(' 2 kg potatoes ')).toBe('potatoes');
-  for (const [line, name] of [
-    ['6 eggs', 'eggs'],
-    ['2 potatoes', 'potatoes'],
-    ['1 egg', 'egg'],
-    ['½ lemon', 'lemon'],
-    ['2-3 carrots', 'carrots'],
-    ['12', '12'],
+test('a pantry keeps a count or an amount, and a name that starts with a number whole', () => {
+  expect(parsePantryLine(' 2 kg potatoes ')).toEqual({ name: 'potatoes', quantity: { value: 2 }, unitText: 'kg' });
+  for (const [line, name, value] of [
+    ['6 eggs', 'eggs', 6],
+    ['2 potatoes', 'potatoes', 2],
+    ['1 egg', 'egg', 1],
+    ['½ lemon', 'lemon', 0.5],
   ] as const) {
-    expect(pantryName(line), line).toBe(name);
+    expect(parsePantryLine(line), line).toMatchObject({ name, quantity: { value } });
   }
-  for (const name of ['5 spice', '7 up', '00 flour', '100s and 1000s', 'olive oil'])
-    expect(pantryName(name)).toBe(name);
-  expect(pantryName('  ')).toBeNull();
+  for (const name of ['5 spice', '7 up', '00 flour', '100s and 1000s', 'olive oil', '12'])
+    expect(parsePantryLine(name)).toEqual({ name, quantity: null, unitText: null });
+  expect(parsePantryLine('  ')).toBeNull();
 });

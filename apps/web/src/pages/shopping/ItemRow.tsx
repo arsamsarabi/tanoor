@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { ShoppingItem } from '@/hooks';
 import { cn } from '@/lib/utils';
-import { amountText } from '@/services/shopping';
+import { todayIso } from '@/services';
+import { amountText, expiryState } from '@/services/shopping';
 
 /** One thing to buy. Everything but the edit button ticks it: a thumb in a shop needs a big target. */
 export function ItemRow({
@@ -48,7 +49,11 @@ export function ItemRow({
             <>
               {' '}
               <span className="rounded-full bg-secondary px-2 py-0.5 text-small text-secondary-foreground">
-                {t('shopping.list.alreadyHave')}
+                {t(
+                  expiryState(item.onHandExpires, todayIso()) === 'expired'
+                    ? 'shopping.list.alreadyHaveExpired'
+                    : 'shopping.list.alreadyHave',
+                )}
               </span>
             </>
           ) : null}

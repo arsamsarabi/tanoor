@@ -10,6 +10,7 @@ import {
   setAssetState,
   upsertVariant,
 } from './media';
+import { deleteShoppingListItem, ensurePantry, insertShoppingListItem } from './shopping';
 
 describe.skipIf(!testDatabaseUrl)('media repositories', () => {
   let t: FreshDb;
@@ -112,5 +113,17 @@ describe.skipIf(!testDatabaseUrl)('media repositories', () => {
     await t.pool.query('update media_assets set recipe_id = null where id = $1', [old]);
     expect(await deleteUnattached(t.db, [old])).toEqual([old]);
     expect(await findVariant(t.db, old, 'original')).toBeUndefined();
+  });
+
+  test('a photo only a pantry item names survives the sweep, and goes once the item does', async () => {
+    const photo = await asset();
+    await age(photo, 30);
+    const list = await ensurePantry(t.db, 'ann');
+    const item = await insertShoppingListItem(t.db, list, { name: 'jam', image: photo });
+    const cutoff = new Date(Date.now() - 24 * 3600 * 1000);
+    expect((await listUnattachedBefore(t.db, cutoff, 100)).map((f) => f.id)).not.toContain(photo);
+    expect(await deleteUnattached(t.db, [photo])).toEqual([]);
+    await deleteShoppingListItem(t.db, list, item.id);
+    expect(await deleteUnattached(t.db, [photo])).toEqual([photo]);
   });
 });

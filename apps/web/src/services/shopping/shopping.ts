@@ -26,19 +26,19 @@ export function parseItemLine(line: string): ItemFields | null {
 }
 
 /**
- * What a pantry keeps of a typed line. An amount with a unit goes, and so does a count: one or less, or before a
+ * What a pantry reads in a typed line. It is an amount with a unit, or a count: one or less, or before a
  * plural. Any other leading number is part of the name.
  *
- * @example pantryName('6 eggs') // 'eggs'
- * @example pantryName('5 spice') // '5 spice'
+ * @example parsePantryLine('6 eggs') // { name: 'eggs', quantity: { value: 6 }, unitText: null }
+ * @example parsePantryLine('5 spice') // { name: '5 spice', quantity: null, unitText: null }
  */
-export function pantryName(line: string): string | null {
+export function parsePantryLine(line: string): ItemFields | null {
   const item = parseItemLine(line);
   if (!item) return null;
   // A count stands apart from the name: in "100s and 1000s" the number is part of the word.
   const counted =
     item.quantity && line.trim().endsWith(` ${item.name}`) && (item.quantity.value <= 1 || /s$/i.test(item.name));
-  return item.unitText || counted ? item.name : line.trim();
+  return item.unitText || counted ? item : { name: line.trim(), quantity: null, unitText: null };
 }
 
 /** "2 kg", "½", or "" when there is no amount. */

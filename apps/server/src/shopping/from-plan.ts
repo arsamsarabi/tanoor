@@ -2,7 +2,7 @@
 import type { z } from '@hono/zod-openapi';
 import { NotFoundError, ValidationError } from '@tanoor/core/errors';
 import type { IngredientItem } from '@tanoor/core/recipes';
-import { type IngredientUse, type MergedIngredient, mergeIngredients, onHandMatcher } from '@tanoor/core/shopping';
+import { type IngredientUse, type MergedIngredient, mergeIngredients, pantryMatcher } from '@tanoor/core/shopping';
 import { type Db, repo } from '@tanoor/db';
 import { linkedRecipes } from '@/meal-plan';
 import { SHOPPING_LIMITS, type ShoppingFromPlan, type ShoppingFromPlanInput } from './schemas';
@@ -58,12 +58,15 @@ export async function fromPlan(
   input: z.output<typeof ShoppingFromPlanInput>,
 ): Promise<z.infer<typeof ShoppingFromPlan>> {
   const { required, optional, withoutIngredients } = await ingredientsOf(db, userId, input);
-  const have = onHandMatcher(await repo.listPantryNames(db, userId));
+  const have = pantryMatcher(await repo.listPantryThings(db, userId));
   const merged = mergeIngredients(required).map(fitted);
   const items = merged.filter((m) => !have(m.name));
   const report = {
     itemCount: items.length,
-    onHand: merged.filter((m) => have(m.name)),
+    onHand: merged.flatMap((m) => {
+      const found = have(m.name);
+      return found ? [{ ...m, expires: found.expires }] : [];
+    }),
     optional: mergeIngredients(optional).map(fitted),
     withoutIngredients,
   };

@@ -81,7 +81,13 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
     const list = await named('/shopping-lists', ann, 'Saturday');
     await api.call('POST', `/shopping-lists/${list}/items`, ann, { name: 'potatoes', quantity: { value: 2 } });
     const { id: pantry } = (await (await api.call('PUT', '/pantry', ann)).json()) as { id: string };
-    await api.call('POST', `/shopping-lists/${pantry}/items`, ann, { name: 'rice' });
+    await api.call('POST', `/shopping-lists/${pantry}/items`, ann, {
+      name: 'rice',
+      expires: '2027-03-01',
+      location: 'freezer',
+      description: 'basmati',
+      image: await api.readyPhoto(ann),
+    });
     await api.call('POST', '/recipes', bob, recipeBody({ name: 'Bob private' }));
     const household = await named('/households', ann, 'Home');
     await api.call('PUT', `/households/${household}/grants/collection/${collection}`, ann, {
@@ -146,7 +152,8 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
         expect(sha256Hex(bytes)).toBe(sha256);
         expect((JSON.parse(new TextDecoder().decode(bytes)) as unknown[]).length).toBe(rows);
       }
-      expect(m.media.length).toBe(3);
+      // A recipe photo and a pantry photo, three files each.
+      expect(m.media.length).toBe(6);
       for (const f of m.media) expect(sha256Hex(backup.get(`media/${f.key}`) ?? new Uint8Array())).toBe(f.sha256);
       expect(m.schemaMigrations).toBe(await repo.countMigrations(t.db));
     });
@@ -341,6 +348,13 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
         }),
         400,
         /ownerUserId is not in the backup/,
+      );
+      await refused(
+        editTable(backup, 'shopping_list_items', (r) => {
+          r[0] = { ...r[0], image: crypto.randomUUID() };
+        }),
+        400,
+        /image is not in the backup/,
       );
       await refused(
         editTable(backup, 'media_variants', (r) => r.pop()),

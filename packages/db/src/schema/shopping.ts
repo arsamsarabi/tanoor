@@ -1,8 +1,9 @@
 // Shopping lists, after schema.org ItemList: a named list whose itemListElement are the things to buy.
 import type { Quantity } from '@tanoor/core/recipes';
 import { sql } from 'drizzle-orm';
-import { boolean, check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { boolean, check, date, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { users } from './auth';
+import { mediaAssets } from './media';
 
 export const shoppingLists = pgTable(
   'shopping_lists',
@@ -38,7 +39,17 @@ export const shoppingListItems = pgTable(
     unitText: text('unit_text'),
     /** Extension: schema.org has no term for an item already bought. */
     checked: boolean('checked').notNull().default(false),
+    // The rest is for pantry items only. `expires`, `location`, `description` (the notes) and `image` are
+    // schema.org property names.
+    expires: date('expires'),
+    /** `fridge`, `freezer`, `cupboard` or the cook's own words. */
+    location: text('location'),
+    description: text('description'),
+    image: uuid('image').references(() => mediaAssets.id, { onDelete: 'set null' }),
     dateCreated: timestamp('date_created', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index('shopping_list_items_list_idx').on(t.listId)],
+  (t) => [
+    index('shopping_list_items_list_idx').on(t.listId),
+    index('shopping_list_items_image_idx').on(t.image).where(sql`${t.image} is not null`),
+  ],
 );

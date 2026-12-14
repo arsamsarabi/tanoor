@@ -1649,7 +1649,15 @@ export interface components {
             quantity: components["schemas"]["Quantity"];
             unitText: string | null;
             checked: boolean;
+            /** Format: date */
+            expires: string | null;
+            location: string | null;
+            description: string | null;
+            /** Format: uuid */
+            image: string | null;
             onHand: boolean;
+            /** Format: date */
+            onHandExpires: string | null;
         };
         ShoppingListSummary: {
             /** Format: uuid */
@@ -1675,6 +1683,8 @@ export interface components {
                 name: string;
                 quantity: components["schemas"]["Quantity"];
                 unitText: string | null;
+                /** Format: date */
+                expires: string | null;
             }[];
             optional: {
                 name: string;
@@ -1699,12 +1709,24 @@ export interface components {
             name: string;
             quantity?: components["schemas"]["Quantity"];
             unitText?: string | null;
+            /** Format: date */
+            expires?: string | null;
+            location?: string | null;
+            description?: string | null;
+            /** Format: uuid */
+            image?: string | null;
         };
         ShoppingItemPatch: {
             name?: string;
             quantity?: components["schemas"]["Quantity"];
             unitText?: string | null;
             checked?: boolean;
+            /** Format: date */
+            expires?: string | null;
+            location?: string | null;
+            description?: string | null;
+            /** Format: uuid */
+            image?: string | null;
         };
         MealEntry: {
             /** Format: uuid */

@@ -1,9 +1,11 @@
+import { fileURLToPath } from 'node:url';
 import { devices, expect, type Page, test } from '@playwright/test';
 import { expectNoAxeViolations } from './axe';
 
 // Runs after `bun run e2e:onboarding`, on the same stack, as the admin that spec created. Each run makes
 // its own uniquely named list, so it can run again on that stack.
 const admin = { email: 'ada@example.com', password: 'correct horse battery' };
+const photo = fileURLToPath(new URL('./fixtures/soup.jpg', import.meta.url));
 /** Better Auth allows three sign-ins per ten seconds from one address. */
 const RATE_WINDOW_MS = 11_000;
 
@@ -203,13 +205,14 @@ test('@lists the pantry marks what you already have, for you and whoever you sha
 
   await signIn(page);
 
-  await test.step('lives under Shopping, holds names only, and keeps one of each', async () => {
+  await test.step('lives under Shopping, keeps an amount, and keeps one of each', async () => {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Shopping' }).click();
     await page.getByRole('navigation', { name: 'Shopping sections' }).getByRole('link', { name: 'Pantry' }).click();
     const field = page.getByLabel('Add to the pantry');
     await field.fill(`3 kg ${have}`);
     await field.press('Enter');
     await expect(page.getByRole('button', { name: `Remove ${have}` })).toBeVisible();
+    await expect(page.getByText(`3 kg ${have}`)).toBeVisible();
     await expect(field).toBeFocused();
     await field.fill(`x${stamp} potato`);
     await field.press('Enter');
@@ -275,6 +278,35 @@ test('@lists the pantry marks what you already have, for you and whoever you sha
     await expectNoAxeViolations(cook, 'shared pantry');
   });
 
+  await test.step('an item takes a date, a place, notes and a photo, and a list says when it is past', async () => {
+    await page.goto('/shopping/pantry');
+    await page.getByRole('button', { name: `Open ${have}` }).click();
+    const sheet = page.getByRole('dialog', { name: have });
+    await sheet.getByLabel('Expiry date').fill('2001-05-04');
+    await sheet.getByRole('radio', { name: 'Fridge' }).click();
+    await sheet.getByLabel('Notes').fill('Bottom drawer');
+    await sheet.locator('input[type="file"]').setInputFiles(photo);
+    const crop = page.getByRole('dialog', { name: 'Crop the photo' });
+    await crop.getByRole('button', { name: 'Use photo' }).click();
+    await expect(crop).toBeHidden();
+    await expect(sheet.getByText('Preparing the photo…')).toHaveCount(0, { timeout: 30_000 });
+    const size = page.viewportSize() ?? { width: 412, height: 839 };
+    await page.setViewportSize({ width: 320, height: 640 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await expectNoAxeViolations(page, 'pantry item');
+    await sheet.getByRole('button', { name: 'Save' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole('heading', { level: 2, name: 'Fridge' })).toBeVisible();
+    await expect(page.getByText('Expired 4 May 2001')).toBeVisible();
+    await expect(page.getByRole('button', { name: `Open ${have}` })).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await expectNoAxeViolations(page, 'pantry with details');
+    await page.setViewportSize(size);
+    await cook.goto(`/shopping/${theirs}`);
+    await expect(cook.getByRole('checkbox', { name: `${wanted} Already have · expired` })).toBeVisible();
+    await cook.goto(`/shopping/${pantry.id}`);
+  });
+
   await test.step('as a viewer they can only look', async () => {
     const me = (await (await cook.request.get('/api/auth/get-session')).json()) as { user: { id: string } };
     const role = await page.request.patch(`/api/households/${household.id}/members/${me.user.id}`, {
@@ -283,7 +315,13 @@ test('@lists the pantry marks what you already have, for you and whoever you sha
     });
     expect(role.ok()).toBe(true);
     await cook.reload();
-    await expect(cook.getByText(have, { exact: true })).toBeVisible();
+    await cook.getByRole('button', { name: `Open ${have}` }).click();
+    const sheet = cook.getByRole('dialog', { name: have });
+    await expect(sheet.getByText('Bottom drawer')).toBeVisible();
+    await expect(sheet.getByRole('img', { name: `Photo of ${have}` })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: 'Save' })).toHaveCount(0);
+    await expectNoAxeViolations(cook, 'pantry item, read only');
+    await sheet.getByRole('button', { name: 'Close' }).click();
     await expect(cook.getByLabel('Add to the pantry')).toHaveCount(0);
     await expect(cook.getByRole('button', { name: `Remove ${have}` })).toHaveCount(0);
   });
