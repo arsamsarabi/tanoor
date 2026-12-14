@@ -108,7 +108,7 @@ export function AppPasswords({ passwords }: { readonly passwords: readonly AppPa
             maxLength={60}
             autoComplete="off"
             onChange={(e: ChangeEvent<HTMLInputElement>): void => setName(e.target.value)}
-            className="min-w-0 flex-1"
+            className="min-w-48 flex-1"
           />
           <Button type="submit" className="h-11 px-5" disabled={create.isPending}>
             <IconKey aria-hidden />
