@@ -1,19 +1,22 @@
 // Shopping lists and their items. These queries do not decide who may see a list: the server applies
 // shoppingListActions (@tanoor/core) before it reads or writes one.
-import { and, asc, count, eq, sql } from 'drizzle-orm';
+import { and, asc, count, eq, getTableColumns, or, sql } from 'drizzle-orm';
 import type { Executor } from '../client';
-import { shoppingListItems, shoppingLists } from '../schema';
+import { shoppingListItems, shoppingLists, users } from '../schema';
+import { shoppingListGranted } from './grants';
 
 export type ShoppingListRow = typeof shoppingLists.$inferSelect;
 export type ShoppingListItemRow = typeof shoppingListItems.$inferSelect;
 export type ShoppingListItemValues = Partial<Pick<ShoppingListItemRow, 'name' | 'quantity' | 'unitText' | 'checked'>>;
 
-export interface ShoppingListSummaryRow extends ShoppingListRow {
+export type OwnedShoppingListRow = ShoppingListRow & { ownerName: string };
+
+export interface ShoppingListSummaryRow extends OwnedShoppingListRow {
   itemCount: number;
   uncheckedCount: number;
 }
 
-/** The lists shown to a user, A to Z. Household sharing widens this filter. */
+/** The lists shown to a user, A to Z: their own and those a household grant lets them read, each once. */
 export function listShoppingLists(db: Executor, userId: string): Promise<ShoppingListSummaryRow[]> {
   return db
     .select({
@@ -21,18 +24,24 @@ export function listShoppingLists(db: Executor, userId: string): Promise<Shoppin
       ownerUserId: shoppingLists.ownerUserId,
       name: shoppingLists.name,
       dateCreated: shoppingLists.dateCreated,
+      ownerName: users.name,
       itemCount: count(shoppingListItems.id),
       uncheckedCount: sql<number>`(count(${shoppingListItems.id}) filter (where not ${shoppingListItems.checked}))::int`,
     })
     .from(shoppingLists)
+    .innerJoin(users, eq(users.id, shoppingLists.ownerUserId))
     .leftJoin(shoppingListItems, eq(shoppingListItems.listId, shoppingLists.id))
-    .where(eq(shoppingLists.ownerUserId, userId))
-    .groupBy(shoppingLists.id)
+    .where(or(eq(shoppingLists.ownerUserId, userId), shoppingListGranted(userId)))
+    .groupBy(shoppingLists.id, users.name)
     .orderBy(asc(sql`lower(${shoppingLists.name})`), asc(shoppingLists.dateCreated), asc(shoppingLists.id));
 }
 
-export async function findShoppingList(db: Executor, id: string): Promise<ShoppingListRow | undefined> {
-  const [row] = await db.select().from(shoppingLists).where(eq(shoppingLists.id, id));
+export async function findShoppingList(db: Executor, id: string): Promise<OwnedShoppingListRow | undefined> {
+  const [row] = await db
+    .select({ ...getTableColumns(shoppingLists), ownerName: users.name })
+    .from(shoppingLists)
+    .innerJoin(users, eq(users.id, shoppingLists.ownerUserId))
+    .where(eq(shoppingLists.id, id));
   return row;
 }
 

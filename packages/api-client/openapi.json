@@ -1300,7 +1300,8 @@
             "type": "string",
             "enum": [
               "recipe",
-              "collection"
+              "collection",
+              "shoppingList"
             ]
           },
           "resourceId": {
@@ -1755,6 +1756,12 @@
             "type": "string",
             "format": "date-time"
           },
+          "isOwner": {
+            "type": "boolean"
+          },
+          "ownerName": {
+            "type": "string"
+          },
           "itemCount": {
             "type": "integer"
           },
@@ -1766,6 +1773,8 @@
           "id",
           "name",
           "dateCreated",
+          "isOwner",
+          "ownerName",
           "itemCount",
           "uncheckedCount"
         ]
@@ -1784,6 +1793,15 @@
             "type": "string",
             "format": "date-time"
           },
+          "isOwner": {
+            "type": "boolean"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
           "itemListElement": {
             "type": "array",
             "items": {
@@ -1795,6 +1813,9 @@
           "id",
           "name",
           "dateCreated",
+          "isOwner",
+          "ownerName",
+          "canEdit",
           "itemListElement"
         ]
       },
@@ -3918,7 +3939,7 @@
         "tags": [
           "Households"
         ],
-        "summary": "Delete the household, its invites and its grants (owner). Recipes and collections stay.",
+        "summary": "Delete the household, its invites and its grants (owner). What was shared stays with its owner.",
         "parameters": [
           {
             "schema": {
@@ -4511,7 +4532,7 @@
         "tags": [
           "Households"
         ],
-        "summary": "The recipes and collections shared with this household that your role may see",
+        "summary": "The recipes, collections and shopping lists shared with this household that your role may see",
         "parameters": [
           {
             "schema": {
@@ -4595,14 +4616,15 @@
         "tags": [
           "Households"
         ],
-        "summary": "The households your recipe or collection is shared with",
+        "summary": "The households your recipe, collection or shopping list is shared with",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "enum": [
                 "recipe",
-                "collection"
+                "collection",
+                "shoppingList"
               ]
             },
             "required": true,
@@ -4682,14 +4704,15 @@
         "tags": [
           "Households"
         ],
-        "summary": "Share your recipe or collection with a household; send per-role overrides to narrow or widen",
+        "summary": "Share your recipe, collection or shopping list with a household; send per-role overrides to narrow or widen",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "enum": [
                 "recipe",
-                "collection"
+                "collection",
+                "shoppingList"
               ]
             },
             "required": true,
@@ -4786,14 +4809,15 @@
         "tags": [
           "Households"
         ],
-        "summary": "Stop sharing your recipe or collection with a household",
+        "summary": "Stop sharing your recipe, collection or shopping list with a household",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "enum": [
                 "recipe",
-                "collection"
+                "collection",
+                "shoppingList"
               ]
             },
             "required": true,

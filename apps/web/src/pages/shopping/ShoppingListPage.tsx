@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { type ReactElement, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
-import { EmptyState, FormError, LoadError, Page } from '@/components';
+import { EmptyState, FormError, HouseholdShareSheet, LoadError, Page } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { type ShoppingItem, useOnline, useShoppingList, useTickShoppingItem } from '@/hooks';
 import { AddItemForm } from './AddItemForm';
@@ -11,7 +11,10 @@ import { ItemRow } from './ItemRow';
 import { ItemSheet } from './ItemSheet';
 import { ListActions } from './ListActions';
 
-/** One shopping list: add, tick off, change and remove items. Items never move when ticked. */
+/**
+ * One shopping list: add, tick off, change and remove items. Items never move when ticked. A household viewer only
+ * reads it; only the owner renames, deletes or shares it.
+ */
 export function ShoppingListPage({ listId }: { readonly listId: string }): ReactElement {
   const { t } = useTranslation();
   const list = useShoppingList(listId);
@@ -21,6 +24,7 @@ export function ShoppingListPage({ listId }: { readonly listId: string }): React
   const opener = useRef<HTMLButtonElement | null>(null);
   const notFound = list.error instanceof ApiError && list.error.status === 404;
   const items = list.data?.itemListElement ?? [];
+  const canEdit = list.data?.canEdit ?? false;
   const back = (
     <Link
       to="/shopping"
@@ -41,7 +45,12 @@ export function ShoppingListPage({ listId }: { readonly listId: string }): React
       ) : list.data ? (
         <>
           {online ? null : <p className="text-small text-muted-foreground">{t('shopping.offline')}</p>}
-          <AddItemForm listId={listId} disabled={!online} />
+          {list.data.isOwner ? null : (
+            <p className="text-small text-muted-foreground">
+              {t(canEdit ? 'shopping.list.sharedBy' : 'shopping.list.sharedByReadOnly', { name: list.data.ownerName })}
+            </p>
+          )}
+          {canEdit ? <AddItemForm listId={listId} disabled={!online} /> : null}
           {tick.isError ? <FormError message={t('organisation.saveError')} /> : null}
           {items.length ? (
             <>
@@ -54,6 +63,7 @@ export function ShoppingListPage({ listId }: { readonly listId: string }): React
                     key={item.id}
                     item={item}
                     disabled={!online}
+                    readOnly={!canEdit}
                     onTick={(checked: boolean): void => tick.mutate({ itemId: item.id, checked })}
                     onEdit={(button: HTMLButtonElement): void => {
                       opener.current = button;
@@ -64,12 +74,19 @@ export function ShoppingListPage({ listId }: { readonly listId: string }): React
               </ul>
             </>
           ) : (
-            <EmptyState title={t('shopping.list.emptyTitle')} message={t('shopping.list.empty')} />
+            <EmptyState
+              title={t('shopping.list.emptyTitle')}
+              message={t(canEdit ? 'shopping.list.empty' : 'shopping.list.emptyReadOnly')}
+            />
           )}
-          <ListActions list={list.data} disabled={!online} />
+          {list.data.isOwner ? (
+            <ListActions list={list.data} disabled={!online}>
+              <HouseholdShareSheet resourceType="shoppingList" resourceId={listId} name={list.data.name} />
+            </ListActions>
+          ) : null}
           <ItemSheet
             listId={listId}
-            item={items.find((i) => i.id === editing)}
+            item={canEdit ? items.find((i) => i.id === editing) : undefined}
             disabled={!online}
             onDone={(): void => setEditing(null)}
             onCloseAutoFocus={(e: Event): void => {

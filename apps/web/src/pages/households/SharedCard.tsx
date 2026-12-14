@@ -10,6 +10,29 @@ import { type SharedResource, useHouseholdShared, useLoadMore, useSetShared } fr
 const LINK =
   'rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring';
 
+function SharedLink({ resource: s }: { readonly resource: SharedResource }): ReactElement {
+  switch (s.resourceType) {
+    case 'recipe':
+      return (
+        <Link to="/recipes/$recipeId" params={{ recipeId: s.resourceId }} className={LINK}>
+          {s.name}
+        </Link>
+      );
+    case 'collection':
+      return (
+        <Link to="/collections/$collectionId" params={{ collectionId: s.resourceId }} className={LINK}>
+          {s.name}
+        </Link>
+      );
+    case 'shoppingList':
+      return (
+        <Link to="/shopping/$listId" params={{ listId: s.resourceId }} className={LINK}>
+          {s.name}
+        </Link>
+      );
+  }
+}
+
 /** What people have shared with this household; you can take back your own here. */
 export function SharedCard({ householdId }: { readonly householdId: string }): ReactElement {
   const { t } = useTranslation();
@@ -27,15 +50,7 @@ export function SharedCard({ householdId }: { readonly householdId: string }): R
             {items.map((s: SharedResource) => (
               <li key={`${s.resourceType}-${s.resourceId}`} className="flex flex-wrap items-center gap-2 py-2">
                 <div className="flex min-w-0 flex-1 flex-col">
-                  {s.resourceType === 'recipe' ? (
-                    <Link to="/recipes/$recipeId" params={{ recipeId: s.resourceId }} className={LINK}>
-                      {s.name}
-                    </Link>
-                  ) : (
-                    <Link to="/collections/$collectionId" params={{ collectionId: s.resourceId }} className={LINK}>
-                      {s.name}
-                    </Link>
-                  )}
+                  <SharedLink resource={s} />
                   <span className="text-small text-muted-foreground">
                     {t(`households.shared.${s.resourceType}`, { name: s.ownerName })}
                     {s.resourceType === 'collection' && !s.isOwner && s.permissionType === 'WritePermission'

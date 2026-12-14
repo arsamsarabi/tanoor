@@ -27,7 +27,11 @@ const grantsKey = (type: ResourceType, id: string): string[] => ['households', '
 
 /** Membership or sharing changed: households, and every list whose contents a grant decides. */
 const refresh = (qc: QueryClient): Promise<unknown> =>
-  Promise.all([['households'], ['recipes'], ['organisation']].map((queryKey) => qc.invalidateQueries({ queryKey })));
+  Promise.all(
+    [['households'], ['recipes'], ['organisation'], ['shopping-lists']].map((queryKey) =>
+      qc.invalidateQueries({ queryKey }),
+    ),
+  );
 
 export const useHouseholds = (): UseQueryResult<Household[], ApiError> =>
   useQuery({

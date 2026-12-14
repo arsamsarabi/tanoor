@@ -17,17 +17,30 @@ import {
 } from './index';
 
 describe('grant permissions', () => {
-  test('every role reads by default, and an override replaces the default for that role only', () => {
+  test('each type has its default per role, and an override replaces it for that role only', () => {
     for (const type of RESOURCE_TYPES)
       for (const role of HOUSEHOLD_ROLES) {
-        expect(DEFAULT_PERMISSIONS[type][role]).toBe('ReadPermission');
-        expect(permissionFor(type, role, {})).toBe('ReadPermission');
+        // A list is shopped from together, so only its viewers are read-only, whatever a grant says.
+        const list = type === 'shoppingList';
+        const byDefault = list && role !== 'viewer' ? 'WritePermission' : 'ReadPermission';
+        expect(DEFAULT_PERMISSIONS[type][role]).toBe(byDefault);
+        expect(permissionFor(type, role, {})).toBe(byDefault);
         for (const p of PERMISSIONS) {
-          expect(permissionFor(type, role, { [role]: p })).toBe(p);
+          const clamped = list && role === 'viewer' && p === 'WritePermission' ? 'ReadPermission' : p;
+          expect(permissionFor(type, role, { [role]: p })).toBe(clamped);
           const other = HOUSEHOLD_ROLES.find((r) => r !== role) ?? role;
-          expect(permissionFor(type, other, { [role]: p })).toBe('ReadPermission');
+          expect(permissionFor(type, other, { [role]: p })).toBe(DEFAULT_PERMISSIONS[type][other]);
         }
       }
+  });
+  test('a shared shopping list is written by default, and a viewer never writes it', () => {
+    for (const role of HOUSEHOLD_ROLES) {
+      const expected = role === 'viewer' ? 'ReadPermission' : 'WritePermission';
+      expect(DEFAULT_PERMISSIONS.shoppingList[role]).toBe(expected);
+      expect(permissionFor('shoppingList', role, {})).toBe(expected);
+      expect(permissionFor('shoppingList', role, { [role]: 'WritePermission' })).toBe(expected);
+      expect(permissionFor('shoppingList', role, { [role]: 'none' })).toBe('none');
+    }
   });
   test('the strongest of several grants wins', () => {
     expect(strongest([])).toBe('none');

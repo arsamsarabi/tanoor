@@ -1,6 +1,6 @@
 import { IconPencil, IconTrash } from '@tabler/icons-react';
 import { useNavigate } from '@tanstack/react-router';
-import { type MouseEvent, type ReactElement, useState } from 'react';
+import { type MouseEvent, type ReactElement, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NameForm } from '@/components';
 import {
@@ -17,13 +17,15 @@ import {
 import { Button } from '@/components/ui/button';
 import { type ShoppingList, useDeleteShoppingList, useRenameShoppingList } from '@/hooks';
 
-/** Rename or delete the list itself. */
+/** The owner's actions on the list itself: rename, delete, and whatever is passed in (sharing). */
 export function ListActions({
   list,
   disabled,
+  children,
 }: {
   readonly list: ShoppingList;
   readonly disabled: boolean;
+  readonly children?: ReactNode;
 }): ReactElement {
   const { t } = useTranslation();
   const rename = useRenameShoppingList(list.id);
@@ -49,6 +51,7 @@ export function ListActions({
   }
   return (
     <div className="flex flex-wrap gap-2">
+      {children}
       <Button
         type="button"
         variant="outline"

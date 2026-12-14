@@ -99,6 +99,13 @@
       "when": 1797208001397,
       "tag": "0013_shopping_lists",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797211610723,
+      "tag": "0014_shopping_list_grants",
+      "breakpoints": true
     }
   ]
 }

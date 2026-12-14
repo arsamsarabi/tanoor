@@ -1,6 +1,5 @@
-import { IconArrowLeft, IconShare } from '@tabler/icons-react';
+import { IconArrowLeft } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
-import { Direction } from 'radix-ui';
 import { type ReactElement, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
@@ -8,7 +7,7 @@ import {
   EmptyState,
   FormError,
   GRID,
-  HouseholdShare,
+  HouseholdShareSheet,
   LoadError,
   LoadMoreButton,
   Page,
@@ -17,7 +16,6 @@ import {
   RecipeGridSkeleton,
 } from '@/components';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import {
   pagesItems,
   type RecipeSummary,
@@ -39,8 +37,6 @@ export function CollectionPage({ collectionId }: { readonly collectionId: string
   const name = detail?.name;
   const own = detail?.isOwner;
   const shared = detail && !detail.isOwner ? detail.permissionType : undefined;
-  // Opens from the inline-end edge: the right in LTR, the left in RTL.
-  const side = Direction.useDirection() === 'rtl' ? 'left' : 'right';
   const favourite = useFavouriteToggle();
   const list = useRef<HTMLUListElement>(null);
   const items = pagesItems<RecipeSummary>(recipes.data);
@@ -66,27 +62,7 @@ export function CollectionPage({ collectionId }: { readonly collectionId: string
         <EmptyState message={t('organisation.collections.notFound')} />
       ) : (
         <>
-          {own ? (
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button type="button" variant="outline" className="h-11 px-4 self-start">
-                  <IconShare aria-hidden />
-                  {t('households.share.open')}
-                </Button>
-              </SheetTrigger>
-              <SheetContent side={side} closeLabel={t('households.share.close')} className="overflow-y-auto">
-                <SheetHeader>
-                  <SheetTitle className="font-heading text-section">
-                    {t('households.share.title', { name: name ?? '' })}
-                  </SheetTitle>
-                  <SheetDescription>{t('households.share.intro')}</SheetDescription>
-                </SheetHeader>
-                <div className="px-4 pb-6">
-                  <HouseholdShare resourceType="collection" resourceId={collectionId} />
-                </div>
-              </SheetContent>
-            </Sheet>
-          ) : null}
+          {own ? <HouseholdShareSheet resourceType="collection" resourceId={collectionId} name={name ?? ''} /> : null}
           {shared ? (
             <p className="text-small text-muted-foreground">
               {t(`organisation.collections.${shared === 'WritePermission' ? 'sharedAdd' : 'sharedView'}`)}

@@ -42,13 +42,22 @@ export const ShoppingItem = z
   })
   .openapi('ShoppingItem');
 
-const head = { id: z.uuid(), name: z.string(), dateCreated: z.iso.datetime() };
+const head = {
+  id: z.uuid(),
+  name: z.string(),
+  dateCreated: z.iso.datetime(),
+  /** False for a list someone shared with you through a household; only its owner renames, deletes or shares it. */
+  isOwner: z.boolean(),
+  ownerName: z.string(),
+};
 
 export const ShoppingListSummary = z
   .object({ ...head, itemCount: z.number().int(), uncheckedCount: z.number().int() })
   .openapi('ShoppingListSummary');
 
-export const ShoppingList = z.object({ ...head, itemListElement: z.array(ShoppingItem) }).openapi('ShoppingList');
+export const ShoppingList = z
+  .object({ ...head, canEdit: z.boolean(), itemListElement: z.array(ShoppingItem) })
+  .openapi('ShoppingList');
 
 export const ListId = z.object({ id: z.uuid() });
 export const ItemParams = z.object({ id: z.uuid(), itemId: z.uuid() });

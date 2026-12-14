@@ -268,7 +268,14 @@ export async function listHouseholdsForExport(
   db: Executor,
   userId: string,
 ): Promise<
-  { name: string; roleName: HouseholdRole; dateJoined: Date; sharedRecipes: string[]; sharedCollections: string[] }[]
+  {
+    name: string;
+    roleName: HouseholdRole;
+    dateJoined: Date;
+    sharedRecipes: string[];
+    sharedCollections: string[];
+    sharedShoppingLists: string[];
+  }[]
 > {
   const mine = await db
     .select({
@@ -281,12 +288,18 @@ export async function listHouseholdsForExport(
     .innerJoin(households, eq(households.id, householdMembers.householdId))
     .where(eq(householdMembers.userId, userId))
     .orderBy(asc(householdMembers.dateJoined), asc(households.id));
-  const shared = await db.execute<{ householdId: string; recipeId: string | null; collection: string | null }>(sql`
-    select g.household_id as "householdId", r.id as "recipeId", c.name as collection
+  const shared = await db.execute<{
+    householdId: string;
+    recipeId: string | null;
+    collection: string | null;
+    shoppingList: string | null;
+  }>(sql`
+    select g.household_id as "householdId", r.id as "recipeId", c.name as collection, l.name as "shoppingList"
     from resource_grants g
     left join recipes r on r.id = g.recipe_id
     left join collections c on c.id = g.collection_id
-    where r.owner_user_id = ${userId} or c.owner_user_id = ${userId}
+    left join shopping_lists l on l.id = g.shopping_list_id
+    where r.owner_user_id = ${userId} or c.owner_user_id = ${userId} or l.owner_user_id = ${userId}
     order by g.date_created, g.id`);
   return mine.map(({ id, ...h }) => ({
     ...h,
@@ -294,5 +307,8 @@ export async function listHouseholdsForExport(
     sharedCollections: shared.rows
       .filter((s) => s.householdId === id && s.collection !== null)
       .map((s) => s.collection as string),
+    sharedShoppingLists: shared.rows
+      .filter((s) => s.householdId === id && s.shoppingList !== null)
+      .map((s) => s.shoppingList as string),
   }));
 }

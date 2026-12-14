@@ -242,6 +242,18 @@ describe.skipIf(!testDatabaseUrl)('household denial', () => {
     expect((await members(root, hid)).length).toBe(HOUSEHOLD_LIMITS.members);
   });
 
+  test("a list set to none for a role is absent from that role's shared list, and only that role's", async () => {
+    const s = await shared();
+    const viewer = await api.signUp('Vi');
+    await join(s.owner, viewer, s.hid, 'viewer');
+    const list = (await json<{ id: string }>(api.call('POST', '/shopping-lists', s.owner, { name: 'Secret list' }))).id;
+    await grant(s.owner, s.hid, 'shoppingList', list, { member: 'none' });
+    const listed = async (cookie: string): Promise<boolean> =>
+      (await (await api.call('GET', `/households/${s.hid}/shared`, cookie)).text()).includes(list);
+    expect([await listed(s.member), await listed(viewer), await listed(s.owner)]).toEqual([false, true, true]);
+    expect((await api.call('GET', `/shopping-lists/${list}`, s.member)).status).toBe(404);
+  });
+
   test('the shared list comes in pages, filtered before they are cut', async () => {
     const owner = await api.signUp('Pia');
     const member = await api.signUp('Pim');
