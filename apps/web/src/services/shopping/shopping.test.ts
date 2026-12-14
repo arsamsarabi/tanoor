@@ -32,6 +32,7 @@ test('a pantry drops an amount or a count, and keeps a name that starts with a n
   ] as const) {
     expect(pantryName(line), line).toBe(name);
   }
-  for (const name of ['5 spice', '7 up', '00 flour', 'olive oil']) expect(pantryName(name)).toBe(name);
+  for (const name of ['5 spice', '7 up', '00 flour', '100s and 1000s', 'olive oil'])
+    expect(pantryName(name)).toBe(name);
   expect(pantryName('  ')).toBeNull();
 });

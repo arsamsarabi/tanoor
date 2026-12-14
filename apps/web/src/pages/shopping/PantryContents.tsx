@@ -76,7 +76,7 @@ export function PantryContents({ listId }: { readonly listId: string }): ReactEl
       ) : null}
       {remove.isError ? <FormError message={t('shopping.pantry.removeError')} /> : null}
       {/* Always there, so a screen reader hears the first add too. */}
-      <p role="status" className={cn('text-small text-muted-foreground', items.length || 'sr-only')}>
+      <p role="status" className={cn('text-small text-muted-foreground', !items.length && 'sr-only')}>
         {items.length
           ? already
             ? t('shopping.pantry.already', { name: already })

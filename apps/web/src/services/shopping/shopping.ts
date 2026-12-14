@@ -35,7 +35,9 @@ export function parseItemLine(line: string): ItemFields | null {
 export function pantryName(line: string): string | null {
   const item = parseItemLine(line);
   if (!item) return null;
-  const counted = item.quantity && (item.quantity.value <= 1 || /s$/i.test(item.name));
+  // A count stands apart from the name: in "100s and 1000s" the number is part of the word.
+  const counted =
+    item.quantity && line.trim().endsWith(` ${item.name}`) && (item.quantity.value <= 1 || /s$/i.test(item.name));
   return item.unitText || counted ? item.name : line.trim();
 }
 
