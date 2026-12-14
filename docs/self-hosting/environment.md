@@ -24,6 +24,7 @@ Every variable Tanoor reads today. The Compose file reads the four below, plus `
 | `TANOOR_MAIL_FROM` | No | unset | Sender, such as `Tanoor <tanoor@example.com>`. Set together with `TANOOR_SMTP_URL`. |
 | `TANOOR_REQUIRE_EMAIL_VERIFICATION` | No | `true` with email, else `false` | New accounts confirm their address before signing in. `true` without email is a configuration error. |
 | `TANOOR_TRUSTED_PROXY` | No | `false` | Set `true` only behind your own reverse proxy that sets `X-Forwarded-For`; sign-in rate limits use the client address. |
+| `TANOOR_CLIENT_IP_HEADER` | No | unset | With `TANOOR_TRUSTED_PROXY`, read the visitor's address from this header, such as `CF-Connecting-IP` behind a Cloudflare Tunnel plus a reverse proxy. Set it only if the outer proxy always overwrites it. |
 | `TANOOR_SOFT_LIMIT_USERS` | No | `100` | Accounts at which the admin is warned (from 80 %, and again past it). A warning only: nothing is blocked. `0` turns it off. |
 | `TANOOR_SOFT_LIMIT_STORAGE_GB` | No | `10` | Photo storage, in GB, at which the admin is warned (from 80 %). A warning only. `0` turns it off. |
 | `TANOOR_SETUP_CODE` | No | random each start | Pins the 4-digit first-run setup code. For automated tests only; never set it on a real instance. |
