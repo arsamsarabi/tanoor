@@ -51,13 +51,22 @@ export async function createExport(
   // Photo files: only the user's own originals that the user's own recipes name, and that storage still has.
   const own = new Map(originals.map((o) => [o.id, o]));
   const named = new Set(rows.flatMap((r) => mediaIdsOf(documentOf(r))));
-  const media: { id: string; file: string; bytes: number; sha256: string; width: number; height: number }[] = [];
+  const media: {
+    id: string;
+    identifier: string;
+    file: string;
+    bytes: number;
+    sha256: string;
+    width: number;
+    height: number;
+  }[] = [];
   for (const id of named) {
     const o = own.get(id);
     const data = o && (await storage.get(o.storageKey));
     if (o && data) {
       media.push({
         id,
+        identifier: o.identifier ?? id,
         file: fileOf(id),
         bytes: data.length,
         sha256: sha256Hex(data),
@@ -89,6 +98,7 @@ export async function createExport(
     const cover = [document.image, ...document.gallery].filter((id): id is string => id !== null && inBundle.has(id));
     recipes.push({
       id: row.id,
+      identifier: row.identifier ?? row.id,
       document,
       jsonLd: toSchemaOrgRecipe({
         document,

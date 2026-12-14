@@ -9,7 +9,19 @@ import {
   type RecipeSnapshot,
 } from '@tanoor/core/recipes';
 import { type SQL, sql } from 'drizzle-orm';
-import { check, customType, index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import {
+  check,
+  customType,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { users } from './auth';
 import { categories } from './organisation';
 
@@ -21,6 +33,8 @@ export const recipes = pgTable(
   'recipes',
   {
     id: uuid('id').primaryKey(),
+    // schema.org identifier: the id an imported recipe had where it was first made; null when made here.
+    identifier: uuid('identifier'),
     ownerUserId: text('owner_user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
@@ -75,6 +89,7 @@ export const recipes = pgTable(
   },
   (t) => [
     index('recipes_owner_modified_idx').on(t.ownerUserId, t.dateModified),
+    uniqueIndex('recipes_owner_identifier_idx').on(t.ownerUserId, t.identifier),
     index('recipes_suitable_for_diet_idx').using('gin', t.suitableForDiet),
     index('recipes_allergens_idx').using('gin', t.allergens),
     index('recipes_search_idx').using('gin', t.searchVector),

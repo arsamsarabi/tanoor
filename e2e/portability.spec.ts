@@ -158,6 +158,22 @@ test('@portability a user exports their own recipes and the bundle parses', asyn
     await expect(link).toHaveAttribute('href', '/api/me/export');
     await expectNoAxeViolations(page, 'your data with the export section');
   });
+
+  await test.step('the export imports into another account, once', async () => {
+    const buffer = Buffer.from(await res.body());
+    const choose = async (): Promise<void> => {
+      await page
+        .getByLabel('Export file', { exact: true })
+        .setInputFiles({ name: 'tanoor-export.tar.gz', mimeType: 'application/gzip', buffer });
+      await page.getByRole('button', { name: 'Import', exact: true }).click();
+    };
+    await choose();
+    await expect(page.getByText('1 added, 0 updated, 0 left as they were.')).toBeVisible();
+    await expect(page.getByRole('link', { name })).toBeVisible();
+    await choose();
+    await expect(page.getByText('0 added, 0 updated, 1 left as they were.')).toBeVisible();
+    await expectNoAxeViolations(page, 'your data with an import result');
+  });
 });
 
 test('@portability restoring a backup replaces the data and signs everyone out', async ({ page, baseURL }) => {

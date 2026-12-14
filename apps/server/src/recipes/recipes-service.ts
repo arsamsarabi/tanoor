@@ -42,7 +42,7 @@ async function attachPhotos(tx: Executor, recipeId: string, userId: string, doc:
   if (attached.length !== ids.length) throw new ValidationError(PHOTO_UNAVAILABLE);
 }
 
-function assertSound(doc: RecipeDocument): void {
+export function assertSound(doc: RecipeDocument): void {
   const problems = documentProblems(doc);
   if (problems.length === 0) return;
   const what = { duplicate_id: 'repeats an id', too_many: 'has too many entries', duplicate_label: 'repeats a name' };

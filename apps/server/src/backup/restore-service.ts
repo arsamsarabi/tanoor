@@ -3,13 +3,11 @@
 // touching anything, (3) the photo files are written (additive and idempotent), (4) one transaction
 // replaces every table. A failure at any step leaves the database as it was; photo files written before a
 // failure are extra files the daily sweep never reads and are harmless.
-import { createReadStream, createWriteStream } from 'node:fs';
+import { createReadStream } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Readable } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
-import { collect, digest, gunzip, openArchive, sha256Hex } from '@tanoor/core/archive';
+import { collect, digest, gunzip, openArchive, saveUpload, sha256Hex } from '@tanoor/core/archive';
 import { ConflictError, ValidationError } from '@tanoor/core/errors';
 import { log } from '@tanoor/core/log';
 import { type Db, repo } from '@tanoor/db';
@@ -46,21 +44,6 @@ const tooLarge = (max: number): ValidationError =>
   new ValidationError(
     `That backup is over ${Math.max(1, Math.round(max / 1024 ** 2))} MB, which this server will not accept.`,
   );
-
-async function saveUpload(body: ReadableStream<Uint8Array>, path: string, max: number): Promise<void> {
-  let total = 0;
-  await pipeline(
-    Readable.fromWeb(body as import('node:stream/web').ReadableStream<Uint8Array>),
-    async function* (src: AsyncIterable<Uint8Array>): AsyncGenerator<Uint8Array> {
-      for await (const chunk of src) {
-        total += chunk.length;
-        if (total > max) throw tooLarge(max);
-        yield chunk;
-      }
-    },
-    createWriteStream(path),
-  );
-}
 
 const archiveOf = (path: string): ReturnType<typeof openArchive> =>
   openArchive(gunzip(createReadStream(path)), { maxBytes: MAX_EXPANDED_BYTES });
@@ -189,7 +172,7 @@ export function createRestorer({ db, storage, maxBytes = MAX_RESTORE_BYTES }: Re
         if (!body) throw new ValidationError('Send the backup file as the request body.');
         if (contentLength !== null && contentLength > maxBytes) throw tooLarge(maxBytes);
         const path = join(dir, 'upload.tar.gz');
-        await saveUpload(body, path, maxBytes);
+        await saveUpload(body, path, maxBytes, () => tooLarge(maxBytes));
         const { rows } = await validate(path, await repo.countMigrations(db));
         const files = await putMedia(path, storage);
         const restored = await db.transaction((tx) => repo.replaceInstance(tx, rows));

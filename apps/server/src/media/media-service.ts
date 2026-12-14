@@ -22,12 +22,19 @@ export async function upload(
   deps: MediaDeps,
   ownerUserId: string,
   bytes: Uint8Array,
+  identifier: string | null = null,
 ): Promise<repo.MediaAssetRow> {
   const original = await normalise(bytes);
   const id = crypto.randomUUID();
   const key = storageKey(id, 'original', PIPELINE_VERSION);
   return db.transaction(async (tx) => {
-    const asset = await repo.insertAsset(tx, { id, ownerUserId, width: original.width, height: original.height });
+    const asset = await repo.insertAsset(tx, {
+      id,
+      identifier,
+      ownerUserId,
+      width: original.width,
+      height: original.height,
+    });
     await repo.upsertVariant(tx, {
       assetId: id,
       kind: 'original',

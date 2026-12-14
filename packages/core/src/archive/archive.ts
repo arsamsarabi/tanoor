@@ -1,6 +1,8 @@
 // What backups and exports share on top of tar: gzip, sha256, and a manifest-first reader.
 import { createHash } from 'node:crypto';
+import { createWriteStream } from 'node:fs';
 import { pipeline, Readable } from 'node:stream';
+import { pipeline as piped } from 'node:stream/promises';
 import { createGunzip, createGzip } from 'node:zlib';
 import { ValidationError } from '../errors';
 import { readTar, type TarEntry } from './tar';
@@ -37,6 +39,27 @@ export async function collect(body: AsyncIterable<Uint8Array>, max: number): Pro
     at += p.length;
   }
   return out;
+}
+
+/** Streams a request body to `path`, throwing `tooLarge()` as soon as it passes `max` bytes. */
+export async function saveUpload(
+  body: ReadableStream<Uint8Array>,
+  path: string,
+  max: number,
+  tooLarge: () => Error,
+): Promise<void> {
+  let total = 0;
+  await piped(
+    Readable.fromWeb(body as import('node:stream/web').ReadableStream<Uint8Array>),
+    async function* (src: AsyncIterable<Uint8Array>): AsyncGenerator<Uint8Array> {
+      for await (const chunk of src) {
+        total += chunk.length;
+        if (total > max) throw tooLarge();
+        yield chunk;
+      }
+    },
+    createWriteStream(path),
+  );
 }
 
 /** gzip of `chunks` as a Node stream. A failure in the source destroys the stream with that error. */

@@ -985,6 +985,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import a Tanoor export: your recipes, photos and shopping lists */
+        post: operations["importMyExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/media": {
         parameters: {
             query?: never;
@@ -1564,6 +1581,37 @@ export interface components {
             };
             /** @enum {boolean} */
             signedOut: true;
+        };
+        ImportResult: {
+            recipes: {
+                added: components["schemas"]["ImportedRecipe"][];
+                updated: components["schemas"]["ImportedRecipe"][];
+                skipped: components["schemas"]["SkippedRecipe"][];
+            };
+            shoppingLists: {
+                added: string[];
+                skipped: components["schemas"]["SkippedList"][];
+            };
+            photosLeftOut: number;
+            versionsLeftOut: number;
+            labelsLeftOut: number;
+        };
+        ImportedRecipe: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        SkippedRecipe: {
+            /** Format: uuid */
+            id: string | null;
+            name: string;
+            /** @enum {string} */
+            reason: "identical" | "changed" | "duplicate" | "unreadable";
+        };
+        SkippedList: {
+            name: string;
+            /** @enum {string} */
+            reason: "exists" | "limit" | "unreadable";
         };
         MediaAsset: {
             /** Format: uuid */
@@ -6386,6 +6434,77 @@ export interface operations {
                 };
             };
             /** @description Too many exports */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    importMyExport: {
+        parameters: {
+            query?: {
+                updateChanged?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/gzip": string;
+            };
+        };
+        responses: {
+            /** @description What was added, updated and skipped */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResult"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflicts with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many imports */
             429: {
                 headers: {
                     [name: string]: unknown;

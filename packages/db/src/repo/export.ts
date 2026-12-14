@@ -59,10 +59,11 @@ export function listOwnNotesForExport(db: Executor, userId: string): Promise<{ r
 export function listOriginalsForExport(
   db: Executor,
   userId: string,
-): Promise<{ id: string; storageKey: string; width: number; height: number }[]> {
+): Promise<{ id: string; identifier: string | null; storageKey: string; width: number; height: number }[]> {
   return db
     .select({
       id: mediaAssets.id,
+      identifier: mediaAssets.identifier,
       storageKey: mediaVariants.storageKey,
       width: mediaAssets.width,
       height: mediaAssets.height,

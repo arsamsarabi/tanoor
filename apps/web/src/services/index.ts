@@ -8,5 +8,6 @@ export * from './palettes';
 export * from './photos';
 export * from './recipe-form';
 export * from './recipe-search';
+export * from './reimport';
 export * from './setup-redirect';
 export * from './usage';
