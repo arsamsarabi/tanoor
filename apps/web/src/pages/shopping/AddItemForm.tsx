@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { TextField } from '@/components';
 import { Button } from '@/components/ui/button';
 import { type ShoppingItem, useAddShoppingItem } from '@/hooks';
-import { parseItemLine } from '@/services/shopping';
+import { pantryName, parseItemLine } from '@/services/shopping';
 
 /** One field, "2 kg potatoes". It keeps focus after adding, so a whole list can be typed in one go. */
 export function AddItemForm({
@@ -15,7 +15,7 @@ export function AddItemForm({
 }: {
   readonly listId: string;
   readonly disabled: boolean;
-  /** A pantry keeps the name only: an amount typed with it is dropped. */
+  /** A pantry keeps the name only: an amount with a unit is dropped. */
   readonly pantry?: boolean;
   readonly onAdded?: (item: ShoppingItem) => void;
 }): ReactElement {
@@ -24,12 +24,14 @@ export function AddItemForm({
   const [line, setLine] = useState('');
   const submit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
-    const item = parseItemLine(line);
+    // A pantry keeps names only.
+    const name = pantry ? pantryName(line) : null;
+    const item = pantry ? name && { name } : parseItemLine(line);
     if (!item || add.isPending) return;
     // Cleared at once, so the next item can be typed while this one saves.
     setLine('');
     try {
-      const added = await add.mutateAsync(pantry ? { name: item.name } : item);
+      const added = await add.mutateAsync(item);
       onAdded?.(added);
     } catch {
       // The mutation holds the failure; the text comes back unless something else was typed meanwhile.
