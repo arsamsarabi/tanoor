@@ -47,7 +47,7 @@ test('@calendar connect an app, plan from it, subscribe, and disconnect', async 
     await page.setViewportSize({ width: 320, height: 640 });
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.screenshot({ path: 'test-results/calendar-wide.png', fullPage: true });
+    await page.screenshot({ path: 'test-results/calendar-wide.png', fullPage: true, animations: 'disabled' });
     await page.setViewportSize(devices['Pixel 7'].viewport);
   });
 
@@ -60,7 +60,7 @@ test('@calendar connect an app, plan from it, subscribe, and disconnect', async 
     const id = principal.match(/principals\/([^/]+)\//)?.[1];
     expect(id).toBeTruthy();
     calendar = `/dav/calendars/${id}/mine/`;
-    await page.screenshot({ path: 'test-results/calendar-phone.png', fullPage: true });
+    await page.screenshot({ path: 'test-results/calendar-phone.png', fullPage: true, animations: 'disabled' });
   });
 
   await test.step('an event made in the app is a meal in the planner', async () => {

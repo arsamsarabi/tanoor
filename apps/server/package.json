@@ -16,7 +16,6 @@
     "@xmldom/xmldom": "0.9.12",
     "better-auth": "1.7.29",
     "hono": "4.13.23",
-    "ical.js": "2.2.1",
     "nodemailer": "10.5.0",
     "pg-boss": "12.41.0",
     "zod": "4.6.7"

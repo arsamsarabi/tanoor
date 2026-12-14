@@ -6,7 +6,7 @@ import { mealPlanActions } from '@tanoor/core/meal-plans';
 import { type Db, type Executor, repo } from '@tanoor/db';
 import { checkRoom, getSettings, planFor } from '@/meal-plan';
 import { MEAL_PLAN_LIMITS } from '@/meal-plan/schemas';
-import { householdLinks, personalLinks } from './links';
+import { personalLinks, sharedLinks } from './links';
 import {
   checkPreconditions,
   type DavChange,
@@ -93,7 +93,7 @@ export function davStore({ db, appUrl }: StoreDeps, user: { id: string; name: st
     async get(c: DavCollection, names: readonly string[]): Promise<DavObject[]> {
       const rows = await repo.listMealObjects(db, planOf(c), { names });
       const entries = rows.map((r) => r.entry);
-      const links = c.id === MY_MEALS ? personalLinks : householdLinks;
+      const links = c.id === MY_MEALS ? personalLinks : sharedLinks;
       const url = await links(db, user.id, appUrl, entries);
       return rows.map((r) => {
         const e = r.entry;

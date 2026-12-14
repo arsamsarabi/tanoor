@@ -282,6 +282,24 @@ describe.skipIf(!testDatabaseUrl)('calendar connections', () => {
     await t.pool.query("update recipes set visibility = 'private' where id = $1", [soup]);
   });
 
+  test("the feed never carries another cook's Unlisted link, though their calendar app may", async () => {
+    await t.pool.query("update recipes set visibility = 'unlisted' where id = $1", [soup]);
+    const soon = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+    const meal = await plan(eve, { recipeId: soup, startDate: soon });
+    expect((await object(eve, 'mine', meal.id)).ics).toContain(`/recipes/${soup}`);
+    const feedOf = async (p: typeof eve): Promise<string> => {
+      const made = await api.call('POST', '/calendar-connections/feed', p.cookie, { timeZone: ZONE });
+      const { url } = (await made.json()) as { url: string };
+      return (await fetch(`${base}${new URL(url).pathname}`)).text();
+    };
+    const feed = await feedOf(eve);
+    expect(feed).toContain('BEGIN:VEVENT');
+    expect(feed).not.toContain('URL:');
+    await plan(ann, { recipeId: soup, startDate: soon });
+    expect(await feedOf(ann)).toContain('URL:');
+    await t.pool.query("update recipes set visibility = 'private' where id = $1", [soup]);
+  });
+
   test('an app password opens /dav and nothing else, and a session does not open /dav', async () => {
     for (const headers of [
       { authorization: basic(ann) },

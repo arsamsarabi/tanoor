@@ -49,7 +49,8 @@ export function CopyLinkField({
           readOnly
           value={url}
           onFocus={(e: FocusEvent<HTMLInputElement>): void => e.currentTarget.select()}
-          className="min-w-0 flex-1"
+          // Wraps the button under it rather than cut the text off on a phone.
+          className="min-w-0 grow basis-64"
         />
         {/* Fixed width, so the swap to Copied doesn't shift the field. */}
         <Button

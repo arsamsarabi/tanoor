@@ -7,12 +7,13 @@ import { clientIp } from '@/http/client-ip';
 import { createLimiter } from '@/http/rate-limit';
 import { mayConnect } from './account';
 import { type DavDeps, USED_EVERY_MS } from './dav-routes';
-import { personalLinks } from './links';
+import { sharedLinks } from './links';
 import { hashFeedToken } from './secrets';
 
 export const FEED_PATH = '/feeds';
 /** Meals this old and later are in the feed. */
 export const FEED_PAST_DAYS = 90;
+const FEED_FUTURE_DAYS = 366;
 const TOKEN = /^([A-Za-z0-9_-]{43})\.ics$/;
 
 export function feedRoutes(deps: DavDeps): Hono {
@@ -29,15 +30,15 @@ export function feedRoutes(deps: DavDeps): Hono {
 
     const userId = found.user.id;
     const households = await repo.listHouseholdsOf(deps.db, userId);
-    const from = new Date(Date.now() - FEED_PAST_DAYS * 86_400_000).toISOString().slice(0, 10);
+    const day = (offset: number): string => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
     const entries = await repo.listMealEntries(
       deps.db,
       userId,
       households.map((h) => h.id),
-      from,
-      '2199-12-31',
+      day(-FEED_PAST_DAYS),
+      day(FEED_FUTURE_DAYS),
     );
-    const url = await personalLinks(deps.db, userId, deps.appUrl, entries);
+    const url = await sharedLinks(deps.db, userId, deps.appUrl, entries, userId);
     const now = new Date();
     if (!found.lastUsedAt || now.getTime() - found.lastUsedAt.getTime() > USED_EVERY_MS) {
       await repo.markCalendarCredentialUsed(deps.db, found.id, now);
