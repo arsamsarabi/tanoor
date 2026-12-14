@@ -6,6 +6,7 @@ import { check, index, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex,
 import { users } from './auth';
 import { collections } from './organisation';
 import { recipes } from './recipes';
+import { shoppingLists } from './shopping';
 
 export const households = pgTable('households', {
   id: uuid('id').primaryKey(),
@@ -66,14 +67,16 @@ export const resourceGrants = pgTable(
       .references(() => households.id, { onDelete: 'cascade' }),
     recipeId: uuid('recipe_id').references(() => recipes.id, { onDelete: 'cascade' }),
     collectionId: uuid('collection_id').references(() => collections.id, { onDelete: 'cascade' }),
+    shoppingListId: uuid('shopping_list_id').references(() => shoppingLists.id, { onDelete: 'cascade' }),
     /** Per-role overrides of the role defaults (core `permissionFor`). */
     permissions: jsonb('permissions').$type<PermissionOverrides>().notNull().default({}),
     dateCreated: timestamp('date_created', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    check('resource_grants_one_resource', sql`num_nonnulls(${t.recipeId}, ${t.collectionId}) = 1`),
+    check('resource_grants_one_resource', sql`num_nonnulls(${t.recipeId}, ${t.collectionId}, ${t.shoppingListId}) = 1`),
     uniqueIndex('resource_grants_recipe_idx').on(t.recipeId, t.householdId),
     uniqueIndex('resource_grants_collection_idx').on(t.collectionId, t.householdId),
+    uniqueIndex('resource_grants_shopping_list_idx').on(t.shoppingListId, t.householdId),
     index('resource_grants_household_idx').on(t.householdId),
   ],
 );

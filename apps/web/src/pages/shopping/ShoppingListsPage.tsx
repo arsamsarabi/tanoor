@@ -5,7 +5,7 @@ import { EmptyState, LoadError, NameForm, Page } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { type ShoppingListSummary, useCreateShoppingList, useOnline, useShoppingLists } from '@/hooks';
 
-/** The signed-in cook's shopping lists: start one, or open one. */
+/** The signed-in cook's shopping lists and those shared with them: start one, or open one. */
 export function ShoppingListsPage(): ReactElement {
   const { t } = useTranslation();
   const lists = useShoppingLists();
@@ -44,7 +44,9 @@ export function ShoppingListsPage(): ReactElement {
                   className="flex min-h-16 flex-col justify-center rounded-xl px-4 py-2 outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
                 >
                   <span className="font-medium break-words">{l.name}</span>
-                  <span className="text-small text-muted-foreground">{left(l)}</span>
+                  <span className="text-small text-muted-foreground">
+                    {l.isOwner ? left(l) : t('shopping.lists.sharedBy', { name: l.ownerName, left: left(l) })}
+                  </span>
                 </Link>
               </li>
             ))}

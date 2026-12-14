@@ -9,7 +9,7 @@
 
 import type { HouseholdRole } from './roles';
 
-export const RESOURCE_TYPES = ['recipe', 'collection'] as const;
+export const RESOURCE_TYPES = ['recipe', 'collection', 'shoppingList'] as const;
 export type ResourceType = (typeof RESOURCE_TYPES)[number];
 
 /** Weakest first. */
@@ -28,17 +28,29 @@ const readForAll: Record<HouseholdRole, Permission> = {
 export const DEFAULT_PERMISSIONS: Record<ResourceType, Record<HouseholdRole, Permission>> = {
   recipe: readForAll,
   collection: readForAll,
+  // A shared list is shopped from together. A viewer only reads it, whatever a grant says.
+  shoppingList: {
+    owner: 'WritePermission',
+    admin: 'WritePermission',
+    member: 'WritePermission',
+    viewer: 'ReadPermission',
+  },
 };
 
 /** What a grant of each type may carry. A recipe is edited by its owner only. */
 export const ALLOWED_PERMISSIONS: Record<ResourceType, readonly Permission[]> = {
   recipe: ['none', 'ReadPermission'],
   collection: PERMISSIONS,
+  shoppingList: PERMISSIONS,
 };
 
 /** The role's permission through one grant. */
-export const permissionFor = (type: ResourceType, role: HouseholdRole, overrides: PermissionOverrides): Permission =>
-  overrides[role] ?? DEFAULT_PERMISSIONS[type][role];
+export const permissionFor = (type: ResourceType, role: HouseholdRole, overrides: PermissionOverrides): Permission => {
+  const permission = overrides[role] ?? DEFAULT_PERMISSIONS[type][role];
+  return type === 'shoppingList' && role === 'viewer' && permission === 'WritePermission'
+    ? 'ReadPermission'
+    : permission;
+};
 
 /** Grants add up: the strongest wins. */
 export const strongest = (permissions: readonly Permission[]): Permission =>

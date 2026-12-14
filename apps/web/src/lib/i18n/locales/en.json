@@ -1106,7 +1106,7 @@
     "title": "Households",
     "one": "Household",
     "back": "Households",
-    "intro": "Share chosen recipes and collections with the people you cook with. Joining shares nothing of yours by itself.",
+    "intro": "Share chosen recipes, collections and shopping lists with the people you cook with. Joining shares nothing of yours by itself.",
     "none": "You're not in a household yet. Start one, or join with a code.",
     "start": "Start a household",
     "name": "Household name",
@@ -1115,7 +1115,7 @@
     "settings": "Settings",
     "delete": "Delete household",
     "deleteTitle": "Delete {{name}}?",
-    "deleteBody": "Everyone leaves it and nothing is shared through it any more. Recipes and collections stay with their owners.",
+    "deleteBody": "Everyone leaves it and nothing is shared through it any more. Recipes, collections and shopping lists stay with their owners.",
     "cancel": "Cancel",
     "loadError": "Couldn't load your households.",
     "saveError": "Couldn't save that. Try again.",
@@ -1172,13 +1172,14 @@
     },
     "shared": {
       "title": "Shared here",
-      "intro": "Share a recipe or a collection from its own page.",
+      "intro": "Share a recipe, a collection or a shopping list from its own page.",
       "none": "Nothing is shared here yet.",
       "recipe": "Recipe by {{name}}",
       "collection": "Collection by {{name}}",
       "stop": "Stop sharing",
       "stopNamed": "Stop sharing {{name}}",
-      "loadError": "Couldn't load what is shared."
+      "loadError": "Couldn't load what is shared.",
+      "shoppingList": "Shopping list by {{name}}"
     },
     "share": {
       "open": "Share with household",
@@ -1190,7 +1191,8 @@
       "with": "Share with {{name}}",
       "about": {
         "recipe": "Everyone in the household can see it. Only you can change it.",
-        "collection": "Everyone in the household can see your recipes in this collection, including ones you add later."
+        "collection": "Everyone in the household can see your recipes in this collection, including ones you add later.",
+        "shoppingList": "Owners, admins and members can add and tick off items; viewers can only look. Only you can rename, delete or share the list."
       },
       "loadError": "Couldn't load your households.",
       "saveError": "Couldn't change sharing. Try again."
@@ -1216,14 +1218,15 @@
       "empty": "Name your first list above, then add what you need and tick it off as you shop.",
       "nothing": "Nothing on it yet",
       "allBought": "All bought",
-      "toBuy": "To buy: {{count}}"
+      "toBuy": "To buy: {{count}}",
+      "sharedBy": "Shared by {{name}} · {{left}}"
     },
     "list": {
       "one": "Shopping list",
       "back": "All lists",
       "loadError": "Couldn't load your list.",
       "notFoundTitle": "List not found",
-      "notFound": "This list doesn't exist, or it isn't yours.",
+      "notFound": "This list doesn't exist, or it isn't shared with you.",
       "addLabel": "Add an item",
       "add": "Add",
       "addHint": "Start with an amount if you like, such as 2 kg potatoes.",
@@ -1235,7 +1238,10 @@
       "rename": "Rename list",
       "delete": "Delete list",
       "deleteTitle": "Delete {{name}}?",
-      "deleteBody": "The list and everything on it are deleted."
+      "deleteBody": "The list and everything on it are deleted.",
+      "sharedBy": "Shared by {{name}}.",
+      "sharedByReadOnly": "Shared by {{name}}. You can look, but not change it.",
+      "emptyReadOnly": "Nothing has been added yet."
     },
     "item": {
       "title": "Edit item",

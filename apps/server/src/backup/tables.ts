@@ -215,11 +215,15 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       householdId: id,
       recipeId: id.nullable(),
       collectionId: id.nullable(),
+      shoppingListId: id.nullable(),
       permissions: z.partialRecord(z.enum(HOUSEHOLD_ROLES), z.enum(PERMISSIONS)),
       dateCreated: date,
     })
     .strict()
-    .refine((g) => (g.recipeId === null) !== (g.collectionId === null), 'a grant names exactly one resource'),
+    .refine(
+      (g) => [g.recipeId, g.collectionId, g.shoppingListId].filter((v) => v !== null).length === 1,
+      'a grant names exactly one resource',
+    ),
   shopping_lists: z.object({ id, ownerUserId: text, name: text, dateCreated: date }).strict(),
   shopping_list_items: z
     .object({

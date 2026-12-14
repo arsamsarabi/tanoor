@@ -1,5 +1,6 @@
 // What a household's grants let a viewer reach: the SQL side of core's `permissionFor`, plus the grant rows.
-// Every read of someone else's Private recipe or collection goes through `grantedTo` or `collectionGranted`.
+// Every read of someone else's Private recipe or collection goes through `grantedTo` or `collectionGranted`,
+// and of their shopping list through `shoppingListGranted` or `shoppingListGrantsFor`.
 import {
   DEFAULT_PERMISSIONS,
   HOUSEHOLD_ROLES,
@@ -8,13 +9,13 @@ import {
 } from '@tanoor/core/households';
 import { and, asc, eq, type SQL, sql } from 'drizzle-orm';
 import type { Executor } from '../client';
-import { collections, recipes, resourceGrants } from '../schema';
+import { collections, recipes, resourceGrants, shoppingLists } from '../schema';
 
 /** Where each shareable type lives: its table, and its column on a grant. */
 interface Target {
-  table: typeof recipes | typeof collections;
-  column: typeof resourceGrants.recipeId | typeof resourceGrants.collectionId;
-  value: (id: string) => { recipeId: string } | { collectionId: string };
+  table: typeof recipes | typeof collections | typeof shoppingLists;
+  column: typeof resourceGrants.recipeId | typeof resourceGrants.collectionId | typeof resourceGrants.shoppingListId;
+  value: (id: string) => { recipeId: string } | { collectionId: string } | { shoppingListId: string };
 }
 const TARGETS: Record<ResourceType, Target> = {
   recipe: {
@@ -26,6 +27,11 @@ const TARGETS: Record<ResourceType, Target> = {
     table: collections,
     column: resourceGrants.collectionId,
     value: (id: string): { collectionId: string } => ({ collectionId: id }),
+  },
+  shoppingList: {
+    table: shoppingLists,
+    column: resourceGrants.shoppingListId,
+    value: (id: string): { shoppingListId: string } => ({ shoppingListId: id }),
   },
 };
 
@@ -57,6 +63,28 @@ export const collectionGranted = (viewerId: string): SQL => sql`exists (
   join household_members m on m.household_id = g.household_id and m.user_id = ${viewerId}
   join household_members o on o.household_id = g.household_id and o.user_id = collections.owner_user_id
   where g.collection_id = collections.id and ${allows('collection')})`;
+
+/** Whether a grant lets the viewer read the list in the outer query (the `shopping_lists` table). */
+export const shoppingListGranted = (viewerId: string): SQL => sql`exists (
+  select 1 from resource_grants g
+  join household_members m on m.household_id = g.household_id and m.user_id = ${viewerId}
+  join household_members o on o.household_id = g.household_id and o.user_id = shopping_lists.owner_user_id
+  where g.shopping_list_id = shopping_lists.id and ${allows('shoppingList')})`;
+
+/** The viewer's role and each grant's overrides, for every grant of the list that could reach them. */
+export async function shoppingListGrantsFor(
+  db: Executor,
+  listId: string,
+  viewerId: string,
+): Promise<{ role: (typeof HOUSEHOLD_ROLES)[number]; permissions: PermissionOverrides }[]> {
+  const res = await db.execute<{ role: (typeof HOUSEHOLD_ROLES)[number]; permissions: PermissionOverrides }>(sql`
+    select m.role, g.permissions from resource_grants g
+    join shopping_lists l on l.id = g.shopping_list_id
+    join household_members m on m.household_id = g.household_id and m.user_id = ${viewerId}
+    join household_members o on o.household_id = g.household_id and o.user_id = l.owner_user_id
+    where l.id = ${listId}`);
+  return res.rows;
+}
 
 /** `grantedTo` for one recipe: what core's canRead takes. */
 export async function isRecipeGranted(db: Executor, recipeId: string, viewerId: string): Promise<boolean> {
@@ -138,7 +166,8 @@ export async function deleteGrantsByOwner(db: Executor, householdId: string, own
   await db.execute(sql`
     delete from resource_grants g where g.household_id = ${householdId} and (
       exists (select 1 from recipes r where r.id = g.recipe_id and r.owner_user_id = ${ownerId})
-      or exists (select 1 from collections c where c.id = g.collection_id and c.owner_user_id = ${ownerId}))`);
+      or exists (select 1 from collections c where c.id = g.collection_id and c.owner_user_id = ${ownerId})
+      or exists (select 1 from shopping_lists l where l.id = g.shopping_list_id and l.owner_user_id = ${ownerId}))`);
 }
 
 export interface SharedRow {
@@ -164,6 +193,10 @@ export async function listSharedWith(db: Executor, householdId: string): Promise
     union all
     select 'collection', c.id, c.name, c.owner_user_id, u.name, false, g.permissions, g.date_created
     from resource_grants g join collections c on c.id = g.collection_id join users u on u.id = c.owner_user_id
+    where g.household_id = ${householdId}
+    union all
+    select 'shoppingList', l.id, l.name, l.owner_user_id, u.name, false, g.permissions, g.date_created
+    from resource_grants g join shopping_lists l on l.id = g.shopping_list_id join users u on u.id = l.owner_user_id
     where g.household_id = ${householdId}
     order by "dateShared" desc
     limit 200`);

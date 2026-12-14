@@ -198,7 +198,7 @@ A heart on the photo's top-end corner of a card, shown only when signed in. It i
 
 ### Households
 
-`/households` (from the account menu) lists your households, with a field to start one and one to join with a code. A household may have a picture (round, initials without one), shown on the list and above its name; owners and admins change it under **Settings**, members only see it. A household's page stacks cards: **Shared here** (links, with Stop sharing on your own), **People** (a role Select where you may change it, Remove, and Leave on yourself), and for owners and admins **Invite someone** (role, an email field only when the server can send mail, then the code and `CopyLinkField`, shown once) and **Settings**. Leave, Remove, Revoke and Delete household ask first in an AlertDialog. The join page does nothing until **Join** is pressed. Sharing is a Switch per household that saves at once: in a recipe's Share sheet, and behind **Share with household** on your own collection.
+`/households` (from the account menu) lists your households, with a field to start one and one to join with a code. A household may have a picture (round, initials without one), shown on the list and above its name; owners and admins change it under **Settings**, members only see it. A household's page stacks cards: **Shared here** (links, with Stop sharing on your own), **People** (a role Select where you may change it, Remove, and Leave on yourself), and for owners and admins **Invite someone** (role, an email field only when the server can send mail, then the code and `CopyLinkField`, shown once) and **Settings**. Leave, Remove, Revoke and Delete household ask first in an AlertDialog. The join page does nothing until **Join** is pressed. Sharing is a Switch per household that saves at once: in a recipe's Share sheet, and behind **Share with household** on your own collection or shopping list.
 
 ### Organise sheet
 
@@ -215,6 +215,7 @@ The library card plus one line under the metadata: "By {author}". Explore opens 
 - Each item row is at least 56 px and ticks from anywhere but its pencil, for a thumb in a shop. A ticked item is struck through *and* checked, and stays where it is.
 - The pencil opens a **Sheet** with the item, amount (with − and +), unit and **Remove from list**. Removing one item needs no confirm; deleting a list does.
 - Offline, an open list stays readable and its controls are disabled with the reason.
+- A list shared with you says **Shared by** and the owner's name, here and on the lists page, and has no rename, delete or share. A household viewer gets no add field or pencils, and the checkboxes are disabled.
 
 ### Kitchen converter
 

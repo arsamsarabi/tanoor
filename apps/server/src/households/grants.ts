@@ -1,4 +1,4 @@
-// Sharing one's own recipes and collections with a household. Only the resource's owner creates, changes or
+// Sharing one's own recipes, collections and shopping lists with a household. Only the resource's owner creates, changes or
 // revokes a grant; what it then lets each role read is decided in @tanoor/core and @tanoor/db's grants repo.
 import { NotFoundError, ValidationError } from '@tanoor/core/errors';
 import {
@@ -13,8 +13,12 @@ import {
 import { type Db, repo } from '@tanoor/db';
 import { inHousehold, membershipOf, notAllowed } from './members';
 
-const notFound = (type: ResourceType): NotFoundError =>
-  new NotFoundError(type === 'recipe' ? 'Recipe not found' : 'collection not found');
+const NOT_FOUND: Record<ResourceType, string> = {
+  recipe: 'Recipe not found',
+  collection: 'collection not found',
+  shoppingList: 'shopping list not found',
+};
+const notFound = (type: ResourceType): NotFoundError => new NotFoundError(NOT_FOUND[type]);
 
 /** Someone else's resource looks the same as one that doesn't exist. */
 async function assertOwns(db: Db, userId: string, type: ResourceType, id: string): Promise<void> {
@@ -41,6 +45,9 @@ export async function grant(
 ): Promise<void> {
   const refused = HOUSEHOLD_ROLES.find((r) => permissions[r] && !ALLOWED_PERMISSIONS[type].includes(permissions[r]));
   if (refused) throw new ValidationError(`A ${type} can't be shared with ${permissions[refused]}.`);
+  if (type === 'shoppingList' && permissions.viewer === 'WritePermission') {
+    throw new ValidationError('A viewer can only read a shared shopping list.');
+  }
   await assertOwns(db, userId, type, resourceId);
   await inHousehold(db, householdId, userId, async (tx, mine) => {
     if (!canShareInto(mine.role)) throw notAllowed();

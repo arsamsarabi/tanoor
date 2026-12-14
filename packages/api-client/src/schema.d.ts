@@ -293,7 +293,7 @@ export interface paths {
         get: operations["getHousehold"];
         put?: never;
         post?: never;
-        /** Delete the household, its invites and its grants (owner). Recipes and collections stay. */
+        /** Delete the household, its invites and its grants (owner). What was shared stays with its owner. */
         delete: operations["deleteHousehold"];
         options?: never;
         head?: never;
@@ -378,7 +378,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The recipes and collections shared with this household that your role may see */
+        /** The recipes, collections and shopping lists shared with this household that your role may see */
         get: operations["listHouseholdShared"];
         put?: never;
         post?: never;
@@ -395,7 +395,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The households your recipe or collection is shared with */
+        /** The households your recipe, collection or shopping list is shared with */
         get: operations["listResourceGrants"];
         put?: never;
         post?: never;
@@ -413,10 +413,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Share your recipe or collection with a household; send per-role overrides to narrow or widen */
+        /** Share your recipe, collection or shopping list with a household; send per-role overrides to narrow or widen */
         put: operations["grantResource"];
         post?: never;
-        /** Stop sharing your recipe or collection with a household */
+        /** Stop sharing your recipe, collection or shopping list with a household */
         delete: operations["revokeResourceGrant"];
         options?: never;
         head?: never;
@@ -1302,7 +1302,7 @@ export interface components {
         };
         SharedResource: {
             /** @enum {string} */
-            resourceType: "recipe" | "collection";
+            resourceType: "recipe" | "collection" | "shoppingList";
             /** Format: uuid */
             resourceId: string;
             name: string;
@@ -1407,6 +1407,8 @@ export interface components {
             name: string;
             /** Format: date-time */
             dateCreated: string;
+            isOwner: boolean;
+            ownerName: string;
             itemCount: number;
             uncheckedCount: number;
         };
@@ -1416,6 +1418,9 @@ export interface components {
             name: string;
             /** Format: date-time */
             dateCreated: string;
+            isOwner: boolean;
+            ownerName: string;
+            canEdit: boolean;
             itemListElement: components["schemas"]["ShoppingItem"][];
         };
         ShoppingItem: {
@@ -3339,7 +3344,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                resourceType: "recipe" | "collection";
+                resourceType: "recipe" | "collection" | "shoppingList";
                 resourceId: string;
             };
             cookie?: never;
@@ -3398,7 +3403,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                resourceType: "recipe" | "collection";
+                resourceType: "recipe" | "collection" | "shoppingList";
                 resourceId: string;
                 id: string;
             };
@@ -3469,7 +3474,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                resourceType: "recipe" | "collection";
+                resourceType: "recipe" | "collection" | "shoppingList";
                 resourceId: string;
                 id: string;
             };
