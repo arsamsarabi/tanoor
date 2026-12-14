@@ -1,3 +1,4 @@
+import { IconArrowsSort } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { type ReactElement, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -64,29 +65,38 @@ export function ExplorePage(): ReactElement {
 
   return (
     <Page title={t('explore.title')} width="grid">
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2 sm:w-64">
-          <Label htmlFor={sortId}>{t('explore.sortLabel')}</Label>
-          <Select value={sort} onValueChange={(v: string): void => change(filters, v as ExploreSort)}>
-            <SelectTrigger id={sortId} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent position="popper">
-              {EXPLORE_SORTS.map((s: ExploreSort) => (
-                <SelectItem key={s} value={s}>
-                  {t(`explore.sort.${s}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <RecipeFilters
-          mode="explore"
-          filters={filters}
-          onChange={(next: Filters): void => change(next)}
-          {...(recipes.data ? { resultCount: items.length, hasMore: recipes.hasNextPage } : {})}
-        />
-      </div>
+      <RecipeFilters
+        mode="explore"
+        filters={filters}
+        onChange={(next: Filters): void => change(next)}
+        {...(recipes.data ? { resultCount: items.length, hasMore: recipes.hasNextPage } : {})}
+        sort={
+          <>
+            <Label htmlFor={sortId} className="sr-only">
+              {t('explore.sortLabel')}
+            </Label>
+            <Select value={sort} onValueChange={(v: string): void => change(filters, v as ExploreSort)}>
+              {/* A phone has room for the icon only; the chosen sort stays in the button for screen readers. */}
+              <SelectTrigger
+                id={sortId}
+                className="min-w-11 shrink-0 max-sm:justify-center max-sm:px-0 sm:w-52 max-sm:[&>svg:last-child]:hidden"
+              >
+                <IconArrowsSort aria-hidden className="text-muted-foreground" />
+                <span className="sr-only sm:not-sr-only sm:me-auto">
+                  <SelectValue />
+                </span>
+              </SelectTrigger>
+              <SelectContent position="popper" align="end">
+                {EXPLORE_SORTS.map((s: ExploreSort) => (
+                  <SelectItem key={s} value={s}>
+                    {t(`explore.sort.${s}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </>
+        }
+      />
       {favourite.isError ? <FormError message={t('organisation.favourite.error')} /> : null}
       {recipes.data ? (
         items.length ? (
