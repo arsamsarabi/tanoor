@@ -27,7 +27,7 @@ A gzip-compressed ustar tar. Every name is a plain relative path (letters, digit
   "recipes": 12,
   "preferences": { "suitableForDiet": ["VeganDiet"], "allergens": ["peanuts"] },
   "households": [
-    { "name": "Home", "roleName": "owner", "dateJoined": "2026-12-13T10:00:00.000Z", "sharedRecipes": ["<recipeId>"], "sharedCollections": ["Weeknights"] }
+    { "name": "Home", "roleName": "owner", "dateJoined": "2026-12-13T10:00:00.000Z", "sharedRecipes": ["<recipeId>"], "sharedCollections": ["Weeknights"], "sharedShoppingLists": ["Weekly"] }
   ],
   "media": [
     { "id": "<assetId>", "file": "media/<assetId>.webp", "bytes": 48213, "sha256": "<hex>", "width": 1600, "height": 1200 }
