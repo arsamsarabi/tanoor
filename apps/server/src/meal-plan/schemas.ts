@@ -26,7 +26,7 @@ export const MealRange = z
   );
 
 // biome-ignore lint/nursery/useExplicitType: the inferred Zod types are the point.
-const fields = {
+export const mealFields = {
   /** The household whose plan it goes on; null for your own. */
   householdId: z.uuid().nullable(),
   startDate: MealDay,
@@ -42,9 +42,9 @@ const fields = {
 
 export const MealEntryInput = z
   .object({
-    ...fields,
-    householdId: fields.householdId.default(null),
-    recipeId: fields.recipeId.default(null),
+    ...mealFields,
+    householdId: mealFields.householdId.default(null),
+    recipeId: mealFields.recipeId.default(null),
     recipeYield: recipeYield.default(null),
     description: description.default(null),
   })
@@ -53,7 +53,7 @@ export const MealEntryInput = z
   .openapi('MealEntryInput');
 
 export const MealEntryPatch = z
-  .object(fields)
+  .object(mealFields)
   .partial()
   .extend({ version: z.number().int().positive() })
   .strict()

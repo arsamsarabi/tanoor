@@ -687,7 +687,7 @@
     },
     "import": {
       "title": "Import an export",
-      "body": "Bring back the recipes, photos, shopping lists and pantry from an export, from this Tanoor or another one. New recipes arrive as Private. Importing the same file again adds nothing twice.",
+      "body": "Bring back the recipes, photos, shopping lists, pantry and your own meal plan from an export, from this Tanoor or another one. New recipes arrive as Private. Importing the same file again adds nothing twice.",
       "choose": "Choose an export file",
       "file": "Export file",
       "drop": "Drop the export here",
@@ -712,6 +712,15 @@
       "listsExisting": "Shopping lists you already have",
       "listsLimit": "Shopping lists over your limit, not added",
       "listsUnreadable": "Shopping lists that couldn't be read",
+      "meals": {
+        "added": "Meals added to your plan: {{count}}",
+        "alreadyThere": "Meals already planned: {{count}}",
+        "namedOnly": "Meals kept by name only, their recipe isn't here: {{count}}",
+        "dayFull": "Meals left out, the day is full",
+        "planFull": "Meals left out, your plan is full",
+        "duplicate": "Meals listed twice in the file",
+        "unreadable": "Meals that couldn't be read"
+      },
       "photosLeftOut": "Photos left out: {{count}}",
       "versionsLeftOut": "Earlier versions left out: {{count}}",
       "labelsLeftOut": "Categories, tags or collections left out: {{count}}"

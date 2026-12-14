@@ -52,7 +52,11 @@ export async function findMealEntry(db: Executor, id: string): Promise<MealEntry
   return row;
 }
 
-export async function insertMealEntry(db: Executor, values: MealEntryValues): Promise<MealEntryRow> {
+/** The dates are for a meal brought back from an export; otherwise it is made now. */
+export async function insertMealEntry(
+  db: Executor,
+  values: MealEntryValues & { dateCreated?: Date; dateModified?: Date },
+): Promise<MealEntryRow> {
   const [row] = await db
     .insert(mealPlanEntries)
     .values({ ...values, id: crypto.randomUUID() })
