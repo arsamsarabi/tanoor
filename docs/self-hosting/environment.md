@@ -29,6 +29,17 @@ Every variable Tanoor reads today. The Compose file reads the four below, plus `
 | `TANOOR_SETUP_CODE` | No | random each start | Pins the 4-digit first-run setup code. For automated tests only; never set it on a real instance. |
 | `TANOOR_VERSION` | No | `0.0.0` | Version reported by `/api/health` and the OpenAPI document. The image bakes in the build argument above. |
 
+## Calendar apps
+
+Calendar apps sign in at `TANOOR_URL/dav/` with an app password (**Preferences → Calendar**), and feed readers fetch `TANOOR_URL/feeds/<token>.ics`. Behind a reverse proxy:
+
+- Forward `/dav`, `/.well-known/caldav` and `/feeds` with every method (`OPTIONS`, `PROPFIND`, `REPORT`, `PROPPATCH` as well as `GET`, `PUT`, `DELETE`) and the `Authorization`, `Depth`, `If-Match` and `If-None-Match` headers.
+- Serve it over HTTPS: the app password travels with every request.
+- Set `TANOOR_TRUSTED_PROXY`, or every device shares one address and one person's wrong password can lock out the rest.
+- A feed's address is its secret: keep `/feeds/` paths out of the proxy's access log if others can read it.
+
+A device syncs only if it can reach the instance. Google and Outlook fetch feeds from their own servers, so they need a public address.
+
 ## Development only
 
 | Variable | Default | What it does |

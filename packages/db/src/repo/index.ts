@@ -1,4 +1,5 @@
 export * from './backup';
+export * from './calendar';
 export * from './cooking-notes';
 export * from './export';
 export * from './grants';

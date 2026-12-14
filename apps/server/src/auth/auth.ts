@@ -11,7 +11,7 @@ import { log } from '@tanoor/core/log';
 import { type Db, repo, schema } from '@tanoor/db';
 import { type BetterAuthOptions, betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { APIError } from 'better-auth/api';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { admin } from 'better-auth/plugins';
 import { type AccountEmailKind, accountEmail, type SendMail } from '@/email';
 import { HOUSEHOLD_INVITE_HEADER, hashHouseholdCode } from '@/households/codes';
@@ -47,6 +47,13 @@ export interface AuthOptions {
   /** New accounts confirm their address before signing in. Needs `sendMail`. */
   requireEmailVerification?: boolean;
 }
+
+/** Auth calls that also take away the signed-in person's calendar secrets. */
+const OWN_REVOKES = new Set(['/change-password', '/revoke-sessions', '/revoke-other-sessions']);
+/** And those where an admin takes away another's. */
+const ADMIN_REVOKES = new Set(['/admin/set-user-password', '/admin/revoke-user-sessions', '/admin/ban-user']);
+const bansThroughUpdate = (path: string, body: unknown): boolean =>
+  path === '/admin/update-user' && Boolean((body as { data?: { banned?: unknown } }).data?.banned);
 
 interface EmailData {
   user: { id: string; email: string; name: string; emailVerified: boolean };
@@ -97,6 +104,21 @@ function authConfig(db: Db, opts: AuthOptions) {
       resetPasswordTokenExpiresIn: 60 * 60,
       // A reset is often because someone else may know the old password: sign out everywhere.
       revokeSessionsOnPasswordReset: true,
+      // Calendar apps and the feed link are sign-ins too: they go with sessions, and with a ban.
+      onPasswordReset: async ({ user }: { user: { id: string } }): Promise<void> => {
+        await repo.deleteCalendarCredentialsOf(db, user.id);
+      },
+    },
+    hooks: {
+      after: createAuthMiddleware(async (ctx): Promise<void> => {
+        if (ctx.context.returned instanceof APIError) return;
+        const revoked = OWN_REVOKES.has(ctx.path)
+          ? ctx.context.session?.user.id
+          : ADMIN_REVOKES.has(ctx.path) || bansThroughUpdate(ctx.path, ctx.body)
+            ? (ctx.body as { userId?: string }).userId
+            : undefined;
+        if (revoked) await repo.deleteCalendarCredentialsOf(db, revoked);
+      }),
     },
     ...(sendMail && {
       emailVerification: {

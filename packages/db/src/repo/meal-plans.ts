@@ -52,14 +52,15 @@ export async function findMealEntry(db: Executor, id: string): Promise<MealEntry
   return row;
 }
 
-/** The dates are for a meal brought back from an export; otherwise it is made now. */
+/** The dates are for a meal brought back from an export, otherwise it is made now; `id` for a calendar app's. */
 export async function insertMealEntry(
   db: Executor,
   values: MealEntryValues & { dateCreated?: Date; dateModified?: Date },
+  id: string = crypto.randomUUID(),
 ): Promise<MealEntryRow> {
   const [row] = await db
     .insert(mealPlanEntries)
-    .values({ ...values, id: crypto.randomUUID() })
+    .values({ ...values, id })
     .returning();
   if (!row) throw new Error('insert returned no meal');
   return row;

@@ -351,6 +351,61 @@
       "fileHint": "A .tar.gz file from Download backup"
     }
   },
+  "calendarConnect": {
+    "connect": {
+      "title": "Connect a calendar app",
+      "body": "See your meal plan in Apple Calendar, DAVx⁵, Thunderbird or any CalDAV app, and change it from there.",
+      "server": "Server address",
+      "username": "User name",
+      "copyUsername": "Copy user name",
+      "passwordHint": "Sign in with an app password, not your Tanoor password. Each one opens your calendars and nothing else.",
+      "reach": "A device syncs only if it can reach this address. Away from home, a private Tanoor needs a VPN."
+    },
+    "passwords": {
+      "title": "App passwords",
+      "name": "Name of the app or device",
+      "create": "Create app password",
+      "once": "Copy this password into your calendar app now. It is not shown again.",
+      "password": "New app password",
+      "copy": "Copy password",
+      "none": "No app is connected yet.",
+      "created": "Created {{date}}",
+      "used": "Last used {{date}}",
+      "unused": "Not used yet",
+      "revoke": "Revoke",
+      "revokeLabel": "Revoke {{name}}",
+      "revokeTitle": "Revoke {{name}}?",
+      "revokeBody": "That app stops syncing until you give it a new password.",
+      "createError": "Couldn't create a password.",
+      "revokeError": "Couldn't revoke that password. Try again."
+    },
+    "feed": {
+      "title": "Read-only link",
+      "body": "A subscription address for apps that only need to show your meals. Anyone who has it can read them, so keep it private. Google and Outlook fetch it from their own servers, so they need a Tanoor that is public on the internet.",
+      "off": "The link is off.",
+      "on": "The link is on, made {{date}}.",
+      "create": "Turn on the link",
+      "replace": "Make a new link",
+      "replaceTitle": "Make a new link?",
+      "replaceBody": "The current link stops working. Calendars using it need the new one.",
+      "remove": "Turn off",
+      "removeTitle": "Turn off the link?",
+      "removeBody": "Calendars using it stop updating.",
+      "once": "Copy this address into your calendar app now. It is not shown again.",
+      "url": "Link address",
+      "error": "Couldn't change the link. Try again."
+    },
+    "timeZone": {
+      "title": "Time zone",
+      "body": "Meals are at their own clock time. This zone is used for the read-only link and for apps that send times in UTC.",
+      "label": "Your time zone",
+      "error": "Couldn't save the time zone. Try again."
+    },
+    "cancel": "Cancel",
+    "loadError": "Couldn't load your calendar connections.",
+    "passwordNote": "Changing your Tanoor password, or signing out your other devices, disconnects every calendar app and turns the link off.",
+    "fromPlanner": "Connect a calendar app"
+  },
   "copyLink": {
     "copy": "Copy link",
     "copiedLabel": "Copied",
@@ -1142,6 +1197,7 @@
     "appearance": "Appearance",
     "food": "Food",
     "data": "Your data",
+    "calendar": "Calendar",
     "general": "General",
     "people": "People",
     "backup": "Backup",

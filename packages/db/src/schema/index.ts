@@ -1,5 +1,6 @@
 // Every table, for Drizzle's typed client and drizzle-kit. One file per area.
 export * from './auth';
+export * from './calendar';
 export * from './cooking';
 export * from './households';
 export * from './imports';

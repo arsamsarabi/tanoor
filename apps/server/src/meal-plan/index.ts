@@ -1,2 +1,2 @@
 export { mealPlanApi } from './routes';
-export { linkedRecipes } from './service';
+export { checkRoom, getSettings, linkedRecipes, planFor } from './service';

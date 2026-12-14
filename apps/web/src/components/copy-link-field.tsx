@@ -10,7 +10,16 @@ import { FormError } from './form-error';
  * A read-only link with Copy (Button Copy's pattern): the label reads Copied for 2 s while the name stays
  * Copy link, and the status line announces it. If the clipboard refuses, it says so and selects the link.
  */
-export function CopyLinkField({ url, label }: { readonly url: string; readonly label: string }): ReactElement {
+export function CopyLinkField({
+  url,
+  label,
+  action,
+}: {
+  readonly url: string;
+  readonly label: string;
+  /** The button's words, when what is copied is not a link. */
+  readonly action?: string;
+}): ReactElement {
   const { t } = useTranslation();
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -40,22 +49,23 @@ export function CopyLinkField({ url, label }: { readonly url: string; readonly l
           readOnly
           value={url}
           onFocus={(e: FocusEvent<HTMLInputElement>): void => e.currentTarget.select()}
-          className="min-w-0 flex-1"
+          // Wraps the button under it rather than cut the text off on a phone.
+          className="min-w-0 grow basis-64"
         />
         {/* Fixed width, so the swap to Copied doesn't shift the field. */}
         <Button
           type="button"
           variant="outline"
-          aria-label={t('copyLink.copy')}
+          aria-label={action ?? t('copyLink.copy')}
           className="h-11 min-w-32 px-4"
           onClick={() => void copy()}
         >
           {copied ? <IconCheck aria-hidden /> : <IconCopy aria-hidden />}
-          {copied ? t('copyLink.copiedLabel') : t('copyLink.copy')}
+          {copied ? t('copyLink.copiedLabel') : (action ?? t('copyLink.copy'))}
         </Button>
       </div>
       <p role="status" className="text-small text-muted-foreground">
-        {copied ? t('copyLink.copied') : null}
+        {copied ? (action ? t('copyLink.copiedLabel') : t('copyLink.copied')) : null}
       </p>
       {status === 'failed' ? <FormError message={t('copyLink.copyError')} /> : null}
     </div>

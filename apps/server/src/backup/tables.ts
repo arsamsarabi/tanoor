@@ -267,4 +267,6 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       slots: z.array(z.object({ slot: z.enum(MEAL_SLOTS), time: text, shown: z.boolean() }).strict()),
     })
     .strict(),
+  meal_plan_caldav: z.object({ entryId: id, uid: text, extra: nullableText }).strict(),
+  calendar_settings: z.object({ userId: text, timeZone: text }).strict(),
 };
