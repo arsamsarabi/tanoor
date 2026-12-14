@@ -7,6 +7,7 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 ### Added
 
 - Accounts: first-run setup, sign-up, sign-in, email confirmation and password reset.
+- Import: bring an export back into your account, on the same Tanoor or another, under Preferences, Your data. Importing the same file twice adds nothing twice.
 - Pantry: keep the names of what you already have under Shopping, and your lists mark matching things **Already have**. Share it with a household like a list. No amounts or expiry dates.
 - Shopping lists: make lists, tick items off on a phone, and shop from one list together through a household (viewers only look).
 - Households: start one, invite people with a code or an emailed link, give them roles, and share chosen recipes, collections and shopping lists with them. Nothing is shared by joining. A shared collection can be view only or let the household add recipes. Backups made before this version restore only into the version that made them, as with every database migration.
