@@ -671,6 +671,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pantry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Your pantry, made if you have none */
+        put: operations["ensurePantry"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/shopping-lists": {
         parameters: {
             query?: never;
@@ -1312,6 +1329,7 @@ export interface components {
             name: string;
             ownerName: string;
             isOwner: boolean;
+            isPantry: boolean;
             /** @enum {string} */
             permissionType: "none" | "ReadPermission" | "WritePermission";
             permissions: components["schemas"]["PermissionOverrides"];
@@ -1421,21 +1439,12 @@ export interface components {
             favouriteCount: number;
             adaptationCount: number;
         };
-        ShoppingListSummary: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            /** Format: date-time */
-            dateCreated: string;
-            isOwner: boolean;
-            ownerName: string;
-            itemCount: number;
-            uncheckedCount: number;
-        };
         ShoppingList: {
             /** Format: uuid */
             id: string;
             name: string;
+            /** @enum {string} */
+            kind: "list" | "pantry";
             /** Format: date-time */
             dateCreated: string;
             isOwner: boolean;
@@ -1450,6 +1459,20 @@ export interface components {
             quantity: components["schemas"]["Quantity"];
             unitText: string | null;
             checked: boolean;
+            onHand: boolean;
+        };
+        ShoppingListSummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: "list" | "pantry";
+            /** Format: date-time */
+            dateCreated: string;
+            isOwner: boolean;
+            ownerName: string;
+            itemCount: number;
+            uncheckedCount: number;
         };
         ShoppingListInput: {
             name: string;
@@ -4967,6 +4990,44 @@ export interface operations {
             };
             /** @description Too many requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    ensurePantry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Your pantry */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShoppingList"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

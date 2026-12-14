@@ -1,6 +1,7 @@
 // Shopping lists, after schema.org ItemList: a named list whose itemListElement are the things to buy.
 import type { Quantity } from '@tanoor/core/recipes';
-import { boolean, index, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { boolean, check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { users } from './auth';
 
 export const shoppingLists = pgTable(
@@ -11,9 +12,17 @@ export const shoppingLists = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
+    /** Extension on ItemList: a pantry lists what you already have, not what to buy. */
+    kind: text('kind', { enum: ['list', 'pantry'] })
+      .notNull()
+      .default('list'),
     dateCreated: timestamp('date_created', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index('shopping_lists_owner_idx').on(t.ownerUserId)],
+  (t) => [
+    index('shopping_lists_owner_idx').on(t.ownerUserId),
+    check('shopping_lists_kind', sql`${t.kind} in ('list', 'pantry')`),
+    uniqueIndex('shopping_lists_pantry_idx').on(t.ownerUserId).where(sql`${t.kind} = 'pantry'`),
+  ],
 );
 
 export const shoppingListItems = pgTable(

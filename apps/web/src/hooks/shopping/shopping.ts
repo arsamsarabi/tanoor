@@ -19,8 +19,8 @@ export type ShoppingItemPatch = Schemas['ShoppingItemPatch'];
 const ALL = ['shopping-lists', 'all'] as const;
 const one = (id: string): readonly string[] => ['shopping-lists', 'one', id];
 
-const refresh = (qc: QueryClient, id: string): Promise<unknown> =>
-  Promise.all([qc.invalidateQueries({ queryKey: one(id) }), qc.invalidateQueries({ queryKey: ALL })]);
+/** Every list, not just the changed one: what is in a pantry decides the marks on all the others. */
+const refresh = (qc: QueryClient): Promise<unknown> => qc.invalidateQueries({ queryKey: ['shopping-lists'] });
 
 const editItems = (qc: QueryClient, id: string, change: (items: ShoppingItem[]) => ShoppingItem[]): void => {
   qc.setQueryData<ShoppingList>(one(id), (list) =>
@@ -43,6 +43,18 @@ export const useShoppingList = (id: string): UseQueryResult<ShoppingList, ApiErr
       unwrap(await api.GET('/shopping-lists/{id}', { params: { path: { id } } })),
   });
 
+/**
+ * The id of your pantry, asked for (and made) only when the lists hold none. Outside the lists' query key, so
+ * refetching them never repeats the write.
+ */
+export const useEnsurePantry = (missing: boolean): UseQueryResult<string, ApiError> =>
+  useQuery({
+    queryKey: ['pantry'],
+    enabled: missing,
+    staleTime: Number.POSITIVE_INFINITY,
+    queryFn: async (): Promise<string> => unwrap(await api.PUT('/pantry')).id,
+  });
+
 export function useCreateShoppingList(): UseMutationResult<ShoppingList, ApiError, string> {
   const qc = useQueryClient();
   return useMutation<ShoppingList, ApiError, string>({
@@ -57,7 +69,7 @@ export function useRenameShoppingList(id: string): UseMutationResult<ShoppingLis
   return useMutation<ShoppingList, ApiError, string>({
     mutationFn: async (name: string): Promise<ShoppingList> =>
       unwrap(await api.PATCH('/shopping-lists/{id}', { params: { path: { id } }, body: { name } })),
-    onSuccess: () => refresh(qc, id),
+    onSuccess: () => refresh(qc),
   });
 }
 
@@ -77,8 +89,11 @@ export function useAddShoppingItem(id: string): UseMutationResult<ShoppingItem, 
     mutationFn: async (body: ShoppingItemInput): Promise<ShoppingItem> =>
       unwrap(await api.POST('/shopping-lists/{id}/items', { params: { path: { id } }, body })),
     onSuccess: (item: ShoppingItem) => {
-      editItems(qc, id, (items) => [...items, item]);
-      return refresh(qc, id);
+      // A pantry answers with the item it already had, so replace rather than append.
+      editItems(qc, id, (items) =>
+        items.some((i) => i.id === item.id) ? items.map((i) => (i.id === item.id ? item : i)) : [...items, item],
+      );
+      return refresh(qc);
     },
   });
 }
@@ -90,7 +105,7 @@ export function useChangeShoppingItem(id: string): UseMutationResult<ShoppingIte
   return useMutation<ShoppingItem, ApiError, ItemChange>({
     mutationFn: async ({ itemId, patch }: ItemChange): Promise<ShoppingItem> =>
       unwrap(await api.PATCH('/shopping-lists/{id}/items/{itemId}', { params: { path: { id, itemId } }, body: patch })),
-    onSuccess: () => refresh(qc, id),
+    onSuccess: () => refresh(qc),
   });
 }
 
@@ -119,7 +134,7 @@ export function useTickShoppingItem(id: string): UseMutationResult<void, ApiErro
     },
     onError: (_error: ApiError, { itemId, checked }: Tick) => show({ itemId, checked: !checked }),
     // Refetch once, after the last of a quick run of ticks, so an earlier answer can't untick a later one.
-    onSettled: () => (qc.isMutating({ mutationKey }) === 1 ? refresh(qc, id) : undefined),
+    onSettled: () => (qc.isMutating({ mutationKey }) === 1 ? refresh(qc) : undefined),
   });
 }
 
@@ -131,7 +146,7 @@ export function useRemoveShoppingItem(id: string): UseMutationResult<void, ApiEr
     },
     onSuccess: (_data: unknown, itemId: string) => {
       editItems(qc, id, (items) => items.filter((i) => i.id !== itemId));
-      return refresh(qc, id);
+      return refresh(qc);
     },
   });
 }

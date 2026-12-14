@@ -1101,7 +1101,10 @@
     "data": "Your data",
     "general": "General",
     "people": "People",
-    "backup": "Backup"
+    "backup": "Backup",
+    "shopping": "Shopping sections",
+    "lists": "Lists",
+    "pantry": "Pantry"
   },
   "multiSelect": {
     "search": "Search",
@@ -1112,7 +1115,7 @@
     "title": "Households",
     "one": "Household",
     "back": "Households",
-    "intro": "Share chosen recipes, collections and shopping lists with the people you cook with. Joining shares nothing of yours by itself.",
+    "intro": "Share chosen recipes, collections, shopping lists and your pantry with the people you cook with. Joining shares nothing of yours by itself.",
     "none": "You're not in a household yet. Start one, or join with a code.",
     "start": "Start a household",
     "name": "Household name",
@@ -1121,7 +1124,7 @@
     "settings": "Settings",
     "delete": "Delete household",
     "deleteTitle": "Delete {{name}}?",
-    "deleteBody": "Everyone leaves it and nothing is shared through it any more. Recipes, collections and shopping lists stay with their owners.",
+    "deleteBody": "Everyone leaves it and nothing is shared through it any more. Recipes, collections, shopping lists and pantries stay with their owners.",
     "cancel": "Cancel",
     "loadError": "Couldn't load your households.",
     "saveError": "Couldn't save that. Try again.",
@@ -1178,7 +1181,7 @@
     },
     "shared": {
       "title": "Shared here",
-      "intro": "Share a recipe, a collection or a shopping list from its own page.",
+      "intro": "Share a recipe, a collection, a shopping list or a pantry from its own page.",
       "none": "Nothing is shared here yet.",
       "recipe": "Recipe by {{name}}",
       "collection": "Collection by {{name}}",
@@ -1186,7 +1189,8 @@
       "stopNamed": "Stop sharing {{name}}",
       "loadError": "Couldn't load what is shared.",
       "shoppingList": "Shopping list by {{name}}",
-      "canAdd": "You can add recipes"
+      "canAdd": "You can add recipes",
+      "pantry": "Pantry by {{name}}"
     },
     "share": {
       "open": "Share with household",
@@ -1199,13 +1203,15 @@
       "about": {
         "recipe": "Everyone in the household can see it. Only you can change it.",
         "collection": "Everyone in the household can see your recipes in this collection, including ones you add later. Choose Can add recipes to let everyone but viewers put recipes in and take them out.",
-        "shoppingList": "Owners, admins and members can add and tick off items; viewers can only look. Only you can rename, delete or share the list."
+        "shoppingList": "Owners, admins and members can add and tick off items; viewers can only look. Only you can rename, delete or share the list.",
+        "pantry": "Owners, admins and members can add and remove things; viewers can only look. What's in it is marked 'Already have' on their shopping lists. Only you can change who sees it."
       },
       "loadError": "Couldn't load your households.",
       "saveError": "Couldn't change sharing. Try again.",
       "levelFor": "What {{name}} can do",
       "view": "Can view",
-      "add": "Can add recipes"
+      "add": "Can add recipes",
+      "pantryTitle": "Share your pantry"
     },
     "errors": {
       "notAllowed": "Your role in this household doesn't allow that.",
@@ -1220,7 +1226,6 @@
   "shopping": {
     "offline": "You are offline. Changes need a connection.",
     "lists": {
-      "title": "Shopping lists",
       "nameLabel": "List name",
       "add": "Add list",
       "loadError": "Couldn't load your shopping lists.",
@@ -1251,7 +1256,8 @@
       "deleteBody": "The list and everything on it are deleted.",
       "sharedBy": "Shared by {{name}}.",
       "sharedByReadOnly": "Shared by {{name}}. You can look, but not change it.",
-      "emptyReadOnly": "Nothing has been added yet."
+      "emptyReadOnly": "Nothing has been added yet.",
+      "alreadyHave": "Already have"
     },
     "item": {
       "title": "Edit item",
@@ -1264,6 +1270,25 @@
       "more": "One more",
       "amountError": "Use a number, such as 2, 1½ or 2-3.",
       "remove": "Remove from list"
+    },
+    "pantry": {
+      "title": "Pantry",
+      "ownedBy": "{{name}}'s pantry",
+      "intro": "What you already have at home. Matching things on your shopping lists are marked 'Already have'.",
+      "addLabel": "Add to the pantry",
+      "addHint": "Just the name, such as potatoes. No need to say how much.",
+      "emptyTitle": "Your pantry is empty",
+      "empty": "Add what you usually have in, and your lists will show what you don't need to buy.",
+      "emptyShared": "Nothing in this pantry yet.",
+      "count": "In your pantry: {{count}}",
+      "countShared": "In this pantry: {{count}}",
+      "already": "{{name}} is already in the pantry.",
+      "removeNamed": "Remove {{name}}",
+      "removeError": "Couldn't remove that. Try again.",
+      "loadError": "Couldn't load your pantry.",
+      "sharedTitle": "Shared with you",
+      "inIt": "In it: {{count}}",
+      "back": "Pantry"
     }
   }
 }
