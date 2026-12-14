@@ -121,7 +121,8 @@ test('@planner plan a meal, change it, see the month, plan from a recipe and rem
     await sheet.getByRole('button', { name: 'Add to plan' }).click();
     await expect(page.getByText(/Added to your plan for/)).toBeVisible();
     await page.goto('/planner');
-    await page.getByRole('link', { name: recipeName }).click();
+    await page.getByRole('button', { name: `Edit ${recipeName}` }).click();
+    await sheet.getByRole('link', { name: `Recipe: ${recipeName}` }).click();
     await expect(page.getByRole('heading', { level: 1, name: recipeName })).toBeVisible();
   });
 

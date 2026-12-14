@@ -230,7 +230,7 @@ What you already have at home: names only, never amounts, dates or ticks. It liv
 ### Meal planner
 
 - `/planner`, from the dock or Tools: **Week** (the default) and **Month**, both in the address, with Previous, **Today** and Next. Weeks start on Monday. **Add meal** is the primary; **Meal times** is beside it.
-- **Week:** seven days in one bordered box, divided by hairlines: a list on phones, seven columns from `lg`. Today is tinted `muted` and says Today. A meal shows its slot and time, its name (a link to the recipe when you can read it), the household it belongs to and a note. A pencil edits it; a household viewer gets no pencil. Each day has its own **+**.
+- **Week:** seven days in one bordered box, divided by hairlines: a list on phones, seven columns from `lg`. Today is tinted `muted` and says Today. A meal is a card: slot and time, name, a `secondary` chip with the household it belongs to, and a note. The whole card opens it for editing, and the sheet links to the recipe. A household viewer's card opens nothing; there, and offline, the name links to the recipe. Each day has its own **+**.
 - **Month:** a seven-column grid; each day is one link to its week. Phones show how many meals, from `md` the names.
 - **One Sheet** adds and edits: **Plan for** (My meals or a household, the last one used already chosen), **Recipe or meal** (one field: your matching recipes are offered, any other text is kept as written), date, meal pills, time, servings, notes. **Remove from plan** needs no confirm.
 - A recipe's More menu has **Add to meal plan**, the way to plan a shared or public recipe.

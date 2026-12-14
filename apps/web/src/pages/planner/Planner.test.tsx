@@ -45,14 +45,21 @@ const render = (view?: 'month'): void => {
 
 afterEach(() => Object.defineProperty(navigator, 'onLine', { value: true, configurable: true }));
 
-test('the week: each meal under its day, a link to the recipe, no pencil on one you may only read', async () => {
+test('the week: each meal under its day, opened by its card; one you may only read links to the recipe', async () => {
   const fake = api([
     meal(),
     meal({ id: '55555555-5555-4555-8555-555555555555', name: 'Toast', workFeatured: null, canEdit: false }),
+    meal({ id: '66666666-6666-4666-8666-666666666666', name: 'Soup', canEdit: false }),
   ]);
   render();
-  expect((await screen.findByRole('link', { name: 'Red lentil dal' })).getAttribute('href')).toBe(`/recipes/${RECIPE}`);
-  expect(screen.getByRole('button', { name: 'Edit Red lentil dal' })).toBeTruthy();
+  expect((await screen.findByRole('link', { name: 'Soup' })).getAttribute('href')).toBe(`/recipes/${RECIPE}`);
+  expect(screen.queryByRole('link', { name: 'Red lentil dal' })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'Edit Red lentil dal' }));
+  const opened = await screen.findByRole('dialog', { name: 'Edit meal' });
+  expect(within(opened).getByRole('link', { name: 'Recipe: Red lentil dal' }).getAttribute('href')).toBe(
+    `/recipes/${RECIPE}`,
+  );
+  await userEvent.keyboard('{Escape}');
   expect(screen.queryByRole('button', { name: 'Edit Toast' })).toBeNull();
   expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(7);
   const asked = new URL(fake.requests.find((r) => r.url.includes('from='))?.url ?? '');
