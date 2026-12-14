@@ -32,8 +32,11 @@ const MANAGED = new Set([
   'created',
   'sequence',
 ]);
-/** Never kept: they could send invitations or point other members at a stranger's file. */
-const DROPPED = new Set(['attendee', 'organizer', 'attach', 'method']);
+/**
+ * Never kept: they could send invitations or point other members at a stranger's address. X-ALT-DESC is a
+ * second, HTML description that would outlive a change to the first.
+ */
+const DROPPED = new Set(['attendee', 'organizer', 'attach', 'method', 'image', 'conference', 'x-alt-desc']);
 
 export interface CalendarMeal {
   uid: string;

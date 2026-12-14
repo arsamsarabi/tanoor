@@ -52,6 +52,8 @@ describe('meal events', () => {
         'X-APPLE-THING:keep',
         'ATTENDEE:mailto:someone@example.com',
         'ATTACH:https://evil.example/x',
+        'IMAGE;VALUE=URI:https://evil.example/i.png',
+        'X-ALT-DESC;FMTTYPE=text/html:<a href="https://evil.example">old</a>',
         'URL:https://evil.example/recipes/1',
         'BEGIN:VALARM',
         'ACTION:DISPLAY',

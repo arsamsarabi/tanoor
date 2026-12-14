@@ -33,6 +33,8 @@ BEGIN
     SELECT name INTO moved_name FROM meal_plan_changes
     WHERE entry_id = OLD.id AND (owner_user_id = OLD.owner_user_id OR household_id = OLD.household_id);
     PERFORM meal_plan_touch(OLD.owner_user_id, OLD.household_id, OLD.id, NULL, true);
+    -- What one calendar's apps added (reminders, their own properties) does not follow it to other readers.
+    UPDATE meal_plan_caldav SET extra = NULL WHERE entry_id = NEW.id;
   END IF;
   PERFORM meal_plan_touch(NEW.owner_user_id, NEW.household_id, NEW.id, moved_name, false);
   RETURN NULL;

@@ -279,12 +279,15 @@ Apply to MVP image jobs and future import jobs.
 
 ---
 
-## 12. Integration: Homa (later milestone)
+## 12. Calendar connections
 
-- Separate accounts; OAuth2/OIDC-style linking.
-- Tanoor remains source of truth for recipes and meal-plan data.
-- Homa meal plan requires connected Tanoor; disconnect does not delete either side.
-- Verify Homa API contract before implementation; Tanoor in-app meal planner ships independently first.
+Nothing is Homa-specific: Homa connects like any calendar app. Meal plans stay in Tanoor.
+
+- **CalDAV** at `/dav` (found from `/.well-known/caldav`): "My meals" and one calendar per household, read-only for viewers, with the same rules as the web (`mealPlanActions`). HTTP Basic with the account's email and an app password, which opens `/dav` only. The protocol handler (`apps/server/src/calendar/protocol`) sees a store interface only.
+- **ICS feed** at `/feeds/<token>.ics`: read-only, off by default, one secret address per person, in UTC.
+- App passwords and feed tokens are stored as SHA-256 hashes. A password change or reset revokes them.
+- A change log (`meal_plan_changes`, written by triggers) gives each event its ETag and each calendar its sync token and deletions.
+- A household calendar is one object for every member, so it links only Public recipes.
 
 ---
 

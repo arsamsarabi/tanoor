@@ -226,6 +226,23 @@ describe.skipIf(!testDatabaseUrl)('calendar connections', () => {
     expect((await object(bob, home, meal.id)).ics).toContain('SUMMARY:Mover');
   });
 
+  test('what a calendar app added stays behind when the meal moves to other readers', async () => {
+    const event = ics('private', 'DTSTART:20270309T190000', 'X-HOME:my address');
+    expect((await dav(ann, 'PUT', at(ann, 'mine', 'private'), event)).status).toBe(201);
+    expect((await object(ann, 'mine', 'private')).ics).toContain('X-HOME:my address');
+    const meal = (await meals(ann)).find((m) => m.startDate === '2027-03-09') as Meal;
+    await api.call('PATCH', `/meal-plan/entries/${meal.id}`, ann.cookie, { householdId: home, version: 1 });
+    expect((await object(bob, home, 'private')).ics).not.toContain('X-HOME');
+  });
+
+  test('hostile XML and names are refused without failing', async () => {
+    const bomb = `<!DOCTYPE p [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;">]><d:propfind xmlns:d="DAV:"><d:prop><d:displayname>&b;</d:displayname></d:prop></d:propfind>`;
+    const res = await dav(ann, 'PROPFIND', '/dav/', bomb, { depth: '0' });
+    expect([207, 400]).toContain(res.status);
+    expect((await res.text()).length).toBeLessThan(2000);
+    expect((await dav(ann, 'GET', `${at(ann, 'mine')}%00.ics`)).status).toBe(404);
+  });
+
   test('two creates of one new object at once: one wins', async () => {
     const put = () =>
       dav(ann, 'PUT', at(ann, 'mine', 'race'), ics('race', 'DTSTART:20270305T190000'), { 'if-none-match': '*' });

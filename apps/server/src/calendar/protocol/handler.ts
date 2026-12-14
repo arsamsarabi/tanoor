@@ -140,11 +140,13 @@ function hrefs(userId: string): {
 function segments(pathname: string): string[] | null {
   if (pathname !== DAV_ROOT && !pathname.startsWith(`${DAV_ROOT}/`)) return null;
   try {
-    return pathname
+    const parts = pathname
       .slice(DAV_ROOT.length)
       .split('/')
       .filter(Boolean)
       .map((s) => decodeURIComponent(s));
+    // Postgres text holds no NUL.
+    return parts.some((s) => s.includes('\0')) ? null : parts;
   } catch {
     return null;
   }
@@ -333,7 +335,7 @@ class Handler {
 
     if (is(body, CALDAV, 'calendar-multiget')) {
       const out: DavResponse[] = [];
-      const wanted: string[] = [];
+      const wanted = new Set<string>();
       for (const h of children(body, DAV, 'href').map(text)) {
         let path: string;
         try {
@@ -344,10 +346,10 @@ class Handler {
         const target = await this.resolve(path);
         // Once each: a body repeating one href must not multiply the answer.
         if (target?.kind === 'object' && target.c.id === c.id) {
-          if (!wanted.includes(target.name)) wanted.push(target.name);
+          wanted.add(target.name);
         } else out.push({ href: h, status: 404 });
       }
-      out.push(...(await this.fetched(c, wanted, props)));
+      out.push(...(await this.fetched(c, [...wanted], props)));
       return new Response(multistatus(out), { status: 207, headers: XML });
     }
 
