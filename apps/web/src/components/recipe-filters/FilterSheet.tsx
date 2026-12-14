@@ -1,9 +1,16 @@
 import { IconPlus, IconX } from '@tabler/icons-react';
-import { type Allergen, DIFFICULTIES, type Difficulty, type RestrictedDiet } from '@tanoor/core/recipes';
+import {
+  ALLERGENS,
+  type Allergen,
+  DIFFICULTIES,
+  type Difficulty,
+  RESTRICTED_DIETS,
+  type RestrictedDiet,
+} from '@tanoor/core/recipes';
 import { Direction } from 'radix-ui';
 import { type ReactElement, type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LabelFields } from '@/components/label-fields';
+import { MultiSelect } from '@/components/multi-select';
 import { TextField } from '@/components/text-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -183,13 +190,22 @@ function FilterForm({
           ingredients={draft.ingredient ?? []}
           onChange={(v: string[]): void => set({ ingredient: v })}
         />
-        <LabelFields
-          dietsLegend={t('filters.diet')}
-          allergensLegend={t('filters.allergenFree')}
-          diets={draft.diet ?? []}
-          allergens={draft.allergenFree ?? []}
-          onDiets={(v: RestrictedDiet[]): void => set({ diet: v })}
-          onAllergens={(v: Allergen[]): void => set({ allergenFree: v })}
+        <p className="text-small text-muted-foreground">{t('recipes.labels.disclaimer')}</p>
+        <MultiSelect
+          legend={t('filters.diet')}
+          placeholder={t('preferences.chooseDiets')}
+          options={RESTRICTED_DIETS}
+          label={(o: RestrictedDiet): string => t(`recipes.diets.${o}`)}
+          value={draft.diet ?? []}
+          onChange={(v: RestrictedDiet[]): void => set({ diet: v })}
+        />
+        <MultiSelect
+          legend={t('filters.allergenFree')}
+          placeholder={t('preferences.chooseAllergens')}
+          options={ALLERGENS}
+          label={(o: Allergen): string => t(`recipes.allergens.${o}`)}
+          value={draft.allergenFree ?? []}
+          onChange={(v: Allergen[]): void => set({ allergenFree: v })}
         />
         {mode === 'library' ? (
           <>

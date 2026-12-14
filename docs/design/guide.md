@@ -186,8 +186,9 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 Library and Explore share one bar (`components/recipe-filters`), above the grid.
 
-- A labelled search box (applied after a 300 ms pause or on Enter), then a **Filters** button that opens a **Sheet** from the inline-end edge. The button shows how many filters are on: "Filters (2)".
-- The Sheet edits a draft and applies it with **Show recipes**, so typing a cuisine doesn't reload the list per letter. It holds time (up to 15 to 120 min), difficulty, cuisine, ingredients (add and remove as chips; every one must appear), diet and free-from checkboxes. Library adds category, tag and a Favourites only switch; Explore doesn't, since those are the viewer's private labels.
+- One row: the search box (applied after a 300 ms pause or on Enter), Explore's sort, then **Filters**. Search and sort have screen-reader labels only; below 640 px sort and Filters are 44 px icon buttons, with the number of filters beside the Filters icon.
+- **Filters** is a button that opens a **Sheet** from the inline-end edge. The button shows how many filters are on: "Filters (2)".
+- The Sheet edits a draft and applies it with **Show recipes**, so typing a cuisine doesn't reload the list per letter. It holds time (up to 15 to 120 min), difficulty, cuisine, ingredients (add and remove as chips; every one must appear), diet and free-from multi-selects (a searchable dropdown of checkboxes, chosen ones as removable chips). Library adds category, tag and a Favourites only switch; Explore doesn't, since those are the viewer's private labels.
 - Active filters sit under the bar as removable chips (the remove button is a 44 px target named "Remove filter: Vegan"), then **Clear all**, which also empties the search box.
 - A polite status line says "Recipes shown: 12" (or "so far, more to load") so screen-reader users hear the result change.
 - Filters are URL state, so a view is linkable and Back works. An empty result says "No recipes match these filters." with **Clear all**; an empty library shows its first-use state instead (States, below).
@@ -207,7 +208,7 @@ A signed-in viewer's recipe page has a **favourite toggle** (outline icon button
 
 ### Explore card
 
-The library card plus one line under the metadata: "By {author}". Explore opens at `/`, with a sort select (Newest, Recently updated, Most favourited, Most adapted) above the filter bar. A visitor turned away (401) is asked to sign in; a rate-limited one (429) is told to wait.
+The library card plus one line under the metadata: "By {author}". Explore opens at `/`, with a sort select (Newest, Recently updated, Most favourited, Most adapted) in the filter bar's row. A visitor turned away (401) is asked to sign in; a rate-limited one (429) is told to wait.
 
 ### Shopping lists
 

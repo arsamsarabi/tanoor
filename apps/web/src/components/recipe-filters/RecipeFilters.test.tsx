@@ -72,7 +72,9 @@ test('the sheet edits a draft and applies it together; the search text is kept',
   const ingredient = within(sheet).getByLabelText('Ingredient');
   await userEvent.type(ingredient, 'rice{Enter}');
   expect(within(sheet).getByRole('button', { name: 'Remove rice' })).toBeTruthy();
-  await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Vegan' }));
+  await userEvent.click(within(sheet).getByRole('button', { name: 'Choose diets' }));
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Vegan' }));
+  await userEvent.keyboard('{Escape}');
   await userEvent.type(within(sheet).getByLabelText('Cuisine'), 'Indian');
   expect(seen).toHaveLength(0);
   await userEvent.click(within(sheet).getByRole('button', { name: 'Show recipes' }));

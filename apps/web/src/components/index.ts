@@ -6,7 +6,6 @@ export { EmptyState } from './empty-state';
 export { FormError } from './form-error';
 export { HouseholdShare, HouseholdShareSheet } from './household-share';
 export { InstanceGate } from './instance-gate';
-export { LabelFields } from './label-fields';
 export { LoadError } from './load-error';
 export { NeedsConnection } from './needs-connection';
 export { OfflineBanner } from './offline-banner';
