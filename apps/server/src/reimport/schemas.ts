@@ -26,6 +26,23 @@ export const ImportResult = z
         z.object({ name: z.string(), reason: z.enum(['exists', 'limit', 'unreadable']) }).openapi('SkippedList'),
       ),
     }),
+    meals: z.object({
+      added: z.number().int(),
+      /** Planned here already. */
+      alreadyThere: z.number().int(),
+      /** Added without their recipe, which isn't here: they keep its name. */
+      namedOnly: z.number().int(),
+      skipped: z.array(
+        z
+          .object({
+            name: z.string(),
+            /** The meal's day; null when the file doesn't say a usable one. */
+            startDate: z.string().nullable(),
+            reason: z.enum(['dayFull', 'planFull', 'duplicate', 'unreadable']),
+          })
+          .openapi('SkippedMeal'),
+      ),
+    }),
     /** Photos, earlier versions and labels that could not be brought across. */
     photosLeftOut: z.number().int(),
     versionsLeftOut: z.number().int(),

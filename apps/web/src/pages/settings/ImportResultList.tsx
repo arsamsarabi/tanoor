@@ -54,7 +54,11 @@ function Group({
 /** Everything the import did and did not do, so nothing is left out silently. */
 export function ImportResultList({ result }: { readonly result: ImportResult }): ReactElement {
   const { t } = useTranslation();
-  const { recipes, shoppingLists } = result;
+  const { recipes, shoppingLists, meals } = result;
+  const skippedMeals = (reason: ImportResult['meals']['skipped'][number]['reason']): Item[] =>
+    meals.skipped
+      .filter((m) => m.reason === reason)
+      .map((m) => ({ id: null, name: m.startDate ? `${m.name} (${m.startDate})` : m.name }));
   const skipped = (reason: Skipped['reason']): Skipped[] => recipes.skipped.filter((s) => s.reason === reason);
   const lists = (reason: ImportResult['shoppingLists']['skipped'][number]['reason']): Item[] =>
     shoppingLists.skipped.filter((s) => s.reason === reason).map((s) => ({ id: null, name: s.name }));
@@ -90,6 +94,16 @@ export function ImportResultList({ result }: { readonly result: ImportResult }):
       <Group title={t('preferences.import.listsExisting')} items={lists('exists')} />
       <Group title={t('preferences.import.listsLimit')} items={lists('limit')} />
       <Group title={t('preferences.import.listsUnreadable')} items={lists('unreadable')} />
+      {(['added', 'alreadyThere', 'namedOnly'] as const).map((key) =>
+        meals[key] > 0 ? (
+          <p key={key} className="text-small">
+            {t(`preferences.import.meals.${key}`, { count: meals[key] })}
+          </p>
+        ) : null,
+      )}
+      {(['dayFull', 'planFull', 'duplicate', 'unreadable'] as const).map((reason) => (
+        <Group key={reason} title={t(`preferences.import.meals.${reason}`)} items={skippedMeals(reason)} />
+      ))}
       {(['photosLeftOut', 'versionsLeftOut', 'labelsLeftOut'] as const).map((key) =>
         result[key] > 0 ? (
           <p key={key} className="text-small">

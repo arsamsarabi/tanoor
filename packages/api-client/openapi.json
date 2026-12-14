@@ -2616,6 +2616,32 @@
               "skipped"
             ]
           },
+          "meals": {
+            "type": "object",
+            "properties": {
+              "added": {
+                "type": "integer"
+              },
+              "alreadyThere": {
+                "type": "integer"
+              },
+              "namedOnly": {
+                "type": "integer"
+              },
+              "skipped": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SkippedMeal"
+                }
+              }
+            },
+            "required": [
+              "added",
+              "alreadyThere",
+              "namedOnly",
+              "skipped"
+            ]
+          },
           "photosLeftOut": {
             "type": "integer"
           },
@@ -2629,6 +2655,7 @@
         "required": [
           "recipes",
           "shoppingLists",
+          "meals",
           "photosLeftOut",
           "versionsLeftOut",
           "labelsLeftOut"
@@ -2694,6 +2721,32 @@
         },
         "required": [
           "name",
+          "reason"
+        ]
+      },
+      "SkippedMeal": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "dayFull",
+              "planFull",
+              "duplicate",
+              "unreadable"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "startDate",
           "reason"
         ]
       },
