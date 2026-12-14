@@ -167,6 +167,7 @@ How the signed-in app is put together. The look and the rules for each piece are
 - A cover image is not required to share: a recipe without one shows the placeholder.
 - **All checks server-side**; UI hiding is not security.
 - Shopping lists: `shoppingListActions` (`packages/core/src/shopping`) decides who may view, edit (items) or manage (rename, delete) a list: its owner everything, and through a household grant (`resource_grants`) owners, admins and members view and change items while viewers only view. Rename, delete and sharing stay with the list owner; a grant works only while that owner is a member. A list you may not view answers 404.
+- Pantry: a shopping list of `kind` `pantry`, at most one a user (`PUT /api/pantry` makes it), with the same grants and roles. Its items are names only; it cannot be renamed or deleted and does not count towards the 50 lists. The server sets `onHand` on unticked list items that match (`onHandMatcher`, `packages/core/src/shopping`) anything in a pantry the viewer may view. Matching is whole names and simple English plurals only, since a false match makes someone not buy what they need. Nothing is removed from a list; Phase 4 list generation calls the same function to leave matches out.
 - Future: Followers / Subscribers (instance feature flag for subscriptions).
 
 ### 7.4 Organisation

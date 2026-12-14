@@ -81,6 +81,20 @@ describe.skipIf(!testDatabaseUrl)('re-import of an export', () => {
   const create = async (cookie: string, body: Record<string, unknown>): Promise<string> =>
     ((await (await api.call('POST', '/recipes', cookie, body)).json()) as { id: string }).id;
 
+  const lists = async (cookie: string): Promise<{ name: string; kind: string; items: string[] }[]> => {
+    const all = (await (await api.call('GET', '/shopping-lists', cookie)).json()) as { id: string }[];
+    return Promise.all(
+      all.map(async ({ id }) => {
+        const list = (await (await api.call('GET', `/shopping-lists/${id}`, cookie)).json()) as {
+          name: string;
+          kind: string;
+          itemListElement: { name: string }[];
+        };
+        return { name: list.name, kind: list.kind, items: list.itemListElement.map((i) => i.name) };
+      }),
+    );
+  };
+
   beforeAll(async () => {
     t = await freshDb();
     api = recipeApi(t);
@@ -100,6 +114,8 @@ describe.skipIf(!testDatabaseUrl)('re-import of an export', () => {
       id: string;
     };
     for (const name of ['potatoes', 'leeks']) await api.call('POST', `/shopping-lists/${list.id}/items`, ann, { name });
+    const { id: pantry } = (await (await api.call('PUT', '/pantry', ann)).json()) as { id: string };
+    await api.call('POST', `/shopping-lists/${pantry}/items`, ann, { name: 'rice' });
     file = await download(ann);
   });
   afterAll(() => t.drop());
@@ -109,14 +125,17 @@ describe.skipIf(!testDatabaseUrl)('re-import of an export', () => {
     const result = await run(ann, file);
     expect(result.recipes.skipped.map((s) => s.reason)).toEqual(['identical']);
     expect(result.recipes.added).toEqual([]);
-    expect(result.shoppingLists.skipped).toEqual([{ name: 'Saturday', reason: 'exists' }]);
+    expect(result.shoppingLists.skipped).toEqual([
+      { name: 'Saturday', reason: 'exists' },
+      { name: 'Pantry', reason: 'exists' },
+    ]);
     expect(await count('recipes', 'owner_user_id', ann)).toBe(before);
   });
 
   test('into another account: a Private copy with photo, history, filing and lists, and no twin later', async () => {
     const first = await run(cat, file);
     expect(first.recipes.added.map((r) => r.name)).toEqual(['Soup']);
-    expect(first.shoppingLists.added).toEqual(['Saturday']);
+    expect(first.shoppingLists.added).toEqual(['Saturday', 'Pantry']);
     expect(first).toMatchObject({ photosLeftOut: 0, versionsLeftOut: 0, labelsLeftOut: 0 });
     const id = first.recipes.added[0]?.id ?? '';
     expect(id).not.toBe(soupId);
@@ -125,12 +144,10 @@ describe.skipIf(!testDatabaseUrl)('re-import of an export', () => {
     expect(recipe.image).toBeString();
     const note = (await (await api.call('GET', `/recipes/${id}/cooking-note`, cat)).json()) as { text: string };
     expect(note.text).toBe('Less salt');
-    const lists = (await (await api.call('GET', '/shopping-lists', cat)).json()) as { items?: unknown; id: string }[];
-    const all = Array.isArray(lists) ? lists : (lists as { items: { id: string }[] }).items;
-    const list = (await (await api.call('GET', `/shopping-lists/${all[0]?.id}`, cat)).json()) as {
-      itemListElement: { name: string }[];
-    };
-    expect(list.itemListElement.map((i) => i.name)).toEqual(['potatoes', 'leeks']);
+    expect(await lists(cat)).toEqual([
+      { name: 'Pantry', kind: 'pantry', items: ['rice'] },
+      { name: 'Saturday', kind: 'list', items: ['potatoes', 'leeks'] },
+    ]);
 
     const assets = await count('media_assets', 'owner_user_id', cat);
     const again = await run(cat, file, true);
@@ -159,6 +176,35 @@ describe.skipIf(!testDatabaseUrl)('re-import of an export', () => {
     // The photo it already had is reused.
     expect(await count('media_assets', 'owner_user_id', ann)).toBe(assets);
     expect((await run(ann, changed, true)).recipes.updated).toEqual([]);
+  });
+
+  test('a pantry comes back as the pantry, only into an empty one, each thing once', async () => {
+    const hal = await api.signUp('Hal');
+    const ensure = async (): Promise<string> =>
+      ((await (await api.call('PUT', '/pantry', hal)).json()) as { id: string }).id;
+    const entry = (kind: string, ...items: string[]): object => ({
+      name: 'Pantry',
+      kind,
+      itemListElement: items.map((name) => ({ name, quantity: { value: 2 }, unitText: 'kg', checked: true })),
+    });
+    const bundle = async (...entries: object[]): Promise<Uint8Array> =>
+      pack(replace(await unpack(file), 'shopping-lists.json', json(entries)));
+    await ensure();
+    // An ordinary list may be called Pantry too.
+    const result = await run(hal, await bundle(entry('pantry', 'Potatoes', 'potato'), entry('list', 'flour')));
+    expect(result.shoppingLists).toEqual({ added: ['Pantry', 'Pantry'], skipped: [] });
+    expect((await lists(hal)).map((l) => [l.kind, l.items]).sort()).toEqual([
+      ['list', ['flour']],
+      ['pantry', ['Potatoes']],
+    ]);
+    const { rows } = await t.pool.query(
+      'select quantity, unit_text, checked from shopping_list_items where list_id = $1',
+      [await ensure()],
+    );
+    expect(rows).toEqual([{ quantity: null, unit_text: null, checked: false }]);
+    // What has been used up since is not put back into a pantry that still holds something.
+    const again = await run(hal, await bundle(entry('pantry', 'eggs')));
+    expect(again.shoppingLists).toEqual({ added: [], skipped: [{ name: 'Pantry', reason: 'exists' }] });
   });
 
   test("someone else's recipe with the same id is left alone", async () => {

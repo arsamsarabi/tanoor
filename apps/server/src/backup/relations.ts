@@ -77,6 +77,8 @@ export function checkRelations(t: repo.BackupRows, mediaKeys: readonly string[])
   refers('a shared item', t.resource_grants, 'recipeId', recipes, true);
   refers('a shared item', t.resource_grants, 'collectionId', collections, true);
   unique('shopping lists', t.shopping_lists, 'id');
+  const pantries = t.shopping_lists.filter((l) => l.kind === 'pantry');
+  unique('pantries', pantries, 'ownerUserId');
   refers('a shopping list', t.shopping_lists, 'ownerUserId', users);
   refers('a shopping list item', t.shopping_list_items, 'listId', ids(t.shopping_lists, 'id'));
   refers('a shared item', t.resource_grants, 'shoppingListId', ids(t.shopping_lists, 'id'), true);

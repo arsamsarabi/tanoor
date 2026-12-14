@@ -18,6 +18,7 @@ import {
   searchColumnsOf,
   toSnapshot,
 } from '@tanoor/core/recipes';
+import { onHandMatcher } from '@tanoor/core/shopping';
 import { type Db, type Executor, repo } from '@tanoor/db';
 import { z } from 'zod';
 import { type MediaDeps, upload } from '@/media/media-service';
@@ -61,6 +62,8 @@ type Entry = z.infer<typeof Entry>;
 
 const ListEntry = ShoppingListInput.strip().extend({
   dateCreated: date.optional().catch(undefined),
+  // Absent from exports made before the pantry.
+  kind: z.enum(['list', 'pantry']).default('list'),
   itemListElement: z
     .array(ShoppingItemInput.strip().extend({ checked: z.boolean().catch(false) }))
     .max(SHOPPING_LIMITS.items),
@@ -286,29 +289,64 @@ async function update(tx: Executor, userId: string, p: Planned, id: string, resu
   result.recipes.updated.push({ id, name: saved.name });
 }
 
-/** A list is added unless the importer already has one of that name: lists are live, so none is merged. */
+type ListItems = z.infer<typeof ListEntry>['itemListElement'];
+
+/** Items sort by dateCreated, and now() is one instant for a whole transaction. */
+async function addItems(tx: Executor, listId: string, items: ListItems): Promise<void> {
+  const start = Date.now() - items.length;
+  for (const [i, values] of items.entries()) {
+    await repo.insertShoppingListItem(tx, listId, { ...values, dateCreated: new Date(start + i) });
+  }
+}
+
+/** The file's pantry fills an empty or missing one, as names only, each thing once. */
+async function fillPantry(tx: Executor, userId: string, items: ListItems): Promise<void> {
+  const names: string[] = [];
+  for (const { name } of items) if (!onHandMatcher(names)(name)) names.push(name);
+  const id = await repo.ensurePantry(tx, userId);
+  await addItems(
+    tx,
+    id,
+    names.map((name) => ({ name, checked: false })),
+  );
+}
+
+/**
+ * A list is added unless the importer already has one of that name, and the pantry only when theirs is
+ * empty: both are live, so neither is merged.
+ */
 async function addLists(tx: Executor, userId: string, raw: unknown[], result: Result): Promise<void> {
   const before = await repo.listShoppingListsForExport(tx, userId);
-  const have = new Set(before.map((l) => l.name.toLowerCase()));
-  let count = before.length;
+  const lists = before.filter((l) => l.kind === 'list');
+  const have = new Set(lists.map((l) => l.name.toLowerCase()));
+  let count = lists.length;
+  let stocked = before.some((l) => l.kind === 'pantry' && l.items.length > 0);
   for (const item of raw) {
     const parsed = ListEntry.safeParse(item);
     if (!parsed.success) {
       result.shoppingLists.skipped.push({ name: nameOf(item), reason: 'unreadable' });
       continue;
     }
-    const { name, dateCreated, itemListElement } = parsed.data;
+    const { name, kind, dateCreated, itemListElement } = parsed.data;
+    if (kind === 'pantry') {
+      // An empty pantry holds nothing to bring back.
+      if (itemListElement.length === 0) continue;
+      if (stocked) {
+        result.shoppingLists.skipped.push({ name, reason: 'exists' });
+        continue;
+      }
+      await fillPantry(tx, userId, itemListElement);
+      stocked = true;
+      result.shoppingLists.added.push(name);
+      continue;
+    }
     const reason = have.has(name.toLowerCase()) ? 'exists' : count >= SHOPPING_LIMITS.lists ? 'limit' : null;
     if (reason) {
       result.shoppingLists.skipped.push({ name, reason });
       continue;
     }
     const list = await repo.insertShoppingList(tx, userId, name, dateCreated);
-    // Items sort by dateCreated, and now() is one instant for a whole transaction.
-    const start = Date.now() - itemListElement.length;
-    for (const [i, values] of itemListElement.entries()) {
-      await repo.insertShoppingListItem(tx, list.id, { ...values, dateCreated: new Date(start + i) });
-    }
+    await addItems(tx, list.id, itemListElement);
     count++;
     result.shoppingLists.added.push(name);
   }

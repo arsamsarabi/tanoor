@@ -10,24 +10,24 @@ import { type SharedResource, useHouseholdShared, useLoadMore, useSetShared } fr
 const LINK =
   'rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring';
 
-function SharedLink({ resource: s }: { readonly resource: SharedResource }): ReactElement {
+function SharedLink({ resource: s, name }: { readonly resource: SharedResource; readonly name: string }): ReactElement {
   switch (s.resourceType) {
     case 'recipe':
       return (
         <Link to="/recipes/$recipeId" params={{ recipeId: s.resourceId }} className={LINK}>
-          {s.name}
+          {name}
         </Link>
       );
     case 'collection':
       return (
         <Link to="/collections/$collectionId" params={{ collectionId: s.resourceId }} className={LINK}>
-          {s.name}
+          {name}
         </Link>
       );
     case 'shoppingList':
       return (
         <Link to="/shopping/$listId" params={{ listId: s.resourceId }} className={LINK}>
-          {s.name}
+          {name}
         </Link>
       );
   }
@@ -47,38 +47,42 @@ export function SharedCard({ householdId }: { readonly householdId: string }): R
       {items ? (
         items.length ? (
           <ul ref={list} className="flex flex-col divide-y">
-            {items.map((s: SharedResource) => (
-              <li key={`${s.resourceType}-${s.resourceId}`} className="flex flex-wrap items-center gap-2 py-2">
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <SharedLink resource={s} />
-                  <span className="text-small text-muted-foreground">
-                    {t(`households.shared.${s.resourceType}`, { name: s.ownerName })}
-                    {s.resourceType === 'collection' && !s.isOwner && s.permissionType === 'WritePermission'
-                      ? ` · ${t('households.shared.canAdd')}`
-                      : null}
-                  </span>
-                </div>
-                {s.isOwner ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="h-11 px-4"
-                    disabled={set.isPending}
-                    aria-label={t('households.shared.stopNamed', { name: s.name })}
-                    onClick={() =>
-                      set.mutate({
-                        householdId,
-                        resourceType: s.resourceType,
-                        resourceId: s.resourceId,
-                        shared: false,
-                      })
-                    }
-                  >
-                    {t('households.shared.stop')}
-                  </Button>
-                ) : null}
-              </li>
-            ))}
+            {items.map((s: SharedResource) => {
+              // A pantry has no name of its own: the stored one is not translated.
+              const name = s.isPantry ? t('shopping.pantry.title') : s.name;
+              return (
+                <li key={`${s.resourceType}-${s.resourceId}`} className="flex flex-wrap items-center gap-2 py-2">
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <SharedLink resource={s} name={name} />
+                    <span className="text-small text-muted-foreground">
+                      {t(`households.shared.${s.isPantry ? 'pantry' : s.resourceType}`, { name: s.ownerName })}
+                      {s.resourceType === 'collection' && !s.isOwner && s.permissionType === 'WritePermission'
+                        ? ` · ${t('households.shared.canAdd')}`
+                        : null}
+                    </span>
+                  </div>
+                  {s.isOwner ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-11 px-4"
+                      disabled={set.isPending}
+                      aria-label={t('households.shared.stopNamed', { name })}
+                      onClick={() =>
+                        set.mutate({
+                          householdId,
+                          resourceType: s.resourceType,
+                          resourceId: s.resourceId,
+                          shared: false,
+                        })
+                      }
+                    >
+                      {t('households.shared.stop')}
+                    </Button>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p className="text-small">{t('households.shared.none')}</p>

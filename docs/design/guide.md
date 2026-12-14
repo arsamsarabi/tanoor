@@ -103,7 +103,7 @@ Motion comes from the `motion` package (Motion for React), through SmoothUI comp
 ## Layout
 
 - **Header:** logo on the start side, on the page gutter (16 px, 32 px from `md`). On the end side, the user menu: the avatar (the cook's initials) opens a dropdown with Preferences, Admin (admins only) and Sign out: only what is about you and the app. No navigation lives in the header.
-- **Section tabs:** screens that share a parent sit under one H1 with a row of link tabs (`components/section-tabs`): **Library** holds Recipes, Collections, Labels and Offline (and the dock's Library tile stays marked on all four); **Preferences** holds Appearance, Food and Your data; **Admin** holds General, People (registration, invite links, usage), Backup and Moderation. Each tab keeps its own address. A signed-out visitor's offline page has no tabs.
+- **Section tabs:** screens that share a parent sit under one H1 with a row of link tabs (`components/section-tabs`): **Library** holds Recipes, Collections, Labels and Offline (and the dock's Library tile stays marked on all four); **Preferences** holds Appearance, Food and Your data; **Shopping** holds Lists and Pantry; **Admin** holds General, People (registration, invite links, usage), Backup and Moderation. Each tab keeps its own address. A signed-out visitor's offline page has no tabs.
 - **Dock:** a floating bar on the `dock` tokens, centred at the bottom on every screen size: Library, Explore, **+ New** (the primary, in the middle), Shopping, Converter. All five fit a 320 px screen. It is dark in light palettes; in dark palettes a dark bar would vanish, so it is a lighter surface with a hairline edge. On hover a tile lifts 4 px (spring-soft) onto a `dock-hover` pill with a soft glow, and its name slides in above it (ease-out, 150 ms). Keyboard focus shows the pill and name at once, without the lift or slide: keyboard moves want instant state. Tiles never change size and neighbours never move. Pressing scales the tile to 0.97. With Reduce Motion there is no lift or slide; the pill still shows. Touch screens get no hover state, so nothing stays lit after a tap. The current page gets a filled tile and a dot. It respects the safe-area inset. Content gets bottom padding so the dock never hides the last item. Setup and the account pages (sign in, sign up, password reset, email confirmation) have no dock.
 - **Page:** signed-in pages use the `Page` shell (`components/page.tsx`): the gutter, 32 px above the H1, and 24 px between the H1 and each block below it. Its widths are reading (`max-w-2xl`, forms and lists), recipe (`max-w-5xl`, the recipe page, its preview and snapshots) and grid (1200 px).
 - **Offline:** a `muted` banner above the header (`role="status"`, icon and text, never colour alone) says edits need a connection and links to Saved on this device. Controls that need the network stay visible but disabled, with the reason as visible text beside them; screens that only write (new, edit, history, settings, admin) are replaced by a "needs a connection" state. Keep offline is a checkbox item in the recipe's More menu; choosing it confirms with a toast.
@@ -211,12 +211,21 @@ The library card plus one line under the metadata: "By {author}". Explore opens 
 
 ### Shopping lists
 
-- `/shopping` lists your shopping lists under a **List name** field; each row is one link with what is left to buy. Adding a list opens it.
+- `/shopping` (H1 **Shopping**, tab **Lists**) lists your shopping lists under a **List name** field; each row is one link with what is left to buy. Adding a list opens it.
 - A list has one **Add an item** field ("2 kg potatoes"), which keeps focus so several can be typed in a row.
 - Each item row is at least 56 px and ticks from anywhere but its pencil, for a thumb in a shop. A ticked item is struck through *and* checked, and stays where it is.
 - The pencil opens a **Sheet** with the item, amount (with − and +), unit and **Remove from list**. Removing one item needs no confirm; deleting a list does.
 - Offline, an open list stays readable and its controls are disabled with the reason.
 - A list shared with you says **Shared by** and the owner's name, here and on the lists page, and has no rename, delete or share. A household viewer gets no add field or pencils, and the checkboxes are disabled.
+
+### Pantry
+
+What you already have at home: names only, never amounts, dates or ticks. It lives under Shopping, never in the dock.
+
+- `/shopping/pantry` (tab **Pantry**): one line on what it does, **Add to the pantry**, a status line, the rows, **Share with household** (owner), then **Shared with you** as list rows named by owner.
+- A shared pantry opens at `/shopping/{id}` with **Pantry** as the back link. A household viewer gets no add field and no bins.
+- Each row is at least 56 px: the name and a bin. No confirm; focus moves to the next bin, else the previous, else the field. Adding something already there says so in the status line.
+- On a shopping list, an unticked item you already have carries an **Already have** chip (`secondary`, words, no icon) under its name, inside the checkbox's label. Nothing is ticked, hidden or struck through.
 
 ### Kitchen converter
 

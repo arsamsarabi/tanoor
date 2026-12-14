@@ -1,5 +1,5 @@
 {
-  "id": "f18ec824-a1c8-4da6-81fd-9f3005e2d8aa",
+  "id": "9f71c452-f8c5-4702-b63c-c417c28276ef",
   "prevId": "840f04bc-6c79-42f2-9da2-29f79ec5478a",
   "version": "7",
   "dialect": "postgresql",
@@ -1209,12 +1209,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "identifier": {
-          "name": "identifier",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "recipe_id": {
           "name": "recipe_id",
           "type": "uuid",
@@ -2037,12 +2031,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "identifier": {
-          "name": "identifier",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "owner_user_id": {
           "name": "owner_user_id",
           "type": "text",
@@ -2272,27 +2260,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "recipes_owner_identifier_idx": {
-          "name": "recipes_owner_identifier_idx",
-          "columns": [
-            {
-              "expression": "owner_user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "identifier",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -2617,6 +2584,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'list'"
+        },
         "date_created": {
           "name": "date_created",
           "type": "timestamp with time zone",
@@ -2640,6 +2614,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "shopping_lists_pantry_idx": {
+          "name": "shopping_lists_pantry_idx",
+          "columns": [
+            {
+              "expression": "owner_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"shopping_lists\".\"kind\" = 'pantry'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -2656,7 +2646,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "shopping_lists_kind": {
+          "name": "shopping_lists_kind",
+          "value": "\"shopping_lists\".\"kind\" in ('list', 'pantry')"
+        }
+      },
       "isRLSEnabled": false
     }
   },

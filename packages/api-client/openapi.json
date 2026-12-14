@@ -1317,6 +1317,9 @@
           "isOwner": {
             "type": "boolean"
           },
+          "isPantry": {
+            "type": "boolean"
+          },
           "permissionType": {
             "type": "string",
             "enum": [
@@ -1335,6 +1338,7 @@
           "name",
           "ownerName",
           "isOwner",
+          "isPantry",
           "permissionType",
           "permissions"
         ]
@@ -1742,43 +1746,6 @@
           }
         ]
       },
-      "ShoppingListSummary": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "dateCreated": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "isOwner": {
-            "type": "boolean"
-          },
-          "ownerName": {
-            "type": "string"
-          },
-          "itemCount": {
-            "type": "integer"
-          },
-          "uncheckedCount": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "dateCreated",
-          "isOwner",
-          "ownerName",
-          "itemCount",
-          "uncheckedCount"
-        ]
-      },
       "ShoppingList": {
         "type": "object",
         "properties": {
@@ -1788,6 +1755,13 @@
           },
           "name": {
             "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "list",
+              "pantry"
+            ]
           },
           "dateCreated": {
             "type": "string",
@@ -1812,6 +1786,7 @@
         "required": [
           "id",
           "name",
+          "kind",
           "dateCreated",
           "isOwner",
           "ownerName",
@@ -1838,6 +1813,9 @@
           },
           "checked": {
             "type": "boolean"
+          },
+          "onHand": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1845,7 +1823,53 @@
           "name",
           "quantity",
           "unitText",
-          "checked"
+          "checked",
+          "onHand"
+        ]
+      },
+      "ShoppingListSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "list",
+              "pantry"
+            ]
+          },
+          "dateCreated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isOwner": {
+            "type": "boolean"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "integer"
+          },
+          "uncheckedCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "dateCreated",
+          "isOwner",
+          "ownerName",
+          "itemCount",
+          "uncheckedCount"
         ]
       },
       "ShoppingListInput": {
@@ -6945,6 +6969,47 @@
           },
           "429": {
             "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pantry": {
+      "put": {
+        "operationId": "ensurePantry",
+        "tags": [
+          "Shopping lists"
+        ],
+        "summary": "Your pantry, made if you have none",
+        "responses": {
+          "200": {
+            "description": "Your pantry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
             "content": {
               "application/json": {
                 "schema": {

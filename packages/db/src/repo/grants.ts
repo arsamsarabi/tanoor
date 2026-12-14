@@ -181,6 +181,8 @@ export interface SharedRow {
   ownerName: string;
   permissions: PermissionOverrides;
   dateShared: string;
+  /** A shopping list that is a pantry, for the wording. */
+  isPantry: boolean;
 }
 
 /**
@@ -196,17 +198,18 @@ export async function listSharedWith(
   const role = sql`${viewer.role}::text`;
   const res = await db.execute<SharedRow & Record<string, unknown>>(sql`
     select 'recipe' as "resourceType", r.id as "resourceId", r.name, r.owner_user_id as "ownerUserId",
-      u.name as "ownerName", g.permissions, g.date_created as "dateShared"
+      u.name as "ownerName", g.permissions, g.date_created as "dateShared",
+      false as "isPantry"
     from resource_grants g join recipes r on r.id = g.recipe_id join users u on u.id = r.owner_user_id
     where g.household_id = ${householdId}
       and (r.owner_user_id = ${viewer.userId} or (r.hidden_at is null and ${allows('recipe', role)}))
     union all
-    select 'collection', c.id, c.name, c.owner_user_id, u.name, g.permissions, g.date_created
+    select 'collection', c.id, c.name, c.owner_user_id, u.name, g.permissions, g.date_created, false
     from resource_grants g join collections c on c.id = g.collection_id join users u on u.id = c.owner_user_id
     where g.household_id = ${householdId}
       and (c.owner_user_id = ${viewer.userId} or ${allows('collection', role)})
     union all
-    select 'shoppingList', l.id, l.name, l.owner_user_id, u.name, g.permissions, g.date_created
+    select 'shoppingList', l.id, l.name, l.owner_user_id, u.name, g.permissions, g.date_created, l.kind = 'pantry'
     from resource_grants g join shopping_lists l on l.id = g.shopping_list_id join users u on u.id = l.owner_user_id
     where g.household_id = ${householdId}
       and (l.owner_user_id = ${viewer.userId} or ${allows('shoppingList', role)})

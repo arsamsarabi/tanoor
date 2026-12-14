@@ -20,6 +20,14 @@ const signedIn = { 401: errors[401], 403: errors[403] } as const;
 const oneList = { 400: errors[400], ...signedIn, 404: errors[404] } as const;
 
 const r = {
+  pantry: createRoute({
+    method: 'put',
+    path: '/pantry',
+    operationId: 'ensurePantry',
+    tags,
+    summary: 'Your pantry, made if you have none',
+    responses: { 200: jsonContent(ShoppingList, 'Your pantry'), ...signedIn },
+  }),
   lists: createRoute({
     method: 'get',
     path: '/shopping-lists',
@@ -105,12 +113,13 @@ export function shoppingApi(deps?: { db: Db; auth: Auth; requireEmailVerificatio
     return deps.db;
   };
   const app = newApi<UserVars>();
-  const paths = ['/shopping-lists', '/shopping-lists/*'];
+  const paths = ['/shopping-lists', '/shopping-lists/*', '/pantry'];
   const user = requireUser(deps?.auth, { requireVerified: Boolean(deps?.requireEmailVerification) });
   for (const path of paths) app.use(path, user);
-  app.on(['POST', 'PATCH'], paths, writeLimit);
+  app.on(['POST', 'PATCH', 'PUT'], paths, writeLimit);
 
   return app
+    .openapi(r.pantry, async (c) => c.json(await shopping.ensurePantry(db(), c.var.userId), 200))
     .openapi(r.lists, async (c) => c.json(await shopping.listLists(db(), c.var.userId), 200))
     .openapi(r.create, async (c) =>
       c.json(await shopping.createList(db(), c.var.userId, c.req.valid('json').name), 201),

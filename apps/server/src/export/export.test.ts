@@ -87,6 +87,8 @@ describe.skipIf(!testDatabaseUrl)('per-user export', () => {
       await api.call('POST', `/shopping-lists/${id}/items`, cookie, { name: item, quantity: { value: 2 } });
     };
     await shop(ann, 'Saturday', 'potatoes');
+    const { id: pantry } = (await (await api.call('PUT', '/pantry', ann)).json()) as { id: string };
+    await api.call('POST', `/shopping-lists/${pantry}/items`, ann, { name: 'rice' });
     await shop(bob, 'BOBS LIST', 'BOBS ITEM SECRET');
     // Bob: a public recipe Ann adapts, a recipe Ann cannot read, and a note on Ann's public recipe.
     ids.bobPub = await create(bob, recipeBody({ name: 'Bob public', image: bobPhoto }));
@@ -168,8 +170,15 @@ describe.skipIf(!testDatabaseUrl)('per-user export', () => {
     expect(JSON.parse(text(parts.get('shopping-lists.json')))).toEqual([
       {
         name: 'Saturday',
+        kind: 'list',
         dateCreated: expect.any(String),
         itemListElement: [{ name: 'potatoes', quantity: { value: 2 }, unitText: null, checked: false }],
+      },
+      {
+        name: 'Pantry',
+        kind: 'pantry',
+        dateCreated: expect.any(String),
+        itemListElement: [{ name: 'rice', quantity: null, unitText: null, checked: false }],
       },
     ]);
   });

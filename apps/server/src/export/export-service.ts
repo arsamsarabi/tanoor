@@ -140,6 +140,7 @@ export async function createExport(
     JSON.stringify(
       lists.map((l) => ({
         name: l.name,
+        kind: l.kind,
         dateCreated: l.dateCreated.toISOString(),
         itemListElement: l.items.map((i) => ({
           name: i.name,
