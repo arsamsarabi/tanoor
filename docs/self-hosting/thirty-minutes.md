@@ -1,6 +1,6 @@
 # From zero to your first recipe in 30 minutes
 
-This is the supported install path: Docker Compose on one machine. Follow it top to bottom. The timings come from a dry run on a fresh Compose project (an Apple-silicon laptop). That run had a warm Docker build cache, so the first build on your machine will take longer: it downloads the base images and installs dependencies. Allow 5 to 10 minutes for it on a typical connection (an estimate, not measured).
+This is the supported install path: Docker Compose on one machine. Follow it top to bottom. The timings come from a dry run on a fresh Compose project (an Apple-silicon laptop). That run built the image from source; pulling the published image is usually quicker (not measured).
 
 You need:
 
@@ -12,7 +12,7 @@ You need:
 | --- | --- | --- |
 | 1 | Get the code | 1 min |
 | 2 | Set the two secrets | 1 min |
-| 3 | Build and start | about 30 s with a warm cache (14 s build, 12 s to healthy); 5 to 10 min cold |
+| 3 | Start | a few minutes the first time, while the image downloads (estimate) |
 | 4 | Create the admin account | 2 min |
 | 5 | Choose what the instance is for | 1 min |
 | 6 | Get your Tanoor ready (optional) | 1 min |
@@ -28,7 +28,7 @@ git clone https://github.com/arsamsarabi/tanoor.git
 cd tanoor
 ```
 
-There is no published image yet, so Compose builds it from this repository.
+Compose pulls the published image, `ghcr.io/arsamsarabi/tanoor`; set `TANOOR_VERSION` in `deploy/docker/.env` to pin a [release](https://github.com/arsamsarabi/tanoor/releases).
 
 ## 2. Set the two secrets
 
@@ -39,10 +39,10 @@ echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> deploy/docker/.env
 
 `BETTER_AUTH_SECRET` signs sessions: keep this file, and do not change the secret later (everyone would be signed out).
 
-## 3. Build and start
+## 3. Start
 
 ```sh
-docker compose -f deploy/docker/compose.yaml up -d --build --wait
+docker compose -f deploy/docker/compose.yaml up -d --wait
 ```
 
 `--wait` returns when the API reports healthy. Check it:
@@ -131,8 +131,9 @@ Tanoor keeps data in two Docker volumes: `postgres` and `media` (photos). Back u
 ### Upgrading
 
 1. Download a backup first (above).
-2. `git pull`
-3. `docker compose -f deploy/docker/compose.yaml up -d --build --wait`
+2. `git pull`, and set the new `TANOOR_VERSION` if you pin one
+3. `docker compose -f deploy/docker/compose.yaml pull`
+4. `docker compose -f deploy/docker/compose.yaml up -d --wait`
 
 Database migrations run when the API starts. Read the [changelog](../CHANGELOG.md): anything under **Breaking** needs a step from you before you upgrade.
 

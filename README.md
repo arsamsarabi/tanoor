@@ -68,12 +68,13 @@ Built and on `main` today:
 
 ## Quick start
 
-You need Docker with the Compose plugin. There is no published image yet, so Compose builds it from this repository.
+You need Docker with the Compose plugin. Compose pulls the published image, `ghcr.io/arsamsarabi/tanoor`, for amd64 and arm64.
 
 ```sh
 echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > deploy/docker/.env   # one-time setup
 # Also set BETTER_AUTH_SECRET=$(openssl rand -hex 32) in that file
-docker compose -f deploy/docker/compose.yaml up -d --build
+echo "TANOOR_VERSION=0.1.0" >> deploy/docker/.env
+docker compose -f deploy/docker/compose.yaml up -d
 ```
 
 Open <http://localhost:3000>. `POSTGRES_PASSWORD` is required and must be URL-safe (it goes into `DATABASE_URL`), hence the hex value. Set `TANOOR_PORT` to change the port. The step-by-step guide, from zero to your first recipe in about 30 minutes, is [From zero to your first recipe](docs/self-hosting/thirty-minutes.md).

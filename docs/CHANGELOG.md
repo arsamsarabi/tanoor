@@ -4,13 +4,19 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
+The first release.
+
 ### Added
 
 - Accounts: first-run setup, sign-up, sign-in, email confirmation and password reset.
 - Calendar apps: see and change your meal plan in any CalDAV app, with app passwords and an optional read-only link, under Preferences, Calendar.
 - Meal planner: plan recipes or anything else onto breakfast, lunch, snack or dinner, by week or month, on your own plan or a household's (viewers only look). It is in the dock in place of the converter, which now sits with the planner under Tools in the account menu. The export includes your own planned meals.
+- Shopping from the plan: make a shopping list from your planned meals, grouped by aisle, with what you already have left off.
+- Search and filters: one row on Library and Explore, with searchable multi-selects for diet and free-from.
 - Import: bring an export back into your account, recipes, lists, pantry and your own meal plan, on the same Tanoor or another, under Preferences, Your data. Importing the same file twice adds nothing twice.
-- Pantry: keep the names of what you already have under Shopping, and your lists mark matching things **Already have**. Share it with a household like a list. No amounts or expiry dates.
+- Pantry: keep the names of what you already have under Shopping, and your lists mark matching things **Already have**. Share it with a household like a list. Each item can have an amount, an expiry date, a place, notes and a photo; expired things are marked.
 - Shopping lists: make lists, tick items off on a phone, and shop from one list together through a household (viewers only look).
 - Households: start one, invite people with a code or an emailed link, give them roles, and share chosen recipes, collections and shopping lists with them. Nothing is shared by joining. A shared collection can be view only or let the household add recipes. Backups made before this version restore only into the version that made them, as with every database migration.
 - Recipe photos: a cover, a photo per step and a gallery, cropped in the browser, stripped of location data and compressed on upload.

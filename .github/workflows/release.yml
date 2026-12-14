@@ -215,7 +215,7 @@ jobs:
             .github/scripts/release-notes.sh "$VERSION"
             # shellcheck disable=SC2016 # the backticks are Markdown
             printf '\n---\n\nImage: `%s:%s` (`%s`), for linux/amd64 and linux/arm64, signed with cosign. ' "$IMAGE" "$VERSION" "$DIGEST"
-            printf 'Install: [Quick start](https://github.com/%s/blob/%s/docs/self-hosting/quick-start.md).\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+            printf 'Upgrade steps: [Operations](https://github.com/%s/blob/%s/docs/self-hosting/operations.md#upgrades).\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
           } > "$RUNNER_TEMP/notes.md"
           flags=()
           [ "$PRERELEASE" = true ] && flags+=(--prerelease)
