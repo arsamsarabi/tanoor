@@ -1,7 +1,7 @@
 // Shopping list rules on top of the repository. Every read and write of one list goes through `allowed`.
 import type { z } from '@hono/zod-openapi';
 import { ForbiddenError, NotFoundError, ValidationError } from '@tanoor/core/errors';
-import { onHandMatcher, type ShoppingListAction, shoppingListActions } from '@tanoor/core/shopping';
+import { onHandMatcher, pantryMatcher, type ShoppingListAction, shoppingListActions } from '@tanoor/core/shopping';
 import { type Db, repo } from '@tanoor/db';
 import {
   SHOPPING_LIMITS,
@@ -32,20 +32,28 @@ async function allowed(db: Db, userId: string, id: string, action: ShoppingListA
   return { ...row, actions };
 }
 
-type OnHand = (name: string) => boolean;
+type OnHand = ReturnType<typeof pantryMatcher>;
 
 /** Marks come from every pantry the viewer can see, whoever owns the list. A pantry itself has none. */
 const onHandFor = async (db: Db, userId: string, list: { kind: List['kind'] }): Promise<OnHand> =>
-  list.kind === 'pantry' ? (): boolean => false : onHandMatcher(await repo.listPantryNames(db, userId));
+  list.kind === 'pantry' ? (): null => null : pantryMatcher(await repo.listPantryThings(db, userId));
 
-const itemView = (r: repo.ShoppingListItemRow, onHand: OnHand): Item => ({
-  id: r.id,
-  name: r.name,
-  quantity: r.quantity,
-  unitText: r.unitText,
-  checked: r.checked,
-  onHand: !r.checked && onHand(r.name),
-});
+const itemView = (r: repo.ShoppingListItemRow, onHand: OnHand): Item => {
+  const have = r.checked ? null : onHand(r.name);
+  return {
+    id: r.id,
+    name: r.name,
+    quantity: r.quantity,
+    unitText: r.unitText,
+    checked: r.checked,
+    expires: r.expires,
+    location: r.location,
+    description: r.description,
+    image: r.image,
+    onHand: have !== null,
+    onHandExpires: have?.expires ?? null,
+  };
+};
 
 const listView = async (db: Db, userId: string, row: Allowed): Promise<List> => {
   const [items, onHand] = await Promise.all([repo.listShoppingListItems(db, row.id), onHandFor(db, userId, row)]);
@@ -108,10 +116,25 @@ export async function deleteList(db: Db, userId: string, id: string): Promise<vo
   await repo.deleteShoppingList(db, id);
 }
 
-/** A pantry keeps names only: what you have, never how much of it. */
-function namesOnly(input: z.infer<typeof ShoppingItemPatch>): void {
-  if (input.quantity != null || input.unitText != null || input.checked !== undefined) {
-    throw new ValidationError('A pantry item is only a name.');
+type Patch = z.infer<typeof ShoppingItemPatch>;
+
+const hasDetails = (input: Patch): boolean =>
+  [input.expires, input.location, input.description, input.image].some((v) => v != null);
+
+/** A pantry item is never ticked off; a list item is only a thing to buy and how much. */
+function fits(kind: List['kind'], input: Patch): void {
+  if (kind === 'pantry' && input.checked !== undefined) throw new ValidationError("A pantry item can't be ticked.");
+  if (kind === 'list' && hasDetails(input)) throw new ValidationError('Only pantry items have these details.');
+}
+
+/**
+ * The caller's own upload, on no recipe and no other item: a photo is readable by whoever may view the
+ * pantry, so naming someone else's must never work.
+ */
+async function usable(db: Db, userId: string, image: string): Promise<void> {
+  const asset = await repo.findAsset(db, image);
+  if (asset?.ownerUserId !== userId || asset.recipeId || (await repo.isItemPhoto(db, image))) {
+    throw new ValidationError("That photo can't be used here.");
   }
 }
 
@@ -122,30 +145,36 @@ export async function addItem(
   input: z.infer<typeof ShoppingItemInput>,
 ): Promise<Item> {
   const list = await allowed(db, userId, listId, 'edit');
+  fits(list.kind, input);
   const onHand = await onHandFor(db, userId, list);
-  if (list.kind === 'pantry') {
-    namesOnly(input);
-    // Before the limit, so a full pantry still answers for what it already holds.
+  if (list.kind === 'pantry' && !hasDetails(input)) {
+    // Before the limit, so a full pantry still answers for what it already holds. One with a date is a
+    // batch of its own, so a name alone never lands on it.
     // shortcut: two simultaneous adds of one name can both land; add a unique normalised column if it matters.
     const matches = onHandMatcher([input.name]);
-    const have = (await repo.listShoppingListItems(db, listId)).find((r) => matches(r.name));
-    if (have) return itemView(have, onHand);
+    const have = (await repo.listShoppingListItems(db, listId)).find((r) => !r.expires && matches(r.name));
+    if (have) {
+      const amount = input.quantity && { quantity: input.quantity, unitText: input.unitText ?? null };
+      const row = amount ? await repo.updateShoppingListItem(db, listId, have.id, amount) : have;
+      if (!row) throw itemNotFound();
+      return itemView(row, onHand);
+    }
   }
   if ((await repo.countShoppingListItems(db, listId)) >= SHOPPING_LIMITS.items) {
     throw new ValidationError(`A list can hold up to ${SHOPPING_LIMITS.items} items.`);
   }
+  if (input.image) await usable(db, userId, input.image);
   return itemView(await repo.insertShoppingListItem(db, listId, input), onHand);
 }
 
-export async function changeItem(
-  db: Db,
-  userId: string,
-  listId: string,
-  itemId: string,
-  patch: z.infer<typeof ShoppingItemPatch>,
-): Promise<Item> {
+export async function changeItem(db: Db, userId: string, listId: string, itemId: string, patch: Patch): Promise<Item> {
   const list = await allowed(db, userId, listId, 'edit');
-  if (list.kind === 'pantry') namesOnly(patch);
+  fits(list.kind, patch);
+  if (patch.image) {
+    const before = await repo.findShoppingListItem(db, listId, itemId);
+    if (!before) throw itemNotFound();
+    if (before.image !== patch.image) await usable(db, userId, patch.image);
+  }
   const row = await repo.updateShoppingListItem(db, listId, itemId, patch);
   if (!row) throw itemNotFound();
   return itemView(row, await onHandFor(db, userId, list));

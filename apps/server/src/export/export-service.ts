@@ -38,21 +38,23 @@ export async function createExport(
 ): Promise<{ filename: string; body: Readable }> {
   const profile = await repo.findProfile(db, userId);
   const owner = profile?.name ?? '';
-  const [rows, versions, notes, originals, preferences, filing, households, lists, meals] = await Promise.all([
+  const lists = await repo.listShoppingListsForExport(db, userId);
+  // A household member may have taken the photo of something in your pantry.
+  const pantryPhotos = lists.flatMap((l) => l.items.flatMap((i) => i.image ?? []));
+  const [rows, versions, notes, originals, preferences, filing, households, meals] = await Promise.all([
     repo.listRecipesForExport(db, userId),
     repo.listVersionsForExport(db, userId),
     repo.listOwnNotesForExport(db, userId),
-    repo.listOriginalsForExport(db, userId),
+    repo.listOriginalsForExport(db, userId, pantryPhotos),
     repo.findPreferences(db, userId),
     repo.listFilingForExport(db, userId),
     repo.listHouseholdsForExport(db, userId),
-    repo.listShoppingListsForExport(db, userId),
     repo.listMealEntriesForExport(db, userId),
   ]);
 
-  // Photo files: only the user's own originals that the user's own recipes name, and that storage still has.
+  // Photo files: only the originals that the user's own recipes and pantry name, and that storage still has.
   const own = new Map(originals.map((o) => [o.id, o]));
-  const named = new Set(rows.flatMap((r) => mediaIdsOf(documentOf(r))));
+  const named = new Set([...rows.flatMap((r) => mediaIdsOf(documentOf(r))), ...pantryPhotos]);
   const media: {
     id: string;
     identifier: string;
@@ -149,6 +151,12 @@ export async function createExport(
           quantity: i.quantity,
           unitText: i.unitText,
           checked: i.checked,
+          ...(l.kind === 'pantry' && {
+            expires: i.expires,
+            location: i.location,
+            description: i.description,
+            image: i.image && inBundle.has(i.image) ? i.image : null,
+          }),
         })),
       })),
       null,

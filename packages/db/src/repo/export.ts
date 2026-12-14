@@ -1,6 +1,6 @@
 // What the per-user export reads. Every query is filtered by the user as owner here, so nothing of
 // another account can reach the bundle; editor identities are deliberately not selected.
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray, or } from 'drizzle-orm';
 import type { Executor } from '../client';
 import {
   categories,
@@ -59,6 +59,8 @@ export function listOwnNotesForExport(db: Executor, userId: string): Promise<{ r
 export function listOriginalsForExport(
   db: Executor,
   userId: string,
+  /** Also these, whoever uploaded them: the photos on the user's pantry. */
+  alsoIds: string[] = [],
 ): Promise<{ id: string; identifier: string | null; storageKey: string; width: number; height: number }[]> {
   return db
     .select({
@@ -70,7 +72,7 @@ export function listOriginalsForExport(
     })
     .from(mediaAssets)
     .innerJoin(mediaVariants, and(eq(mediaVariants.assetId, mediaAssets.id), eq(mediaVariants.kind, 'original')))
-    .where(eq(mediaAssets.ownerUserId, userId));
+    .where(or(eq(mediaAssets.ownerUserId, userId), inArray(mediaAssets.id, alsoIds)));
 }
 
 /** The number of a recipe version, from its id (an adaptation records the id it started from). */

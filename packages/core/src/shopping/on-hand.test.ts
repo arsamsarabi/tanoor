@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { onHandMatcher } from './on-hand';
+import { onHandMatcher, pantryMatcher } from './on-hand';
 
 const same = (a: string, b: string): boolean[] => [onHandMatcher([a])(b), onHandMatcher([b])(a)];
 
@@ -39,4 +39,16 @@ test('a name with no letters or digits never matches, and nothing matches an emp
   expect(onHandMatcher(['!!', ''])('??')).toBe(false);
   expect(onHandMatcher(['s'])('!')).toBe(false);
   expect(onHandMatcher([])('milk')).toBe(false);
+});
+
+test('the latest date among the matches, and none when any match has no date', () => {
+  const dated = pantryMatcher([
+    { name: 'Eggs', expires: '2027-01-02' },
+    { name: 'egg', expires: '2027-01-09' },
+    { name: 'milk', expires: '2027-01-01' },
+    { name: 'milk', expires: null },
+  ]);
+  expect(dated('eggs')).toEqual({ expires: '2027-01-09' });
+  expect(dated('milk')).toEqual({ expires: null });
+  expect(dated('flour')).toBeNull();
 });

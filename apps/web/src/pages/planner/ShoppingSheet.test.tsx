@@ -8,7 +8,10 @@ const LIST = '66666666-6666-4666-8666-666666666666';
 const made = {
   listId: LIST,
   itemCount: 4,
-  onHand: [{ name: 'potatoes', quantity: { value: 1 }, unitText: 'kg' }],
+  onHand: [
+    { name: 'potatoes', quantity: { value: 1 }, unitText: 'kg', expires: null },
+    { name: 'milk', quantity: null, unitText: null, expires: '2001-05-04' },
+  ],
   optional: [],
   withoutIngredients: [{ name: 'Takeaway', startDate: '2027-01-05' }],
 };
@@ -35,6 +38,7 @@ test('makes a list for the week shown and says what was left off', async () => {
   expect(await within(sheet).findByText('List made. Things to buy: 4')).toBeTruthy();
   expect(body).toEqual({ name: 'Shopping 4 – 10 Jan 2027', from: '2027-01-04', to: '2027-01-10' });
   expect(within(sheet).getByRole('region', { name: 'Already have, left off' }).textContent).toContain('1 kg potatoes');
+  expect(within(sheet).getByText('milk · expired')).toBeTruthy();
   expect(within(sheet).getByText('Takeaway, Tue 5 Jan')).toBeTruthy();
   expect(within(sheet).getByRole('link', { name: 'Open list' }).getAttribute('href')).toBe(`/shopping/${LIST}`);
 });

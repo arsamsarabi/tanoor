@@ -1,9 +1,18 @@
 // Shopping lists: schema.org ItemList and its items. An item's amount is the recipe Quantity.
 import { z } from '@hono/zod-openapi';
+import { PANTRY_PLACES } from '@tanoor/core/shopping';
 import { MEAL_PLAN_LIMITS, MealDay } from '@/meal-plan/schemas';
 import { Quantity } from '@/recipes/schemas';
 
-export const SHOPPING_LIMITS = { lists: 50, items: 500, listName: 80, itemName: 200, unitText: 40 } as const;
+export const SHOPPING_LIMITS = {
+  lists: 50,
+  items: 500,
+  listName: 80,
+  itemName: 200,
+  unitText: 40,
+  location: 40,
+  description: 1000,
+} as const;
 
 const listName = z.string().trim().min(1).max(SHOPPING_LIMITS.listName);
 const itemName = z.string().trim().min(1).max(SHOPPING_LIMITS.itemName);
@@ -15,10 +24,37 @@ const unitText = z
   .transform((s) => s || null)
   .nullable();
 
+/** Blank means none; a preset typed by hand is the preset. */
+const location = z
+  .string()
+  .trim()
+  .max(SHOPPING_LIMITS.location)
+  .transform((s) => PANTRY_PLACES.find((p) => p === s.toLowerCase()) ?? (s || null))
+  .nullable();
+const description = z
+  .string()
+  .trim()
+  .max(SHOPPING_LIMITS.description)
+  .transform((s) => s || null)
+  .nullable();
+/** For pantry items only; a shopping list refuses them. */
+const pantryFields = {
+  expires: z.iso.date().nullable().optional(),
+  location: location.optional(),
+  description: description.optional(),
+  /** A photo you uploaded and have not used elsewhere. */
+  image: z.uuid().nullable().optional(),
+};
+
 export const ShoppingListInput = z.object({ name: listName }).strict().openapi('ShoppingListInput');
 
 export const ShoppingItemInput = z
-  .object({ name: itemName, quantity: Quantity.nullable().optional(), unitText: unitText.optional() })
+  .object({
+    name: itemName,
+    quantity: Quantity.nullable().optional(),
+    unitText: unitText.optional(),
+    ...pantryFields,
+  })
   .strict()
   .openapi('ShoppingItemInput');
 
@@ -28,6 +64,7 @@ export const ShoppingItemPatch = z
     quantity: Quantity.nullable().optional(),
     unitText: unitText.optional(),
     checked: z.boolean().optional(),
+    ...pantryFields,
   })
   .strict()
   .refine((p) => Object.keys(p).length > 0, 'Nothing to change.')
@@ -40,8 +77,14 @@ export const ShoppingItem = z
     quantity: Quantity.nullable(),
     unitText: z.string().nullable(),
     checked: z.boolean(),
+    expires: z.iso.date().nullable(),
+    location: z.string().nullable(),
+    description: z.string().nullable(),
+    image: z.uuid().nullable(),
     /** Already in a pantry you can see; never true on a pantry or a ticked item. */
     onHand: z.boolean(),
+    /** The latest expiry among what matches; null when any match has none. */
+    onHandExpires: z.iso.date().nullable(),
   })
   .openapi('ShoppingItem');
 
@@ -87,8 +130,8 @@ export const ShoppingFromPlan = z
     /** Null when there was nothing to put on a list, so none was made. */
     listId: z.uuid().nullable(),
     itemCount: z.number().int(),
-    /** Left off because a pantry you can see has them. */
-    onHand: z.array(line),
+    /** Left off because a pantry you can see has them; `expires` as an item's `onHandExpires`. */
+    onHand: z.array(line.extend({ expires: z.iso.date().nullable() })),
     /** Left off because the recipe marks them optional. */
     optional: z.array(line),
     /** Meals that added nothing: no recipe you can open, or one without ingredients. */

@@ -101,9 +101,20 @@ describe.skipIf(!testDatabaseUrl)('shopping list from the meal plan', () => {
     );
     await plan(ann, d, { recipeId: id });
     const out = await made(ann, d);
-    expect(out.onHand.map((l) => l.name)).toEqual(['potato']);
+    // No date on what matches, so nothing to call expired.
+    expect(out.onHand).toMatchObject([{ name: 'potato', expires: null }]);
     expect(out.optional.map((l) => l.name)).toEqual(['chives']);
     expect(await itemsOf(ann, out.listId)).toEqual(['50 g butter or olive oil']);
+    await api.call('DELETE', `/shopping-lists/${pantry.id}`, ann);
+  });
+
+  test('what is left off carries the latest date of what matches, for the viewer to judge', async () => {
+    const d = nextDay();
+    const pantry = (await (await api.call('PUT', '/pantry', ann)).json()) as { id: string };
+    for (const expires of ['2001-01-01', '2001-02-03'])
+      await api.call('POST', `/shopping-lists/${pantry.id}/items`, ann, { name: 'leek', expires });
+    await plan(ann, d, { recipeId: await recipe(ann, recipeOf('Leeks', [item('leeks', 2, null)])) });
+    expect((await made(ann, d)).onHand).toMatchObject([{ name: 'leeks', expires: '2001-02-03' }]);
     await api.call('DELETE', `/shopping-lists/${pantry.id}`, ann);
   });
 

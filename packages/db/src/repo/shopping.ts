@@ -7,7 +7,12 @@ import { shoppingListGranted } from './grants';
 
 export type ShoppingListRow = typeof shoppingLists.$inferSelect;
 export type ShoppingListItemRow = typeof shoppingListItems.$inferSelect;
-export type ShoppingListItemValues = Partial<Pick<ShoppingListItemRow, 'name' | 'quantity' | 'unitText' | 'checked'>>;
+export type ShoppingListItemValues = Partial<
+  Pick<
+    ShoppingListItemRow,
+    'name' | 'quantity' | 'unitText' | 'checked' | 'expires' | 'location' | 'description' | 'image'
+  >
+>;
 
 export type OwnedShoppingListRow = ShoppingListRow & { ownerName: string };
 
@@ -69,16 +74,38 @@ export async function ensurePantry(db: Executor, ownerUserId: string): Promise<s
   return row.id;
 }
 
-/** What is in every pantry the viewer may view: their own and those shared with them. */
-export async function listPantryNames(db: Executor, viewerId: string): Promise<string[]> {
-  const rows = await db
-    .select({ name: shoppingListItems.name })
+/** Pantries the viewer may view: their own and those shared with them. */
+const viewablePantry = (viewerId: string): ReturnType<typeof and> =>
+  and(eq(shoppingLists.kind, 'pantry'), or(eq(shoppingLists.ownerUserId, viewerId), shoppingListGranted(viewerId)));
+
+/** What is in every pantry the viewer may view. */
+export function listPantryThings(db: Executor, viewerId: string): Promise<{ name: string; expires: string | null }[]> {
+  return db
+    .select({ name: shoppingListItems.name, expires: shoppingListItems.expires })
     .from(shoppingListItems)
     .innerJoin(shoppingLists, eq(shoppingLists.id, shoppingListItems.listId))
-    .where(
-      and(eq(shoppingLists.kind, 'pantry'), or(eq(shoppingLists.ownerUserId, viewerId), shoppingListGranted(viewerId))),
-    );
-  return rows.map((r) => r.name);
+    .where(viewablePantry(viewerId));
+}
+
+/** Whether the photo is on an item of a pantry the viewer may view. */
+export async function isPantryPhotoFor(db: Executor, assetId: string, viewerId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: shoppingListItems.id })
+    .from(shoppingListItems)
+    .innerJoin(shoppingLists, eq(shoppingLists.id, shoppingListItems.listId))
+    .where(and(eq(shoppingListItems.image, assetId), viewablePantry(viewerId)))
+    .limit(1);
+  return rows.length > 0;
+}
+
+/** Whether any item already has this photo: a photo belongs to one. */
+export async function isItemPhoto(db: Executor, assetId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: shoppingListItems.id })
+    .from(shoppingListItems)
+    .where(eq(shoppingListItems.image, assetId))
+    .limit(1);
+  return rows.length > 0;
 }
 
 export async function insertShoppingList(
@@ -146,6 +173,15 @@ export async function insertShoppingListItems(
 // The item is matched with its list, so an id from another list never gets past that list's access check.
 const itemOf = (listId: string, itemId: string): ReturnType<typeof and> =>
   and(eq(shoppingListItems.id, itemId), eq(shoppingListItems.listId, listId));
+
+export async function findShoppingListItem(
+  db: Executor,
+  listId: string,
+  itemId: string,
+): Promise<ShoppingListItemRow | undefined> {
+  const [row] = await db.select().from(shoppingListItems).where(itemOf(listId, itemId));
+  return row;
+}
 
 export async function updateShoppingListItem(
   db: Executor,

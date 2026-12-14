@@ -1814,8 +1814,31 @@
           "checked": {
             "type": "boolean"
           },
+          "expires": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "location": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
           "onHand": {
             "type": "boolean"
+          },
+          "onHandExpires": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
           }
         },
         "required": [
@@ -1824,7 +1847,12 @@
           "quantity",
           "unitText",
           "checked",
-          "onHand"
+          "expires",
+          "location",
+          "description",
+          "image",
+          "onHand",
+          "onHandExpires"
         ]
       },
       "ShoppingListSummary": {
@@ -1911,12 +1939,18 @@
                 "unitText": {
                   "type": "string",
                   "nullable": true
+                },
+                "expires": {
+                  "type": "string",
+                  "nullable": true,
+                  "format": "date"
                 }
               },
               "required": [
                 "name",
                 "quantity",
-                "unitText"
+                "unitText",
+                "expires"
               ]
             }
           },
@@ -2014,6 +2048,26 @@
             "type": "string",
             "nullable": true,
             "maxLength": 40
+          },
+          "expires": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "location": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
           }
         },
         "required": [
@@ -2039,6 +2093,26 @@
           },
           "checked": {
             "type": "boolean"
+          },
+          "expires": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "location": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
           }
         },
         "additionalProperties": false
