@@ -1,6 +1,7 @@
 // Adding and changing a planned meal. One form for the planner and the recipe page.
 import { IconTrash, IconX } from '@tabler/icons-react';
 import { parseQuantity } from '@tanoor/core/recipes';
+import { Link } from '@tanstack/react-router';
 import { Direction } from 'radix-ui';
 import { type ChangeEvent, type FormEvent, type ReactElement, useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -186,7 +187,19 @@ function MealForm({
       />
       {recipe ? (
         <div className="flex items-center justify-between gap-2 rounded-lg bg-muted py-1 ps-3 pe-1">
-          <p className="min-w-0 break-words">{t('planner.meal.linked', { name: recipe.name })}</p>
+          <p className="min-w-0 break-words">
+            {recipe.id === meal?.workFeatured?.id ? (
+              <Link
+                to="/recipes/$recipeId"
+                params={{ recipeId: recipe.id }}
+                className="rounded-sm underline decoration-ring underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              >
+                {t('planner.meal.linked', { name: recipe.name })}
+              </Link>
+            ) : (
+              t('planner.meal.linked', { name: recipe.name })
+            )}
+          </p>
           <Button
             type="button"
             variant="ghost"

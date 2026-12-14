@@ -1,4 +1,4 @@
-import { IconPencil, IconPlus } from '@tabler/icons-react';
+import { IconPlus, IconUsers } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,41 +19,43 @@ function MealRow({
   readonly onEdit: (meal: Meal) => void;
 }): ReactElement {
   const { t } = useTranslation();
+  // While the card opens the meal, the recipe is reached from the sheet; otherwise the name links to it.
+  const opens = meal.canEdit && !disabled;
   return (
-    <li className="flex items-start gap-1 lg:flex-col lg:gap-0">
-      <div className="min-w-0 flex-1 py-1 lg:w-full lg:flex-none">
-        <p className="text-small text-muted-foreground tabular-nums">
-          {t(`planner.slots.${meal.mealSlot}`)} · {meal.startTime}
-        </p>
-        <p className="font-medium break-words">
-          {meal.workFeatured ? (
-            <Link
-              to="/recipes/$recipeId"
-              params={{ recipeId: meal.workFeatured.id }}
-              className="rounded-sm underline decoration-ring underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
-            >
-              {meal.name}
-            </Link>
-          ) : (
-            meal.name
-          )}
-        </p>
-        {meal.household ? <p className="text-small text-muted-foreground break-words">{meal.household.name}</p> : null}
-        {meal.description ? (
-          <p className="line-clamp-2 text-small text-muted-foreground break-words">{meal.description}</p>
-        ) : null}
-      </div>
+    <li className={cn('relative rounded-lg border bg-background p-2', opens && 'hover:border-ring')}>
       {meal.canEdit ? (
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          className="size-11 shrink-0"
+          className="absolute inset-0 cursor-pointer rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none"
           disabled={disabled}
           aria-label={t('planner.editNamed', { name: meal.name })}
           onClick={(): void => onEdit(meal)}
-        >
-          <IconPencil aria-hidden />
-        </Button>
+        />
+      ) : null}
+      <p className="text-small text-muted-foreground tabular-nums">
+        {t(`planner.slots.${meal.mealSlot}`)} · {meal.startTime}
+      </p>
+      <p className="font-medium break-words">
+        {meal.workFeatured && !opens ? (
+          <Link
+            to="/recipes/$recipeId"
+            params={{ recipeId: meal.workFeatured.id }}
+            className="relative rounded-sm underline decoration-ring underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            {meal.name}
+          </Link>
+        ) : (
+          meal.name
+        )}
+      </p>
+      {meal.household ? (
+        <p className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-small text-secondary-foreground">
+          <IconUsers aria-hidden className="size-3.5 shrink-0" />
+          <span className="truncate">{meal.household.name}</span>
+        </p>
+      ) : null}
+      {meal.description ? (
+        <p className="line-clamp-2 text-small text-muted-foreground break-words">{meal.description}</p>
       ) : null}
     </li>
   );
