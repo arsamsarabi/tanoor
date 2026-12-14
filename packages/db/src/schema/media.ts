@@ -16,6 +16,8 @@ export const mediaAssets = pgTable(
     ownerUserId: text('owner_user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    // schema.org identifier: as on recipes, so a re-import knows a photo it already brought.
+    identifier: uuid('identifier'),
     recipeId: uuid('recipe_id').references(() => recipes.id, { onDelete: 'set null' }),
     state: text('state', { enum: MEDIA_STATES }).notNull().default('pending'),
     /** Why processing failed, for the owner. */

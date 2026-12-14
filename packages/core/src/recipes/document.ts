@@ -113,19 +113,24 @@ export function mediaIdsOf(doc: Pick<RecipeDocument, 'image' | 'gallery' | 'reci
   return [...new Set([doc.image, ...steps, ...doc.gallery].filter((id): id is string => id !== null))];
 }
 
-/** The document without the photos `ids` lacks: cover and step photos become null, the gallery shrinks. */
-export function keepPhotos(doc: RecipeDocument, ids: readonly string[]): RecipeDocument {
-  const keep = new Set(ids);
-  const photo = (id: string | null): string | null => (id !== null && keep.has(id) ? id : null);
+/** The document with each photo id replaced by `to(id)`; null removes it (the gallery shrinks). */
+export function mapPhotos(doc: RecipeDocument, to: (id: string) => string | null): RecipeDocument {
+  const photo = (id: string | null): string | null => (id === null ? null : to(id));
   return {
     ...doc,
     image: photo(doc.image),
-    gallery: doc.gallery.filter((id) => keep.has(id)),
+    gallery: doc.gallery.map(to).filter((id): id is string => id !== null),
     recipeInstructions: doc.recipeInstructions.map((s) => ({
       ...s,
       itemListElement: s.itemListElement.map((x) => ({ ...x, image: photo(x.image) })),
     })),
   };
+}
+
+/** The document without the photos `ids` lacks: cover and step photos become null, the gallery shrinks. */
+export function keepPhotos(doc: RecipeDocument, ids: readonly string[]): RecipeDocument {
+  const keep = new Set(ids);
+  return mapPhotos(doc, (id) => (keep.has(id) ? id : null));
 }
 
 // Deep equality where key order is irrelevant and an absent key equals undefined.

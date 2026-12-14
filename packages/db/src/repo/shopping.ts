@@ -50,8 +50,16 @@ export async function countShoppingLists(db: Executor, ownerUserId: string): Pro
   return row?.n ?? 0;
 }
 
-export async function insertShoppingList(db: Executor, ownerUserId: string, name: string): Promise<ShoppingListRow> {
-  const [row] = await db.insert(shoppingLists).values({ id: crypto.randomUUID(), ownerUserId, name }).returning();
+export async function insertShoppingList(
+  db: Executor,
+  ownerUserId: string,
+  name: string,
+  dateCreated?: Date,
+): Promise<ShoppingListRow> {
+  const [row] = await db
+    .insert(shoppingLists)
+    .values({ id: crypto.randomUUID(), ownerUserId, name, dateCreated })
+    .returning();
   if (!row) throw new Error('insert returned no shopping list');
   return row;
 }
@@ -81,7 +89,7 @@ export async function countShoppingListItems(db: Executor, listId: string): Prom
 export async function insertShoppingListItem(
   db: Executor,
   listId: string,
-  values: ShoppingListItemValues & { name: string },
+  values: ShoppingListItemValues & { name: string; dateCreated?: Date },
 ): Promise<ShoppingListItemRow> {
   const [row] = await db
     .insert(shoppingListItems)

@@ -9,7 +9,7 @@ export type MediaVariantRow = typeof mediaVariants.$inferSelect;
 
 export async function insertAsset(
   db: Executor,
-  values: Pick<typeof mediaAssets.$inferInsert, 'id' | 'ownerUserId' | 'width' | 'height'>,
+  values: Pick<typeof mediaAssets.$inferInsert, 'id' | 'identifier' | 'ownerUserId' | 'width' | 'height'>,
 ): Promise<MediaAssetRow> {
   const [row] = await db.insert(mediaAssets).values(values).returning();
   if (!row) throw new Error('insert returned nothing');
@@ -18,6 +18,17 @@ export async function insertAsset(
 
 export async function findAsset(db: Executor, id: string): Promise<MediaAssetRow | undefined> {
   return (await db.select().from(mediaAssets).where(eq(mediaAssets.id, id)))[0];
+}
+
+/** The user's photos: id, where it was first made and the recipe it is on. */
+export function listOwnAssets(
+  db: Executor,
+  ownerUserId: string,
+): Promise<Pick<MediaAssetRow, 'id' | 'identifier' | 'recipeId'>[]> {
+  return db
+    .select({ id: mediaAssets.id, identifier: mediaAssets.identifier, recipeId: mediaAssets.recipeId })
+    .from(mediaAssets)
+    .where(eq(mediaAssets.ownerUserId, ownerUserId));
 }
 
 export async function setAssetState(

@@ -53,6 +53,7 @@ const recipeRow = z.preprocess(
   withStepImages,
   RecipeInput.extend({
     id,
+    identifier: id.nullable(),
     ownerUserId: text,
     visibility: z.enum(VISIBILITIES),
     parentRecipeId: id.nullable(),
@@ -174,6 +175,7 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
     .object({
       id,
       ownerUserId: text,
+      identifier: id.nullable(),
       recipeId: id.nullable(),
       state: z.enum(MEDIA_STATES),
       failure: nullableText,

@@ -274,7 +274,7 @@ Apply to MVP image jobs and future import jobs.
 ### Export sketch (MVP)
 
 - Zip or tarball: `manifest.json` (schema version, exportedAt, userId) + `recipes/*.json` (full structured recipe including version metadata as needed) + `media/` or media URL/path map.
-- Import round-trip is post-MVP; export format should still be versioned for forward compatibility.
+- Import round-trip: `POST /api/me/import` reads the bundle back ([export-format.md](./export-format.md#re-import)); the format is versioned.
 
 ---
 

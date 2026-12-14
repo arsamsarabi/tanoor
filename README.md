@@ -90,7 +90,7 @@ To restore, choose the file under Restore from a backup, read the warning and ty
 
 To move to a new host: start the new Tanoor on the same version, finish first-run setup (this makes its admin account), then restore the backup there and sign in with your old password.
 
-Each user can also export their own recipes and photos from Preferences. The [export format](docs/product/export-format.md) is documented.
+Each user can also export their own recipes and photos from Preferences, and import such an export again, on this Tanoor or another. The [export format](docs/product/export-format.md) is documented.
 
 ## Development
 

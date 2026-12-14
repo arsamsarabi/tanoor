@@ -2243,6 +2243,139 @@
           "signedOut"
         ]
       },
+      "ImportResult": {
+        "type": "object",
+        "properties": {
+          "recipes": {
+            "type": "object",
+            "properties": {
+              "added": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ImportedRecipe"
+                }
+              },
+              "updated": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ImportedRecipe"
+                }
+              },
+              "skipped": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SkippedRecipe"
+                }
+              }
+            },
+            "required": [
+              "added",
+              "updated",
+              "skipped"
+            ]
+          },
+          "shoppingLists": {
+            "type": "object",
+            "properties": {
+              "added": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "skipped": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SkippedList"
+                }
+              }
+            },
+            "required": [
+              "added",
+              "skipped"
+            ]
+          },
+          "photosLeftOut": {
+            "type": "integer"
+          },
+          "versionsLeftOut": {
+            "type": "integer"
+          },
+          "labelsLeftOut": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recipes",
+          "shoppingLists",
+          "photosLeftOut",
+          "versionsLeftOut",
+          "labelsLeftOut"
+        ]
+      },
+      "ImportedRecipe": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "SkippedRecipe": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "identical",
+              "changed",
+              "duplicate",
+              "unreadable"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "reason"
+        ]
+      },
+      "SkippedList": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "exists",
+              "limit",
+              "unreadable"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "reason"
+        ]
+      },
       "MediaAsset": {
         "type": "object",
         "properties": {
@@ -8438,6 +8571,102 @@
           },
           "429": {
             "description": "Too many exports",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/import": {
+      "post": {
+        "operationId": "importMyExport",
+        "tags": [
+          "Account"
+        ],
+        "summary": "Import a Tanoor export: your recipes, photos and shopping lists",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "updateChanged",
+            "in": "query"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/gzip": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was added, updated and skipped",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many imports",
             "content": {
               "application/json": {
                 "schema": {
