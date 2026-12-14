@@ -8,7 +8,7 @@ export type MediaAsset = Schemas['MediaAsset'];
 const settled = (a: MediaAsset | undefined): boolean => a?.state === 'ready' || a?.state === 'failed';
 
 /** The photo's processing state, polled every 1.5 s until it is ready or failed. Off for `null`. */
-export const useMediaAsset = (id: string | null): UseQueryResult<MediaAsset> =>
+export const useMediaAsset = (id: string | null): UseQueryResult<MediaAsset, ApiError> =>
   useQuery({
     queryKey: ['media', id],
     enabled: id !== null,

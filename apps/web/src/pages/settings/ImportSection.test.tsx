@@ -12,6 +12,12 @@ const result = {
     skipped: [{ id: null, name: 'Broken soup', reason: 'unreadable' }],
   },
   shoppingLists: { added: ['Saturday'], skipped: [] },
+  meals: {
+    added: 2,
+    alreadyThere: 0,
+    namedOnly: 1,
+    skipped: [{ name: 'Curry', startDate: '2027-01-04', reason: 'dayFull' }],
+  },
   photosLeftOut: 1,
   versionsLeftOut: 0,
   labelsLeftOut: 0,
@@ -30,6 +36,8 @@ test('a chosen file is imported with the update option, and the result lists wha
   expect(screen.getByText('Broken soup')).toBeTruthy();
   expect(screen.getByText('Saturday')).toBeTruthy();
   expect(screen.getByText('Photos left out: 1')).toBeTruthy();
+  expect(screen.getByText('Meals added to your plan: 2')).toBeTruthy();
+  expect(screen.getByText('Curry (2027-01-04)')).toBeTruthy();
   const req = fake.requests[0];
   expect([req?.method, new URL(req?.url ?? '').search]).toEqual(['POST', '?updateChanged=true']);
 });

@@ -1,5 +1,5 @@
 {
-  "id": "38538587-8d5a-4b38-be91-a3b9261600cd",
+  "id": "fee856f3-ff2f-411e-bde4-59664e743121",
   "prevId": "f9bbc71b-b24c-478d-8ebf-2c50c76a8ce6",
   "version": "7",
   "dialect": "postgresql",
@@ -1202,6 +1202,12 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true
+        },
+        "identifier": {
+          "name": "identifier",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
         },
         "owner_user_id": {
           "name": "owner_user_id",
@@ -2809,30 +2815,6 @@
           "notNull": true,
           "default": false
         },
-        "expires": {
-          "name": "expires",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "location": {
-          "name": "location",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "image": {
-          "name": "image",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "date_created": {
           "name": "date_created",
           "type": "timestamp with time zone",
@@ -2856,22 +2838,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "shopping_list_items_image_idx": {
-          "name": "shopping_list_items_image_idx",
-          "columns": [
-            {
-              "expression": "image",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"shopping_list_items\".\"image\" is not null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -2882,15 +2848,6 @@
           "columnsFrom": ["list_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "shopping_list_items_image_media_assets_id_fk": {
-          "name": "shopping_list_items_image_media_assets_id_fk",
-          "tableFrom": "shopping_list_items",
-          "tableTo": "media_assets",
-          "columnsFrom": ["image"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },

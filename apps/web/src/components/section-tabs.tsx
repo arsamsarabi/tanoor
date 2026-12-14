@@ -20,6 +20,7 @@ const SECTIONS: Readonly<Record<Section, readonly Tab[]>> = {
     ['/settings/profile', 'profile'],
     ['/settings/preferences', 'appearance'],
     ['/settings/food', 'food'],
+    ['/settings/calendar', 'calendar'],
     ['/settings/data', 'data'],
   ],
   admin: [

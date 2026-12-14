@@ -9,7 +9,7 @@ export { ImportPage } from './imports';
 export { OfflinePage } from './offline';
 export { PlannerPage } from './planner';
 export { EditRecipePage, HistoryPage, LibraryPage, NewRecipePage, RecipePage, VersionPage } from './recipes';
-export { DataPage, FoodPage, OrganisationPage, PreferencesPage, ProfilePage } from './settings';
+export { CalendarPage, DataPage, FoodPage, OrganisationPage, PreferencesPage, ProfilePage } from './settings';
 export { SetupPage } from './setup';
 export { PantryPage, ShoppingListPage, ShoppingListsPage } from './shopping';
 export { StyleguidePage } from './styleguide';

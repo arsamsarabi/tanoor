@@ -53,7 +53,8 @@ export default defineConfig({
     host: true,
     port: 5190,
     strictPort: true,
-    proxy: { '/api': apiOrigin },
+    // Calendar apps and feed readers use these too.
+    proxy: { '/api': apiOrigin, '^/dav(/|$)': apiOrigin, '/.well-known/caldav': apiOrigin, '/feeds/': apiOrigin },
     ...(process.env.CHOKIDAR_USEPOLLING === 'true' && { watch: { usePolling: true } }),
   },
 });

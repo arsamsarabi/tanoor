@@ -16,6 +16,8 @@ export function handleError(err: Error, c: Context): Response {
     err.name === 'DrizzleQueryError' && err.cause instanceof Error
       ? { ...errorFields(err.cause), query: 'redacted' }
       : errorFields(err);
-  log.error('unhandled error', { method: c.req.method, path: c.req.path, ...fields });
+  // A feed's address is its secret.
+  const path = c.req.path.startsWith('/feeds/') ? '/feeds/redacted' : c.req.path;
+  log.error('unhandled error', { method: c.req.method, path, ...fields });
   return c.json({ error: 'Internal server error' }, 500);
 }

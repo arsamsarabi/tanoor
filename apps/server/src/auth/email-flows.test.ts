@@ -78,6 +78,12 @@ describe.skipIf(!testDatabaseUrl)('with a database and SMTP', () => {
     const mail = await smtp.waitFor((m) => m.includes('Reset your Tanoor password'), { from: before });
     const token = new URL(linkIn(mail)).pathname.split('/').at(-1) ?? '';
 
+    // A calendar app's password is a sign-in too.
+    const credential = await t.pool.query(
+      `insert into calendar_credentials (id, user_id, kind, name, secret_hash)
+       select gen_random_uuid(), id, 'password', 'phone', 'hash' from users where email = 'bob@example.com'`,
+    );
+    expect(credential.rowCount).toBe(1);
     const reset = await app.request('/api/auth/reset-password', {
       method: 'POST',
       headers: json,
@@ -92,6 +98,7 @@ describe.skipIf(!testDatabaseUrl)('with a database and SMTP', () => {
       body: JSON.stringify({ email: 'bob@example.com', password: 'a brand new passphrase' }),
     });
     expect(signIn.status).toBe(200);
+    expect((await t.pool.query('select 1 from calendar_credentials')).rows).toHaveLength(0);
   });
 
   test('asking for a reset for an unknown address answers the same way and sends nothing', async () => {

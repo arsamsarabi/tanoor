@@ -131,8 +131,29 @@
     {
       "idx": 18,
       "version": "7",
-      "when": 1797257958892,
-      "tag": "0018_pantry_details",
+      "when": 1797256341312,
+      "tag": "0018_meal_identifier",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797273162575,
+      "tag": "0019_calendar",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797273163155,
+      "tag": "0020_calendar_triggers",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797274220702,
+      "tag": "0021_pantry_details",
       "breakpoints": true
     }
   ]

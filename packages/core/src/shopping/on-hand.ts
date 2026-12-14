@@ -6,7 +6,7 @@ export const PANTRY_PLACES = ['fridge', 'freezer', 'cupboard'] as const;
 export type PantryPlace = (typeof PANTRY_PLACES)[number];
 
 /** Case, spacing, hyphens and punctuation never matter. */
-const normalise = (name: string): string =>
+export const normalise = (name: string): string =>
   name
     .normalize('NFC')
     .toLowerCase()
@@ -14,7 +14,7 @@ const normalise = (name: string): string =>
     ?.join(' ') ?? '';
 
 /** The same name, or an English plural of it at the very end: +s, +es, y to ies. No stemmer. */
-const sameThing = (a: string, b: string): boolean => {
+export const sameThing = (a: string, b: string): boolean => {
   const [short, long] = a.length <= b.length ? [a, b] : [b, a];
   return (
     long === short ||

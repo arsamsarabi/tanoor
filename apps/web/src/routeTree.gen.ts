@@ -33,6 +33,7 @@ import { Route as HouseholdsJoinRouteImport } from './routes/households/join'
 import { Route as RecipesIndexRouteImport } from './routes/recipes/index'
 import { Route as RecipesImportRouteImport } from './routes/recipes/import'
 import { Route as RecipesNewRouteImport } from './routes/recipes/new'
+import { Route as SettingsCalendarRouteImport } from './routes/settings/calendar'
 import { Route as SettingsDataRouteImport } from './routes/settings/data'
 import { Route as SettingsFoodRouteImport } from './routes/settings/food'
 import { Route as SettingsOrganisationRouteImport } from './routes/settings/organisation'
@@ -168,6 +169,11 @@ const RecipesNewRoute = RecipesNewRouteImport.update({
   path: '/recipes/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsCalendarRoute = SettingsCalendarRouteImport.update({
+  id: '/settings/calendar',
+  path: '/settings/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsDataRoute = SettingsDataRouteImport.update({
   id: '/settings/data',
   path: '/settings/data',
@@ -263,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/households/join': typeof HouseholdsJoinRoute
   '/recipes/import': typeof RecipesImportRoute
   '/recipes/new': typeof RecipesNewRoute
+  '/settings/calendar': typeof SettingsCalendarRoute
   '/settings/data': typeof SettingsDataRoute
   '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
@@ -303,6 +310,7 @@ export interface FileRoutesByTo {
   '/households/join': typeof HouseholdsJoinRoute
   '/recipes/import': typeof RecipesImportRoute
   '/recipes/new': typeof RecipesNewRoute
+  '/settings/calendar': typeof SettingsCalendarRoute
   '/settings/data': typeof SettingsDataRoute
   '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
@@ -344,6 +352,7 @@ export interface FileRoutesById {
   '/households/join': typeof HouseholdsJoinRoute
   '/recipes/import': typeof RecipesImportRoute
   '/recipes/new': typeof RecipesNewRoute
+  '/settings/calendar': typeof SettingsCalendarRoute
   '/settings/data': typeof SettingsDataRoute
   '/settings/food': typeof SettingsFoodRoute
   '/settings/organisation': typeof SettingsOrganisationRoute
@@ -386,6 +395,7 @@ export interface FileRouteTypes {
     | '/households/join'
     | '/recipes/import'
     | '/recipes/new'
+    | '/settings/calendar'
     | '/settings/data'
     | '/settings/food'
     | '/settings/organisation'
@@ -426,6 +436,7 @@ export interface FileRouteTypes {
     | '/households/join'
     | '/recipes/import'
     | '/recipes/new'
+    | '/settings/calendar'
     | '/settings/data'
     | '/settings/food'
     | '/settings/organisation'
@@ -466,6 +477,7 @@ export interface FileRouteTypes {
     | '/households/join'
     | '/recipes/import'
     | '/recipes/new'
+    | '/settings/calendar'
     | '/settings/data'
     | '/settings/food'
     | '/settings/organisation'
@@ -507,6 +519,7 @@ export interface RootRouteChildren {
   HouseholdsJoinRoute: typeof HouseholdsJoinRoute
   RecipesImportRoute: typeof RecipesImportRoute
   RecipesNewRoute: typeof RecipesNewRoute
+  SettingsCalendarRoute: typeof SettingsCalendarRoute
   SettingsDataRoute: typeof SettingsDataRoute
   SettingsFoodRoute: typeof SettingsFoodRoute
   SettingsOrganisationRoute: typeof SettingsOrganisationRoute
@@ -696,6 +709,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecipesNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings/calendar': {
+      id: '/settings/calendar'
+      path: '/settings/calendar'
+      fullPath: '/settings/calendar'
+      preLoaderRoute: typeof SettingsCalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings/data': {
       id: '/settings/data'
       path: '/settings/data'
@@ -819,6 +839,7 @@ const rootRouteChildren: RootRouteChildren = {
   HouseholdsJoinRoute: HouseholdsJoinRoute,
   RecipesImportRoute: RecipesImportRoute,
   RecipesNewRoute: RecipesNewRoute,
+  SettingsCalendarRoute: SettingsCalendarRoute,
   SettingsDataRoute: SettingsDataRoute,
   SettingsFoodRoute: SettingsFoodRoute,
   SettingsOrganisationRoute: SettingsOrganisationRoute,

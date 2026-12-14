@@ -157,6 +157,19 @@ export async function insertShoppingListItem(
   return row;
 }
 
+/** In the order given: each is a millisecond after the last, as items are read back oldest first. */
+export async function insertShoppingListItems(
+  db: Executor,
+  listId: string,
+  values: readonly (ShoppingListItemValues & { name: string })[],
+): Promise<void> {
+  if (!values.length) return;
+  const now = Date.now();
+  await db
+    .insert(shoppingListItems)
+    .values(values.map((v, i) => ({ ...v, id: crypto.randomUUID(), listId, dateCreated: new Date(now + i) })));
+}
+
 // The item is matched with its list, so an id from another list never gets past that list's access check.
 const itemOf = (listId: string, itemId: string): ReturnType<typeof and> =>
   and(eq(shoppingListItems.id, itemId), eq(shoppingListItems.listId, listId));

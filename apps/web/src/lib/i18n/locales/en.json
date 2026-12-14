@@ -351,6 +351,61 @@
       "fileHint": "A .tar.gz file from Download backup"
     }
   },
+  "calendarConnect": {
+    "connect": {
+      "title": "Connect a calendar app",
+      "body": "See your meal plan in Apple Calendar, DAVx⁵, Thunderbird or any CalDAV app, and change it from there.",
+      "server": "Server address",
+      "username": "User name",
+      "copyUsername": "Copy user name",
+      "passwordHint": "Sign in with an app password, not your Tanoor password. Each one opens your calendars and nothing else.",
+      "reach": "A device syncs only if it can reach this address. Away from home, a private Tanoor needs a VPN."
+    },
+    "passwords": {
+      "title": "App passwords",
+      "name": "Name of the app or device",
+      "create": "Create app password",
+      "once": "Copy this password into your calendar app now. It is not shown again.",
+      "password": "New app password",
+      "copy": "Copy password",
+      "none": "No app is connected yet.",
+      "created": "Created {{date}}",
+      "used": "Last used {{date}}",
+      "unused": "Not used yet",
+      "revoke": "Revoke",
+      "revokeLabel": "Revoke {{name}}",
+      "revokeTitle": "Revoke {{name}}?",
+      "revokeBody": "That app stops syncing until you give it a new password.",
+      "createError": "Couldn't create a password.",
+      "revokeError": "Couldn't revoke that password. Try again."
+    },
+    "feed": {
+      "title": "Read-only link",
+      "body": "A subscription address for apps that only need to show your meals. Anyone who has it can read them, so keep it private. Google and Outlook fetch it from their own servers, so they need a Tanoor that is public on the internet.",
+      "off": "The link is off.",
+      "on": "The link is on, made {{date}}.",
+      "create": "Turn on the link",
+      "replace": "Make a new link",
+      "replaceTitle": "Make a new link?",
+      "replaceBody": "The current link stops working. Calendars using it need the new one.",
+      "remove": "Turn off",
+      "removeTitle": "Turn off the link?",
+      "removeBody": "Calendars using it stop updating.",
+      "once": "Copy this address into your calendar app now. It is not shown again.",
+      "url": "Link address",
+      "error": "Couldn't change the link. Try again."
+    },
+    "timeZone": {
+      "title": "Time zone",
+      "body": "Meals are at their own clock time. This zone is used for the read-only link and for apps that send times in UTC.",
+      "label": "Your time zone",
+      "error": "Couldn't save the time zone. Try again."
+    },
+    "cancel": "Cancel",
+    "loadError": "Couldn't load your calendar connections.",
+    "passwordNote": "Changing your Tanoor password, or signing out your other devices, disconnects every calendar app and turns the link off.",
+    "fromPlanner": "Connect a calendar app"
+  },
   "copyLink": {
     "copy": "Copy link",
     "copiedLabel": "Copied",
@@ -687,7 +742,7 @@
     },
     "import": {
       "title": "Import an export",
-      "body": "Bring back the recipes, photos, shopping lists and pantry from an export, from this Tanoor or another one. New recipes arrive as Private. Importing the same file again adds nothing twice.",
+      "body": "Bring back the recipes, photos, shopping lists, pantry and your own meal plan from an export, from this Tanoor or another one. New recipes arrive as Private. Importing the same file again adds nothing twice.",
       "choose": "Choose an export file",
       "file": "Export file",
       "drop": "Drop the export here",
@@ -712,6 +767,15 @@
       "listsExisting": "Shopping lists you already have",
       "listsLimit": "Shopping lists over your limit, not added",
       "listsUnreadable": "Shopping lists that couldn't be read",
+      "meals": {
+        "added": "Meals added to your plan: {{count}}",
+        "alreadyThere": "Meals already planned: {{count}}",
+        "namedOnly": "Meals kept by name only, their recipe isn't here: {{count}}",
+        "dayFull": "Meals left out, the day is full",
+        "planFull": "Meals left out, your plan is full",
+        "duplicate": "Meals listed twice in the file",
+        "unreadable": "Meals that couldn't be read"
+      },
       "photosLeftOut": "Photos left out: {{count}}",
       "versionsLeftOut": "Earlier versions left out: {{count}}",
       "labelsLeftOut": "Categories, tags or collections left out: {{count}}"
@@ -1133,6 +1197,7 @@
     "appearance": "Appearance",
     "food": "Food",
     "data": "Your data",
+    "calendar": "Calendar",
     "general": "General",
     "people": "People",
     "backup": "Backup",
@@ -1344,6 +1409,15 @@
       "notes": "Notes",
       "photoAdd": "Add a photo",
       "photoAlt": "Photo of {{name}}"
+    },
+    "aisles": {
+      "produce": "Fruit and vegetables",
+      "bakery": "Bakery",
+      "dairy": "Dairy and eggs",
+      "meat": "Meat and fish",
+      "frozen": "Frozen",
+      "cupboard": "Food cupboard",
+      "other": "Other"
     }
   },
   "planner": {
@@ -1411,6 +1485,29 @@
       "saved": "Meal times saved."
     },
     "dayMealsOne": "{{day}}, {{count}} meal",
-    "dayMealsOther": "{{day}}, {{count}} meals"
+    "dayMealsOther": "{{day}}, {{count}} meals",
+    "shop": {
+      "title": "Shopping list",
+      "intro": "Makes a new list from the recipes on your meal plan. What your pantry already has, and optional ingredients, are left off and named.",
+      "from": "From",
+      "to": "To",
+      "plan": "Meals from",
+      "allPlans": "All my plans",
+      "name": "Shopping {{range}}",
+      "nameRequired": "Give the list a name.",
+      "order": "This day is before the first one.",
+      "tooLong": "Pick at most 62 days.",
+      "make": "Make list",
+      "making": "Making the list…",
+      "error": "Couldn't make the list. Try fewer days, or delete a list you no longer need.",
+      "made": "List made. Things to buy: {{count}}",
+      "nothing": "Nothing to buy for these days, so no list was made.",
+      "onHand": "Already have, left off",
+      "optional": "Optional, left off",
+      "withoutIngredients": "No ingredients from these meals",
+      "meal": "{{name}}, {{date}}",
+      "open": "Open list",
+      "expired": "{{item}} · expired"
+    }
   }
 }

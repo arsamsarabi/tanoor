@@ -1,5 +1,6 @@
 export * from './auth';
 export * from './backup';
+export * from './calendar';
 export * from './cooking';
 export * from './direction';
 export * from './explore';

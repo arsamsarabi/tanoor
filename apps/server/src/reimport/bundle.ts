@@ -11,12 +11,14 @@ export const BUNDLE_LIMITS = {
   expandedBytes: 2 * 1024 ** 3,
   recipesBytes: 64 * 1024 ** 2,
   listsBytes: 16 * 1024 ** 2,
+  mealsBytes: 32 * 1024 ** 2,
   photoBytes: 20 * 1024 ** 2,
   photos: 10_000,
   /** Root .json files a later version may add; they are skipped. */
   otherFiles: 16,
   recipes: 5000,
   lists: 200,
+  meals: 10_000,
 } as const;
 
 const Manifest = z.object({
@@ -37,6 +39,7 @@ export interface Bundle {
   /** Still unchecked: the caller validates each one. */
   recipes: unknown[];
   lists: unknown[];
+  meals: unknown[];
   /** Media id in the file → the photo's identifier. */
   photos: Map<string, string>;
 }
@@ -77,6 +80,7 @@ export async function readBundle(path: string): Promise<Bundle> {
   }
   let recipes: unknown[] | undefined;
   let lists: unknown[] = [];
+  let meals: unknown[] = [];
   let seen = 0;
   let others = 0;
   for await (const entry of entries) {
@@ -92,13 +96,15 @@ export async function readBundle(path: string): Promise<Bundle> {
       recipes = await list(entry.body, entry.name, BUNDLE_LIMITS.recipesBytes, BUNDLE_LIMITS.recipes);
     } else if (entry.name === 'shopping-lists.json') {
       lists = await list(entry.body, entry.name, BUNDLE_LIMITS.listsBytes, BUNDLE_LIMITS.lists);
+    } else if (entry.name === 'meal-plan.json') {
+      meals = await list(entry.body, entry.name, BUNDLE_LIMITS.mealsBytes, BUNDLE_LIMITS.meals);
     } else if (entry.name.includes('/') || !entry.name.endsWith('.json') || ++others > BUNDLE_LIMITS.otherFiles) {
       throw new ValidationError(`The export holds an unlisted file: ${entry.name}.`);
     }
   }
   if (!recipes) throw new ValidationError('The export has no recipes.json.');
   if (seen !== files.size) throw new ValidationError('The export is missing a photo it lists.');
-  return { recipes, lists, photos: new Map(manifest.data.media.map((m) => [m.id, m.identifier ?? m.id])) };
+  return { recipes, lists, meals, photos: new Map(manifest.data.media.map((m) => [m.id, m.identifier ?? m.id])) };
 }
 
 /** The photo files named in `wanted`, one at a time. Call after readBundle. */

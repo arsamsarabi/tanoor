@@ -7,6 +7,7 @@ import { EmptyState, FormError, HouseholdShareSheet, LoadError, Page } from '@/c
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { type ShoppingItem, useOnline, useShoppingList, useTickShoppingItem } from '@/hooks';
 import { AddItemForm } from './AddItemForm';
+import { Aisles } from './Aisles';
 import { ItemRow } from './ItemRow';
 import { ItemSheet } from './ItemSheet';
 import { ListActions } from './ListActions';
@@ -73,8 +74,8 @@ export function ShoppingListPage({ listId }: { readonly listId: string }): React
               <p role="status" className="text-small text-muted-foreground">
                 {t('shopping.list.progress', { left: items.filter((i) => !i.checked).length, total: items.length })}
               </p>
-              <ul className="flex flex-col divide-y rounded-xl border">
-                {items.map((item: ShoppingItem) => (
+              <Aisles items={items}>
+                {(item: ShoppingItem) => (
                   <ItemRow
                     key={item.id}
                     item={item}
@@ -86,8 +87,8 @@ export function ShoppingListPage({ listId }: { readonly listId: string }): React
                       setEditing(item.id);
                     }}
                   />
-                ))}
-              </ul>
+                )}
+              </Aisles>
             </>
           ) : (
             <EmptyState

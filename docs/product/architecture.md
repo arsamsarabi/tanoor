@@ -167,7 +167,8 @@ How the signed-in app is put together. The look and the rules for each piece are
 - A cover image is not required to share: a recipe without one shows the placeholder.
 - **All checks server-side**; UI hiding is not security.
 - Shopping lists: `shoppingListActions` (`packages/core/src/shopping`) decides who may view, edit (items) or manage (rename, delete) a list: its owner everything, and through a household grant (`resource_grants`) owners, admins and members view and change items while viewers only view. Rename, delete and sharing stay with the list owner; a grant works only while that owner is a member. A list you may not view answers 404.
-- Pantry: a shopping list of `kind` `pantry`, at most one a user (`PUT /api/pantry` makes it), with the same grants and roles. Its items may also have an expiry date, a location, notes and a photo (columns a `list` refuses); it cannot be renamed or deleted and does not count towards the 50 lists. The server sets `onHand` on unticked list items that match (`onHandMatcher`, `packages/core/src/shopping`) anything in a pantry the viewer may view. Matching is whole names and simple English plurals only, since a false match makes someone not buy what they need. `onHandExpires` is the latest date among the matches (null if any has none); the web decides whether it has passed, by the viewer's day. A pantry photo is readable by whoever may view the pantry and counts as a reference for the media sweep. Nothing is removed from a list; Phase 4 list generation calls the same function to leave matches out.
+- Pantry: a shopping list of `kind` `pantry`, at most one a user (`PUT /api/pantry` makes it), with the same grants and roles. Its items may also have an expiry date, a location, notes and a photo (columns a `list` refuses); it cannot be renamed or deleted and does not count towards the 50 lists. The server sets `onHand` on unticked list items that match (`onHandMatcher`, `packages/core/src/shopping`) anything in a pantry the viewer may view. Matching is whole names and simple English plurals only, since a false match makes someone not buy what they need. `onHandExpires` is the latest date among the matches (null if any has none); the web decides whether it has passed, by the viewer's day. A pantry photo is readable by whoever may view the pantry and counts as a reference for the media sweep. Nothing is removed from a list.
+- Lists from the plan: `POST /api/shopping-lists/from-plan` makes a new list, in one transaction, from the recipes on the caller's meals in a range of at most 62 days. Only recipes the planner would link for that caller are loaded (`linkedRecipes`), so a household plan never gives away a recipe's ingredients. Amounts are scaled to the meal's servings and merged by `mergeIngredients` (`packages/core/src/shopping`): same name by the pantry's rule and same kind of measure, never across mass and volume or metric and US. Pantry matches (`pantryMatcher`) and optional ingredients are left off and returned by name, a pantry match with the latest matching date (`expires`, as `onHandExpires`). A list's aisle headings are guessed from item names (`aisleOf`) and not stored.
 - Future: Followers / Subscribers (instance feature flag for subscriptions).
 
 ### 7.4 Organisation
@@ -279,12 +280,15 @@ Apply to MVP image jobs and future import jobs.
 
 ---
 
-## 12. Integration: Homa (later milestone)
+## 12. Calendar connections
 
-- Separate accounts; OAuth2/OIDC-style linking.
-- Tanoor remains source of truth for recipes and meal-plan data.
-- Homa meal plan requires connected Tanoor; disconnect does not delete either side.
-- Verify Homa API contract before implementation; Tanoor in-app meal planner ships independently first.
+Nothing is Homa-specific: Homa connects like any calendar app. Meal plans stay in Tanoor.
+
+- **CalDAV** at `/dav` (found from `/.well-known/caldav`): "My meals" and one calendar per household, read-only for viewers, with the same rules as the web (`mealPlanActions`). HTTP Basic with the account's email and an app password, which opens `/dav` only. The protocol handler (`apps/server/src/calendar/protocol`) sees a store interface only.
+- **ICS feed** at `/feeds/<token>.ics`: read-only, off by default, one secret address per person, in UTC.
+- App passwords and feed tokens are stored as SHA-256 hashes. A password change or reset revokes them.
+- A change log (`meal_plan_changes`, written by triggers) gives each event its ETag and each calendar its sync token and deletions.
+- A household calendar is one object for every member, so it links only Public recipes.
 
 ---
 
