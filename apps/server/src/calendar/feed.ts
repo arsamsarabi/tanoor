@@ -1,0 +1,66 @@
+// The read-only ICS link: whoever holds the secret URL reads what its owner's planner shows. A wrong,
+// replaced or turned-off token is a 404.
+import { writeMealFeed } from '@tanoor/core/calendar';
+import { repo } from '@tanoor/db';
+import { Hono } from 'hono';
+import { clientIp } from '@/http/client-ip';
+import { createLimiter } from '@/http/rate-limit';
+import { mayConnect } from './account';
+import { type DavDeps, USED_EVERY_MS } from './dav-routes';
+import { personalLinks } from './links';
+import { hashFeedToken } from './secrets';
+
+export const FEED_PATH = '/feeds';
+/** Meals this old and later are in the feed. */
+export const FEED_PAST_DAYS = 90;
+const TOKEN = /^([A-Za-z0-9_-]{43})\.ics$/;
+
+export function feedRoutes(deps: DavDeps): Hono {
+  const app = new Hono();
+  const requests = createLimiter({ limit: 60, windowMs: 60_000 });
+
+  app.get(`${FEED_PATH}/:file`, async (c) => {
+    if (!requests.allow(clientIp(c, deps.trustedProxy))) {
+      return c.text('Too many requests', 429, { 'Retry-After': '60' });
+    }
+    const token = TOKEN.exec(c.req.param('file'))?.[1];
+    const found = token && (await repo.findCalendarCredential(deps.db, 'feed', await hashFeedToken(token)));
+    if (!found || !mayConnect(found.user, deps.requireEmailVerification)) return c.text('Not found', 404);
+
+    const userId = found.user.id;
+    const households = await repo.listHouseholdsOf(deps.db, userId);
+    const from = new Date(Date.now() - FEED_PAST_DAYS * 86_400_000).toISOString().slice(0, 10);
+    const entries = await repo.listMealEntries(
+      deps.db,
+      userId,
+      households.map((h) => h.id),
+      from,
+      '2199-12-31',
+    );
+    const url = await personalLinks(deps.db, userId, deps.appUrl, entries);
+    const now = new Date();
+    if (!found.lastUsedAt || now.getTime() - found.lastUsedAt.getTime() > USED_EVERY_MS) {
+      await repo.markCalendarCredentialUsed(deps.db, found.id, now);
+    }
+    const body = writeMealFeed(
+      'Tanoor meals',
+      entries.map((e) => ({
+        uid: `${e.id}@tanoor`,
+        startDate: e.startDate,
+        startTime: e.startTime,
+        name: e.name,
+        recipeYield: e.recipeYield,
+        description: e.description,
+        url: url(e),
+        dateModified: e.dateModified,
+        extra: null,
+      })),
+      (await repo.findCalendarTimeZone(deps.db, userId)) ?? 'UTC',
+    );
+    return c.body(body, 200, {
+      'Content-Type': 'text/calendar; charset=utf-8',
+      'Cache-Control': 'private, no-store',
+    });
+  });
+  return app;
+}

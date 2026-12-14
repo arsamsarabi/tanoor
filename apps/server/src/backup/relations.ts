@@ -88,6 +88,8 @@ export function checkRelations(t: repo.BackupRows, mediaKeys: readonly string[])
   refers('a planned meal', t.meal_plan_entries, 'createdByUserId', users, true);
   refers('a planned meal', t.meal_plan_entries, 'recipeId', recipes, true);
   refers('a meal setting', t.meal_plan_settings, 'userId', users);
+  refers('a calendar event', t.meal_plan_caldav, 'entryId', ids(t.meal_plan_entries, 'id'));
+  refers('a time zone', t.calendar_settings, 'userId', users);
 
   const variantKeys = new Set(t.media_variants.map((v) => v.storageKey));
   if (variantKeys.size !== t.media_variants.length) fail('two photo files share one storage key');

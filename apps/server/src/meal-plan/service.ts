@@ -8,7 +8,7 @@ import {
   mealPlanActions,
 } from '@tanoor/core/meal-plans';
 import { canLinkOriginal, canRead } from '@tanoor/core/recipes';
-import { type Db, repo } from '@tanoor/db';
+import { type Db, type Executor, repo } from '@tanoor/db';
 import { getRecipe } from '@/recipes/recipes-service';
 import {
   MEAL_PLAN_LIMITS,
@@ -85,7 +85,7 @@ export async function listEntries(db: Db, userId: string, from: string, to: stri
 }
 
 /** The plan a meal is to go on, checked: the user's own, or a household's they may plan for. */
-function planFor(userId: string, households: Households, householdId: string | null): repo.MealPlanTarget {
+export function planFor(userId: string, households: Households, householdId: string | null): repo.MealPlanTarget {
   if (householdId === null) return { ownerUserId: userId };
   if (!households.has(householdId)) throw new NotFoundError('household not found');
   if (!actionsOn({ ownerUserId: null, householdId }, userId, households).includes('edit')) {
@@ -96,7 +96,7 @@ function planFor(userId: string, households: Households, householdId: string | n
 
 // shortcut: counted then written without a lock, so parallel requests can pass the limit by a few; lock the
 // plan if the limits ever become more than a guard against abuse.
-async function checkRoom(db: Db, target: repo.MealPlanTarget, day: string): Promise<void> {
+export async function checkRoom(db: Executor, target: repo.MealPlanTarget, day: string): Promise<void> {
   if ((await repo.countMealEntries(db, target, day)) >= MEAL_PLAN_LIMITS.perDay) {
     throw new ValidationError(`A day can hold up to ${MEAL_PLAN_LIMITS.perDay} meals.`);
   }

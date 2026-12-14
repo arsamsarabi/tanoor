@@ -52,10 +52,14 @@ export async function findMealEntry(db: Executor, id: string): Promise<MealEntry
   return row;
 }
 
-export async function insertMealEntry(db: Executor, values: MealEntryValues): Promise<MealEntryRow> {
+export async function insertMealEntry(
+  db: Executor,
+  values: MealEntryValues,
+  id: string = crypto.randomUUID(),
+): Promise<MealEntryRow> {
   const [row] = await db
     .insert(mealPlanEntries)
-    .values({ ...values, id: crypto.randomUUID() })
+    .values({ ...values, id })
     .returning();
   if (!row) throw new Error('insert returned no meal');
   return row;

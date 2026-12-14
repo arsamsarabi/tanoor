@@ -11,7 +11,7 @@ import { log } from '@tanoor/core/log';
 import { type Db, repo, schema } from '@tanoor/db';
 import { type BetterAuthOptions, betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { APIError } from 'better-auth/api';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { admin } from 'better-auth/plugins';
 import { type AccountEmailKind, accountEmail, type SendMail } from '@/email';
 import { HOUSEHOLD_INVITE_HEADER, hashHouseholdCode } from '@/households/codes';
@@ -97,6 +97,22 @@ function authConfig(db: Db, opts: AuthOptions) {
       resetPasswordTokenExpiresIn: 60 * 60,
       // A reset is often because someone else may know the old password: sign out everywhere.
       revokeSessionsOnPasswordReset: true,
+      // Calendar apps and the feed link are sign-ins too.
+      onPasswordReset: async ({ user }: { user: { id: string } }): Promise<void> => {
+        await repo.deleteCalendarCredentialsOf(db, user.id);
+      },
+    },
+    hooks: {
+      after: createAuthMiddleware(async (ctx): Promise<void> => {
+        if (ctx.context.returned instanceof APIError) return;
+        const changed =
+          ctx.path === '/change-password'
+            ? ctx.context.session?.user.id
+            : ctx.path === '/admin/set-user-password'
+              ? (ctx.body as { userId?: string }).userId
+              : undefined;
+        if (changed) await repo.deleteCalendarCredentialsOf(db, changed);
+      }),
     },
     ...(sendMail && {
       emailVerification: {

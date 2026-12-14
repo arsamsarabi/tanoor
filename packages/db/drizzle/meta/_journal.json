@@ -127,6 +127,20 @@
       "when": 1797251336016,
       "tag": "0017_meal_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797256668483,
+      "tag": "0018_calendar",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797256673387,
+      "tag": "0019_calendar_triggers",
+      "breakpoints": true
     }
   ]
 }

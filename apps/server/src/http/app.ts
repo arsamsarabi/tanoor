@@ -6,6 +6,7 @@ import { serveStatic } from 'hono/bun';
 import { secureHeaders } from 'hono/secure-headers';
 import { type Auth, CLIENT_IP_HEADER } from '@/auth';
 import { backupApi } from '@/backup';
+import { calendarApi, davRoutes, feedRoutes } from '@/calendar';
 import { cookingNotesApi } from '@/cooking-notes';
 import type { SendMail } from '@/email';
 import { exportApi } from '@/export';
@@ -85,6 +86,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   api.route('/', searchApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
   api.route('/', shoppingApi(userDeps));
   api.route('/', mealPlanApi(userDeps));
+  api.route('/', calendarApi(userDeps && deps.appUrl ? { ...userDeps, appUrl: deps.appUrl } : undefined));
   api.route('/', preferencesApi(userDeps));
   api.route(
     '/',
@@ -120,6 +122,13 @@ export function createApp(deps: AppDeps): OpenAPIHono {
     });
   app.route('/api', api);
   app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404));
+  // Calendar apps: outside /api, with their own sign-in (an app password, or the feed's secret URL), and
+  // before the SPA fallback.
+  if (userDeps && deps.appUrl) {
+    const calendarDeps = { ...userDeps, appUrl: deps.appUrl, trustedProxy: deps.trustedProxy };
+    app.route('/', davRoutes(calendarDeps));
+    app.route('/', feedRoutes(calendarDeps));
+  }
   const { webDir } = deps;
   if (webDir) {
     app.use(
