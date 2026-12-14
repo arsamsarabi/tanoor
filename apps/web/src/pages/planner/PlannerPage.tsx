@@ -1,4 +1,4 @@
-import { IconChevronLeft, IconChevronRight, IconClock, IconPlus } from '@tabler/icons-react';
+import { IconCalendarShare, IconChevronLeft, IconChevronRight, IconClock, IconPlus } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { type ReactElement, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -86,6 +86,12 @@ export function PlannerPage({ view, date }: PlannerSearch): ReactElement {
         >
           <IconClock aria-hidden />
           {t('planner.times.title')}
+        </Button>
+        <Button asChild variant="ghost" className="h-11 px-4">
+          <Link to="/settings/calendar">
+            <IconCalendarShare aria-hidden />
+            {t('calendarConnect.fromPlanner')}
+          </Link>
         </Button>
         <nav aria-label={t('planner.views')} className="flex gap-1 sm:ms-auto">
           {tabs.map((tab) => (
