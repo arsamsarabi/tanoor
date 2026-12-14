@@ -1,5 +1,6 @@
 import {
   IconArrowsMaximize,
+  IconCalendarPlus,
   IconChefHat,
   IconCopyPlus,
   IconDots,
@@ -16,6 +17,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { type ReactElement, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError } from '@/components';
+import { MealSheet } from '@/components/meal-sheet';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,6 +38,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
+  type Meal,
   type Recipe,
   useAdaptRecipe,
   useDeleteRecipe,
@@ -47,12 +50,13 @@ import {
   useSnapshot,
 } from '@/hooks';
 import { toastSuccess } from '@/lib';
+import { formatDay, todayIso } from '@/services';
 import { FavouriteToggle } from './OrganiseActions';
 import { OrganiseSheet } from './OrganiseSheet';
 import { ReportSheet } from './ReportSheet';
 import { ShareSheet } from './ShareSheet';
 
-type Panel = 'organise' | 'report' | 'delete';
+type Panel = 'organise' | 'report' | 'delete' | 'plan';
 
 /** Everything done now and then: keep offline, organise, history, report and delete. */
 function MoreMenu({ recipe }: { readonly recipe: Recipe }): ReactElement {
@@ -122,6 +126,10 @@ function MoreMenu({ recipe }: { readonly recipe: Recipe }): ReactElement {
               {snapshot.data ? null : <span className="text-small">{t('offline.keepWaiting')}</span>}
             </span>
           </DropdownMenuCheckboxItem>
+          <DropdownMenuItem disabled={!online} onSelect={(): void => setPanel('plan')}>
+            <IconCalendarPlus aria-hidden />
+            {t('recipes.view.plan')}
+          </DropdownMenuItem>
           {org.data || !online ? (
             <DropdownMenuItem disabled={!online} onSelect={(): void => setPanel('organise')}>
               <IconFolders aria-hidden />
@@ -161,6 +169,17 @@ function MoreMenu({ recipe }: { readonly recipe: Recipe }): ReactElement {
           onCloseAutoFocus={refocus}
         />
       ) : null}
+      <MealSheet
+        draft={panel === 'plan' ? { date: todayIso(), recipe: { id: recipe.id, name: recipe.name } } : undefined}
+        onDone={(saved?: Meal): void => {
+          setPanel(null);
+          if (saved) {
+            const day = formatDay(saved.startDate, { weekday: 'long', day: 'numeric', month: 'long' });
+            toastSuccess(t('planner.meal.added', { day }));
+          }
+        }}
+        onCloseAutoFocus={refocus}
+      />
       {canReport ? (
         <ReportSheet recipe={recipe} open={panel === 'report'} onOpenChange={close} onCloseAutoFocus={refocus} />
       ) : null}

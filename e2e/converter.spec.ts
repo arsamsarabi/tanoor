@@ -35,8 +35,9 @@ test('@converter from the nav, a recipe and cooking mode, and with no network', 
   test.setTimeout(180_000);
   await signIn(page);
 
-  await test.step('the dock leads to it; a universal conversion has no warning', async () => {
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Converter' }).click();
+  await test.step('the account menu leads to it; a universal conversion has no warning', async () => {
+    await page.getByRole('button', { name: 'Your account' }).click();
+    await page.getByRole('menuitem', { name: 'Converter' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Kitchen converter' })).toBeVisible();
     await page.getByLabel('Amount').fill('8');
     await expect(page.locator('output')).toContainText('226.8 g');

@@ -87,6 +87,17 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
     });
     await api.call('PUT', `/households/${household}/grants/recipe/${id}`, ann, {});
     await api.call('PUT', `/households/${household}/grants/shoppingList/${list}`, ann, {});
+    // One meal on each kind of plan, and changed meal times.
+    for (const householdId of [null, household]) {
+      await api.call('POST', '/meal-plan/entries', ann, {
+        householdId,
+        startDate: '2027-01-04',
+        mealSlot: 'dinner',
+        recipeId: id,
+      });
+    }
+    const slots = ['breakfast', 'lunch', 'snack', 'dinner'].map((slot) => ({ slot, time: '09:00', shown: true }));
+    await api.call('PUT', '/meal-plan/settings', ann, { slots });
     // A pending invite: truncated by a restore, never saved.
     await api.call('POST', `/households/${household}/invites`, ann, { roleName: 'member' });
     backup = await read(await api.call('GET', '/admin/backup', ann));
@@ -428,6 +439,7 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
       expect(body.restored.recipes).toBe(2);
       expect([body.restored.categories, body.restored.tags, body.restored.collections]).toEqual([1, 1, 1]);
       expect([body.restored.shopping_lists, body.restored.shopping_list_items]).toEqual([1, 1]);
+      expect([body.restored.meal_plan_entries, body.restored.meal_plan_settings]).toEqual([2, 1]);
 
       const [a, b] = await Promise.all([repo.dumpTables(t.db), repo.dumpTables(t2.db)]);
       expect(JSON.stringify(b.rows)).toBe(JSON.stringify(a.rows));

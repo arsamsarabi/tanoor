@@ -7,6 +7,7 @@ export * from './households';
 export * from './imports';
 export * from './instance';
 export * from './invites';
+export * from './meal-plan';
 export * from './media';
 export * from './moderation';
 export * from './offline';

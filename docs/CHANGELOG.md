@@ -7,6 +7,7 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 ### Added
 
 - Accounts: first-run setup, sign-up, sign-in, email confirmation and password reset.
+- Meal planner: plan recipes or anything else onto breakfast, lunch, snack or dinner, by week or month, on your own plan or a household's (viewers only look). It is in the dock in place of the converter, which now sits with the planner under Tools in the account menu. The export includes your own planned meals.
 - Shopping lists: make lists, tick items off on a phone, and shop from one list together through a household (viewers only look).
 - Households: start one, invite people with a code or an emailed link, give them roles, and share chosen recipes, collections and shopping lists with them. Nothing is shared by joining. A shared collection can be view only or let the household add recipes. Backups made before this version restore only into the version that made them, as with every database migration.
 - Recipe photos: a cover, a photo per step and a gallery, cropped in the browser, stripped of location data and compressed on upload.

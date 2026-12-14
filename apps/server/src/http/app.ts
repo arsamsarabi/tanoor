@@ -12,6 +12,7 @@ import { exportApi } from '@/export';
 import { householdsApi } from '@/households';
 import { type EnqueueImport, importsApi } from '@/imports';
 import { instanceApi } from '@/instance';
+import { mealPlanApi } from '@/meal-plan';
 import { type MediaDeps, mediaApi } from '@/media';
 import { moderationApi } from '@/moderation';
 import { organisationApi } from '@/organisation';
@@ -82,6 +83,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   api.route('/', organisationApi(userDeps));
   api.route('/', searchApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
   api.route('/', shoppingApi(userDeps));
+  api.route('/', mealPlanApi(userDeps));
   api.route('/', preferencesApi(userDeps));
   api.route(
     '/',

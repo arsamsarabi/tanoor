@@ -1,6 +1,6 @@
 # Export format (`tanoor-export`, version 1)
 
-What **Export my recipes** (Preferences, `GET /api/me/export`) downloads: one `tanoor-export-<date>.tar.gz` with your own recipes, photos and shopping lists, readable without a Tanoor server. A future import (Phase 4) reads this format, so it is a contract.
+What **Export my recipes** (Preferences, `GET /api/me/export`) downloads: one `tanoor-export-<date>.tar.gz` with your own recipes, photos, shopping lists and meal plan, readable without a Tanoor server. A future import (Phase 4) reads this format, so it is a contract.
 
 The instance-wide admin backup (`tanoor-backup`, below) is a different archive for restoring a whole Tanoor, not for sharing recipes.
 
@@ -13,6 +13,7 @@ A gzip-compressed ustar tar. Every name is a plain relative path (letters, digit
 | `manifest.json` | First entry. Describes the bundle (below). |
 | `recipes.json` | A JSON array, one object per recipe. |
 | `shopping-lists.json` | A JSON array of your shopping lists (schema.org `ItemList`): `{ name, dateCreated, itemListElement: [{ name, quantity, unitText, checked }] }`. `quantity` is `{ value, maxValue? }` or `null`. |
+| `meal-plan.json` | A JSON array of the meals on your own plan, by day and time: `{ startDate, startTime, mealSlot, name, recipeId, recipeYield, description, dateCreated, dateModified }`. Names follow schema.org `Event`; `mealSlot` (`breakfast`, `lunch`, `snack`, `dinner`) is Tanoor's own. `recipeId` is `null` for a meal written as text. Household plans are not included. |
 | `media/<assetId>.webp` | The stored original of each photo the recipes use (EXIF already stripped). |
 
 ## `manifest.json`
@@ -79,7 +80,7 @@ Other people's recipes, their notes and names (the author named in `isBasedOn` o
 
 ## Instance backup (`tanoor-backup`, version 1)
 
-`GET /api/admin/backup` (admin only) and `POST /api/admin/restore`. A gzip tar with `manifest.json` first (`format: "tanoor-backup"`, `formatVersion`, `createdAt`, `appVersion`, `schemaMigrations`, per-table `rows` and `sha256`, and every photo file's `key`, `bytes` and `sha256`), `data/<table>.json` for `users`, `accounts`, `instance_settings`, `user_preferences`, `categories`, `tags`, `collections`, `recipes`, `recipe_versions`, `recipe_tags`, `collection_recipes`, `recipe_favourites`, `recipe_reports`, `media_assets`, `media_variants`, `cooking_notes`, `recipe_imports`, `households`, `household_members`, `shopping_lists`, `shopping_list_items` and `resource_grants`, and `media/<storageKey>` for every stored photo file. Sessions, verification tokens and invites (instance and household) are not saved, and neither is `recipes.search_vector`, which the database generates.
+`GET /api/admin/backup` (admin only) and `POST /api/admin/restore`. A gzip tar with `manifest.json` first (`format: "tanoor-backup"`, `formatVersion`, `createdAt`, `appVersion`, `schemaMigrations`, per-table `rows` and `sha256`, and every photo file's `key`, `bytes` and `sha256`), `data/<table>.json` for `users`, `accounts`, `instance_settings`, `user_preferences`, `categories`, `tags`, `collections`, `recipes`, `recipe_versions`, `recipe_tags`, `collection_recipes`, `recipe_favourites`, `recipe_reports`, `media_assets`, `media_variants`, `cooking_notes`, `recipe_imports`, `households`, `household_members`, `shopping_lists`, `shopping_list_items`, `resource_grants`, `meal_plan_entries` and `meal_plan_settings`, and `media/<storageKey>` for every stored photo file. Sessions, verification tokens and invites (instance and household) are not saved, and neither is `recipes.search_vector`, which the database generates.
 
 A backup restores only into a Tanoor with the same number of database migrations (the same version); otherwise the restore is refused with `409` naming both counts. The archive holds every password hash and all private recipes and is not encrypted: store it like a password file, or encrypt it yourself.
 

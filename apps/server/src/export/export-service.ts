@@ -1,6 +1,6 @@
 // The per-user export bundle (E06 Decisions 16-19, docs/product/export-format.md): `manifest.json`,
-// `recipes.json`, `shopping-lists.json` and the stored original of every photo on the user's own recipes. Only the user's own
-// data goes in: no other account's recipes, notes, names or editor ids, and `isBasedOn` only where
+// `recipes.json`, `shopping-lists.json`, `meal-plan.json` and the stored original of every photo on the user's own
+// recipes. Only the user's own data goes in: no other account's recipes, notes, names or editor ids, and `isBasedOn` only where
 // canLinkOriginal allows it. The bundle must stay readable without this server.
 import type { Readable } from 'node:stream';
 import { gzipStream, sha256Hex, type TarFile, tarChunks } from '@tanoor/core/archive';
@@ -37,7 +37,7 @@ export async function createExport(
 ): Promise<{ filename: string; body: Readable }> {
   const profile = await repo.findProfile(db, userId);
   const owner = profile?.name ?? '';
-  const [rows, versions, notes, originals, preferences, filing, households, lists] = await Promise.all([
+  const [rows, versions, notes, originals, preferences, filing, households, lists, meals] = await Promise.all([
     repo.listRecipesForExport(db, userId),
     repo.listVersionsForExport(db, userId),
     repo.listOwnNotesForExport(db, userId),
@@ -46,6 +46,7 @@ export async function createExport(
     repo.listFilingForExport(db, userId),
     repo.listHouseholdsForExport(db, userId),
     repo.listShoppingListsForExport(db, userId),
+    repo.listMealEntriesForExport(db, userId),
   ]);
 
   // Photo files: only the user's own originals that the user's own recipes name, and that storage still has.
@@ -142,6 +143,24 @@ export async function createExport(
       2,
     ),
   );
+  // Your own plan only: a household's belongs to the household.
+  const mealsBytes = enc.encode(
+    JSON.stringify(
+      meals.map((m) => ({
+        startDate: m.startDate,
+        startTime: m.startTime.slice(0, 5),
+        mealSlot: m.mealSlot,
+        name: m.name,
+        recipeId: m.recipeId,
+        recipeYield: m.recipeYield,
+        description: m.description,
+        dateCreated: m.dateCreated.toISOString(),
+        dateModified: m.dateModified.toISOString(),
+      })),
+      null,
+      2,
+    ),
+  );
   const manifest = enc.encode(
     JSON.stringify(
       {
@@ -164,6 +183,7 @@ export async function createExport(
     yield { name: 'manifest.json', size: manifest.length, body: manifest };
     yield { name: 'recipes.json', size: recipesBytes.length, body: recipesBytes };
     yield { name: 'shopping-lists.json', size: listsBytes.length, body: listsBytes };
+    yield { name: 'meal-plan.json', size: mealsBytes.length, body: mealsBytes };
     for (const m of media) {
       const data = await storage.get(own.get(m.id)?.storageKey ?? '');
       if (!data || sha256Hex(data) !== m.sha256) throw new Error(`photo ${m.id} changed during the export`);

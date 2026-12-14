@@ -10,6 +10,7 @@
     "./import": "./src/import/index.ts",
     "./instance": "./src/instance/index.ts",
     "./log": "./src/log/index.ts",
+    "./meal-plans": "./src/meal-plans/index.ts",
     "./media": "./src/media/index.ts",
     "./recipes": "./src/recipes/index.ts",
     "./shopping": "./src/shopping/index.ts"
