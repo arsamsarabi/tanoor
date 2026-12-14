@@ -76,6 +76,9 @@ export function checkRelations(t: repo.BackupRows, mediaKeys: readonly string[])
   refers('a shared item', t.resource_grants, 'householdId', households);
   refers('a shared item', t.resource_grants, 'recipeId', recipes, true);
   refers('a shared item', t.resource_grants, 'collectionId', collections, true);
+  unique('shopping lists', t.shopping_lists, 'id');
+  refers('a shopping list', t.shopping_lists, 'ownerUserId', users);
+  refers('a shopping list item', t.shopping_list_items, 'listId', ids(t.shopping_lists, 'id'));
 
   const variantKeys = new Set(t.media_variants.map((v) => v.storageKey));
   if (variantKeys.size !== t.media_variants.length) fail('two photo files share one storage key');

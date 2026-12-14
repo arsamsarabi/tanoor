@@ -21,7 +21,7 @@ const duration = z
   .refine(isDuration, 'Use an ISO 8601 duration in days, hours and minutes, such as PT1H30M.')
   .nullable();
 
-const Quantity = z
+export const Quantity = z
   .object({ value: z.number().positive().finite(), maxValue: z.number().positive().finite().optional() })
   .strict()
   .refine((q) => q.maxValue === undefined || q.maxValue > q.value, 'A range must rise, such as 2–3.')

@@ -166,6 +166,7 @@ How the signed-in app is put together. The look and the rules for each piece are
 - Unlisted is the plain `/recipes/{id}` URL with `noindex`; revoking it means making the recipe Private. `date_published` is set each time a recipe becomes Public.
 - A cover image is not required to share: a recipe without one shows the placeholder.
 - **All checks server-side**; UI hiding is not security.
+- Shopping lists: `shoppingListActions` (`packages/core/src/shopping`) decides who may view, edit (items) or manage (rename, delete) a list; today only its owner. A list you may not view answers 404.
 - Future: Followers / Subscribers (instance feature flag for subscriptions).
 
 ### 7.4 Organisation

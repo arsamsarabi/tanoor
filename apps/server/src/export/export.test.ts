@@ -82,6 +82,12 @@ describe.skipIf(!testDatabaseUrl)('per-user export', () => {
     // Bob's own collection holding Ann's public recipe is not Ann's to export.
     const bobCollection = await named('/collections', bob, 'BOBS COLLECTION');
     await api.call('PUT', `/collections/${bobCollection}/recipes/${ids.pub}`, bob);
+    const shop = async (cookie: string, name: string, item: string): Promise<void> => {
+      const { id } = (await (await api.call('POST', '/shopping-lists', cookie, { name })).json()) as { id: string };
+      await api.call('POST', `/shopping-lists/${id}/items`, cookie, { name: item, quantity: { value: 2 } });
+    };
+    await shop(ann, 'Saturday', 'potatoes');
+    await shop(bob, 'BOBS LIST', 'BOBS ITEM SECRET');
     // Bob: a public recipe Ann adapts, a recipe Ann cannot read, and a note on Ann's public recipe.
     ids.bobPub = await create(bob, recipeBody({ name: 'Bob public', image: bobPhoto }));
     await api.call('PUT', `/recipes/${ids.bobPub}/visibility`, bob, { visibility: 'public' });
@@ -156,6 +162,16 @@ describe.skipIf(!testDatabaseUrl)('per-user export', () => {
   test("a recipe's category, tags and the user's collections holding it are named, without ids", () => {
     expect(byId(ids.pub)).toMatchObject({ category: 'Soups', tags: ['weeknight'], collections: ['Winter'] });
     expect(byId(ids.priv)).toMatchObject({ category: null, tags: [], collections: [] });
+  });
+
+  test("the caller's shopping lists and their items are in it, without ids", () => {
+    expect(JSON.parse(text(parts.get('shopping-lists.json')))).toEqual([
+      {
+        name: 'Saturday',
+        dateCreated: expect.any(String),
+        itemListElement: [{ name: 'potatoes', quantity: { value: 2 }, unitText: null, checked: false }],
+      },
+    ]);
   });
 
   test('a private and an unlisted recipe of the caller are still hers to take', async () => {

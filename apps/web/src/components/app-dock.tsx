@@ -1,4 +1,4 @@
-import { IconBook2, IconCompass, IconPlus, IconScale } from '@tabler/icons-react';
+import { IconBook2, IconCompass, IconPlus, IconScale, IconShoppingCart } from '@tabler/icons-react';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import Dock, { type DockItem } from '@/components/smoothui/dock';
@@ -15,8 +15,15 @@ export function AppDock(): ReactElement {
       also: ['/collections', '/settings/organisation', '/offline'],
     },
     { id: 'explore', label: t('nav.explore'), icon: <IconCompass aria-hidden />, to: '/' },
-    { id: 'convert', label: t('nav.converter'), icon: <IconScale aria-hidden />, to: '/convert' },
     { id: 'new', label: t('nav.new'), icon: <IconPlus aria-hidden />, to: '/recipes/new', primary: true },
+    {
+      id: 'shopping',
+      label: t('nav.shopping'),
+      icon: <IconShoppingCart aria-hidden />,
+      to: '/shopping',
+      also: ['/shopping'],
+    },
+    { id: 'convert', label: t('nav.converter'), icon: <IconScale aria-hidden />, to: '/convert' },
   ];
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center">

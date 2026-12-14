@@ -213,7 +213,8 @@
     "profile": "Profile",
     "admin": "Admin",
     "converter": "Converter",
-    "households": "Households"
+    "households": "Households",
+    "shopping": "Shopping"
   },
   "setup": {
     "title": "Set up Tanoor",
@@ -671,7 +672,7 @@
     "loadError": "Couldn't load your preferences.",
     "export": {
       "title": "Export my recipes",
-      "body": "Download your own recipes as one .tar.gz bundle: each recipe with its version history, your cooking note on it and the original photos, as JSON files another tool can read. Other people's recipes are not included.",
+      "body": "Download your own recipes as one .tar.gz bundle: each recipe with its version history, your cooking note on it and the original photos, and your shopping lists, as JSON files another tool can read. Other people's recipes are not included.",
       "download": "Export my recipes",
       "hint": "You can export up to five times a minute."
     },
@@ -1202,6 +1203,51 @@
       "lastOwner": "Make someone else an owner first.",
       "tooMany": "You're in as many households as you can be.",
       "inviteLimit": "Couldn't make an invite: the household is full or has too many unused ones."
+    }
+  },
+  "shopping": {
+    "offline": "You are offline. Changes need a connection.",
+    "lists": {
+      "title": "Shopping lists",
+      "nameLabel": "List name",
+      "add": "Add list",
+      "loadError": "Couldn't load your shopping lists.",
+      "emptyTitle": "No shopping lists yet",
+      "empty": "Name your first list above, then add what you need and tick it off as you shop.",
+      "nothing": "Nothing on it yet",
+      "allBought": "All bought",
+      "toBuy": "To buy: {{count}}"
+    },
+    "list": {
+      "one": "Shopping list",
+      "back": "All lists",
+      "loadError": "Couldn't load your list.",
+      "notFoundTitle": "List not found",
+      "notFound": "This list doesn't exist, or it isn't yours.",
+      "addLabel": "Add an item",
+      "add": "Add",
+      "addHint": "Start with an amount if you like, such as 2 kg potatoes.",
+      "addError": "Couldn't add that. Try again.",
+      "emptyTitle": "Nothing on this list yet",
+      "empty": "Add what you need above, one item at a time.",
+      "progress": "Left to buy: {{left}} of {{total}}",
+      "editNamed": "Edit {{name}}",
+      "rename": "Rename list",
+      "delete": "Delete list",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteBody": "The list and everything on it are deleted."
+    },
+    "item": {
+      "title": "Edit item",
+      "intro": "Change what to buy and how much.",
+      "close": "Close",
+      "name": "Item",
+      "amount": "Amount",
+      "unit": "Unit",
+      "less": "One less",
+      "more": "One more",
+      "amountError": "Use a number, such as 2, 1½ or 2-3.",
+      "remove": "Remove from list"
     }
   }
 }

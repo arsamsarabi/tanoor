@@ -1,0 +1,21 @@
+import { expect, test } from 'bun:test';
+import { amountText, parseItemLine, stepAmount } from './shopping';
+
+test('a typed line is split into amount, unit and name', () => {
+  expect(parseItemLine('2 kg potatoes')).toEqual({ name: 'potatoes', quantity: { value: 2 }, unitText: 'kg' });
+  expect(parseItemLine('milk, semi-skimmed')).toEqual({ name: 'milk, semi-skimmed', quantity: null, unitText: null });
+  expect(parseItemLine('6 eggs')).toEqual({ name: 'eggs', quantity: { value: 6 }, unitText: null });
+  expect(parseItemLine('12')).toEqual({ name: '12', quantity: null, unitText: null });
+  expect(parseItemLine('   ')).toBeNull();
+});
+
+test('amounts are written with their unit and stepped by one', () => {
+  expect(amountText({ quantity: { value: 1.5 }, unitText: 'kg' })).toBe('1½ kg');
+  expect(amountText({ quantity: null, unitText: null })).toBe('');
+  expect(stepAmount('', 1)).toBe('1');
+  expect(stepAmount('', -1)).toBe('');
+  expect(stepAmount('1½', 1)).toBe('2½');
+  expect(stepAmount('2-3', -1)).toBe('1–2');
+  expect(stepAmount('1', -1)).toBe('1');
+  expect(stepAmount('a few', 1)).toBe('a few');
+});

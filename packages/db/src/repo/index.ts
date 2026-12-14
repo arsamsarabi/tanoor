@@ -12,5 +12,6 @@ export * from './organisation';
 export * from './preferences';
 export * from './recipes';
 export * from './search';
+export * from './shopping';
 export * from './users';
 export * from './versions';
