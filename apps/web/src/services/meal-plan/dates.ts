@@ -39,3 +39,13 @@ export function monthDays(iso: string): string[] {
 export function formatDay(iso: string, options: Intl.DateTimeFormatOptions): string {
   return new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(at(iso));
 }
+
+/** "4 – 10 Jan 2027", saying the month or year twice only when the ends differ. */
+export function rangeLabel(first: string, last: string): string {
+  const from = formatDay(first, {
+    day: 'numeric',
+    ...(first.slice(0, 7) === last.slice(0, 7) ? {} : { month: 'short' }),
+    ...(first.slice(0, 4) === last.slice(0, 4) ? {} : { year: 'numeric' }),
+  });
+  return `${from} – ${formatDay(last, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+}

@@ -13,7 +13,7 @@ A gzip-compressed ustar tar. Every name is a plain relative path (letters, digit
 | `manifest.json` | First entry. Describes the bundle (below). |
 | `recipes.json` | A JSON array, one object per recipe. |
 | `shopping-lists.json` | A JSON array of your shopping lists and your pantry (schema.org `ItemList`): `{ name, kind, dateCreated, itemListElement: [{ name, quantity, unitText, checked }] }`. `kind` is `list` or `pantry` (our extension: schema.org has no term for what you already have); a pantry's items are names only. `quantity` is `{ value, maxValue? }` or `null`. |
-| `meal-plan.json` | A JSON array of the meals on your own plan, by day and time: `{ startDate, startTime, mealSlot, name, recipeId, recipeYield, description, dateCreated, dateModified }`. Names follow schema.org `Event`; `mealSlot` (`breakfast`, `lunch`, `snack`, `dinner`) is Tanoor's own. `recipeId` is `null` for a meal written as text, and for another cook's recipe you can't be given a link to. Household plans are not included. |
+| `meal-plan.json` | A JSON array of the meals on your own plan, by day and time: `{ id, identifier, startDate, startTime, mealSlot, name, recipeId, recipeYield, description, dateCreated, dateModified }`. `id` and `identifier` are as for recipes, and optional. Names follow schema.org `Event`; `mealSlot` (`breakfast`, `lunch`, `snack`, `dinner`) is Tanoor's own. `recipeId` is `null` for a meal written as text, and for another cook's recipe you can't be given a link to. Household plans are not included. |
 | `media/<assetId>.webp` | The stored original of each photo the recipes use (EXIF already stripped). |
 
 ## `manifest.json`
@@ -80,8 +80,9 @@ Other people's recipes, their notes and names (the author named in `isBasedOn` o
 - **A new recipe** is Private, keeps its dates and version history, and gets its category, tags, collections and cooking note by name. A recipe that breaks the rules of a save is listed and left out.
 - **Photos** go through the normal upload pipeline (re-encoded, variants made); only those of recipes being added or updated are uploaded. Photos only an earlier version used are not in the bundle, so that history comes back without them.
 - **Shopping lists** are added unless you already have a list of that name (ignoring case). Lists are never merged. The pantry (`kind: "pantry"`) comes back as your pantry, as names only, and only when yours is empty or missing; an entry without `kind` is a list.
-- **Not restored:** the link to the recipe an adaptation was based on (`isBasedOn`; `isBasedOnUrl` is kept), favourites, preferences, households, sharing and the meal plan (`meal-plan.json` is not read).
-- **The archive** is checked whole before anything is written: format and version, only listed files (other `.json` files at the root are ignored), sizes and `media[].sha256`. Limits: 1 GiB upload, 2 GiB unpacked, 5,000 recipes.
+- **Meals** go back onto your own plan, never a household's, and none is changed. A meal is already there when your plan, or a household plan of yours, holds its `id` or `identifier`; without them, when your plan has the same day, time, slot and name. It is linked to the recipe this import added or found, else to one you can read with that id, else it keeps its name only. A day holds 20 meals and a plan 5,000; meals that don't fit are listed.
+- **Not restored:** the link to the recipe an adaptation was based on (`isBasedOn`; `isBasedOnUrl` is kept), favourites, preferences, households and their plans, sharing and meal times.
+- **The archive** is checked whole before anything is written: format and version, only listed files (other `.json` files at the root are ignored), sizes and `media[].sha256`. Limits: 1 GiB upload, 2 GiB unpacked, 5,000 recipes, 10,000 meals in the file.
 - Read `document`, not `jsonLd`.
 
 ## Instance backup (`tanoor-backup`, version 1)

@@ -52,9 +52,10 @@ export async function findMealEntry(db: Executor, id: string): Promise<MealEntry
   return row;
 }
 
+/** The dates are for a meal brought back from an export, otherwise it is made now; `id` for a calendar app's. */
 export async function insertMealEntry(
   db: Executor,
-  values: MealEntryValues,
+  values: MealEntryValues & { dateCreated?: Date; dateModified?: Date },
   id: string = crypto.randomUUID(),
 ): Promise<MealEntryRow> {
   const [row] = await db
@@ -156,4 +157,16 @@ export function listMealEntriesForExport(db: Executor, ownerUserId: string): Pro
     .from(mealPlanEntries)
     .where(eq(mealPlanEntries.ownerUserId, ownerUserId))
     .orderBy(asc(mealPlanEntries.startDate), asc(mealPlanEntries.startTime), asc(mealPlanEntries.id));
+}
+
+/** What a shopping list needs from a recipe. Ask only for ids the viewer has been cleared to read. */
+export function findRecipeContents(
+  db: Executor,
+  ids: readonly string[],
+): Promise<Pick<typeof recipes.$inferSelect, 'id' | 'recipeIngredient' | 'recipeYield'>[]> {
+  if (!ids.length) return Promise.resolve([]);
+  return db
+    .select({ id: recipes.id, recipeIngredient: recipes.recipeIngredient, recipeYield: recipes.recipeYield })
+    .from(recipes)
+    .where(inArray(recipes.id, [...ids]));
 }

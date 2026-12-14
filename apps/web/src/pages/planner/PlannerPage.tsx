@@ -1,4 +1,11 @@
-import { IconCalendarShare, IconChevronLeft, IconChevronRight, IconClock, IconPlus } from '@tabler/icons-react';
+import {
+  IconCalendarShare,
+  IconChevronLeft,
+  IconChevronRight,
+  IconClock,
+  IconPlus,
+  IconShoppingCart,
+} from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { type ReactElement, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,19 +15,11 @@ import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-sk
 import { Button } from '@/components/ui/button';
 import { type Meal, useMeals, useOnline } from '@/hooks';
 import type { PlannerSearch } from '@/schemas';
-import { addDays, addMonths, formatDay, monthDays, todayIso, weekDays } from '@/services';
+import { addDays, addMonths, formatDay, monthDays, rangeLabel, todayIso, weekDays } from '@/services';
 import { MealTimesSheet } from './MealTimesSheet';
 import { MonthView } from './MonthView';
+import { ShoppingSheet } from './ShoppingSheet';
 import { WeekView } from './WeekView';
-
-const rangeLabel = (first: string, last: string): string => {
-  const from = formatDay(first, {
-    day: 'numeric',
-    ...(first.slice(0, 7) === last.slice(0, 7) ? {} : { month: 'short' }),
-    ...(first.slice(0, 4) === last.slice(0, 4) ? {} : { year: 'numeric' }),
-  });
-  return `${from} – ${formatDay(last, { day: 'numeric', month: 'short', year: 'numeric' })}`;
-};
 
 /** Your meals and your households', by week or month. */
 export function PlannerPage({ view, date }: PlannerSearch): ReactElement {
@@ -35,6 +34,13 @@ export function PlannerPage({ view, date }: PlannerSearch): ReactElement {
   const meals = useMeals(first, last);
   const [draft, setDraft] = useState<MealDraft>();
   const [times, setTimes] = useState(false);
+  const [shop, setShop] = useState<{ from: string; to: string }>();
+  // What is left of the week or month shown; all of it once it has passed.
+  const shopFor = (): { from: string; to: string } => {
+    const start = month ? addMonths(anchor, 0) : first;
+    const to = month ? addDays(addMonths(anchor, 1), -1) : last;
+    return { from: today > start && today <= to ? today : start, to };
+  };
   // Sheets are opened from many buttons; focus goes back to the one used.
   const opener = useRef<HTMLElement | null>(null);
   const remember = (): void => {
@@ -86,6 +92,19 @@ export function PlannerPage({ view, date }: PlannerSearch): ReactElement {
         >
           <IconClock aria-hidden />
           {t('planner.times.title')}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 px-4"
+          disabled={!online}
+          onClick={(): void => {
+            remember();
+            setShop(shopFor());
+          }}
+        >
+          <IconShoppingCart aria-hidden />
+          {t('planner.shop.title')}
         </Button>
         <Button asChild variant="ghost" className="h-11 px-4">
           <Link to="/settings/calendar">
@@ -147,6 +166,7 @@ export function PlannerPage({ view, date }: PlannerSearch): ReactElement {
         <p className="text-muted-foreground">{t('planner.notSaved')}</p>
       )}
       <MealSheet draft={draft} onDone={(): void => setDraft(undefined)} onCloseAutoFocus={refocus} />
+      <ShoppingSheet range={shop} onClose={(): void => setShop(undefined)} onCloseAutoFocus={refocus} />
       <MealTimesSheet open={times} onClose={(): void => setTimes(false)} onCloseAutoFocus={refocus} />
     </Page>
   );

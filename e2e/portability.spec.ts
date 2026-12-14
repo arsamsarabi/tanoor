@@ -137,6 +137,10 @@ test('@portability a user exports their own recipes and the bundle parses', asyn
   const adminName = `Admin only ${Date.now()}`;
   expect((await page.request.post('/api/recipes', { data: recipe(adminName) })).status()).toBe(201);
 
+  const meal = { startDate: '2027-01-04', mealSlot: 'dinner', name: 'Leftovers' };
+  expect(
+    (await bea.api.post('/api/meal-plan/entries', { headers: { origin: baseURL ?? '' }, data: meal })).status(),
+  ).toBe(201);
   const res = await bea.api.get('/api/me/export');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toContain('application/gzip');
@@ -170,8 +174,10 @@ test('@portability a user exports their own recipes and the bundle parses', asyn
     await choose();
     await expect(page.getByText('1 added, 0 updated, 0 left as they were.')).toBeVisible();
     await expect(page.getByRole('link', { name })).toBeVisible();
+    await expect(page.getByText('Meals added to your plan: 1')).toBeVisible();
     await choose();
     await expect(page.getByText('0 added, 0 updated, 1 left as they were.')).toBeVisible();
+    await expect(page.getByText('Meals already planned: 1')).toBeVisible();
     await expectNoAxeViolations(page, 'your data with an import result');
   });
 });

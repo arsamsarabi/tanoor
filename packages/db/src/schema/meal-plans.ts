@@ -24,6 +24,8 @@ export const mealPlanEntries = pgTable(
   'meal_plan_entries',
   {
     id: uuid('id').primaryKey(),
+    // schema.org identifier: the id an imported meal had where it was first planned; null when made here.
+    identifier: uuid('identifier'),
     /** Set for a personal meal; a household's meal has `householdId` instead. */
     ownerUserId: text('owner_user_id').references(() => users.id, { onDelete: 'cascade' }),
     householdId: uuid('household_id').references(() => households.id, { onDelete: 'cascade' }),

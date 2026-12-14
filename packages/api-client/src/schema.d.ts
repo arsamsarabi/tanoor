@@ -706,6 +706,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/shopping-lists/from-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A new shopping list from the meals on your plan (at most 62 days) */
+        post: operations["createShoppingListFromPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/shopping-lists/{id}": {
         parameters: {
             query?: never;
@@ -1650,6 +1667,34 @@ export interface components {
         ShoppingListInput: {
             name: string;
         };
+        ShoppingFromPlan: {
+            /** Format: uuid */
+            listId: string | null;
+            itemCount: number;
+            onHand: {
+                name: string;
+                quantity: components["schemas"]["Quantity"];
+                unitText: string | null;
+            }[];
+            optional: {
+                name: string;
+                quantity: components["schemas"]["Quantity"];
+                unitText: string | null;
+            }[];
+            withoutIngredients: {
+                name: string;
+                startDate: string;
+            }[];
+        };
+        ShoppingFromPlanInput: {
+            name: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: uuid */
+            householdId?: string | null;
+        };
         ShoppingItemInput: {
             name: string;
             quantity?: components["schemas"]["Quantity"];
@@ -1863,6 +1908,12 @@ export interface components {
                 added: string[];
                 skipped: components["schemas"]["SkippedList"][];
             };
+            meals: {
+                added: number;
+                alreadyThere: number;
+                namedOnly: number;
+                skipped: components["schemas"]["SkippedMeal"][];
+            };
             photosLeftOut: number;
             versionsLeftOut: number;
             labelsLeftOut: number;
@@ -1883,6 +1934,12 @@ export interface components {
             name: string;
             /** @enum {string} */
             reason: "exists" | "limit" | "unreadable";
+        };
+        SkippedMeal: {
+            name: string;
+            startDate: string | null;
+            /** @enum {string} */
+            reason: "dayFull" | "planFull" | "duplicate" | "unreadable";
         };
         MediaAsset: {
             /** Format: uuid */
@@ -5436,6 +5493,75 @@ export interface operations {
             };
             /** @description Not allowed */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The body is over 256 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createShoppingListFromPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShoppingFromPlanInput"];
+            };
+        };
+        responses: {
+            /** @description What was made, and what was left off it */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShoppingFromPlan"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
