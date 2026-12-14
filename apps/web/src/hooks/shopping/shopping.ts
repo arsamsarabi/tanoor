@@ -15,6 +15,8 @@ export type ShoppingListSummary = Schemas['ShoppingListSummary'];
 export type ShoppingItem = Schemas['ShoppingItem'];
 export type ShoppingItemInput = Schemas['ShoppingItemInput'];
 export type ShoppingItemPatch = Schemas['ShoppingItemPatch'];
+export type ShoppingFromPlan = Schemas['ShoppingFromPlan'];
+export type ShoppingFromPlanInput = Schemas['ShoppingFromPlanInput'];
 
 const ALL = ['shopping-lists', 'all'] as const;
 const one = (id: string): readonly string[] => ['shopping-lists', 'one', id];
@@ -60,6 +62,16 @@ export function useCreateShoppingList(): UseMutationResult<ShoppingList, ApiErro
   return useMutation<ShoppingList, ApiError, string>({
     mutationFn: async (name: string): Promise<ShoppingList> =>
       unwrap(await api.POST('/shopping-lists', { body: { name } })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ALL }),
+  });
+}
+
+/** A new list from the meals planned between two days, with what was left off it. */
+export function useShoppingFromPlan(): UseMutationResult<ShoppingFromPlan, ApiError, ShoppingFromPlanInput> {
+  const qc = useQueryClient();
+  return useMutation<ShoppingFromPlan, ApiError, ShoppingFromPlanInput>({
+    mutationFn: async (body: ShoppingFromPlanInput): Promise<ShoppingFromPlan> =>
+      unwrap(await api.POST('/shopping-lists/from-plan', { body })),
     onSuccess: () => qc.invalidateQueries({ queryKey: ALL }),
   });
 }

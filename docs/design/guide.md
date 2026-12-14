@@ -215,6 +215,7 @@ The library card plus one line under the metadata: "By {author}". Explore opens 
 - A list has one **Add an item** field ("2 kg potatoes"), which keeps focus so several can be typed in a row.
 - Each item row is at least 56 px and ticks from anywhere but its pencil, for a thumb in a shop. A ticked item is struck through *and* checked, and stays where it is.
 - The pencil opens a **Sheet** with the item, amount (with − and +), unit and **Remove from list**. Removing one item needs no confirm; deleting a list does.
+- Items are grouped under the part of the shop they are likely in (**Fruit and vegetables**, **Dairy and eggs** and so on), guessed from the name and never stored. A list that falls in one group has no headings. A ticked item does not move.
 - Offline, an open list stays readable and its controls are disabled with the reason.
 - A list shared with you says **Shared by** and the owner's name, here and on the lists page, and has no rename, delete or share. A household viewer gets no add field or pencils, and the checkboxes are disabled.
 
@@ -233,6 +234,7 @@ What you already have at home: names only, never amounts, dates or ticks. It liv
 - **Week:** seven days in one bordered box, divided by hairlines: a list on phones, seven columns from `lg`. Today is tinted `muted` and says Today. A meal is a card: slot and time, name, a `secondary` chip with the household it belongs to, and a note. The whole card opens it for editing, and the sheet links to the recipe. A household viewer's card opens nothing; there, and offline, the name links to the recipe. Each day has its own **+**.
 - **Month:** a seven-column grid; each day is one link to its week. Phones show how many meals, from `md` the names.
 - **One Sheet** adds and edits: **Plan for** (My meals or a household, the last one used already chosen), **Recipe or meal** (one field: your matching recipes are offered, any other text is kept as written), date, meal pills, time, servings, notes. **Remove from plan** needs no confirm.
+- **Shopping list** (outline, beside Meal times) opens a Sheet: **From**, **To** (what is left of the week or month shown), **Meals from** for a household member, and a name. The same Sheet then says how many things the new list holds and names what was left off (**Already have**, **Optional**, meals with no ingredients) above **Open list**. Nothing is left off without being named.
 - A recipe's More menu has **Add to meal plan**, the way to plan a shared or public recipe.
 - Offline, what is loaded stays readable and the controls are disabled with the reason.
 

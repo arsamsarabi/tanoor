@@ -1,5 +1,6 @@
 // Shopping lists: schema.org ItemList and its items. An item's amount is the recipe Quantity.
 import { z } from '@hono/zod-openapi';
+import { MEAL_PLAN_LIMITS, MealDay } from '@/meal-plan/schemas';
 import { Quantity } from '@/recipes/schemas';
 
 export const SHOPPING_LIMITS = { lists: 50, items: 500, listName: 80, itemName: 200, unitText: 40 } as const;
@@ -62,6 +63,38 @@ export const ShoppingListSummary = z
 export const ShoppingList = z
   .object({ ...head, canEdit: z.boolean(), itemListElement: z.array(ShoppingItem) })
   .openapi('ShoppingList');
+
+export const ShoppingFromPlanInput = z
+  .object({
+    name: listName,
+    from: MealDay,
+    to: MealDay,
+    /** A household's plan only, or null for your own only; left out, every meal you see. */
+    householdId: z.uuid().nullable().optional(),
+  })
+  .strict()
+  .refine((r) => r.from <= r.to, 'from is after to.')
+  .refine(
+    (r) => Date.parse(r.to) - Date.parse(r.from) < MEAL_PLAN_LIMITS.rangeDays * 86_400_000,
+    `Ask for at most ${MEAL_PLAN_LIMITS.rangeDays} days.`,
+  )
+  .openapi('ShoppingFromPlanInput');
+
+const line = z.object({ name: z.string(), quantity: Quantity.nullable(), unitText: z.string().nullable() });
+
+export const ShoppingFromPlan = z
+  .object({
+    /** Null when there was nothing to put on a list, so none was made. */
+    listId: z.uuid().nullable(),
+    itemCount: z.number().int(),
+    /** Left off because a pantry you can see has them. */
+    onHand: z.array(line),
+    /** Left off because the recipe marks them optional. */
+    optional: z.array(line),
+    /** Meals that added nothing: no recipe you can open, or one without ingredients. */
+    withoutIngredients: z.array(z.object({ name: z.string(), startDate: z.string() })),
+  })
+  .openapi('ShoppingFromPlan');
 
 export const ListId = z.object({ id: z.uuid() });
 export const ItemParams = z.object({ id: z.uuid(), itemId: z.uuid() });

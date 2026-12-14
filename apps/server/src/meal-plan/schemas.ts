@@ -5,7 +5,7 @@ import { MEAL_SLOTS } from '@tanoor/core/meal-plans';
 export const MEAL_PLAN_LIMITS = { perDay: 20, perPlan: 5000, rangeDays: 62, name: 200, description: 1000 } as const;
 
 // Zod's own date check: 2027-02-30 is refused. Years are bounded so a range can't overflow.
-const day = z.iso.date().refine((d) => d >= '2000-01-01' && d <= '2199-12-31', 'That date is out of range.');
+export const MealDay = z.iso.date().refine((d) => d >= '2000-01-01' && d <= '2199-12-31', 'That date is out of range.');
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'A time is HH:MM.');
 const name = z.string().trim().min(1).max(MEAL_PLAN_LIMITS.name);
 /** Blank means no note. */
@@ -18,7 +18,7 @@ const description = z
 const recipeYield = z.number().positive().max(10_000).nullable();
 
 export const MealRange = z
-  .object({ from: day, to: day })
+  .object({ from: MealDay, to: MealDay })
   .refine((r) => r.from <= r.to, 'from is after to.')
   .refine(
     (r) => Date.parse(r.to) - Date.parse(r.from) < MEAL_PLAN_LIMITS.rangeDays * 86_400_000,
@@ -29,7 +29,7 @@ export const MealRange = z
 export const mealFields = {
   /** The household whose plan it goes on; null for your own. */
   householdId: z.uuid().nullable(),
-  startDate: day,
+  startDate: MealDay,
   /** Left out, the time of the slot in your settings. */
   startTime: clock.optional(),
   mealSlot: z.enum(MEAL_SLOTS),

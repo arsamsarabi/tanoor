@@ -157,3 +157,15 @@ export function listMealEntriesForExport(db: Executor, ownerUserId: string): Pro
     .where(eq(mealPlanEntries.ownerUserId, ownerUserId))
     .orderBy(asc(mealPlanEntries.startDate), asc(mealPlanEntries.startTime), asc(mealPlanEntries.id));
 }
+
+/** What a shopping list needs from a recipe. Ask only for ids the viewer has been cleared to read. */
+export function findRecipeContents(
+  db: Executor,
+  ids: readonly string[],
+): Promise<Pick<typeof recipes.$inferSelect, 'id' | 'recipeIngredient' | 'recipeYield'>[]> {
+  if (!ids.length) return Promise.resolve([]);
+  return db
+    .select({ id: recipes.id, recipeIngredient: recipes.recipeIngredient, recipeYield: recipes.recipeYield })
+    .from(recipes)
+    .where(inArray(recipes.id, [...ids]));
+}

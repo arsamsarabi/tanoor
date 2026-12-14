@@ -1332,6 +1332,15 @@
       "sharedTitle": "Shared with you",
       "inIt": "In it: {{count}}",
       "back": "Pantry"
+    },
+    "aisles": {
+      "produce": "Fruit and vegetables",
+      "bakery": "Bakery",
+      "dairy": "Dairy and eggs",
+      "meat": "Meat and fish",
+      "frozen": "Frozen",
+      "cupboard": "Food cupboard",
+      "other": "Other"
     }
   },
   "planner": {
@@ -1399,6 +1408,28 @@
       "saved": "Meal times saved."
     },
     "dayMealsOne": "{{day}}, {{count}} meal",
-    "dayMealsOther": "{{day}}, {{count}} meals"
+    "dayMealsOther": "{{day}}, {{count}} meals",
+    "shop": {
+      "title": "Shopping list",
+      "intro": "Makes a new list from the recipes on your meal plan. What your pantry already has, and optional ingredients, are left off and named.",
+      "from": "From",
+      "to": "To",
+      "plan": "Meals from",
+      "allPlans": "All my plans",
+      "name": "Shopping {{range}}",
+      "nameRequired": "Give the list a name.",
+      "order": "This day is before the first one.",
+      "tooLong": "Pick at most 62 days.",
+      "make": "Make list",
+      "making": "Making the list…",
+      "error": "Couldn't make the list. Try fewer days, or delete a list you no longer need.",
+      "made": "List made. Things to buy: {{count}}",
+      "nothing": "Nothing to buy for these days, so no list was made.",
+      "onHand": "Already have, left off",
+      "optional": "Optional, left off",
+      "withoutIngredients": "No ingredients from these meals",
+      "meal": "{{name}}, {{date}}",
+      "open": "Open list"
+    }
   }
 }
