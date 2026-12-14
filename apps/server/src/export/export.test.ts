@@ -235,6 +235,26 @@ describe.skipIf(!testDatabaseUrl)('per-user export', () => {
     expect(byId(ids.pub).media.sort()).toEqual([...annPhotos].sort());
   });
 
+  test('a photo a household member took of your pantry is yours to take', async () => {
+    const hid = await (await api.call('POST', '/households', ann, { name: 'Export' })).json();
+    const home = (hid as { id: string }).id;
+    const invite = await api.call('POST', `/households/${home}/invites`, ann, { roleName: 'member' });
+    const { code } = (await invite.json()) as { code: string };
+    await api.call('POST', '/household-invites/accept', bob, { code });
+    const { id: pantry } = (await (await api.call('PUT', '/pantry', ann)).json()) as { id: string };
+    await api.call('PUT', `/households/${home}/grants/shoppingList/${pantry}`, ann, {});
+    const image = await api.readyPhoto(bob);
+    const added = await api.call('POST', `/shopping-lists/${pantry}/items`, bob, { name: 'jam', image });
+    expect(added.status).toBe(201);
+
+    const res = await api.call('GET', '/me/export', ann);
+    const now = await read(res);
+    const manifest = JSON.parse(text(now.get('manifest.json'))) as { media: { id: string; file: string }[] };
+    expect(manifest.media.map((m) => m.id)).toContain(image);
+    expect(now.has(`media/${image}.webp`)).toBe(true);
+    expect(text(now.get('shopping-lists.json'))).toContain(image);
+  });
+
   test("every recipe's JSON-LD is a schema.org Recipe with Google's required properties", () => {
     const ld = byId(ids.pub).jsonLd;
     expect(ld['@context']).toBe('https://schema.org');

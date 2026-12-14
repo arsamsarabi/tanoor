@@ -16,7 +16,7 @@ export const useMediaAsset = (id: string | null): UseQueryResult<MediaAsset> =>
       unwrap(await api.GET('/media/{id}', { params: { path: { id: id ?? '' } } })),
     // Someone else's photo answers 404 here (asking is for your own uploads): stop, don't keep asking.
     refetchInterval: (q: Query<MediaAsset, ApiError>): number | false =>
-      settled(q.state.data) || q.state.status === 'error' ? false : 1500,
+      settled(q.state.data) || q.state.error?.status === 404 ? false : 1500,
   });
 
 const UPLOAD = ['upload-photo'] as const;

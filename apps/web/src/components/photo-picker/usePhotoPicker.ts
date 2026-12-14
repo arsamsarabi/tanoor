@@ -67,7 +67,7 @@ export function usePhotoPicker(value: string | null, onChange: (id: string | nul
     busy: exporting || upload.isPending,
     preview: preview && preview.id === value ? preview.url : null,
     asset: asset.data,
-    unknown: asset.isError,
+    unknown: asset.error?.status === 404,
     error: error ?? (asset.data?.state === 'failed' ? (asset.data.failure ?? t('photos.unreadable')) : undefined),
   };
 }
