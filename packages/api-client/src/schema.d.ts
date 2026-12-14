@@ -1744,6 +1744,12 @@ export interface components {
                 added: string[];
                 skipped: components["schemas"]["SkippedList"][];
             };
+            meals: {
+                added: number;
+                alreadyThere: number;
+                namedOnly: number;
+                skipped: components["schemas"]["SkippedMeal"][];
+            };
             photosLeftOut: number;
             versionsLeftOut: number;
             labelsLeftOut: number;
@@ -1764,6 +1770,12 @@ export interface components {
             name: string;
             /** @enum {string} */
             reason: "exists" | "limit" | "unreadable";
+        };
+        SkippedMeal: {
+            name: string;
+            startDate: string | null;
+            /** @enum {string} */
+            reason: "dayFull" | "planFull" | "duplicate" | "unreadable";
         };
         MediaAsset: {
             /** Format: uuid */

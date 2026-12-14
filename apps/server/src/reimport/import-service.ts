@@ -28,6 +28,7 @@ import { StoredDocument } from '@/recipes/snapshot';
 import { documentOf } from '@/recipes/view';
 import { SHOPPING_LIMITS, ShoppingItemInput, ShoppingListInput } from '@/shopping/schemas';
 import { type Bundle, readBundle, readPhotos } from './bundle';
+import { addMeals } from './meals';
 import type { ImportResult } from './schemas';
 
 export const MAX_IMPORT_BYTES = 1024 ** 3;
@@ -101,6 +102,8 @@ async function plan(
   bundle: Bundle,
   updateChanged: boolean,
   result: Result,
+  /** Filled with the file's recipe id → yours here, for the meals that name it. */
+  recipeIds: Map<string, string>,
 ): Promise<Planned[]> {
   const [mine, assets] = await Promise.all([repo.listOwnRecipes(db, userId), repo.listOwnAssets(db, userId)]);
   const byId = new Map(mine.map((r) => [r.id, r]));
@@ -119,6 +122,7 @@ async function plan(
     const keys = [entry.id, entry.identifier ?? entry.id];
     const existing = keys.map((k) => byId.get(k) ?? byIdentifier.get(k)).find(Boolean);
     const claims = existing ? [existing.id, ...keys] : keys;
+    if (existing) recipeIds.set(entry.id, existing.id);
     const name = entry.document.name;
     if (claims.some((k) => taken.has(k))) {
       result.recipes.skipped.push({ id: existing?.id ?? null, name, reason: 'duplicate' });
@@ -207,7 +211,7 @@ async function namer(tx: Executor, userId: string): Promise<Named> {
 }
 
 /** A new, Private recipe with its history and the importer's own filing of it. */
-async function create(tx: Executor, userId: string, p: Planned, named: Named, result: Result): Promise<void> {
+async function create(tx: Executor, userId: string, p: Planned, named: Named, result: Result): Promise<string> {
   const { entry, assets } = p;
   const here = (doc: RecipeDocument): RecipeDocument => mapPhotos(doc, (id) => assets.get(id) ?? null);
   const document = here(entry.document);
@@ -264,6 +268,7 @@ async function create(tx: Executor, userId: string, p: Planned, named: Named, re
   }
   if (entry.cookingNote) await repo.saveCookingNote(tx, userId, row.id, entry.cookingNote);
   result.recipes.added.push({ id: row.id, name: row.name });
+  return row.id;
 }
 
 /** The file's content as the next version. Filing, visibility and notes stay as they are. */
@@ -392,20 +397,23 @@ export function createImporter({ db, media }: ImportDeps, maxBytes: number = MAX
         const result: Result = {
           recipes: { added: [], updated: [], skipped: [] },
           shoppingLists: { added: [], skipped: [] },
+          meals: { added: 0, alreadyThere: 0, namedOnly: 0, skipped: [] },
           photosLeftOut: 0,
           versionsLeftOut: 0,
           labelsLeftOut: 0,
         };
-        const planned = await plan(db, userId, bundle, updateChanged, result);
+        const recipeIds = new Map<string, string>();
+        const planned = await plan(db, userId, bundle, updateChanged, result, recipeIds);
         // Photos first: if anything later fails they are unattached, and the daily sweep removes them.
         await addPhotos(db, media, userId, path, bundle, planned, result);
         await db.transaction(async (tx) => {
           const named = await namer(tx, userId);
           for (const p of planned) {
             if (p.existing) await update(tx, userId, p, p.existing.id, result);
-            else await create(tx, userId, p, named, result);
+            else recipeIds.set(p.entry.id, await create(tx, userId, p, named, result));
           }
           await addLists(tx, userId, bundle.lists, result);
+          await addMeals(tx, userId, bundle.meals, recipeIds, result.meals);
         });
         log.info('export imported', {
           userId,
@@ -413,6 +421,7 @@ export function createImporter({ db, media }: ImportDeps, maxBytes: number = MAX
           updated: result.recipes.updated.length,
           skipped: result.recipes.skipped.length,
           lists: result.shoppingLists.added.length,
+          meals: result.meals.added,
         });
         return result;
       } finally {

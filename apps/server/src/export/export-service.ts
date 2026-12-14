@@ -161,6 +161,8 @@ export async function createExport(
   const mealsBytes = enc.encode(
     JSON.stringify(
       meals.map((m) => ({
+        id: m.id,
+        identifier: m.identifier ?? m.id,
         startDate: m.startDate,
         startTime: m.startTime.slice(0, 5),
         mealSlot: m.mealSlot,

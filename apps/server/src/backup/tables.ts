@@ -244,6 +244,7 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
   meal_plan_entries: z
     .object({
       id,
+      identifier: id.nullable(),
       ownerUserId: nullableText,
       householdId: id.nullable(),
       createdByUserId: nullableText,
