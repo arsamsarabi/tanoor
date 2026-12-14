@@ -1,7 +1,7 @@
 // Shopping list rules on top of the repository. Every read and write of one list goes through `allowed`.
 import type { z } from '@hono/zod-openapi';
 import { ForbiddenError, NotFoundError, ValidationError } from '@tanoor/core/errors';
-import { type ShoppingListAction, shoppingListActions } from '@tanoor/core/shopping';
+import { onHandMatcher, type ShoppingListAction, shoppingListActions } from '@tanoor/core/shopping';
 import { type Db, repo } from '@tanoor/db';
 import {
   SHOPPING_LIMITS,
@@ -32,28 +32,40 @@ async function allowed(db: Db, userId: string, id: string, action: ShoppingListA
   return { ...row, actions };
 }
 
-const itemView = (r: repo.ShoppingListItemRow): Item => ({
+type OnHand = (name: string) => boolean;
+
+/** Marks come from every pantry the viewer can see, whoever owns the list. A pantry itself has none. */
+const onHandFor = async (db: Db, userId: string, list: { kind: List['kind'] }): Promise<OnHand> =>
+  list.kind === 'pantry' ? (): boolean => false : onHandMatcher(await repo.listPantryNames(db, userId));
+
+const itemView = (r: repo.ShoppingListItemRow, onHand: OnHand): Item => ({
   id: r.id,
   name: r.name,
   quantity: r.quantity,
   unitText: r.unitText,
   checked: r.checked,
+  onHand: !r.checked && onHand(r.name),
 });
 
-const listView = async (db: Db, row: Allowed): Promise<List> => ({
-  id: row.id,
-  name: row.name,
-  dateCreated: row.dateCreated.toISOString(),
-  isOwner: row.actions.includes('manage'),
-  ownerName: row.ownerName,
-  canEdit: row.actions.includes('edit'),
-  itemListElement: (await repo.listShoppingListItems(db, row.id)).map(itemView),
-});
+const listView = async (db: Db, userId: string, row: Allowed): Promise<List> => {
+  const [items, onHand] = await Promise.all([repo.listShoppingListItems(db, row.id), onHandFor(db, userId, row)]);
+  return {
+    id: row.id,
+    name: row.name,
+    kind: row.kind,
+    dateCreated: row.dateCreated.toISOString(),
+    isOwner: row.actions.includes('manage'),
+    ownerName: row.ownerName,
+    canEdit: row.actions.includes('edit'),
+    itemListElement: items.map((i) => itemView(i, onHand)),
+  };
+};
 
 export async function listLists(db: Db, userId: string): Promise<Summary[]> {
   return (await repo.listShoppingLists(db, userId)).map((r) => ({
     id: r.id,
     name: r.name,
+    kind: r.kind,
     dateCreated: r.dateCreated.toISOString(),
     isOwner: r.ownerUserId === userId,
     ownerName: r.ownerName,
@@ -70,19 +82,37 @@ export async function createList(db: Db, userId: string, name: string): Promise<
   return getList(db, userId, id);
 }
 
+export async function ensurePantry(db: Db, userId: string): Promise<List> {
+  return getList(db, userId, await repo.ensurePantry(db, userId));
+}
+
 export async function getList(db: Db, userId: string, id: string): Promise<List> {
-  return listView(db, await allowed(db, userId, id, 'view'));
+  return listView(db, userId, await allowed(db, userId, id, 'view'));
+}
+
+/** A pantry has no name of its own and is emptied item by item, so its owner can't rename or delete it either. */
+async function managedList(db: Db, userId: string, id: string): Promise<Allowed> {
+  const row = await allowed(db, userId, id, 'manage');
+  if (row.kind === 'pantry') throw new ValidationError("A pantry can't be renamed or deleted.");
+  return row;
 }
 
 export async function renameList(db: Db, userId: string, id: string, name: string): Promise<List> {
-  const row = await allowed(db, userId, id, 'manage');
+  const row = await managedList(db, userId, id);
   await repo.renameShoppingList(db, id, name);
-  return listView(db, { ...row, name });
+  return listView(db, userId, { ...row, name });
 }
 
 export async function deleteList(db: Db, userId: string, id: string): Promise<void> {
-  await allowed(db, userId, id, 'manage');
+  await managedList(db, userId, id);
   await repo.deleteShoppingList(db, id);
+}
+
+/** A pantry keeps names only: what you have, never how much of it. */
+function namesOnly(input: z.infer<typeof ShoppingItemPatch>): void {
+  if (input.quantity != null || input.unitText != null || input.checked !== undefined) {
+    throw new ValidationError('A pantry item is only a name.');
+  }
 }
 
 export async function addItem(
@@ -91,11 +121,20 @@ export async function addItem(
   listId: string,
   input: z.infer<typeof ShoppingItemInput>,
 ): Promise<Item> {
-  await allowed(db, userId, listId, 'edit');
+  const list = await allowed(db, userId, listId, 'edit');
+  const onHand = await onHandFor(db, userId, list);
+  if (list.kind === 'pantry') {
+    namesOnly(input);
+    // Before the limit, so a full pantry still answers for what it already holds.
+    // shortcut: two simultaneous adds of one name can both land; add a unique normalised column if it matters.
+    const matches = onHandMatcher([input.name]);
+    const have = (await repo.listShoppingListItems(db, listId)).find((r) => matches(r.name));
+    if (have) return itemView(have, onHand);
+  }
   if ((await repo.countShoppingListItems(db, listId)) >= SHOPPING_LIMITS.items) {
     throw new ValidationError(`A list can hold up to ${SHOPPING_LIMITS.items} items.`);
   }
-  return itemView(await repo.insertShoppingListItem(db, listId, input));
+  return itemView(await repo.insertShoppingListItem(db, listId, input), onHand);
 }
 
 export async function changeItem(
@@ -105,10 +144,11 @@ export async function changeItem(
   itemId: string,
   patch: z.infer<typeof ShoppingItemPatch>,
 ): Promise<Item> {
-  await allowed(db, userId, listId, 'edit');
+  const list = await allowed(db, userId, listId, 'edit');
+  if (list.kind === 'pantry') namesOnly(patch);
   const row = await repo.updateShoppingListItem(db, listId, itemId, patch);
   if (!row) throw itemNotFound();
-  return itemView(row);
+  return itemView(row, await onHandFor(db, userId, list));
 }
 
 export async function removeItem(db: Db, userId: string, listId: string, itemId: string): Promise<void> {

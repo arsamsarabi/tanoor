@@ -12,7 +12,7 @@ A gzip-compressed ustar tar. Every name is a plain relative path (letters, digit
 | --- | --- |
 | `manifest.json` | First entry. Describes the bundle (below). |
 | `recipes.json` | A JSON array, one object per recipe. |
-| `shopping-lists.json` | A JSON array of your shopping lists (schema.org `ItemList`): `{ name, dateCreated, itemListElement: [{ name, quantity, unitText, checked }] }`. `quantity` is `{ value, maxValue? }` or `null`. |
+| `shopping-lists.json` | A JSON array of your shopping lists and your pantry (schema.org `ItemList`): `{ name, kind, dateCreated, itemListElement: [{ name, quantity, unitText, checked }] }`. `kind` is `list` or `pantry` (our extension: schema.org has no term for what you already have); a pantry's items are names only. `quantity` is `{ value, maxValue? }` or `null`. |
 | `media/<assetId>.webp` | The stored original of each photo the recipes use (EXIF already stripped). |
 
 ## `manifest.json`
@@ -37,7 +37,7 @@ A gzip-compressed ustar tar. Every name is a plain relative path (letters, digit
 
 `media[].sha256` and `bytes` are the checksum and size of the file in the bundle.
 
-`households` lists the households you belong to, your role (`roleName`) in each, when you joined (`dateJoined`), and which of **your own** recipes (ids, `sharedRecipes`), collections (names, `sharedCollections`) and shopping lists (names, `sharedShoppingLists`) you shared with it. Lists others shared with you are not in `shopping-lists.json`. Other members and what they shared are not in your export.
+`households` lists the households you belong to, your role (`roleName`) in each, when you joined (`dateJoined`), and which of **your own** recipes (ids, `sharedRecipes`), collections (names, `sharedCollections`) and shopping lists (names, `sharedShoppingLists`) you shared with it. Lists and pantries others shared with you are not in `shopping-lists.json`; your own pantry, if shared, is named among `sharedShoppingLists`. Other members and what they shared are not in your export.
 
 ## `recipes.json`
 

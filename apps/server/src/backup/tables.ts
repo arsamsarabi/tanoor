@@ -224,7 +224,9 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       (g) => [g.recipeId, g.collectionId, g.shoppingListId].filter((v) => v !== null).length === 1,
       'a grant names exactly one resource',
     ),
-  shopping_lists: z.object({ id, ownerUserId: text, name: text, dateCreated: date }).strict(),
+  shopping_lists: z
+    .object({ id, ownerUserId: text, name: text, kind: z.enum(['list', 'pantry']), dateCreated: date })
+    .strict(),
   shopping_list_items: z
     .object({
       id,

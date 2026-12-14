@@ -98,7 +98,7 @@ test('@lists start a list, add, tick off, change, remove and delete it on a phon
     await expect(page.getByRole('heading', { level: 1, name: `${name} shop` })).toBeVisible();
     await page.getByRole('button', { name: 'Delete list' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Shopping lists' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Shopping' })).toBeVisible();
     await expect(page.getByRole('link', { name: `${name} shop` })).toHaveCount(0);
   });
 });
@@ -169,6 +169,123 @@ test('@lists share a list with a household: a member shops from it, a viewer onl
     await expect(eggs).toBeDisabled();
     await expect(cook.getByLabel('Add an item')).toHaveCount(0);
     await expectNoAxeViolations(cook, 'read-only shopping list');
+  });
+  await context.close();
+});
+
+test('@lists the pantry marks what you already have, for you and whoever you share it with', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(240_000);
+  const stamp = Date.now();
+  // The admin's pantry outlives a run, so every name carries the stamp.
+  const have = `x${stamp} Potatoes`;
+  const wanted = `2 kg x${stamp} potato`;
+  const email = `kim-${stamp}@example.com`;
+  const headers = { origin: baseURL ?? '' };
+  const post = async <T>(from: Page, url: string, data: object): Promise<T> => {
+    const res = await from.request.post(url, { headers, data });
+    expect(res.ok(), url).toBe(true);
+    return (await res.json()) as T;
+  };
+  const listWith = async (from: Page): Promise<string> => {
+    const { id } = await post<{ id: string }>(from, '/api/shopping-lists', { name: `Pantry check ${stamp}` });
+    for (const name of [`x${stamp} potato`, `x${stamp} sweet potatoes`]) {
+      await post(from, `/api/shopping-lists/${id}/items`, {
+        name,
+        ...(name.endsWith('potato') ? { quantity: { value: 2 }, unitText: 'kg' } : {}),
+      });
+    }
+    return id;
+  };
+
+  await signIn(page);
+
+  await test.step('lives under Shopping, holds names only, and keeps one of each', async () => {
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Shopping' }).click();
+    await page.getByRole('navigation', { name: 'Shopping sections' }).getByRole('link', { name: 'Pantry' }).click();
+    const field = page.getByLabel('Add to the pantry');
+    await field.fill(`3 kg ${have}`);
+    await field.press('Enter');
+    await expect(page.getByRole('button', { name: `Remove ${have}` })).toBeVisible();
+    await expect(field).toBeFocused();
+    await field.fill(`x${stamp} potato`);
+    await field.press('Enter');
+    await expect(page.getByText(`${have} is already in the pantry.`)).toBeVisible();
+    await expect(page.getByRole('button', { name: new RegExp(`Remove x${stamp}`) })).toHaveCount(1);
+    await expect(page.getByRole('checkbox')).toHaveCount(0);
+    const size = page.viewportSize() ?? { width: 412, height: 839 };
+    await page.setViewportSize({ width: 320, height: 640 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await expectNoAxeViolations(page, 'pantry');
+    await page.setViewportSize(size);
+  });
+
+  const mine = await listWith(page);
+  await test.step('marks the match on a list, and drops the mark once ticked', async () => {
+    await page.goto(`/shopping/${mine}`);
+    const match = page.getByRole('checkbox', { name: `${wanted} Already have` });
+    await expect(match).toBeVisible();
+    await expect(page.getByText('Already have')).toHaveCount(1);
+    await expectNoAxeViolations(page, 'list with a pantry mark');
+    await match.click();
+    await expect(page.getByRole('checkbox', { name: wanted })).toBeChecked();
+    await expect(page.getByText('Already have')).toHaveCount(0);
+  });
+
+  await post(page, '/api/auth/admin/create-user', { email, password: admin.password, name: 'Kim', role: 'user' });
+  const household = await post<{ id: string }>(page, '/api/households', { name: `Pantry ${stamp}` });
+  const { code } = await post<{ code: string }>(page, `/api/households/${household.id}/invites`, {
+    roleName: 'member',
+  });
+  const pantry = (await (await page.request.put('/api/pantry', { headers })).json()) as { id: string };
+  const context = await browser.newContext({ baseURL: baseURL ?? '', viewport: devices['Pixel 7'].viewport });
+  const cook = await context.newPage();
+  await signIn(cook, email);
+  await post(cook, '/api/household-invites/accept', { code });
+  const theirs = await listWith(cook);
+
+  await test.step('another cook sees neither the pantry nor a mark until it is shared', async () => {
+    expect((await cook.request.get(`/api/shopping-lists/${pantry.id}`)).status()).toBe(404);
+    await cook.goto(`/shopping/${theirs}`);
+    await expect(cook.getByRole('checkbox', { name: wanted })).toBeVisible();
+    await expect(cook.getByText('Already have')).toHaveCount(0);
+    await page.goto('/shopping/pantry');
+    await page.getByRole('button', { name: 'Share with household' }).click();
+    await expect(page.getByRole('heading', { name: 'Share your pantry' })).toBeVisible();
+    const toggle = page.getByRole('switch', { name: `Share with Pantry ${stamp}` });
+    await toggle.click();
+    await expect(toggle).toBeChecked();
+    await expectNoAxeViolations(page, 'share a pantry');
+  });
+
+  await test.step('the member gets the mark, and keeps the shared pantry', async () => {
+    await cook.reload();
+    await expect(cook.getByRole('checkbox', { name: `${wanted} Already have` })).toBeVisible();
+    await cook.goto('/shopping/pantry');
+    await cook.getByRole('link', { name: /'s pantry/ }).click();
+    await expect(cook.getByRole('button', { name: `Remove ${have}` })).toBeVisible();
+    const field = cook.getByLabel('Add to the pantry');
+    await field.fill(`x${stamp} flour`);
+    await field.press('Enter');
+    await cook.getByRole('button', { name: `Remove x${stamp} flour` }).click();
+    await expect(cook.getByRole('button', { name: `Remove x${stamp} flour` })).toHaveCount(0);
+    await expectNoAxeViolations(cook, 'shared pantry');
+  });
+
+  await test.step('as a viewer they can only look', async () => {
+    const me = (await (await cook.request.get('/api/auth/get-session')).json()) as { user: { id: string } };
+    const role = await page.request.patch(`/api/households/${household.id}/members/${me.user.id}`, {
+      headers,
+      data: { roleName: 'viewer' },
+    });
+    expect(role.ok()).toBe(true);
+    await cook.reload();
+    await expect(cook.getByText(have, { exact: true })).toBeVisible();
+    await expect(cook.getByLabel('Add to the pantry')).toHaveCount(0);
+    await expect(cook.getByRole('button', { name: `Remove ${have}` })).toHaveCount(0);
   });
   await context.close();
 });

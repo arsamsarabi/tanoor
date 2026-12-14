@@ -1,7 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, LoadError, NameForm, Page } from '@/components';
+import { EmptyState, LoadError, NameForm, Page, SectionTabs } from '@/components';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { type ShoppingListSummary, useCreateShoppingList, useOnline, useShoppingLists } from '@/hooks';
 
@@ -12,6 +12,8 @@ export function ShoppingListsPage(): ReactElement {
   const create = useCreateShoppingList();
   const navigate = useNavigate();
   const online = useOnline();
+  // A pantry has its own tab.
+  const shoppable = lists.data?.filter((l: ShoppingListSummary) => l.kind === 'list');
 
   const left = (l: ShoppingListSummary): string => {
     if (l.itemCount === 0) return t('shopping.lists.nothing');
@@ -20,7 +22,7 @@ export function ShoppingListsPage(): ReactElement {
   };
 
   return (
-    <Page title={t('shopping.lists.title')}>
+    <Page title={t('nav.shopping')} tabs={<SectionTabs section="shopping" />}>
       <div className="flex flex-col gap-2">
         <NameForm
           label={t('shopping.lists.nameLabel')}
@@ -33,10 +35,10 @@ export function ShoppingListsPage(): ReactElement {
         />
         {online ? null : <p className="text-small text-muted-foreground">{t('shopping.offline')}</p>}
       </div>
-      {lists.data ? (
-        lists.data.length ? (
+      {shoppable ? (
+        shoppable.length ? (
           <ul className="flex flex-col divide-y rounded-xl border">
-            {lists.data.map((l: ShoppingListSummary) => (
+            {shoppable.map((l: ShoppingListSummary) => (
               <li key={l.id}>
                 <Link
                   to="/shopping/$listId"

@@ -10,6 +10,6 @@ export { OfflinePage } from './offline';
 export { EditRecipePage, HistoryPage, LibraryPage, NewRecipePage, RecipePage, VersionPage } from './recipes';
 export { DataPage, FoodPage, OrganisationPage, PreferencesPage, ProfilePage } from './settings';
 export { SetupPage } from './setup';
-export { ShoppingListPage, ShoppingListsPage } from './shopping';
+export { PantryPage, ShoppingListPage, ShoppingListsPage } from './shopping';
 export { StyleguidePage } from './styleguide';
 export { WelcomePage } from './welcome';

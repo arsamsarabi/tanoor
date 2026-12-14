@@ -72,6 +72,8 @@ export interface SharedResource {
   name: string;
   ownerName: string;
   isOwner: boolean;
+  /** A shopping list that is a pantry. */
+  isPantry: boolean;
   /** What the asking member may do with it through this household. */
   permissionType: Permission;
   /** The grant's overrides, shown to the resource's owner only. */
@@ -93,9 +95,9 @@ export async function listShared(
   const items = rows.slice(0, SHARED_PAGE).map((r) => {
     const isOwner = r.ownerUserId === userId;
     const permissionType: Permission = isOwner ? 'WritePermission' : permissionFor(r.resourceType, role, r.permissions);
-    const { resourceType, resourceId, name, ownerName } = r;
+    const { resourceType, resourceId, name, ownerName, isPantry } = r;
     const permissions = isOwner ? r.permissions : {};
-    return { resourceType, resourceId, name, ownerName, isOwner, permissionType, permissions };
+    return { resourceType, resourceId, name, ownerName, isOwner, isPantry, permissionType, permissions };
   });
   return { items, nextOffset: rows.length > SHARED_PAGE ? offset + SHARED_PAGE : null };
 }

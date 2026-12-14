@@ -7,10 +7,11 @@ import { ShoppingListsPage } from './ShoppingListsPage';
 
 const L = '44444444-4444-4444-8444-444444444444';
 const I = '55555555-5555-4555-8555-555555555555';
-const potatoes = { id: I, name: 'potatoes', quantity: { value: 2 }, unitText: 'kg', checked: false };
+const potatoes = { id: I, name: 'potatoes', quantity: { value: 2 }, unitText: 'kg', checked: false, onHand: false };
 const summary = {
   id: L,
   name: 'Weekly',
+  kind: 'list',
   dateCreated: '2026-12-13T10:00:00.000Z',
   itemCount: 3,
   uncheckedCount: 2,
@@ -21,6 +22,7 @@ const detail = (items: unknown[] = [potatoes], over: object = {}): Response =>
   Response.json({
     id: L,
     name: 'Weekly',
+    kind: 'list',
     dateCreated: summary.dateCreated,
     isOwner: true,
     ownerName: 'Ann',

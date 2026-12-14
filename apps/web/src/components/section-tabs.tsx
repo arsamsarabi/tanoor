@@ -2,7 +2,7 @@ import { Link, type LinkProps } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 
-type Section = 'library' | 'preferences' | 'admin';
+type Section = 'library' | 'shopping' | 'preferences' | 'admin';
 type Tab = readonly [to: NonNullable<LinkProps['to']>, key: string];
 
 const SECTIONS: Readonly<Record<Section, readonly Tab[]>> = {
@@ -11,6 +11,10 @@ const SECTIONS: Readonly<Record<Section, readonly Tab[]>> = {
     ['/collections', 'collections'],
     ['/settings/organisation', 'labels'],
     ['/offline', 'offline'],
+  ],
+  shopping: [
+    ['/shopping', 'lists'],
+    ['/shopping/pantry', 'pantry'],
   ],
   preferences: [
     ['/settings/profile', 'profile'],
