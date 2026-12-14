@@ -8,7 +8,7 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 - Accounts: first-run setup, sign-up, sign-in, email confirmation and password reset.
 - Shopping lists: make lists, tick items off on a phone, and shop from one list together through a household (viewers only look).
-- Households: start one, invite people with a code or an emailed link, give them roles, and share chosen recipes, collections and shopping lists with them. Nothing is shared by joining. Backups made before this version restore only into the version that made them, as with every database migration.
+- Households: start one, invite people with a code or an emailed link, give them roles, and share chosen recipes, collections and shopping lists with them. Nothing is shared by joining. A shared collection can be view only or let the household add recipes. Backups made before this version restore only into the version that made them, as with every database migration.
 - Recipe photos: a cover, a photo per step and a gallery, cropped in the browser, stripped of location data and compressed on upload.
 - Measurements: each cook chooses metric, US customary or amounts as written under Preferences; admins set the default for new accounts. Display only: recipes are never rewritten.
 - Moderation: cooks can report another person's recipe when the Report button is on; the admin reviews reports under Moderation, and can hide, show again, dismiss or remove. A hidden recipe is visible to its owner only.

@@ -215,8 +215,8 @@ describe.skipIf(!testDatabaseUrl)('a shopping list shared with a household', () 
     expect(seen).toMatchObject({ isOwner: false, canEdit: false, ownerName: 'Ann' });
     expect(await listed(bob)).toEqual([expect.objectContaining({ id: list, isOwner: false, ownerName: 'Ann' })]);
     expect(await listed(dan)).toEqual([]);
-    const shared = (await (await api.call('GET', `/households/${home}/shared`, vic)).json()) as object[];
-    expect(shared).toEqual([
+    const shared = (await (await api.call('GET', `/households/${home}/shared`, vic)).json()) as { items: object[] };
+    expect(shared.items).toEqual([
       expect.objectContaining({ resourceType: 'shoppingList', permissionType: 'ReadPermission' }),
     ]);
   });

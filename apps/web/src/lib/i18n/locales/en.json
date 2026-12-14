@@ -87,7 +87,10 @@
       "noCategory": "None",
       "tags": "Tags",
       "collections": "Collections",
-      "loading": "Loading…"
+      "loading": "Loading…",
+      "shared": "Shared with you",
+      "sharedName": "{{name}}, by {{owner}}",
+      "sharedHint": "Others see a recipe there only if they can already open it, so share your own recipe with the household too."
     },
     "categories": {
       "title": "Categories",
@@ -131,7 +134,10 @@
       "emptyRecipesTitle": "No recipes here yet",
       "emptyRecipes": "Open any recipe, choose Organise under More and tick this collection to keep it here.",
       "toRecipes": "Go to your recipes",
-      "recipesError": "Couldn't load this collection's recipes."
+      "recipesError": "Couldn't load this collection's recipes.",
+      "sharedView": "Shared with your household. You can look, not change it.",
+      "sharedAdd": "Shared with your household. Add recipes from a recipe's Organise sheet.",
+      "emptyShared": "Nothing in this collection is visible to you yet."
     },
     "favourite": {
       "add": "Add to favourites",
@@ -1179,7 +1185,8 @@
       "stop": "Stop sharing",
       "stopNamed": "Stop sharing {{name}}",
       "loadError": "Couldn't load what is shared.",
-      "shoppingList": "Shopping list by {{name}}"
+      "shoppingList": "Shopping list by {{name}}",
+      "canAdd": "You can add recipes"
     },
     "share": {
       "open": "Share with household",
@@ -1191,11 +1198,14 @@
       "with": "Share with {{name}}",
       "about": {
         "recipe": "Everyone in the household can see it. Only you can change it.",
-        "collection": "Everyone in the household can see your recipes in this collection, including ones you add later.",
+        "collection": "Everyone in the household can see your recipes in this collection, including ones you add later. Choose Can add recipes to let everyone but viewers put recipes in and take them out.",
         "shoppingList": "Owners, admins and members can add and tick off items; viewers can only look. Only you can rename, delete or share the list."
       },
       "loadError": "Couldn't load your households.",
-      "saveError": "Couldn't change sharing. Try again."
+      "saveError": "Couldn't change sharing. Try again.",
+      "levelFor": "What {{name}} can do",
+      "view": "Can view",
+      "add": "Can add recipes"
     },
     "errors": {
       "notAllowed": "Your role in this household doesn't allow that.",

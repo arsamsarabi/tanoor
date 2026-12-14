@@ -1,6 +1,7 @@
 // Categories, tags, collections and favourites. Four separate concepts (P1-E04): a category is one
 // filing label per recipe, tags are many, a collection is a list of recipes you saved, a favourite is a heart.
 import { z } from '@hono/zod-openapi';
+import { PERMISSIONS } from '@tanoor/core/households';
 
 export const ORGANISATION_LIMITS = { names: 100, tagsPerRecipe: 20, nameLength: 60 } as const;
 
@@ -15,6 +16,11 @@ export const Category = z.object(shape).openapi('Category');
 export const Tag = z.object(shape).openapi('Tag');
 /** schema.org Collection: a list of recipes. The count covers only recipes you can still read. */
 export const Collection = z.object(shape).openapi('Collection');
+
+/** One collection, with what the asker may do with it. */
+export const CollectionDetail = z
+  .object({ ...shape, isOwner: z.boolean(), permissionType: z.enum(PERMISSIONS) })
+  .openapi('CollectionDetail');
 
 export const Id = z.object({ id: z.uuid() });
 export const CollectionRecipeParams = z.object({ id: z.uuid(), recipeId: z.uuid() });
@@ -35,6 +41,8 @@ export const Organisation = z
     category: Ref.nullable(),
     tags: z.array(Ref),
     collections: z.array(Ref),
+    /** Other cooks' collections you may add this recipe to; `holds` says whether it is in there. */
+    sharedCollections: z.array(Ref.extend({ ownerName: z.string(), holds: z.boolean() })),
     isFavourite: z.boolean(),
   })
   .openapi('Organisation');

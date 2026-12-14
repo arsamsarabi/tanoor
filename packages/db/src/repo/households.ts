@@ -1,5 +1,5 @@
 // Households, their members and invites. Thin data access: who may do what is the server service's rule.
-import type { HouseholdRole } from '@tanoor/core/households';
+import { HOUSEHOLD_LIMITS, type HouseholdRole } from '@tanoor/core/households';
 import { and, asc, count, desc, eq, gt, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { Db, Executor } from '../client';
 import { householdInvites, householdMembers, households, users } from '../schema';
@@ -238,9 +238,16 @@ export async function recordHouseholdInviteUser(db: Executor, codeHash: string, 
 }
 
 /** A sign-up claimed the code before the account existed; this makes the new account the member. */
-// shortcut: skips the member limit (at most the 20 pending invites over it); check it here if that matters.
+// The claim already refused a full household; this catches a household that filled up in between, and then the
+// account exists without the membership.
 export async function joinByClaimedInvite(db: Db, codeHash: string, userId: string): Promise<void> {
   await db.transaction(async (tx) => {
+    const found = await tx
+      .select({ householdId: householdInvites.householdId })
+      .from(householdInvites)
+      .where(eq(householdInvites.codeHash, codeHash));
+    if (!found[0] || !(await lockHousehold(tx, found[0].householdId))) return;
+    if ((await listMembers(tx, found[0].householdId)).length >= HOUSEHOLD_LIMITS.members) return;
     const [row] = await tx
       .update(householdInvites)
       .set({ usedBy: userId })

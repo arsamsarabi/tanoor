@@ -65,6 +65,11 @@ export const SharedResourceSchema = z
   })
   .openapi('SharedResource');
 
+export const SharedPage = z
+  .object({ items: z.array(SharedResourceSchema), nextOffset: z.number().int().nullable() })
+  .openapi('SharedResourcePage');
+export const SharedQuery = z.object({ offset: z.coerce.number().int().min(0).max(100_000).default(0) });
+
 export const ResourceGrant = z
   .object({ householdId: id, permissions: PermissionOverridesSchema })
   .openapi('ResourceGrant');

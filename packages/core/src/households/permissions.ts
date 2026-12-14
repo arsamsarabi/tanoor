@@ -7,7 +7,7 @@
 // listSharedWith and the type's own read predicate; listHouseholdsForExport; the backup row schema and
 // relations; the server's not-found name in households/grants.ts; and the web's links and copy.
 
-import type { HouseholdRole } from './roles';
+import { HOUSEHOLD_ROLES, type HouseholdRole } from './roles';
 
 export const RESOURCE_TYPES = ['recipe', 'collection', 'shoppingList'] as const;
 export type ResourceType = (typeof RESOURCE_TYPES)[number];
@@ -52,6 +52,29 @@ export const permissionFor = (type: ResourceType, role: HouseholdRole, overrides
     : permission;
 };
 
-/** Grants add up: the strongest wins. */
+/**
+ * Grants add up: the strongest wins. The one exception is in @tanoor/db's `grantedTo`: within a household a
+ * recipe's own grant decides over a shared collection that holds it.
+ */
 export const strongest = (permissions: readonly Permission[]): Permission =>
   PERMISSIONS[Math.max(0, ...permissions.map((p) => PERMISSIONS.indexOf(p)))] ?? 'none';
+
+const ADDERS = ['owner', 'admin', 'member'] as const;
+
+/** Whether a collection grant lets anyone add recipes. */
+export const allowsAdding = (overrides: PermissionOverrides): boolean =>
+  Object.values(overrides).includes('WritePermission');
+
+/**
+ * A collection grant's overrides after its owner picks "can view" or "can add": adding is for everyone but
+ * viewers, and a role already set to `none` stays that way.
+ */
+export function withAdding(overrides: PermissionOverrides, adding: boolean): PermissionOverrides {
+  const next: PermissionOverrides = {};
+  for (const role of HOUSEHOLD_ROLES) {
+    const own = overrides[role];
+    if (adding && own !== 'none' && (ADDERS as readonly HouseholdRole[]).includes(role)) next[role] = 'WritePermission';
+    else if (own && own !== 'WritePermission') next[role] = own;
+  }
+  return next;
+}

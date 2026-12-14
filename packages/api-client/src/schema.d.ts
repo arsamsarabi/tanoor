@@ -1300,6 +1300,10 @@ export interface components {
         AcceptHouseholdInvite: {
             code: string;
         };
+        SharedResourcePage: {
+            items: components["schemas"]["SharedResource"][];
+            nextOffset: number | null;
+        };
         SharedResource: {
             /** @enum {string} */
             resourceType: "recipe" | "collection" | "shoppingList";
@@ -1368,6 +1372,15 @@ export interface components {
             name: string;
             recipeCount: number;
         };
+        CollectionDetail: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            recipeCount: number;
+            isOwner: boolean;
+            /** @enum {string} */
+            permissionType: "none" | "ReadPermission" | "WritePermission";
+        };
         Organisation: {
             category: {
                 /** Format: uuid */
@@ -1383,6 +1396,13 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 name: string;
+            }[];
+            sharedCollections: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                ownerName: string;
+                holds: boolean;
             }[];
             isFavourite: boolean;
         };
@@ -3283,7 +3303,9 @@ export interface operations {
     };
     listHouseholdShared: {
         parameters: {
-            query?: never;
+            query?: {
+                offset?: number | null;
+            };
             header?: never;
             path: {
                 id: string;
@@ -3292,13 +3314,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Shared */
+            /** @description A page of what is shared */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SharedResource"][];
+                    "application/json": components["schemas"]["SharedResourcePage"];
                 };
             };
             /** @description Invalid request */
@@ -4302,7 +4324,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Collection"];
+                    "application/json": components["schemas"]["CollectionDetail"];
                 };
             };
             /** @description Invalid request */

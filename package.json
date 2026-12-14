@@ -32,6 +32,7 @@
     "e2e:welcome": "playwright test --grep @welcome",
     "e2e:households": "playwright test --grep @households",
     "e2e:lists": "playwright test --grep @lists",
+    "e2e:shared-collections": "playwright test --grep @shared-collections",
     "e2e:moderation": "playwright test --grep @moderation",
     "prepare": "husky",
     "api:generate": "bun run --filter @tanoor/api-client generate"

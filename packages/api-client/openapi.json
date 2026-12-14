@@ -1274,6 +1274,25 @@
           "code"
         ]
       },
+      "SharedResourcePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedResource"
+            }
+          },
+          "nextOffset": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextOffset"
+        ]
+      },
       "SharedResource": {
         "type": "object",
         "properties": {
@@ -1524,6 +1543,39 @@
           "recipeCount"
         ]
       },
+      "CollectionDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "recipeCount": {
+            "type": "integer"
+          },
+          "isOwner": {
+            "type": "boolean"
+          },
+          "permissionType": {
+            "type": "string",
+            "enum": [
+              "none",
+              "ReadPermission",
+              "WritePermission"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "recipeCount",
+          "isOwner",
+          "permissionType"
+        ]
+      },
       "Organisation": {
         "type": "object",
         "properties": {
@@ -1582,6 +1634,33 @@
               ]
             }
           },
+          "sharedCollections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "ownerName": {
+                  "type": "string"
+                },
+                "holds": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "ownerName",
+                "holds"
+              ]
+            }
+          },
           "isFavourite": {
             "type": "boolean"
           }
@@ -1590,6 +1669,7 @@
           "category",
           "tags",
           "collections",
+          "sharedCollections",
           "isFavourite"
         ]
       },
@@ -4462,18 +4542,27 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "nullable": true,
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            },
+            "required": false,
+            "name": "offset",
+            "in": "query"
           }
         ],
         "responses": {
           "200": {
-            "description": "Shared",
+            "description": "A page of what is shared",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SharedResource"
-                  }
+                  "$ref": "#/components/schemas/SharedResourcePage"
                 }
               }
             }
@@ -5882,7 +5971,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Collection"
+                  "$ref": "#/components/schemas/CollectionDetail"
                 }
               }
             }
