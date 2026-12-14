@@ -7,7 +7,7 @@ import {
   type MealSlotSetting,
   mealPlanActions,
 } from '@tanoor/core/meal-plans';
-import { canRead } from '@tanoor/core/recipes';
+import { canLinkOriginal, canRead } from '@tanoor/core/recipes';
 import { type Db, repo } from '@tanoor/db';
 import { getRecipe } from '@/recipes/recipes-service';
 import {
@@ -33,14 +33,29 @@ const actionsOn = (
   households: Households,
 ): readonly MealPlanAction[] => mealPlanActions(entry, userId, households.get(entry.householdId ?? '')?.role);
 
-/** Rows as the viewer may see them: a recipe is linked only while they can read it. */
-async function views(db: Db, userId: string, households: Households, rows: repo.MealEntryRow[]): Promise<Entry[]> {
+/**
+ * The recipe each meal may link to, for this viewer. On your own plan, a recipe you chose yourself: whatever
+ * you can read. Otherwise the rule for naming someone else's recipe, so an Unlisted link is never passed on.
+ */
+export async function linkedRecipes(
+  db: Db,
+  userId: string,
+  rows: readonly repo.MealEntryRow[],
+): Promise<(row: repo.MealEntryRow) => { id: string; name: string } | null> {
   const ids = [...new Set(rows.flatMap((r) => r.recipeId ?? []))];
-  const readable = new Map(
-    (await repo.findRecipesForPlan(db, ids, userId))
-      .filter((r) => canRead(r, userId, r.granted))
-      .map((r) => [r.id, { id: r.id, name: r.name }]),
-  );
+  const found = new Map((await repo.findRecipesForPlan(db, ids, userId)).map((r) => [r.id, r]));
+  return (row: repo.MealEntryRow): { id: string; name: string } | null => {
+    const recipe = found.get(row.recipeId ?? '');
+    if (!recipe) return null;
+    const chosenByViewer = row.ownerUserId === userId && row.createdByUserId === userId;
+    const may = chosenByViewer ? canRead : canLinkOriginal;
+    return may(recipe, userId, recipe.granted) ? { id: recipe.id, name: recipe.name } : null;
+  };
+}
+
+/** Rows as the viewer may see them. */
+async function views(db: Db, userId: string, households: Households, rows: repo.MealEntryRow[]): Promise<Entry[]> {
+  const linked = await linkedRecipes(db, userId, rows);
   return rows.map((r) => {
     const household = households.get(r.householdId ?? '');
     return {
@@ -51,7 +66,7 @@ async function views(db: Db, userId: string, households: Households, rows: repo.
       startTime: r.startTime.slice(0, 5),
       mealSlot: r.mealSlot,
       name: r.name,
-      workFeatured: readable.get(r.recipeId ?? '') ?? null,
+      workFeatured: linked(r),
       recipeYield: r.recipeYield,
       description: r.description,
       version: r.version,
@@ -165,6 +180,8 @@ export async function changeEntry(
   const updated = await repo.updateMealEntry(db, id, version, {
     ...patch,
     ...(recipe && patch.name === undefined ? { name: recipe.name } : {}),
+    // Whoever links the recipe is the one who chose it (see linkedRecipes).
+    ...(recipe ? { createdByUserId: userId } : {}),
     ...(target ? { ownerUserId: null, householdId: null, ...target } : {}),
   });
   if (!updated) throw stale();

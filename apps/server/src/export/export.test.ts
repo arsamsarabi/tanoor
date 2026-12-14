@@ -107,6 +107,8 @@ describe.skipIf(!testDatabaseUrl)('per-user export', () => {
       (await (await api.call('POST', `/recipes/${ids.bobLater}/adaptations`, ann)).json()) as { id: string }
     ).id;
     await t.pool.query('update recipes set visibility = $2 where id = $1', [ids.bobLater, 'private']);
+    // As a household meal moved to Ann's plan would: it holds a recipe of Bob's that she cannot read.
+    await t.pool.query('update meal_plan_entries set recipe_id = $1 where name = $2', [ids.bobPriv, 'Leftovers']);
     parts = await read(await api.call('GET', '/me/export', ann));
   });
   afterAll(() => t.drop());
@@ -182,6 +184,7 @@ describe.skipIf(!testDatabaseUrl)('per-user export', () => {
     expect(JSON.parse(text(parts.get('meal-plan.json')))).toEqual([
       expect.objectContaining({ startDate: '2027-01-04', startTime: '12:30', mealSlot: 'lunch', name: 'Leftovers' }),
     ]);
+    expect(text(parts.get('meal-plan.json'))).not.toContain(ids.bobPriv);
   });
 
   test('a private and an unlisted recipe of the caller are still hers to take', async () => {

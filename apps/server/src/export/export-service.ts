@@ -15,6 +15,7 @@ import {
 import { type Db, repo } from '@tanoor/db';
 import type { MediaStorage } from '@tanoor/media';
 import { version } from '@/http/openapi';
+import { linkedRecipes } from '@/meal-plan';
 import { documentOf, grantedFor } from '@/recipes';
 
 export const EXPORT_FORMAT = 'tanoor-export';
@@ -143,7 +144,9 @@ export async function createExport(
       2,
     ),
   );
-  // Your own plan only: a household's belongs to the household.
+  // Your own plan only: a household's belongs to the household. A meal moved from there may hold another
+  // cook's recipe, whose id goes out only if the app would link it.
+  const linked = await linkedRecipes(db, userId, meals);
   const mealsBytes = enc.encode(
     JSON.stringify(
       meals.map((m) => ({
@@ -151,7 +154,7 @@ export async function createExport(
         startTime: m.startTime.slice(0, 5),
         mealSlot: m.mealSlot,
         name: m.name,
-        recipeId: m.recipeId,
+        recipeId: linked(m)?.id ?? null,
         recipeYield: m.recipeYield,
         description: m.description,
         dateCreated: m.dateCreated.toISOString(),

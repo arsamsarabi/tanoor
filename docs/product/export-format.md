@@ -13,7 +13,7 @@ A gzip-compressed ustar tar. Every name is a plain relative path (letters, digit
 | `manifest.json` | First entry. Describes the bundle (below). |
 | `recipes.json` | A JSON array, one object per recipe. |
 | `shopping-lists.json` | A JSON array of your shopping lists (schema.org `ItemList`): `{ name, dateCreated, itemListElement: [{ name, quantity, unitText, checked }] }`. `quantity` is `{ value, maxValue? }` or `null`. |
-| `meal-plan.json` | A JSON array of the meals on your own plan, by day and time: `{ startDate, startTime, mealSlot, name, recipeId, recipeYield, description, dateCreated, dateModified }`. Names follow schema.org `Event`; `mealSlot` (`breakfast`, `lunch`, `snack`, `dinner`) is Tanoor's own. `recipeId` is `null` for a meal written as text. Household plans are not included. |
+| `meal-plan.json` | A JSON array of the meals on your own plan, by day and time: `{ startDate, startTime, mealSlot, name, recipeId, recipeYield, description, dateCreated, dateModified }`. Names follow schema.org `Event`; `mealSlot` (`breakfast`, `lunch`, `snack`, `dinner`) is Tanoor's own. `recipeId` is `null` for a meal written as text, and for another cook's recipe you can't be given a link to. Household plans are not included. |
 | `media/<assetId>.webp` | The stored original of each photo the recipes use (EXIF already stripped). |
 
 ## `manifest.json`

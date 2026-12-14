@@ -1,7 +1,7 @@
 import { Direction } from 'radix-ui';
 import { type ChangeEvent, type FormEvent, type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError } from '@/components';
+import { FormError, LoadError } from '@/components';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -102,7 +102,17 @@ export function MealTimesSheet({
           <SheetTitle className="font-heading text-section">{t('planner.times.title')}</SheetTitle>
           <SheetDescription>{t('planner.times.intro')}</SheetDescription>
         </SheetHeader>
-        {settings.data ? <TimesForm initial={settings.data.slots} onDone={onClose} /> : null}
+        {settings.data ? (
+          <TimesForm initial={settings.data.slots} onDone={onClose} />
+        ) : settings.isError ? (
+          <div className="px-4">
+            <LoadError message={t('planner.loadError')} onRetry={() => void settings.refetch()} />
+          </div>
+        ) : (
+          <p role="status" className="px-4 text-muted-foreground">
+            {t('planner.loading')}
+          </p>
+        )}
       </SheetContent>
     </Sheet>
   );

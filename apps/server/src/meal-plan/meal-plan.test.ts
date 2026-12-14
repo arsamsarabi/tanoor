@@ -139,6 +139,31 @@ describe.skipIf(!testDatabaseUrl)('meal plan', () => {
     expect((await add(eve, { householdId: home, name: 'x' })).status).toBe(404);
   });
 
+  test('an Unlisted recipe’s link is never passed on through a household', async () => {
+    const made = await api.call('POST', '/recipes', ann, recipeBody({ name: 'By link only' }));
+    const id = ((await made.json()) as { id: string }).id;
+    await api.call('PUT', `/recipes/${id}/visibility`, ann, { visibility: 'unlisted' });
+    // Bob has the link, plans it for the household and for himself.
+    const day = '2027-04-01';
+    const shared = await added(bob, { householdId: home, recipeId: id, startDate: day });
+    const own = await added(bob, { recipeId: id, startDate: day });
+    expect([shared.workFeatured, own.workFeatured?.id]).toEqual([null, id]);
+    expect((await week(vic, day, day))[0]?.workFeatured).toBeNull();
+    expect((await week(ann, day, day))[0]?.workFeatured?.id).toBe(id);
+    // Moving the household's meal to your own plan gives no link either, unless you chose the recipe.
+    const moved = await api.call('PATCH', `/meal-plan/entries/${shared.id}`, ann, { version: 1, householdId: null });
+    expect(((await moved.json()) as Meal).workFeatured?.id).toBe(id);
+    const again = await added(bob, { householdId: home, recipeId: id, startDate: '2027-04-02' });
+    await join(eve, 'member');
+    const taken = await api.call('PATCH', `/meal-plan/entries/${again.id}`, eve, { version: 1, householdId: null });
+    expect(((await taken.json()) as Meal).workFeatured).toBeNull();
+    const { member: members } = (await (await api.call('GET', `/households/${home}`, ann)).json()) as {
+      member: { id: string; name: string }[];
+    };
+    const eveId = members.find((m) => m.name === 'Eve')?.id;
+    expect((await api.call('DELETE', `/households/${home}/members/${eveId}`, eve)).status).toBe(204);
+  });
+
   test('a new meal defaults to the plan last added to, and a meal can move between plans', async () => {
     expect((await settings(bob)).defaultHouseholdId).toBeNull();
     const meal = await added(bob, { householdId: home, name: 'Curry', startDate: '2027-02-01' });
