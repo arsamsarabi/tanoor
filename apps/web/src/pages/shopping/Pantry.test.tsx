@@ -52,11 +52,13 @@ test('the first visit makes the pantry; adding sends the name only', async () =>
   renderPantry();
   expect(await screen.findByRole('heading', { level: 2, name: 'Your pantry is empty' })).toBeTruthy();
   const field = screen.getByRole('textbox', { name: 'Add to the pantry' });
+  const status = screen.getByRole('status');
   await userEvent.type(field, '2 kg potatoes{Enter}');
   expect(await screen.findByRole('button', { name: 'Remove potatoes' })).toBeTruthy();
   expect(await fake.requests.find((r: Request) => r.method === 'POST')?.json()).toEqual({ name: 'potatoes' });
   expect(screen.queryByRole('checkbox')).toBeNull();
-  expect(screen.getByText('In your pantry: 1')).toBeTruthy();
+  // The same element that was there while empty, so the change is announced.
+  expect(status.textContent).toBe('In your pantry: 1');
   expect(document.activeElement).toBe(field);
 });
 

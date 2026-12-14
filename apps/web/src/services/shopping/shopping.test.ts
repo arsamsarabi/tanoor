@@ -20,8 +20,18 @@ test('amounts are written with their unit and stepped by one', () => {
   expect(stepAmount('a few', 1)).toBe('a few');
 });
 
-test('a pantry drops an amount with a unit, and keeps a name that starts with a number', () => {
+test('a pantry drops an amount or a count, and keeps a name that starts with a number', () => {
   expect(pantryName(' 2 kg potatoes ')).toBe('potatoes');
+  for (const [line, name] of [
+    ['6 eggs', 'eggs'],
+    ['2 potatoes', 'potatoes'],
+    ['1 egg', 'egg'],
+    ['½ lemon', 'lemon'],
+    ['2-3 carrots', 'carrots'],
+    ['12', '12'],
+  ] as const) {
+    expect(pantryName(line), line).toBe(name);
+  }
   for (const name of ['5 spice', '7 up', '00 flour', 'olive oil']) expect(pantryName(name)).toBe(name);
   expect(pantryName('  ')).toBeNull();
 });

@@ -1276,7 +1276,7 @@
       "ownedBy": "{{name}}'s pantry",
       "intro": "What you already have at home. Matching things on your shopping lists are marked 'Already have'.",
       "addLabel": "Add to the pantry",
-      "addHint": "Just the name, such as potatoes. Amounts aren't kept.",
+      "addHint": "Just the name, such as potatoes. No need to say how much.",
       "emptyTitle": "Your pantry is empty",
       "empty": "Add what you usually have in, and your lists will show what you don't need to buy.",
       "emptyShared": "Nothing in this pantry yet.",

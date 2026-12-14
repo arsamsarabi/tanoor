@@ -15,7 +15,7 @@ export function AddItemForm({
 }: {
   readonly listId: string;
   readonly disabled: boolean;
-  /** A pantry keeps the name only: an amount with a unit is dropped. */
+  /** A pantry keeps the name only: an amount or count is dropped. */
   readonly pantry?: boolean;
   readonly onAdded?: (item: ShoppingItem) => void;
 }): ReactElement {

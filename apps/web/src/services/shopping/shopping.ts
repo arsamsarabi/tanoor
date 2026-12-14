@@ -26,16 +26,17 @@ export function parseItemLine(line: string): ItemFields | null {
 }
 
 /**
- * What a pantry keeps of a typed line: the amount goes only when it has a unit, so a name that starts with a
- * number stays whole.
+ * What a pantry keeps of a typed line. An amount with a unit goes, and so does a count: one or less, or before a
+ * plural. Any other leading number is part of the name.
  *
- * @example pantryName('2 kg potatoes') // 'potatoes'
+ * @example pantryName('6 eggs') // 'eggs'
  * @example pantryName('5 spice') // '5 spice'
  */
 export function pantryName(line: string): string | null {
   const item = parseItemLine(line);
   if (!item) return null;
-  return item.unitText ? item.name : line.trim();
+  const counted = item.quantity && (item.quantity.value <= 1 || /s$/i.test(item.name));
+  return item.unitText || counted ? item.name : line.trim();
 }
 
 /** "2 kg", "½", or "" when there is no amount. */

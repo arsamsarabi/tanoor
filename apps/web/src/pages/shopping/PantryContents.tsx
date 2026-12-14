@@ -5,6 +5,7 @@ import { EmptyState, FormError, HouseholdShareSheet, LoadError } from '@/compone
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type ShoppingItem, useOnline, useRemoveShoppingItem, useShoppingList } from '@/hooks';
+import { cn } from '@/lib/utils';
 import { AddItemForm } from './AddItemForm';
 
 export function PantrySkeleton(): ReactElement {
@@ -74,34 +75,35 @@ export function PantryContents({ listId }: { readonly listId: string }): ReactEl
         />
       ) : null}
       {remove.isError ? <FormError message={t('shopping.pantry.removeError')} /> : null}
+      {/* Always there, so a screen reader hears the first add too. */}
+      <p role="status" className={cn('text-small text-muted-foreground', items.length || 'sr-only')}>
+        {items.length
+          ? already
+            ? t('shopping.pantry.already', { name: already })
+            : t(isOwner ? 'shopping.pantry.count' : 'shopping.pantry.countShared', { count: items.length })
+          : null}
+      </p>
       {items.length ? (
-        <>
-          <p role="status" className="text-small text-muted-foreground">
-            {already
-              ? t('shopping.pantry.already', { name: already })
-              : t(isOwner ? 'shopping.pantry.count' : 'shopping.pantry.countShared', { count: items.length })}
-          </p>
-          <ul className="flex flex-col divide-y rounded-xl border">
-            {items.map((item: ShoppingItem) => (
-              <li key={item.id} className="flex min-h-14 items-center gap-2 pe-2">
-                <span className="min-w-0 flex-1 break-words px-4 py-2">{item.name}</span>
-                {canEdit ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="size-11 shrink-0"
-                    disabled={!online}
-                    data-pantry-item={item.id}
-                    aria-label={t('shopping.pantry.removeNamed', { name: item.name })}
-                    onClick={(): void => void drop(item.id)}
-                  >
-                    <IconTrash aria-hidden />
-                  </Button>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </>
+        <ul className="flex flex-col divide-y rounded-xl border">
+          {items.map((item: ShoppingItem) => (
+            <li key={item.id} className="flex min-h-14 items-center gap-2 pe-2">
+              <span className="min-w-0 flex-1 break-words px-4 py-2">{item.name}</span>
+              {canEdit ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="size-11 shrink-0"
+                  disabled={!online}
+                  data-pantry-item={item.id}
+                  aria-label={t('shopping.pantry.removeNamed', { name: item.name })}
+                  onClick={(): void => void drop(item.id)}
+                >
+                  <IconTrash aria-hidden />
+                </Button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
       ) : isOwner ? (
         <EmptyState title={t('shopping.pantry.emptyTitle')} message={t('shopping.pantry.empty')} />
       ) : (
