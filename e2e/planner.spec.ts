@@ -143,3 +143,79 @@ test('@planner plan a meal, change it, see the month, plan from a recipe and rem
     expect((await page.request.delete(`/api/recipes/${recipeId}`)).status()).toBe(204);
   });
 });
+
+test('@planner a shopping list from the plan, grouped, with the pantry left off', async ({ page }) => {
+  test.setTimeout(180_000);
+  const stamp = Date.now();
+  await signIn(page);
+  const line = (name: string, value: number, unitText: string | null): Record<string, unknown> => ({
+    id: crypto.randomUUID(),
+    name,
+    quantity: { value },
+    unitText,
+    preparation: null,
+    optional: false,
+    alternatives: [],
+  });
+  const made = await page.request.post('/api/recipes', {
+    data: {
+      name: `Shop soup ${stamp}`,
+      description: null,
+      image: null,
+      gallery: [],
+      recipeIngredient: [
+        { name: null, items: [line('leeks', 2, null), line('milk', 500, 'ml'), line(`saffron ${stamp}`, 1, 'pinch')] },
+      ],
+      recipeInstructions: [],
+      recipeYield: { value: 2, unitText: 'servings' },
+      prepTime: null,
+      cookTime: null,
+      totalTime: null,
+      recipeCuisine: null,
+      suitableForDiet: [],
+      allergens: [],
+      difficulty: null,
+      notes: null,
+      citation: null,
+      additionalProperty: [],
+    },
+  });
+  expect(made.status()).toBe(201);
+  const recipeId = ((await made.json()) as { id: string }).id;
+  const pantry = ((await (await page.request.put('/api/pantry')).json()) as { id: string }).id;
+  const had = await page.request.post(`/api/shopping-lists/${pantry}/items`, { data: { name: `saffron ${stamp}` } });
+  const today = new Date().toLocaleDateString('en-CA');
+  const meal = await page.request.post('/api/meal-plan/entries', {
+    data: { startDate: today, mealSlot: 'dinner', recipeId, recipeYield: 4 },
+  });
+  expect(meal.status()).toBe(201);
+  const entry = (await meal.json()) as { id: string; version: number };
+  const sheet = page.getByRole('dialog');
+
+  await page.goto('/planner');
+  await page.getByRole('button', { name: 'Shopping list' }).click();
+  await expect(sheet.getByLabel('From')).toHaveValue(today);
+  await sheet.getByRole('textbox', { name: 'List name' }).fill(`From plan ${stamp}`);
+  await expectNoAxeViolations(page, 'shopping from the plan');
+  await sheet.getByRole('button', { name: 'Make list' }).click();
+  await expect(sheet.getByRole('region', { name: 'Already have, left off' })).toContainText(`saffron ${stamp}`);
+  await expectNoAxeViolations(page, 'what was left off');
+  await page.screenshot({ path: 'test-results/from-plan-result.png', animations: 'disabled' });
+  await sheet.getByRole('link', { name: 'Open list' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: `From plan ${stamp}` })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Fruit and vegetables' })).toContainText('4 leeks');
+  await expect(page.getByRole('region', { name: 'Dairy and eggs' })).toContainText('1000 ml milk');
+  await expectNoAxeViolations(page, 'a list grouped by aisle');
+  await page.screenshot({ path: 'test-results/from-plan-list.png', fullPage: true });
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+  const listId = page.url().split('/').at(-1);
+  expect((await page.request.delete(`/api/shopping-lists/${listId}`)).status()).toBe(204);
+  expect((await page.request.delete(`/api/meal-plan/entries/${entry.id}?version=${entry.version}`)).status()).toBe(204);
+  expect((await page.request.delete(`/api/recipes/${recipeId}`)).status()).toBe(204);
+  if (had.status() === 201) {
+    const itemId = ((await had.json()) as { id: string }).id;
+    await page.request.delete(`/api/shopping-lists/${pantry}/items/${itemId}`);
+  }
+});

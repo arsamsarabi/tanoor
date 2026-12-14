@@ -3,9 +3,12 @@ import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Db } from '@tanoor/db';
 import { type Auth, requireUser, type UserVars } from '@/auth';
 import { errorResponses as errors, jsonBody, jsonContent, newApi, writeLimit } from '@/http/openapi';
+import { fromPlan } from './from-plan';
 import {
   ItemParams,
   ListId,
+  ShoppingFromPlan,
+  ShoppingFromPlanInput,
   ShoppingItem,
   ShoppingItemInput,
   ShoppingItemPatch,
@@ -47,6 +50,21 @@ const r = {
       201: jsonContent(ShoppingList, 'The new list'),
       400: errors[400],
       ...signedIn,
+      413: errors[413],
+    },
+  }),
+  fromPlan: createRoute({
+    method: 'post',
+    path: '/shopping-lists/from-plan',
+    operationId: 'createShoppingListFromPlan',
+    tags,
+    summary: 'A new shopping list from the meals on your plan (at most 62 days)',
+    request: jsonBody(ShoppingFromPlanInput),
+    responses: {
+      201: jsonContent(ShoppingFromPlan, 'What was made, and what was left off it'),
+      400: errors[400],
+      ...signedIn,
+      404: errors[404],
       413: errors[413],
     },
   }),
@@ -124,6 +142,7 @@ export function shoppingApi(deps?: { db: Db; auth: Auth; requireEmailVerificatio
     .openapi(r.create, async (c) =>
       c.json(await shopping.createList(db(), c.var.userId, c.req.valid('json').name), 201),
     )
+    .openapi(r.fromPlan, async (c) => c.json(await fromPlan(db(), c.var.userId, c.req.valid('json')), 201))
     .openapi(r.get, async (c) => c.json(await shopping.getList(db(), c.var.userId, c.req.valid('param').id), 200))
     .openapi(r.rename, async (c) =>
       c.json(await shopping.renameList(db(), c.var.userId, c.req.valid('param').id, c.req.valid('json').name), 200),

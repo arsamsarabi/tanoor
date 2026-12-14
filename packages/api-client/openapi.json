@@ -1886,6 +1886,119 @@
         ],
         "additionalProperties": false
       },
+      "ShoppingFromPlan": {
+        "type": "object",
+        "properties": {
+          "listId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "itemCount": {
+            "type": "integer"
+          },
+          "onHand": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "$ref": "#/components/schemas/Quantity"
+                },
+                "unitText": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "name",
+                "quantity",
+                "unitText"
+              ]
+            }
+          },
+          "optional": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "$ref": "#/components/schemas/Quantity"
+                },
+                "unitText": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "name",
+                "quantity",
+                "unitText"
+              ]
+            }
+          },
+          "withoutIngredients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "startDate": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "startDate"
+              ]
+            }
+          }
+        },
+        "required": [
+          "listId",
+          "itemCount",
+          "onHand",
+          "optional",
+          "withoutIngredients"
+        ]
+      },
+      "ShoppingFromPlanInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "householdId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "name",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      },
       "ShoppingItemInput": {
         "type": "object",
         "properties": {
@@ -7410,6 +7523,87 @@
           },
           "403": {
             "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 256 KB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shopping-lists/from-plan": {
+      "post": {
+        "operationId": "createShoppingListFromPlan",
+        "tags": [
+          "Shopping lists"
+        ],
+        "summary": "A new shopping list from the meals on your plan (at most 62 days)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShoppingFromPlanInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "What was made, and what was left off it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingFromPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {
