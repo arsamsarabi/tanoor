@@ -73,7 +73,7 @@ You need Docker with the Compose plugin. Compose pulls the published image, `ghc
 ```sh
 echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > deploy/docker/.env   # one-time setup
 # Also set BETTER_AUTH_SECRET=$(openssl rand -hex 32) in that file
-echo "TANOOR_VERSION=0.1.0" >> deploy/docker/.env
+echo "TANOOR_VERSION=0.1.1" >> deploy/docker/.env
 docker compose -f deploy/docker/compose.yaml up -d
 ```
 

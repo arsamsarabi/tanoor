@@ -18,7 +18,7 @@ cd tanoor
 ```sh
 echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > deploy/docker/.env
 echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> deploy/docker/.env
-echo "TANOOR_VERSION=0.1.0" >> deploy/docker/.env
+echo "TANOOR_VERSION=0.1.1" >> deploy/docker/.env
 ```
 
 The password must be URL-safe because it goes into `DATABASE_URL`, hence the hex value. Compose refuses to start without either value. `BETTER_AUTH_SECRET` signs sessions, so keep it.

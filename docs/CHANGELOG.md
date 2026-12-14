@@ -4,6 +4,12 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-14
+
+### Fixed
+
+- Behind two proxies (a Cloudflare Tunnel in front of a reverse proxy) every visitor shared one rate limit. Set `TANOOR_CLIENT_IP_HEADER` to the header the outer proxy sets.
+
 ## [0.1.0] - 2026-12-14
 
 The first release.
