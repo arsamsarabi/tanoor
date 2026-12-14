@@ -71,10 +71,10 @@ export const useCreateHousehold = () =>
   useChange(async (name: string): Promise<Household> => unwrap(await api.POST('/households', { body: { name } })));
 
 // biome-ignore lint/nursery/useExplicitType: inferred from useChange.
-export const useRenameHousehold = (id: string) =>
+export const useUpdateHousehold = (id: string) =>
   useChange(
-    async (name: string): Promise<Household> =>
-      unwrap(await api.PATCH('/households/{id}', { params: { path: { id } }, body: { name } })),
+    async (patch: Schemas['HouseholdPatch']): Promise<Household> =>
+      unwrap(await api.PATCH('/households/{id}', { params: { path: { id } }, body: patch })),
   );
 
 // biome-ignore lint/nursery/useExplicitType: inferred from useChange.

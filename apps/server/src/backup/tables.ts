@@ -102,6 +102,7 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       banReason: nullableText,
       banExpires: nullableDate,
       welcomeDone: z.boolean(),
+      bio: text,
       createdAt: date,
       updatedAt: date,
     })
@@ -204,7 +205,7 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       dateCreated: date,
     })
     .strict(),
-  households: z.object({ id, name: text, dateCreated: date }).strict(),
+  households: z.object({ id, name: text, image: text.nullable(), dateCreated: date }).strict(),
   household_members: z
     .object({ householdId: id, userId: text, role: z.enum(HOUSEHOLD_ROLES), dateJoined: date })
     .strict(),

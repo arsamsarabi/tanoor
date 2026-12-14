@@ -18,6 +18,7 @@ import {
   HouseholdInput,
   HouseholdInvite,
   HouseholdInviteInput,
+  HouseholdPatch,
   HouseholdSchema,
   InviteParams,
   MemberInput,
@@ -65,13 +66,13 @@ const r = {
     request: { params: HouseholdId },
     responses: { 200: jsonContent(HouseholdDetail, 'The household'), ...base },
   }),
-  rename: createRoute({
+  update: createRoute({
     method: 'patch',
     path: '/households/{id}',
-    operationId: 'renameHousehold',
+    operationId: 'updateHousehold',
     tags,
-    summary: 'Rename the household (owner or admin)',
-    request: { params: HouseholdId, ...jsonBody(HouseholdInput) },
+    summary: "Change the household's name or picture (owner or admin)",
+    request: { params: HouseholdId, ...jsonBody(HouseholdPatch) },
     responses: { 200: jsonContent(HouseholdSchema, 'The household'), ...base, ...conflict },
   }),
   remove: createRoute({
@@ -196,6 +197,7 @@ const inviteOut = (i: repo.HouseholdInviteRow): z.infer<typeof HouseholdInvite> 
 const householdOut = (h: repo.HouseholdRow): z.infer<typeof HouseholdSchema> => ({
   id: h.id,
   name: h.name,
+  image: h.image,
   roleName: h.role,
   memberCount: h.memberCount,
 });
@@ -236,9 +238,9 @@ export function householdsApi(deps?: {
       }));
       return c.json({ ...householdOut(h), member }, 200);
     })
-    .openapi(r.rename, async (c) => {
-      const { name } = c.req.valid('json');
-      const row = await members.renameHousehold(db(), c.var.userId, c.req.valid('param').id, name);
+    .openapi(r.update, async (c) => {
+      const patch = c.req.valid('json');
+      const row = await members.updateHousehold(db(), c.var.userId, c.req.valid('param').id, patch);
       return c.json(householdOut(row), 200);
     })
     .openapi(r.remove, async (c) => {

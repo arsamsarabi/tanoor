@@ -2,11 +2,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
 const palettes = [
-  { scheme: 'light', id: 'dusk-light' },
-  { scheme: 'dark', id: 'dusk-dark' },
+  { scheme: 'light', id: 'citron-light' },
+  { scheme: 'dark', id: 'citron-dark' },
 ] as const;
 
-// Pull requests scan Dusk only (AXE_QUICK); pushes to main and local runs scan every family. Each palette's
+// Pull requests scan Citron only (AXE_QUICK); pushes to main and local runs scan every family. Each palette's
 // contrast is also unit-tested on every run (palettes.test.ts).
 const otherPalettes =
   process.env.AXE_QUICK === 'true'

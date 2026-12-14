@@ -1,15 +1,33 @@
-// REST routes for the signed-in cook's dietary preferences and welcome flag. Thin: the repository holds
-// the only rules (one row per user), so there is no service.
+// REST routes for the signed-in cook's profile, dietary preferences and welcome flag. Thin: the repository
+// holds the rows and the only rule here is that a photo must be your own, so there is no service.
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 import { type Db, repo } from '@tanoor/db';
 import { type Auth, requireUser, type UserVars } from '@/auth';
 import { errorResponses as errors, jsonBody, jsonContent, newApi, writeLimit } from '@/http/openapi';
-import { Onboarding, Preferences } from './schemas';
+import { PHOTO_UNAVAILABLE } from '@/recipes/recipes-service';
+import { Onboarding, Preferences, Profile, ProfilePatch } from './schemas';
 
 const tags: string[] = ['Preferences'];
 const signedIn = { 401: errors[401], 403: errors[403] } as const;
 
 const r = {
+  getProfile: createRoute({
+    method: 'get',
+    path: '/me/profile',
+    operationId: 'getProfile',
+    tags,
+    summary: 'Your name, bio and photo',
+    responses: { 200: jsonContent(Profile, 'Your profile'), ...signedIn },
+  }),
+  patchProfile: createRoute({
+    method: 'patch',
+    path: '/me/profile',
+    operationId: 'saveProfile',
+    tags,
+    summary: 'Change your name, bio or photo',
+    request: jsonBody(ProfilePatch),
+    responses: { 200: jsonContent(Profile, 'Your profile'), 400: errors[400], ...signedIn, 413: errors[413] },
+  }),
   get: createRoute({
     method: 'get',
     path: '/me/preferences',
@@ -53,15 +71,31 @@ export function preferencesApi(deps?: {
   requireEmailVerification: boolean;
 }): OpenAPIHono<UserVars> {
   const app = newApi<UserVars>();
-  for (const path of ['/me/preferences', '/me/onboarding']) {
+  for (const path of ['/me/preferences', '/me/onboarding', '/me/profile']) {
     app.use(path, requireUser(deps?.auth, { requireVerified: Boolean(deps?.requireEmailVerification) }));
     app.put(path, writeLimit);
+    app.patch(path, writeLimit);
   }
   const db = (): Db => {
     if (!deps) throw new Error('preference routes ran without a database');
     return deps.db;
   };
+  const profile = async (userId: string): Promise<repo.Profile> => {
+    const found = await repo.findProfile(db(), userId);
+    if (!found) throw new Error('signed in without an account row');
+    return found;
+  };
   return app
+    .openapi(r.getProfile, async (c) => c.json(await profile(c.var.userId), 200))
+    .openapi(r.patchProfile, async (c) => {
+      const patch = c.req.valid('json');
+      if (patch.image) {
+        const asset = await repo.findAsset(db(), patch.image);
+        if (asset?.ownerUserId !== c.var.userId) return c.json({ error: PHOTO_UNAVAILABLE }, 400);
+      }
+      await repo.updateProfile(db(), c.var.userId, patch);
+      return c.json(await profile(c.var.userId), 200);
+    })
     .openapi(r.get, async (c) => c.json(await repo.findPreferences(db(), c.var.userId), 200))
     .openapi(r.put, async (c) => {
       const { suitableForDiet, allergens, measurement } = c.req.valid('json');

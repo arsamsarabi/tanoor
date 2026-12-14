@@ -2,6 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, FormError, LoadError, Page } from '@/components';
+import { HouseholdAvatar } from '@/components/household-avatar';
 import { SettingsCard } from '@/components/settings-card';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { type Household, useAcceptHouseholdInvite, useCreateHousehold, useHouseholds } from '@/hooks';
@@ -26,18 +27,21 @@ export function HouseholdsPage(): ReactElement {
         households.data.length ? (
           <ul className="flex flex-col divide-y rounded-xl border">
             {households.data.map((h: Household) => (
-              <li key={h.id} className="flex flex-col p-3">
-                <Link
-                  to="/households/$householdId"
-                  params={{ householdId: h.id }}
-                  className="rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
-                >
-                  {h.name}
-                </Link>
-                <span className="text-small text-muted-foreground">
-                  {t(`households.role.${h.roleName}`)} ·{' '}
-                  {t(`households.people${h.memberCount === 1 ? 'One' : 'Other'}`, { count: h.memberCount })}
-                </span>
+              <li key={h.id} className="flex items-center gap-3 p-3">
+                <HouseholdAvatar name={h.name} image={h.image} className="size-11" />
+                <div className="flex min-w-0 flex-col">
+                  <Link
+                    to="/households/$householdId"
+                    params={{ householdId: h.id }}
+                    className="rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+                  >
+                    {h.name}
+                  </Link>
+                  <span className="text-small text-muted-foreground">
+                    {t(`households.role.${h.roleName}`)} ·{' '}
+                    {t(`households.people${h.memberCount === 1 ? 'One' : 'Other'}`, { count: h.memberCount })}
+                  </span>
+                </div>
               </li>
             ))}
           </ul>

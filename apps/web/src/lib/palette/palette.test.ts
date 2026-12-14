@@ -25,12 +25,12 @@ afterEach(() => {
 test('with no saved choice, the palette follows the system scheme', () => {
   systemIs('light');
   applyPalette();
-  expect(root.dataset.palette).toBe('dusk-light');
+  expect(root.dataset.palette).toBe('citron-light');
   expect(root.classList.contains('dark')).toBe(false);
 
   systemIs('dark');
   applyPalette();
-  expect(root.dataset.palette).toBe('dusk-dark');
+  expect(root.dataset.palette).toBe('citron-dark');
   expect(root.classList.contains('dark')).toBe(true);
 });
 
@@ -56,22 +56,22 @@ test('a family and mode saved by an older version become one palette', () => {
 
 test('a dark choice saved before families existed stays dark', () => {
   systemIs('light');
-  localStorage.setItem('tanoor-palette', 'dusk-dark');
-  expect(applyPalette().id).toBe('dusk-dark');
+  localStorage.setItem('tanoor-palette', 'citron-dark');
+  expect(applyPalette().id).toBe('citron-dark');
 });
 
 test('a stale saved palette falls back to the system choice', () => {
   systemIs('dark');
   localStorage.setItem('tanoor-palette', 'retired-palette');
   localStorage.setItem('tanoor-palette-family', 'neon');
-  expect(applyPalette().id).toBe('dusk-dark');
+  expect(applyPalette().id).toBe('citron-dark');
 });
 
 test('with no choice, a change of system scheme switches the palette', () => {
   systemIs('light');
   initPalette();
-  expect(root.dataset.palette).toBe('dusk-light');
+  expect(root.dataset.palette).toBe('citron-light');
   systemIs('dark');
   for (const listener of listeners) listener();
-  expect(root.dataset.palette).toBe('dusk-dark');
+  expect(root.dataset.palette).toBe('citron-dark');
 });

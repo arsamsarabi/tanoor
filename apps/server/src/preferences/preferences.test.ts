@@ -63,6 +63,28 @@ describe.skipIf(!testDatabaseUrl)('preferences API', () => {
     expect((await api.call('PUT', '/me/onboarding', '', { done: true })).status).toBe(401);
   });
 
+  test('a profile saves name, bio and photo for its own account only', async () => {
+    const read = async (cookie: string): Promise<unknown> => (await api.call('GET', '/me/profile', cookie)).json();
+    expect(await read(ann)).toEqual({ name: 'Ann', bio: '', image: null });
+
+    const res = await api.call('PATCH', '/me/profile', ann, { name: '  Ann B ', bio: 'Stews.' });
+    expect(res.status).toBe(200);
+    expect(await read(ann)).toEqual({ name: 'Ann B', bio: 'Stews.', image: null });
+    expect(await read(bob)).toEqual({ name: 'Bob', bio: '', image: null });
+
+    for (const body of [
+      { name: '   ' },
+      { name: 'x'.repeat(101) },
+      { bio: 'x'.repeat(501) },
+      { image: 'https://elsewhere.example/me.png' },
+      { image: '00000000-0000-4000-8000-000000000000' },
+      { role: 'admin' },
+    ]) {
+      expect((await api.call('PATCH', '/me/profile', bob, body)).status).toBe(400);
+    }
+    expect((await api.call('GET', '/me/profile')).status).toBe(401);
+  });
+
   test('signed-out callers are refused', async () => {
     expect((await api.call('GET', '/me/preferences')).status).toBe(401);
     expect(

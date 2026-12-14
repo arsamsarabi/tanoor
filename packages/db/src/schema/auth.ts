@@ -24,6 +24,8 @@ export const users = pgTable('users', {
   banExpires: timestamp('ban_expires', { withTimezone: true }),
   /** The welcome was finished or skipped; false for a new account. */
   welcomeDone: boolean('welcome_done').notNull().default(false),
+  /** A line or two about the cook; empty until written. Only its owner reads it. */
+  bio: text('bio').notNull().default(''),
   ...timestamps,
 });
 

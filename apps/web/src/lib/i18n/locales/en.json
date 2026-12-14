@@ -210,7 +210,7 @@
     "explore": "Explore",
     "new": "New",
     "account": "Your account",
-    "preferences": "Preferences",
+    "profile": "Profile",
     "admin": "Admin",
     "converter": "Converter",
     "households": "Households"
@@ -398,11 +398,15 @@
       },
       "sections": {
         "labels": "Diets and allergens",
-        "more": "Notes and source"
+        "more": "Notes and source",
+        "about": "The recipe",
+        "servesAndTime": "Serves and time"
       },
       "name": "Recipe name",
       "description": "Description",
       "cuisine": "Cuisine",
+      "fewer": "Make one fewer",
+      "more": "Make one more",
       "difficulty": "Difficulty",
       "yieldValue": "Makes",
       "yieldUnit": "Of what",
@@ -452,6 +456,7 @@
       "steps": {
         "item": "Step {{n}}",
         "text": "Step {{n}}",
+        "placeholder": "What happens in this step?",
         "add": "Add step",
         "moveUp": "Move step {{n}} up",
         "moveDown": "Move step {{n}} down",
@@ -618,6 +623,45 @@
       "additionalProperty": "Extra details"
     }
   },
+  "profile": {
+    "title": "Your profile",
+    "intro": "Your name shows on recipes you share. Your photo and bio are only visible to you for now.",
+    "loadError": "Couldn't load your profile.",
+    "photo": {
+      "add": "Add a photo",
+      "change": "Change photo",
+      "remove": "Remove photo"
+    },
+    "name": "Name",
+    "nameRequired": "Enter your name.",
+    "bio": "About you",
+    "bioHint": "What you like to cook, for example.",
+    "signsInAs": "You sign in as",
+    "save": "Save profile",
+    "saving": "Saving…",
+    "saved": "Profile saved.",
+    "password": {
+      "title": "Password",
+      "intro": "Changing it signs you out on your other devices.",
+      "current": "Current password",
+      "new": "New password",
+      "hint": "At least {{min}} characters.",
+      "short": "Use at least {{min}} characters.",
+      "wrong": "That isn't your current password.",
+      "failed": "Couldn't change your password. Try again.",
+      "change": "Change password",
+      "changed": "Password changed."
+    }
+  },
+  "kitchen": {
+    "open": "Full screen",
+    "title": "{{name}}, full screen",
+    "close": "Close full screen",
+    "stepByStep": "Step by step",
+    "mark": "I'm on step {{n}}",
+    "fillScreen": "Fill the screen",
+    "leaveScreen": "Leave full screen"
+  },
   "preferences": {
     "title": "Preferences",
     "diets": "Diets I follow",
@@ -635,8 +679,8 @@
       "title": "Colours",
       "hint": "Follows your device's light or dark setting until you pick one. A pick applies straight away, on this device only.",
       "families": {
-        "dusk": {
-          "name": "Dusk"
+        "citron": {
+          "name": "Citron"
         },
         "ember": {
           "name": "Ember"
@@ -1044,6 +1088,7 @@
     "offline": "Offline",
     "moderation": "Moderation",
     "preferences": "Preference sections",
+    "profile": "Profile",
     "appearance": "Appearance",
     "food": "Food",
     "data": "Your data",

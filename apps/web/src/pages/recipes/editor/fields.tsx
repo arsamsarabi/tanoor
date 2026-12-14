@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactElement, useId } from 'react';
+import { type ComponentProps, type ReactElement, type ReactNode, useId } from 'react';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -6,15 +6,18 @@ interface TextAreaFieldProps extends Omit<ComponentProps<'textarea'>, 'id'> {
   readonly label: string;
   readonly hint?: string;
   readonly error?: string | undefined;
+  readonly labelHidden?: boolean;
 }
 
 /** TextField's multi-line twin: label, hint and inline error tied to the textarea. */
-export function TextAreaField({ label, hint, error, ...props }: TextAreaFieldProps): ReactElement {
+export function TextAreaField({ label, hint, error, labelHidden, ...props }: TextAreaFieldProps): ReactElement {
   const id = useId();
   const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') || undefined;
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} className={labelHidden ? 'sr-only' : undefined}>
+        {label}
+      </Label>
       <Textarea id={id} aria-describedby={describedBy} aria-invalid={Boolean(error) || undefined} {...props} />
       {hint ? (
         <p id={`${id}-hint`} className="text-small text-muted-foreground">
@@ -41,5 +44,15 @@ export function ListError({ message }: { readonly message?: string | undefined }
     >
       {message}
     </p>
+  );
+}
+
+/** A headed part of a tab, ruled off from the one above. */
+export function Group({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
+  return (
+    <section className="flex flex-col gap-4 border-t pt-6 first:border-t-0 first:pt-0">
+      <h2 className="font-heading text-section">{title}</h2>
+      {children}
+    </section>
   );
 }

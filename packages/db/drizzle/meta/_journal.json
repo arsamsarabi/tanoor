@@ -78,6 +78,20 @@
       "when": 1797200122684,
       "tag": "0010_households",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797203740141,
+      "tag": "0011_profile_bio",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797203971065,
+      "tag": "0012_household_image",
+      "breakpoints": true
     }
   ]
 }

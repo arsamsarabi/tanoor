@@ -42,14 +42,12 @@ test('a visitor on Explore still gets a Sign in link', async () => {
   expect((await screen.findByRole('link', { name: 'Sign in' })).getAttribute('href')).toBe('/sign-in');
 });
 
-test('the menu shows the initials, Preferences, and Admin only to admins', async () => {
+test('the menu shows the initials, Profile, and Admin only to admins', async () => {
   fakeApi(base(sessionOf('user')));
   const { unmount } = renderWithProviders(<AppHeader />);
   expect((await screen.findByRole('button', { name: 'Your account' })).textContent).toBe('AL');
   await openMenu();
-  expect((await screen.findByRole('menuitem', { name: 'Preferences' })).getAttribute('href')).toBe(
-    '/settings/preferences',
-  );
+  expect((await screen.findByRole('menuitem', { name: 'Profile' })).getAttribute('href')).toBe('/settings/profile');
   expect(screen.queryByRole('menuitem', { name: 'Admin' })).toBeNull();
   unmount();
 
@@ -59,19 +57,19 @@ test('the menu shows the initials, Preferences, and Admin only to admins', async
   expect((await screen.findByRole('menuitem', { name: 'Admin' })).getAttribute('href')).toBe('/admin/instance');
 });
 
-test('the menu holds only Preferences, Households, Admin and Sign out', async () => {
+test('the menu holds only Profile, Households, Admin and Sign out', async () => {
   fakeApi(base(sessionOf('admin')));
   renderWithProviders(<AppHeader />);
   await openMenu();
   const items = await screen.findAllByRole('menuitem');
-  expect(items.map((i) => i.textContent)).toEqual(['Preferences', 'Households', 'Admin', 'Sign out']);
+  expect(items.map((i) => i.textContent)).toEqual(['Profile', 'Households', 'Admin', 'Sign out']);
 });
 
-test('the account menu has no light or dark switch; the palette is under Preferences', async () => {
+test('the account menu has no light or dark switch; the palette is under the profile tabs', async () => {
   fakeApi(base(sessionOf('user')));
   renderWithProviders(<AppHeader />);
   await openMenu();
-  await screen.findByRole('menuitem', { name: 'Preferences' });
+  await screen.findByRole('menuitem', { name: 'Profile' });
   expect(screen.queryByRole('menuitemradio')).toBeNull();
 });
 

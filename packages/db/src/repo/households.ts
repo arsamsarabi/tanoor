@@ -7,6 +7,7 @@ import { householdInvites, householdMembers, households, users } from '../schema
 export interface HouseholdRow {
   id: string;
   name: string;
+  image: string | null;
   /** The asking user's role in it. */
   role: HouseholdRole;
   memberCount: number;
@@ -25,7 +26,13 @@ const memberCount: ReturnType<typeof sql<number>> =
 /** The user's households, A to Z; with `id`, only that one. Empty when they are not a member. */
 export async function listHouseholdsOf(db: Executor, userId: string, id?: string): Promise<HouseholdRow[]> {
   return db
-    .select({ id: households.id, name: households.name, role: householdMembers.role, memberCount })
+    .select({
+      id: households.id,
+      name: households.name,
+      image: households.image,
+      role: householdMembers.role,
+      memberCount,
+    })
     .from(householdMembers)
     .innerJoin(households, eq(households.id, householdMembers.householdId))
     .where(and(eq(householdMembers.userId, userId), id ? eq(households.id, id) : undefined))
@@ -45,8 +52,24 @@ export async function lockHousehold(tx: Executor, id: string): Promise<boolean> 
   );
 }
 
-export async function renameHousehold(db: Executor, id: string, name: string): Promise<void> {
-  await db.update(households).set({ name }).where(eq(households.id, id));
+export async function updateHousehold(
+  db: Executor,
+  id: string,
+  values: { name?: string | undefined; image?: string | null | undefined },
+): Promise<void> {
+  if (values.name === undefined && values.image === undefined) return;
+  await db.update(households).set(values).where(eq(households.id, id));
+}
+
+/** True when the asset is the picture of a household this user is in. */
+export async function isHouseholdPictureFor(db: Executor, assetId: string, userId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: households.id })
+    .from(households)
+    .innerJoin(householdMembers, eq(householdMembers.householdId, households.id))
+    .where(and(eq(households.image, assetId), eq(householdMembers.userId, userId)))
+    .limit(1);
+  return rows.length > 0;
 }
 
 /** Members, invites and grants go with it. */

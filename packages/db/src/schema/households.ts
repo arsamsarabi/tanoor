@@ -10,6 +10,8 @@ import { recipes } from './recipes';
 export const households = pgTable('households', {
   id: uuid('id').primaryKey(),
   name: text('name').notNull(),
+  /** A media asset id: the household's picture, readable by its members. */
+  image: text('image'),
   dateCreated: timestamp('date_created', { withTimezone: true }).notNull().defaultNow(),
 });
 

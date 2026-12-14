@@ -297,8 +297,8 @@ export interface paths {
         delete: operations["deleteHousehold"];
         options?: never;
         head?: never;
-        /** Rename the household (owner or admin) */
-        patch: operations["renameHousehold"];
+        /** Change the household's name or picture (owner or admin) */
+        patch: operations["updateHousehold"];
         trace?: never;
     };
     "/households/{id}/members/{userId}": {
@@ -669,6 +669,24 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your name, bio and photo */
+        get: operations["getProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change your name, bio or photo */
+        patch: operations["saveProfile"];
         trace?: never;
     };
     "/me/preferences": {
@@ -1157,6 +1175,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            image: string | null;
             /** @enum {string} */
             roleName: "owner" | "admin" | "member" | "viewer";
             memberCount: number;
@@ -1173,6 +1192,11 @@ export interface components {
                 /** Format: date-time */
                 dateJoined: string;
             }[];
+        };
+        HouseholdPatch: {
+            name?: string;
+            /** Format: uuid */
+            image?: string | null;
         };
         HouseholdMemberInput: {
             /** @enum {string} */
@@ -1304,6 +1328,17 @@ export interface components {
             datePublished: string;
             favouriteCount: number;
             adaptationCount: number;
+        };
+        Profile: {
+            name: string;
+            bio: string;
+            image: string | null;
+        };
+        ProfilePatch: {
+            name?: string;
+            bio?: string;
+            /** Format: uuid */
+            image?: string | null;
         };
         Preferences: {
             suitableForDiet: ("GlutenFreeDiet" | "HalalDiet" | "HinduDiet" | "KosherDiet" | "LowLactoseDiet" | "VeganDiet" | "VegetarianDiet")[];
@@ -2632,7 +2667,7 @@ export interface operations {
             };
         };
     };
-    renameHousehold: {
+    updateHousehold: {
         parameters: {
             query?: never;
             header?: never;
@@ -2643,7 +2678,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["HouseholdInput"];
+                "application/json": components["schemas"]["HouseholdPatch"];
             };
         };
         responses: {
@@ -4794,6 +4829,104 @@ export interface operations {
             };
             /** @description Too many requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Your profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    saveProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfilePatch"];
+            };
+        };
+        responses: {
+            /** @description Your profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The body is over 256 KB */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };

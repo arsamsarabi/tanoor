@@ -1,10 +1,10 @@
-// The colour palettes the web app ships. A palette family (Dusk, Ember, Catppuccin, Frappé, Gruvbox) has a light and a dark palette;
+// The colour palettes the web app ships. A palette family (Citron, Ember, Catppuccin, Frappé, Gruvbox) has a light and a dark palette;
 // each palette is a CSS file in src/styles/palettes/<family>-<scheme>.css that sets every colour token.
 // Adding a family means adding its two files, their @imports in globals.css and one entry in FAMILIES.
 
 export type Scheme = 'light' | 'dark';
 
-export const FAMILY_IDS = ['dusk', 'ember', 'catppuccin', 'frappe', 'gruvbox'] as const;
+export const FAMILY_IDS = ['citron', 'ember', 'catppuccin', 'frappe', 'gruvbox'] as const;
 export type FamilyId = (typeof FAMILY_IDS)[number];
 export type PaletteId = `${FamilyId}-${Scheme}`;
 
@@ -24,10 +24,10 @@ export interface Family {
 /** The default family first. */
 export const FAMILIES: readonly Family[] = [
   {
-    id: 'dusk',
+    id: 'citron',
     swatches: {
-      light: ['#fcf9ec', '#00105b', '#e8a823', '#c9b5e0'],
-      dark: ['#03051a', '#fcf9ec', '#f0b84a', '#6061b6'],
+      light: ['#f6f3f3', '#46344e', '#faed26', '#d9cdce'],
+      dark: ['#1c141f', '#f4f0f2', '#faed26', '#5a5560'],
     },
   },
   {
@@ -60,7 +60,7 @@ export const FAMILIES: readonly Family[] = [
   },
 ];
 
-export const DEFAULT_FAMILY: FamilyId = 'dusk';
+export const DEFAULT_FAMILY: FamilyId = 'citron';
 
 export const PALETTES: readonly Palette[] = FAMILIES.flatMap((f) =>
   (['light', 'dark'] as const).map((scheme) => ({ id: `${f.id}-${scheme}` as PaletteId, family: f.id, scheme })),
@@ -84,7 +84,7 @@ export const PALETTES_BY_SCHEME: Readonly<Record<Scheme, readonly Palette[]>> = 
 export type PalettePreference = PaletteId | null;
 
 /**
- * A stored preference, read from this version's value or from older ones: a palette id ('dusk-dark'), a
+ * A stored preference, read from this version's value or from older ones: a palette id ('citron-dark'), a
  * mode ('light' or 'dark') beside a family, or a family alone, which meant "that family in the system's scheme".
  * @example parsePalettePreference('dark', 'ember', 'light') // → 'ember-dark'
  */
@@ -94,6 +94,8 @@ export function parsePalettePreference(
   systemScheme: Scheme,
 ): PalettePreference {
   if (isPaletteId(stored)) return stored;
+  // Dusk became Citron: a saved Dusk choice keeps its scheme.
+  if (stored === 'dusk-light' || stored === 'dusk-dark') return stored.replace('dusk', 'citron') as PaletteId;
   const family = isFamilyId(legacyFamily) ? legacyFamily : null;
   if (stored === 'light' || stored === 'dark') return `${family ?? DEFAULT_FAMILY}-${stored}`;
   return family && family !== DEFAULT_FAMILY ? `${family}-${systemScheme}` : null;
@@ -101,7 +103,7 @@ export function parsePalettePreference(
 
 /**
  * The palette to show: the chosen one, else the first of the system's scheme.
- * @example resolvePalette(null, 'dark') // → dusk-dark
+ * @example resolvePalette(null, 'dark') // → citron-dark
  */
 export function resolvePalette(preference: PalettePreference, systemScheme: Scheme): Palette {
   const palette = PALETTES.find((p) => p.id === preference) ?? PALETTES_BY_SCHEME[systemScheme][0];

@@ -1,0 +1,1 @@
+export { HouseholdAvatar } from './HouseholdAvatar';

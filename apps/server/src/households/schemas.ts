@@ -20,7 +20,7 @@ export const PermissionOverridesSchema = z
   .openapi('PermissionOverrides');
 
 export const HouseholdSchema = z
-  .object({ id, name: z.string(), roleName, memberCount: z.number().int() })
+  .object({ id, name: z.string(), image: z.string().nullable(), roleName, memberCount: z.number().int() })
   .openapi('Household');
 
 export const HouseholdDetail = HouseholdSchema.extend({
@@ -30,6 +30,12 @@ export const HouseholdDetail = HouseholdSchema.extend({
 export const HouseholdInput = z
   .object({ name: z.string().trim().min(1, 'Give the household a name.').max(HOUSEHOLD_LIMITS.name) })
   .openapi('HouseholdInput');
+
+/** What an owner or admin may change; `image` is one of their own uploads, or null to remove it. */
+export const HouseholdPatch = HouseholdInput.partial()
+  .extend({ image: z.guid().nullable().optional() })
+  .strict()
+  .openapi('HouseholdPatch');
 
 export const MemberInput = z.object({ roleName }).openapi('HouseholdMemberInput');
 

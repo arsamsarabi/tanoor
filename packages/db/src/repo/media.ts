@@ -1,8 +1,8 @@
 // Media rows. Thin data access: who may read an asset is the server's rule (recipe visibility).
 import type { MediaKind, MediaState } from '@tanoor/core/media';
-import { and, eq, inArray, isNull, lt, or } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lt, notExists, or, type SQL, sql } from 'drizzle-orm';
 import type { Executor } from '../client';
-import { mediaAssets, mediaVariants } from '../schema';
+import { households, mediaAssets, mediaVariants, users } from '../schema';
 
 export type MediaAssetRow = typeof mediaAssets.$inferSelect;
 export type MediaVariantRow = typeof mediaVariants.$inferSelect;
@@ -76,6 +76,24 @@ export async function attachAssets(
   return rows.map((r) => r.id);
 }
 
+/** Not on a recipe, and nobody's profile photo or household picture. */
+const unused = (db: Executor): SQL | undefined =>
+  and(
+    isNull(mediaAssets.recipeId),
+    notExists(
+      db
+        .select({ one: sql`1` })
+        .from(users)
+        .where(eq(users.image, sql`${mediaAssets.id}::text`)),
+    ),
+    notExists(
+      db
+        .select({ one: sql`1` })
+        .from(households)
+        .where(eq(households.image, sql`${mediaAssets.id}::text`)),
+    ),
+  );
+
 /** Unattached assets created before `before`, oldest first, with the storage keys of their files. */
 export async function listUnattachedBefore(
   db: Executor,
@@ -85,7 +103,7 @@ export async function listUnattachedBefore(
   const assets = await db
     .select({ id: mediaAssets.id })
     .from(mediaAssets)
-    .where(and(isNull(mediaAssets.recipeId), lt(mediaAssets.dateCreated, before)))
+    .where(and(unused(db), lt(mediaAssets.dateCreated, before)))
     .orderBy(mediaAssets.dateCreated)
     .limit(limit);
   if (assets.length === 0) return [];
@@ -112,7 +130,7 @@ export async function deleteUnattached(db: Executor, ids: readonly string[]): Pr
   if (ids.length === 0) return [];
   const rows = await db
     .delete(mediaAssets)
-    .where(and(inArray(mediaAssets.id, [...ids]), isNull(mediaAssets.recipeId)))
+    .where(and(inArray(mediaAssets.id, [...ids]), unused(db)))
     .returning({ id: mediaAssets.id });
   return rows.map((r) => r.id);
 }

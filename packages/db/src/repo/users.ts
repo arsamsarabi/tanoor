@@ -44,3 +44,23 @@ export async function isWelcomeDone(db: Executor, userId: string): Promise<boole
 export async function setWelcomeDone(db: Executor, userId: string, done: boolean): Promise<void> {
   await db.update(users).set({ welcomeDone: done }).where(eq(users.id, userId));
 }
+
+export interface Profile {
+  name: string;
+  bio: string;
+  /** The account's photo, a media id; Better Auth calls the column `image`. */
+  image: string | null;
+}
+
+export async function findProfile(db: Executor, userId: string): Promise<Profile | undefined> {
+  const [row] = await db
+    .select({ name: users.name, bio: users.bio, image: users.image })
+    .from(users)
+    .where(eq(users.id, userId));
+  return row;
+}
+
+export async function updateProfile(db: Executor, userId: string, patch: Partial<Profile>): Promise<void> {
+  if (Object.keys(patch).length === 0) return;
+  await db.update(users).set(patch).where(eq(users.id, userId));
+}

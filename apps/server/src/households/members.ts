@@ -12,6 +12,7 @@ import {
   type HouseholdRole,
 } from '@tanoor/core/households';
 import { type Db, type Executor, repo } from '@tanoor/db';
+import { PHOTO_UNAVAILABLE } from '@/recipes/recipes-service';
 
 export const householdNotFound = (): NotFoundError => new NotFoundError('Household not found');
 export const notAllowed = (): ForbiddenError => new ForbiddenError("Your role in this household doesn't allow that.");
@@ -66,10 +67,19 @@ export async function getHousehold(
   return { ...mine, members: await repo.listMembers(db, id) };
 }
 
-export async function renameHousehold(db: Db, userId: string, id: string, name: string): Promise<repo.HouseholdRow> {
+export async function updateHousehold(
+  db: Db,
+  userId: string,
+  id: string,
+  patch: { name?: string | undefined; image?: string | null | undefined },
+): Promise<repo.HouseholdRow> {
   return inHousehold(db, id, userId, async (tx, mine) => {
     if (!canManage(mine.role)) throw notAllowed();
-    await repo.renameHousehold(tx, id, name);
+    // Only your own upload: otherwise setting it would open someone else's photo to the household.
+    if (patch.image && (await repo.findAsset(tx, patch.image))?.ownerUserId !== userId) {
+      throw new ValidationError(PHOTO_UNAVAILABLE);
+    }
+    await repo.updateHousehold(tx, id, patch);
     return membershipOf(tx, id, userId);
   });
 }
