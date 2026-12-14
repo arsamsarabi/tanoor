@@ -22,7 +22,7 @@ export function SharedCard({ householdId }: { readonly householdId: string }): R
     <SettingsCard title={t('households.shared.title')} description={t('households.shared.intro')}>
       {set.isError ? <FormError message={t('households.share.saveError')} /> : null}
       {items ? (
-        items.length || shared.hasNextPage ? (
+        items.length ? (
           <ul ref={list} className="flex flex-col divide-y">
             {items.map((s: SharedResource) => (
               <li key={`${s.resourceType}-${s.resourceId}`} className="flex flex-wrap items-center gap-2 py-2">
