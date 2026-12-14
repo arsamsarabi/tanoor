@@ -11,6 +11,7 @@ interface Org {
   category: { id: string; name: string } | null;
   tags: { id: string; name: string }[];
   collections: { id: string; name: string }[];
+  sharedCollections: unknown[];
   isFavourite: boolean;
 }
 
