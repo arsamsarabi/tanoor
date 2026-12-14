@@ -9,7 +9,7 @@ function Group({ title, children }: { readonly title: string; readonly children:
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h2 id={id} className="font-heading text-section">
+      <h2 id={id} className="font-medium text-muted-foreground">
         {title}
       </h2>
       <ul className={box}>{children}</ul>

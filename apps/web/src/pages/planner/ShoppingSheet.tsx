@@ -23,13 +23,13 @@ function LeftOff({ title, rows }: { readonly title: string; readonly rows: reado
   const id = useId();
   if (!rows.length) return null;
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
+    <section aria-labelledby={id} className="flex flex-col gap-1">
       <h3 id={id} className="font-medium">
         {title}
       </h3>
-      <ul className="flex flex-col divide-y rounded-lg border">
+      <ul className="flex flex-col divide-y text-muted-foreground">
         {rows.map((row: string, n: number) => (
-          <li key={n} className="px-3 py-2 break-words">
+          <li key={n} className="py-1.5 break-words">
             {row}
           </li>
         ))}

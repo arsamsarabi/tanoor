@@ -164,7 +164,14 @@ test('@planner a shopping list from the plan, grouped, with the pantry left off'
       image: null,
       gallery: [],
       recipeIngredient: [
-        { name: null, items: [line('leeks', 2, null), line('milk', 500, 'ml'), line(`saffron ${stamp}`, 1, 'pinch')] },
+        {
+          name: null,
+          items: [
+            line(`${stamp} leeks`, 2, null),
+            line(`${stamp} milk`, 500, 'ml'),
+            line(`saffron ${stamp}`, 1, 'pinch'),
+          ],
+        },
       ],
       recipeInstructions: [],
       recipeYield: { value: 2, unitText: 'servings' },
@@ -194,7 +201,7 @@ test('@planner a shopping list from the plan, grouped, with the pantry left off'
 
   await page.goto('/planner');
   await page.getByRole('button', { name: 'Shopping list' }).click();
-  await expect(sheet.getByLabel('From')).toHaveValue(today);
+  await expect(sheet.getByLabel('From', { exact: true })).toHaveValue(today);
   await sheet.getByRole('textbox', { name: 'List name' }).fill(`From plan ${stamp}`);
   await expectNoAxeViolations(page, 'shopping from the plan');
   await sheet.getByRole('button', { name: 'Make list' }).click();
@@ -203,8 +210,8 @@ test('@planner a shopping list from the plan, grouped, with the pantry left off'
   await page.screenshot({ path: 'test-results/from-plan-result.png', animations: 'disabled' });
   await sheet.getByRole('link', { name: 'Open list' }).click();
   await expect(page.getByRole('heading', { level: 1, name: `From plan ${stamp}` })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Fruit and vegetables' })).toContainText('4 leeks');
-  await expect(page.getByRole('region', { name: 'Dairy and eggs' })).toContainText('1000 ml milk');
+  await expect(page.getByRole('region', { name: 'Fruit and vegetables' })).toContainText(`4 ${stamp} leeks`);
+  await expect(page.getByRole('region', { name: 'Dairy and eggs' })).toContainText(`1000 ml ${stamp} milk`);
   await expectNoAxeViolations(page, 'a list grouped by aisle');
   await page.screenshot({ path: 'test-results/from-plan-list.png', fullPage: true });
   await page.setViewportSize({ width: 320, height: 640 });
