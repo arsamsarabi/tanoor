@@ -4,6 +4,10 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ## [Unreleased]
 
+### Added
+
+- Optional Cloudflare Turnstile check on sign-up: set `TANOOR_TURNSTILE_SITE_KEY` and `TANOOR_TURNSTILE_SECRET_KEY`.
+
 ## [0.1.1] - 2026-12-14
 
 ### Fixed

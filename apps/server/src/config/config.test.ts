@@ -51,6 +51,13 @@ test('SMTP needs both the URL and the sender, and turns confirmation on by defau
   expect(c.requireEmailVerification).toBe(true);
 });
 
+test('Turnstile needs both keys, and is off without them', () => {
+  expect(loadConfig(base).turnstile).toBeNull();
+  expect(() => loadConfig({ ...base, TANOOR_TURNSTILE_SITE_KEY: 'site' })).toThrow(/TANOOR_TURNSTILE_SECRET_KEY/);
+  const c = loadConfig({ ...base, TANOOR_TURNSTILE_SITE_KEY: 'site', TANOOR_TURNSTILE_SECRET_KEY: 'secret' });
+  expect(c.turnstile).toEqual({ siteKey: 'site', secretKey: 'secret' });
+});
+
 test('requiring confirmation without SMTP is refused', () => {
   expect(() => loadConfig({ ...base, TANOOR_REQUIRE_EMAIL_VERIFICATION: 'true' })).toThrow(/needs email/);
 });

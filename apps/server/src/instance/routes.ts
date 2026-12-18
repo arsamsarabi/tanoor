@@ -93,6 +93,7 @@ export function instanceApi(deps?: {
   appUrl: string;
   emailEnabled: boolean;
   requireEmailVerification: boolean;
+  captchaSiteKey?: string | undefined;
 }): OpenAPIHono<UserVars> {
   const app = newApi<UserVars>();
   app.use('/admin/*', requireAdmin(deps?.auth));
@@ -106,6 +107,7 @@ export function instanceApi(deps?: {
         await instance.getPublicInstance(d().db, {
           emailEnabled: d().emailEnabled,
           requireEmailVerification: d().requireEmailVerification,
+          captchaSiteKey: d().captchaSiteKey,
         }),
         200,
       ),

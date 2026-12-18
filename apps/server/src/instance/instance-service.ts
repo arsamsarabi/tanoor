@@ -35,7 +35,7 @@ export async function onboard(db: Db, input: { name: string; purpose: Purpose })
 
 export async function getPublicInstance(
   db: Db,
-  opts: { emailEnabled: boolean; requireEmailVerification: boolean },
+  opts: { emailEnabled: boolean; requireEmailVerification: boolean; captchaSiteKey?: string | undefined },
 ): Promise<z.infer<typeof PublicInstance>> {
   const [s, users] = await Promise.all([getInstanceSettings(db), repo.countUsers(db)]);
   return {
@@ -49,5 +49,6 @@ export async function getPublicInstance(
     passwordReset: opts.emailEnabled,
     emailVerification: opts.requireEmailVerification,
     features: s.features,
+    captchaSiteKey: opts.captchaSiteKey ?? null,
   };
 }

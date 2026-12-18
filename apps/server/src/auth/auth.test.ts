@@ -45,6 +45,25 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
     expect(ada).toMatchObject({ email: 'ada@example.com', role: 'admin', emailVerified: true });
   });
 
+  test('with Turnstile on, sign-up needs a token and sign-in does not', async () => {
+    const guarded = createApp({
+      ping: async () => {},
+      db: t.db,
+      auth: testAuth(t.db, { turnstileSecretKey: 'test-secret' }),
+      appUrl: origin,
+    });
+    const post = async (path: string): Promise<Response> =>
+      guarded.request(`/api/auth/${path}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin },
+        body: JSON.stringify({ email: 'ada@example.com', password, name: 'ada' }),
+      });
+    const refused = await post('sign-up/email');
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toMatchObject({ code: 'MISSING_RESPONSE' });
+    expect((await post('sign-in/email')).status).toBe(200);
+  });
+
   test('a name over 100 characters is refused', async () => {
     const res = await app.request('/api/auth/sign-up/email', {
       method: 'POST',

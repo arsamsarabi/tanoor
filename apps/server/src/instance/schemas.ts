@@ -50,6 +50,8 @@ export const PublicInstance = z
     /** New accounts confirm their email before signing in. */
     emailVerification: z.boolean(),
     features: Features,
+    /** Set when sign-up needs a Cloudflare Turnstile check. */
+    captchaSiteKey: z.string().nullable(),
   })
   .openapi('PublicInstance');
 

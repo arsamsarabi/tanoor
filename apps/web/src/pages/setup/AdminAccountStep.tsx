@@ -1,8 +1,8 @@
-import type { FormEvent, ReactElement } from 'react';
+import { type FormEvent, type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormError, TextField } from '@/components';
+import { Captcha, FormError, TextField } from '@/components';
 import { Button } from '@/components/ui/button';
-import { AuthError, useCreateAdmin } from '@/hooks';
+import { AuthError, useCreateAdmin, useInstance } from '@/hooks';
 import { authErrorMessage, field } from '@/pages/auth';
 
 const SETUP_CODE_ERRORS: ReadonlySet<string> = new Set(['WRONG_SETUP_CODE', 'SETUP_LOCKED']);
@@ -11,6 +11,8 @@ const SETUP_CODE_ERRORS: ReadonlySet<string> = new Set(['WRONG_SETUP_CODE', 'SET
 export function AdminAccountStep(): ReactElement {
   const { t } = useTranslation();
   const create = useCreateAdmin();
+  const siteKey = useInstance().data?.captchaSiteKey;
+  const [captcha, setCaptcha] = useState('');
   // A wrong or locked setup code marks only the code field; any other failure marks the other fields.
   const codeError = create.error instanceof AuthError && SETUP_CODE_ERRORS.has(create.error.code ?? '');
   const invalid = Boolean(create.error) && !codeError;
@@ -24,7 +26,9 @@ export function AdminAccountStep(): ReactElement {
       email: field(f, 'email'),
       password: field(f, 'password'),
       setupCode: field(f, 'code'),
+      captcha,
     });
+    setCaptcha('');
   };
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
@@ -63,7 +67,12 @@ export function AdminAccountStep(): ReactElement {
         label={t('setup.code')}
         hint={t('setup.codeHint')}
       />
-      <Button type="submit" className="h-11 w-full" disabled={create.isPending}>
+      {siteKey && !locked ? <Captcha key={create.submittedAt} siteKey={siteKey} onToken={setCaptcha} /> : null}
+      <Button
+        type="submit"
+        className="h-11 w-full"
+        disabled={create.isPending || Boolean(siteKey && !locked && !captcha)}
+      >
         {create.isPending ? t('auth.signUp.pending') : t('setup.next')}
       </Button>
     </form>

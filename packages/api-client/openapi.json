@@ -100,6 +100,10 @@
           },
           "features": {
             "$ref": "#/components/schemas/Features"
+          },
+          "captchaSiteKey": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -112,7 +116,8 @@
           "defaultMeasurement",
           "passwordReset",
           "emailVerification",
-          "features"
+          "features",
+          "captchaSiteKey"
         ]
       },
       "Features": {

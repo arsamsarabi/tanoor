@@ -9,7 +9,12 @@ export const OPEN_SETUP_GATE: SetupGate = { current: () => '0000', check: () => 
 /** Better Auth for tests: a fixed secret, localhost, no rate limits, an open gate unless given. */
 export const testAuth = (
   db: Db,
-  opts: { setupGate?: SetupGate; sendMail?: SendMail; requireEmailVerification?: boolean } = {},
+  opts: {
+    setupGate?: SetupGate;
+    sendMail?: SendMail;
+    requireEmailVerification?: boolean;
+    turnstileSecretKey?: string;
+  } = {},
 ): Auth =>
   createAuth(db, {
     secret: 'x'.repeat(32),
@@ -18,4 +23,5 @@ export const testAuth = (
     rateLimit: false,
     sendMail: opts.sendMail,
     requireEmailVerification: opts.requireEmailVerification,
+    turnstileSecretKey: opts.turnstileSecretKey,
   });

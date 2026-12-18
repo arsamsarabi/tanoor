@@ -12,7 +12,7 @@ import { type Db, repo, schema } from '@tanoor/db';
 import { type BetterAuthOptions, betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
-import { admin } from 'better-auth/plugins';
+import { admin, captcha } from 'better-auth/plugins';
 import { type AccountEmailKind, accountEmail, type SendMail } from '@/email';
 import { HOUSEHOLD_INVITE_HEADER, hashHouseholdCode } from '@/households/codes';
 import { FULL, releaseHouseholds } from '@/households/members';
@@ -46,6 +46,8 @@ export interface AuthOptions {
   sendMail?: SendMail;
   /** New accounts confirm their address before signing in. Needs `sendMail`. */
   requireEmailVerification?: boolean;
+  /** Set to make sign-up (and only sign-up) need a solved Cloudflare Turnstile check. */
+  turnstileSecretKey?: string | undefined;
 }
 
 /** Auth calls that also take away the signed-in person's calendar secrets. */
@@ -129,7 +131,19 @@ function authConfig(db: Db, opts: AuthOptions) {
         expiresIn: 60 * 60,
       },
     }),
-    plugins: [admin()],
+    plugins: [
+      admin(),
+      ...(opts.turnstileSecretKey
+        ? [
+            captcha({
+              provider: 'cloudflare-turnstile',
+              secretKey: opts.turnstileSecretKey,
+              // The default list also covers sign-in and password reset, whose forms show no check.
+              endpoints: ['/sign-up/email'],
+            }),
+          ]
+        : []),
+    ],
     // Rate limits key on the address the HTTP app resolved (clientIp), never on a client's own header.
     advanced: { ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] } },
     databaseHooks: {
