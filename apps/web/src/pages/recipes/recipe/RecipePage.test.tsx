@@ -412,3 +412,15 @@ test('discarding an unchecked import asks first, then deletes the draft', async 
   await userEvent.click(within(confirm).getByRole('button', { name: 'Discard' }));
   await waitFor(() => expect(fake.requests.some((r: Request) => r.method === 'DELETE')).toBe(true));
 });
+
+test('the author links to their public page when they have one, and is plain text otherwise', async () => {
+  show({ author: { name: 'Ada', handle: 'ada' } });
+  const first = renderWithProviders(<RecipePage recipeId={ID} />);
+  const link = await screen.findByRole('link', { name: 'Ada' });
+  expect(link.getAttribute('href')).toBe('/u/ada');
+  first.unmount();
+  show({ author: { name: 'Ada', handle: null } });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  expect(await screen.findByText('By Ada')).toBeTruthy();
+  expect(screen.queryByRole('link', { name: 'Ada' })).toBeNull();
+});

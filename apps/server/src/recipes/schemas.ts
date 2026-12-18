@@ -120,9 +120,12 @@ export const RestoreInput = z
 
 export const Person = z.object({ name: z.string() }).openapi('Person');
 
+/** A recipe's author; `handle` is set only when their public page is on. */
+export const Author = Person.extend({ handle: z.string().nullable() }).openapi('Author');
+
 export const Recipe = RecipeInput.extend({
   id: z.uuid(),
-  author: Person,
+  author: Author,
   /** The web page or video it was imported from (schema.org isBasedOn, URL form). */
   isBasedOnUrl: z.string().nullable(),
   // Extension: schema.org has no review state. Both are empty for anyone but the owner.
