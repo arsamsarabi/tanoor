@@ -177,7 +177,9 @@ test('an edit announces the save, then opens the recipe', async () => {
   );
   await userEvent.click(await screen.findByRole('button', { name: 'Save recipe' }));
   await waitFor(() => expect(router.state.location.pathname).toBe(`/recipes/${ID}`));
-  expect((await screen.findByText('Saved Soup.')).closest('[aria-live="polite"]')).toBeTruthy();
+  // An earlier test's save toast can still be in the (global) toast store, so there may be more than one.
+  const saved = await screen.findAllByText('Saved Soup.');
+  expect(saved.every((n) => n.closest('[aria-live="polite"]'))).toBe(true);
 });
 
 test('a recipe you cannot see says so', async () => {
