@@ -98,3 +98,14 @@ test('soft limits default to 100 accounts and 10 GB, and 0 switches one off', ()
   expect(loadConfig(env).softLimits).toEqual({ users: 0, storageBytes: 512 * 1024 ** 2 });
   expect(() => loadConfig({ ...base, TANOOR_SOFT_LIMIT_USERS: '-1' })).toThrow(/TANOOR_SOFT_LIMIT_USERS/);
 });
+
+test('request limits default to 600 signed in and 120 signed out; 0 turns one off; junk fails', () => {
+  expect(loadConfig(base).rateLimit).toEqual({ user: 600, anon: 120 });
+  expect(loadConfig({ ...base, TANOOR_RATE_LIMIT_USER: '50', TANOOR_RATE_LIMIT_ANON: '0' }).rateLimit).toEqual({
+    user: 50,
+    anon: 0,
+  });
+  expect(loadConfig({ ...base, TANOOR_RATE_LIMIT_USER: '' }).rateLimit.user).toBe(600);
+  for (const bad of ['-1', 'many', '1.5'])
+    expect(() => loadConfig({ ...base, TANOOR_RATE_LIMIT_ANON: bad })).toThrow(/TANOOR_RATE_LIMIT_ANON/);
+});

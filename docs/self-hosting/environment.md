@@ -28,10 +28,23 @@ Every variable Tanoor reads today. The Compose file reads the four below, plus `
 | `TANOOR_TRUSTED_PROXY` | No | `false` | Set `true` only behind your own reverse proxy that sets `X-Forwarded-For`; sign-in rate limits use the client address. |
 | `TANOOR_VIEW_COUNTS` | No | `true` | Count how often shared recipes are read and show it to their owners. Nothing is sent anywhere. `false` stops counting; counts already kept stay. See [view counts](./email-and-accounts.md#view-counts). |
 | `TANOOR_CLIENT_IP_HEADER` | No | unset | With `TANOOR_TRUSTED_PROXY`, read the visitor's address from this header, such as `CF-Connecting-IP` behind a Cloudflare Tunnel plus a reverse proxy. Set it only if the outer proxy always overwrites it. |
+| `TANOOR_RATE_LIMIT_USER` | No | `600` | Requests a minute a signed-in session may make to `/api`. `0` turns this limit off. See [request limits](#request-limits). |
+| `TANOOR_RATE_LIMIT_ANON` | No | `120` | Requests a minute one address may make to `/api` when signed out. `0` turns this limit off. |
 | `TANOOR_SOFT_LIMIT_USERS` | No | `100` | Accounts at which the admin is warned (from 80 %, and again past it). A warning only: nothing is blocked. `0` turns it off. |
 | `TANOOR_SOFT_LIMIT_STORAGE_GB` | No | `10` | Photo storage, in GB, at which the admin is warned (from 80 %). A warning only. `0` turns it off. |
 | `TANOOR_SETUP_CODE` | No | random each start | Pins the 4-digit first-run setup code. For automated tests only; never set it on a real instance. |
 | `TANOOR_VERSION` | No | `0.0.0` | Version reported by `/api/health` and the OpenAPI document. The image bakes in the build argument above. |
+
+## Request limits
+
+Everything under `/api` has a baseline limit, on top of the stricter limits some routes keep for themselves (sign-in, search, comments and so on). The health and readiness probes are exempt.
+
+- Signed in: 600 requests a minute per session (`TANOOR_RATE_LIMIT_USER`). Signed out: 120 a minute per address (`TANOOR_RATE_LIMIT_ANON`). `0` switches that one off.
+- Photo reads (`/api/media/...`) count in their own bucket, twice the size, so a page full of photos does not use up the main budget.
+- Over the limit, the API answers `429` with a `Retry-After` header. Every limited response also carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`.
+- Counters live in memory and start again when Tanoor restarts.
+- Addresses are only real behind your reverse proxy if you set `TANOOR_TRUSTED_PROXY=true` (and `TANOOR_CLIENT_IP_HEADER=CF-Connecting-IP` behind Cloudflare). Without it every visitor shares the proxy's address, and so one signed-out budget.
+- For an outer layer, add [Cloudflare rate limiting rules](https://developers.cloudflare.com/waf/rate-limiting-rules/) in front of Tanoor: they stop a flood before it reaches your server.
 
 ## Calendar apps
 
