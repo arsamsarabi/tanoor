@@ -1,4 +1,5 @@
 import { IconArrowsSort } from '@tabler/icons-react';
+import { availableShows, type ExploreShow } from '@tanoor/core/recipes';
 import { Link } from '@tanstack/react-router';
 import { type ReactElement, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,8 +23,11 @@ import {
   pagesItems,
   useExplore,
   useExploreSearch,
+  useExploreShow,
   useFavouriteToggle,
+  useInstance,
   useLoadMore,
+  useSaveExploreShow,
   useSession,
 } from '@/hooks';
 import { EXPLORE_SORTS, type ExploreSort, type RecipeFilters as Filters } from '@/schemas';
@@ -48,15 +52,23 @@ function ExploreError({ error, onRetry }: { readonly error: ApiError; readonly o
   );
 }
 
-/** Public recipes from every cook, with the library's filters and four sorts. Signed-in cooks can heart what they find. */
+/** Public recipes from every cook (or the cooks you follow, or what you hearted), with the library's filters and five sorts. Signed-in cooks can heart what they find. */
 export function ExplorePage(): ReactElement {
   const { t } = useTranslation();
   const sortId = useId();
+  const showId = useId();
   const { search, setSearch } = useExploreSearch();
   const { sort = 'newest', ...filters } = search;
-  const recipes = useExplore(search);
   const session = useSession();
   const signedIn = Boolean(session.data);
+  const social = Boolean(useInstance().data?.social);
+  const saved = useExploreShow(signedIn);
+  const saveShow = useSaveExploreShow();
+  const shows = availableShows({ signedIn, social });
+  // A saved choice the instance no longer offers (social switched off) falls back to Everyone.
+  const show: ExploreShow = saved.data && shows.includes(saved.data) ? saved.data : 'everyone';
+  // Signed in, wait for the saved choice so the list does not flash Everyone first.
+  const recipes = useExplore(search, show, !signedIn || !saved.isPending);
   const favourite = useFavouriteToggle();
   const list = useRef<HTMLUListElement>(null);
   const items = pagesItems<ExploreRecipe>(recipes.data);
@@ -72,6 +84,25 @@ export function ExplorePage(): ReactElement {
         {...(recipes.data ? { resultCount: items.length, hasMore: recipes.hasNextPage } : {})}
         sort={
           <>
+            {shows.length > 1 ? (
+              <>
+                <Label htmlFor={showId} className="sr-only">
+                  {t('explore.showLabel')}
+                </Label>
+                <Select value={show} onValueChange={(v: string): void => saveShow.mutate(v as ExploreShow)}>
+                  <SelectTrigger id={showId} className="min-w-11 shrink-0 sm:w-44">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent position="popper" align="end">
+                    {shows.map((s: ExploreShow) => (
+                      <SelectItem key={s} value={s}>
+                        {t(`explore.show.${s}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </>
+            ) : null}
             <Label htmlFor={sortId} className="sr-only">
               {t('explore.sortLabel')}
             </Label>
@@ -141,8 +172,8 @@ export function ExplorePage(): ReactElement {
           />
         ) : (
           <EmptyState
-            title={t('explore.emptyTitle')}
-            message={t('explore.empty')}
+            title={show === 'everyone' ? t('explore.emptyTitle') : t(`explore.emptyShow.${show}Title`)}
+            message={show === 'everyone' ? t('explore.empty') : t(`explore.emptyShow.${show}`)}
             action={
               // Neither until the session is known, so a signed-in cook never sees Sign in flash by.
               session.isSuccess ? (

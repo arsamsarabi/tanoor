@@ -23,12 +23,13 @@ Nothing else about a cook is public: never their email address, and never Privat
 
 ## Following and Followers recipes
 
-With **Let cooks follow each other** on (Admin → Settings → Community), a cook who has turned on their public page can be followed, and any recipe can be set to **Followers**: only the owner, the cooks who follow them and the households they share it with can open it. It is never in Explore, search, a link preview or a view count.
+With **Let cooks follow each other** on (Admin → Settings → Community), a cook who has turned on their public page can be followed, and any recipe can be set to **Followers**: only the owner, the cooks who follow them and the households they share it with can open it. It is never in Everyone's Explore, search, a link preview or a view count; the one place it is listed is a follower's **Following** view (below).
 
 - **Following needs no approval.** Anyone with an account who finds a cook's page can follow, so "Followers" means "any signed-in cook who chose to follow", not a vetted circle. Say so to your cooks, and use Private or a household for recipes that need a real audience limit.
 - **A cook with no public page can't be followed.** Turning the page off ends every follow.
 - **Blocking.** A cook can block another from their page or from their list of followers in Settings → Profile: the follow ends, and neither can follow the other. It hides nothing that is public, and the blocked cook is not told.
 - **Turning the switch off** leaves the follows in place but stops them counting: a Followers recipe then opens for its owner and its household only, until you turn it back on. The switch starts on for community instances and off for a personal one. Instances upgraded from an earlier version start with it off.
+- **Following view in Explore.** Explore has a **Show** choice: Everyone (Public recipes, the default), Following (Public and Followers recipes from the cooks you follow, newest first) and Hearted (Public recipes you hearted). It is saved per person. Following appears only while the switch is on, and never lists Unlisted or Private recipes, hidden recipes, or a cook either side has blocked. There is no ranking to tune: the order is newest first, and the **Popular lately** sort (hearts in the last 14 days) is available with every Show value.
 - Backups carry follows and blocks; restoring a backup restores them.
 
 ## Comments and votes

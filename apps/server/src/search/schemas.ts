@@ -1,7 +1,14 @@
 // Query and response shapes for searching recipes: the library, Explore and a collection's recipes.
 import { z } from '@hono/zod-openapi';
 import { VISIBILITIES } from '@tanoor/core/instance';
-import { ALLERGENS, DIFFICULTIES, EXPLORE_SORTS, RESTRICTED_DIETS, SEARCH_LIMITS } from '@tanoor/core/recipes';
+import {
+  ALLERGENS,
+  DIFFICULTIES,
+  EXPLORE_SHOWS,
+  EXPLORE_SORTS,
+  RESTRICTED_DIETS,
+  SEARCH_LIMITS,
+} from '@tanoor/core/recipes';
 import { Person } from '@/recipes/schemas';
 
 const Diet = z.enum(RESTRICTED_DIETS).openapi('RestrictedDiet');
@@ -36,7 +43,14 @@ const Filters = {
 export const LibraryQuery = z
   .object({ ...Filters, category: z.uuid().optional(), tag: z.uuid().optional(), favourite: flag })
   .strict();
-export const ExploreQuery = z.object({ ...Filters, sort: z.enum(EXPLORE_SORTS).default('newest') }).strict();
+/** `show` is who to list; the saved choice lives in /me/explore-show and the page sends it here. */
+export const ExploreQuery = z
+  .object({
+    ...Filters,
+    sort: z.enum(EXPLORE_SORTS).default('newest'),
+    show: z.enum(EXPLORE_SHOWS).default('everyone'),
+  })
+  .strict();
 
 export const RecipeSummary = z
   .object({

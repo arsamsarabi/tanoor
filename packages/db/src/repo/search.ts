@@ -1,6 +1,14 @@
 // The SearchRecipesQuery port (packages/core/src/recipes/search.ts), implemented on Postgres full-text
 // search and plain predicates. The scope decides who may be listed; nothing the client sends can widen it.
-import type { RecipeFilters, SearchPage, SearchRecipesQuery, SearchResult, SearchScope } from '@tanoor/core/recipes';
+import {
+  type ExploreShow,
+  POPULAR_DAYS,
+  type RecipeFilters,
+  type SearchPage,
+  type SearchRecipesQuery,
+  type SearchResult,
+  type SearchScope,
+} from '@tanoor/core/recipes';
 import {
   and,
   arrayContains,
@@ -17,7 +25,16 @@ import {
   sql,
 } from 'drizzle-orm';
 import type { Executor } from '../client';
-import { collectionRecipes, collections, recipeFavourites, recipes, recipeTags, tags, users } from '../schema';
+import {
+  collectionRecipes,
+  collections,
+  recipeFavourites,
+  recipes,
+  recipeTags,
+  tags,
+  userBlocks,
+  users,
+} from '../schema';
 import { collectionGranted, grantedTo } from './grants';
 import { followsOwner } from './social';
 
@@ -81,6 +98,39 @@ export const listedInCollection = (userId: string, collectionId: string): SQL =>
     ),
   ) as SQL;
 
+/**
+ * Explore's Show filter, one case per value (the list is EXPLORE_SHOWS in core). Everyone is Public only. The
+ * others need a signed-in viewer and fail closed (false) without one. Following reuses the read rule plus the
+ * follow, so it adds Followers recipes but never Unlisted or Private, and drops a cook blocked either way.
+ */
+export function exploreCondition(viewerId: string | null, show: ExploreShow): SQL {
+  const listed = and(eq(recipes.visibility, 'public'), isNull(recipes.hiddenAt)) as SQL;
+  if (show === 'everyone') return listed;
+  if (!viewerId) return sql`false`;
+  switch (show) {
+    case 'hearted':
+      return and(
+        listed,
+        exists(
+          sql`(select 1 from ${recipeFavourites} where ${recipeFavourites.recipeId} = ${recipes.id} and ${recipeFavourites.userId} = ${viewerId})`,
+        ),
+      ) as SQL;
+    case 'following':
+      return and(
+        isNull(recipes.hiddenAt),
+        inArray(recipes.visibility, ['public', 'followers']),
+        readableBy(viewerId),
+        followsOwner(viewerId),
+        sql`not exists (select 1 from ${userBlocks} b where (b.user_id = ${viewerId} and b.blocks_user_id = ${recipes.ownerUserId})
+          or (b.user_id = ${recipes.ownerUserId} and b.blocks_user_id = ${viewerId}))`,
+      ) as SQL;
+    default: {
+      const unknown: never = show;
+      throw new Error(`unknown Show value ${unknown}`);
+    }
+  }
+}
+
 /** Who may be listed: the same rule as isListedOn, plus a collection's readable members. */
 function scopeCondition(scope: SearchScope, favourite: boolean): SQL {
   switch (scope.kind) {
@@ -88,7 +138,7 @@ function scopeCondition(scope: SearchScope, favourite: boolean): SQL {
       // Favourites may be someone else's recipes, listed only while the user can still read them.
       return favourite ? readableBy(scope.userId) : eq(recipes.ownerUserId, scope.userId);
     case 'explore':
-      return and(eq(recipes.visibility, 'public'), isNull(recipes.hiddenAt)) as SQL;
+      return exploreCondition(scope.viewerId, scope.show);
     case 'cook':
       return and(
         isNull(recipes.hiddenAt),
@@ -150,15 +200,23 @@ function order(
     return [...rank, desc(recipes.dateModified), desc(recipes.id)];
   }
   const tail = [desc(recipes.id)];
+  // Followers recipes have no datePublished: fall back to the last change so the feed stays newest first.
+  const published = sql`coalesce(${recipes.datePublished}, ${recipes.dateModified}) desc`;
   switch (page.sort) {
     case 'updated':
       return [desc(recipes.dateModified), ...tail];
     case 'favourited':
-      return [sql`${favouriteCount} desc`, desc(recipes.datePublished), ...tail];
+      return [sql`${favouriteCount} desc`, published, ...tail];
     case 'adapted':
-      return [sql`${adaptationCount} desc`, desc(recipes.datePublished), ...tail];
+      return [sql`${adaptationCount} desc`, published, ...tail];
+    case 'popular':
+      return [
+        sql`(select count(*)::int from ${recipeFavourites} where ${recipeFavourites.recipeId} = ${recipes.id} and ${recipeFavourites.dateCreated} > now() - make_interval(days => ${POPULAR_DAYS})) desc`,
+        published,
+        ...tail,
+      ];
     default:
-      return [desc(recipes.datePublished), ...tail];
+      return [published, ...tail];
   }
 }
 

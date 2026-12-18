@@ -5,7 +5,7 @@ import { type Db, repo } from '@tanoor/db';
 import { type Auth, requireUser, type UserVars } from '@/auth';
 import { errorResponses as errors, jsonBody, jsonContent, newApi, writeLimit } from '@/http/openapi';
 import { PHOTO_UNAVAILABLE } from '@/recipes/recipes-service';
-import { Onboarding, Preferences, Profile, ProfilePatch } from './schemas';
+import { ExploreShow, Onboarding, Preferences, Profile, ProfilePatch } from './schemas';
 
 export const HANDLE_TAKEN = 'That address is already taken.';
 export const HANDLE_NEEDED = 'Choose an address before turning your page on.';
@@ -54,6 +54,23 @@ const r = {
     request: jsonBody(Preferences),
     responses: { 200: jsonContent(Preferences, 'Your preferences'), 400: errors[400], ...signedIn, 413: errors[413] },
   }),
+  getExploreShow: createRoute({
+    method: 'get',
+    path: '/me/explore-show',
+    operationId: 'getExploreShow',
+    tags,
+    summary: 'Which cooks Explore lists for you; Everyone until you pick another',
+    responses: { 200: jsonContent(ExploreShow, 'Your Show choice'), ...signedIn },
+  }),
+  putExploreShow: createRoute({
+    method: 'put',
+    path: '/me/explore-show',
+    operationId: 'saveExploreShow',
+    tags,
+    summary: 'Save which cooks Explore lists for you',
+    request: jsonBody(ExploreShow),
+    responses: { 200: jsonContent(ExploreShow, 'Your Show choice'), 400: errors[400], ...signedIn, 413: errors[413] },
+  }),
   getOnboarding: createRoute({
     method: 'get',
     path: '/me/onboarding',
@@ -80,7 +97,7 @@ export function preferencesApi(deps?: {
   requireEmailVerification: boolean;
 }): OpenAPIHono<UserVars> {
   const app = newApi<UserVars>();
-  for (const path of ['/me/preferences', '/me/onboarding', '/me/profile']) {
+  for (const path of ['/me/preferences', '/me/explore-show', '/me/onboarding', '/me/profile']) {
     app.use(path, requireUser(deps?.auth, { requireVerified: Boolean(deps?.requireEmailVerification) }));
     app.put(path, writeLimit);
     app.patch(path, writeLimit);
@@ -122,6 +139,10 @@ export function preferencesApi(deps?: {
       };
       return c.json(await repo.upsertPreferences(db(), c.var.userId, values), 200);
     })
+    .openapi(r.getExploreShow, async (c) => c.json({ show: await repo.findExploreShow(db(), c.var.userId) }, 200))
+    .openapi(r.putExploreShow, async (c) =>
+      c.json({ show: await repo.saveExploreShow(db(), c.var.userId, c.req.valid('json').show) }, 200),
+    )
     .openapi(r.getOnboarding, async (c) => c.json({ done: await repo.isWelcomeDone(db(), c.var.userId) }, 200))
     .openapi(r.putOnboarding, async (c) => {
       const { done } = c.req.valid('json');

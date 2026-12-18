@@ -40,13 +40,13 @@ export async function searchOwn(
   return { items: result.rows.map(summaryView), nextOffset: result.nextOffset };
 }
 
-/** Public recipes only; `viewerId` just marks the viewer's favourites. */
+/** Public recipes, plus Followers ones for Show: Following. `viewerId` marks favourites and picks the Show scope. */
 export async function searchExplore(
   db: Executor,
   viewerId: string | null,
   q: z.infer<typeof ExploreQuery>,
 ): Promise<z.infer<typeof ExplorePage>> {
-  const result = await repo.searchRecipes(db)({ kind: 'explore', viewerId }, filtersOf(q), {
+  const result = await repo.searchRecipes(db)({ kind: 'explore', viewerId, show: q.show }, filtersOf(q), {
     ...page(q),
     sort: q.sort,
   });

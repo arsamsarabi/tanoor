@@ -70,7 +70,7 @@ describe.skipIf(!testDatabaseUrl)('moderation repo', () => {
   test('hiding takes the recipe out of Explore and search for others but not for its owner', async () => {
     const explore = (): Promise<string[]> =>
       searchRecipes(t.db)(
-        { kind: 'explore', viewerId: null },
+        { kind: 'explore', viewerId: null, show: 'everyone' },
         { terms: [], ingredients: [], diet: [], allergenFree: [] },
         { limit: 24, offset: 0, sort: 'newest' },
       ).then((p) => p.rows.map((r) => r.name));

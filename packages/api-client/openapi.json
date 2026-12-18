@@ -3425,6 +3425,23 @@
         ],
         "additionalProperties": false
       },
+      "ExploreShow": {
+        "type": "object",
+        "properties": {
+          "show": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "following",
+              "hearted"
+            ]
+          }
+        },
+        "required": [
+          "show"
+        ],
+        "additionalProperties": false
+      },
       "Onboarding": {
         "type": "object",
         "properties": {
@@ -8385,12 +8402,27 @@
                 "newest",
                 "updated",
                 "favourited",
-                "adapted"
+                "adapted",
+                "popular"
               ],
               "default": "newest"
             },
             "required": false,
             "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "everyone",
+                "following",
+                "hearted"
+              ],
+              "default": "everyone"
+            },
+            "required": false,
+            "name": "show",
             "in": "query"
           }
         ],
@@ -11693,6 +11725,116 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 256 KB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/explore-show": {
+      "get": {
+        "operationId": "getExploreShow",
+        "tags": [
+          "Preferences"
+        ],
+        "summary": "Which cooks Explore lists for you; Everyone until you pick another",
+        "responses": {
+          "200": {
+            "description": "Your Show choice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreShow"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveExploreShow",
+        "tags": [
+          "Preferences"
+        ],
+        "summary": "Save which cooks Explore lists for you",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExploreShow"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Your Show choice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreShow"
                 }
               }
             }

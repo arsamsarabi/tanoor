@@ -4,6 +4,7 @@ import { MEASUREMENTS, VISIBILITIES } from '@tanoor/core/instance';
 import {
   ALLERGENS,
   DIFFICULTIES,
+  EXPLORE_SHOWS,
   RESTRICTED_DIETS,
   type RecipeDocument,
   type RecipeSnapshot,
@@ -155,12 +156,15 @@ export const userPreferences = pgTable(
     allergens: text('allergens').array().$type<RecipeDocument['allergens']>().notNull(),
     /** Extension: how this cook wants quantities shown; null follows the instance default. */
     measurement: text('measurement', { enum: MEASUREMENTS }),
+    /** Extension: Explore's Show filter, saved per person (schema.org has no term for a list preference). */
+    exploreShow: text('explore_show', { enum: EXPLORE_SHOWS }).notNull().default('everyone'),
   },
   (t) => [
     check(
       'user_preferences_measurement_vocab',
       sql`${t.measurement} is null or ${t.measurement} in ('metric','imperial','as_authored')`,
     ),
+    check('user_preferences_explore_show_vocab', sql`${t.exploreShow} = any(${list(EXPLORE_SHOWS)})`),
     check('user_preferences_suitable_for_diet_vocab', sql`${t.suitableForDiet} <@ ${list(RESTRICTED_DIETS)}`),
     check('user_preferences_allergens_vocab', sql`${t.allergens} <@ ${list(ALLERGENS)}`),
   ],

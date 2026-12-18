@@ -1,4 +1,4 @@
-import { ALLERGENS, DIFFICULTIES, RESTRICTED_DIETS } from '@tanoor/core/recipes';
+import { ALLERGENS, DIFFICULTIES, EXPLORE_SORTS, type ExploreSort, RESTRICTED_DIETS } from '@tanoor/core/recipes';
 import { z } from 'zod';
 
 // Route search params arrive JSON-parsed (`q=123` is a number), and anything bad in a pasted link is
@@ -30,8 +30,7 @@ const base = {
   allergenFree: list(z.enum(ALLERGENS), ALLERGENS.length),
 };
 
-export const EXPLORE_SORTS = ['newest', 'updated', 'favourited', 'adapted'] as const;
-export type ExploreSort = (typeof EXPLORE_SORTS)[number];
+export { EXPLORE_SORTS, type ExploreSort };
 
 /** A collection's filters: the shared ones only (a collection has no labels of its own to filter by). */
 export const collectionSearchSchema = z.object(base);
