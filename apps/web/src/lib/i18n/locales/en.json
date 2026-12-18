@@ -1661,5 +1661,39 @@
     "unblock": "Unblock",
     "unblockOne": "Unblock {{name}}",
     "loadError": "Couldn't load your people."
+  },
+  "apiTokens": {
+    "title": "API tokens",
+    "body": "Let a script or an AI assistant read your recipes. A token can do only what its scopes say, and never more than you can. Anyone who holds it can use it, so keep it private.",
+    "name": "Name of the token",
+    "scopes": "What it may do",
+    "scope": {
+      "recipesRead": "Read recipes, search, Explore, family trees, comments and ratings you can see."
+    },
+    "expiry": "Expires after",
+    "daysOne": "{{count}} day",
+    "daysOther": "{{count}} days",
+    "create": "Create token",
+    "once": "Copy this token now. It is not shown again, so store it somewhere safe.",
+    "secret": "New API token",
+    "copy": "Copy token",
+    "none": "You have no tokens yet.",
+    "off": "The person who runs this Tanoor has turned API tokens off.",
+    "fullOne": "You hold {{count}} live token. Revoke one to make another.",
+    "fullOther": "You hold {{count}} live tokens. Revoke one to make another.",
+    "expiresOn": "Expires {{date}}",
+    "expiredOn": "Expired {{date}}",
+    "revokedOn": "Revoked {{date}}",
+    "neverExpires": "Never expires",
+    "used": "Last used {{date}}",
+    "unused": "Not used yet",
+    "revoke": "Revoke",
+    "revokeLabel": "Revoke {{name}}",
+    "revokeTitle": "Revoke {{name}}?",
+    "revokeBody": "Anything using this token stops working at once. This cannot be undone.",
+    "cancel": "Cancel",
+    "createError": "Couldn't create a token.",
+    "revokeError": "Couldn't revoke that token. Try again.",
+    "loadError": "Couldn't load your API tokens."
   }
 }
