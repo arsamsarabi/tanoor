@@ -171,7 +171,7 @@ function DeleteAccount(): ReactElement {
       }}
     >
       <AlertDialogTrigger asChild>
-        <Button variant="outline" className="h-11 w-fit px-4 text-destructive">
+        <Button variant="outline" className="h-11 w-fit px-4">
           {t('profile.delete.open')}
         </Button>
       </AlertDialogTrigger>
