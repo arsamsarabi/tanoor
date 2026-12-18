@@ -43,6 +43,18 @@ const Env = z
     // Baseline request limits per minute on /api: signed-in sessions and signed-out addresses. 0 switches one off.
     TANOOR_RATE_LIMIT_USER: z.preprocess(blankIsUnset, z.coerce.number().int().min(0).max(1_000_000).default(600)),
     TANOOR_RATE_LIMIT_ANON: z.preprocess(blankIsUnset, z.coerce.number().int().min(0).max(1_000_000).default(120)),
+    // API tokens: `false` turns them off (none can be made, bearer headers are ignored). Per-token limits per
+    // minute and per UTC day (0 switches one off), and the longest a token may live, in days.
+    TANOOR_API_TOKENS: z.preprocess(blankIsUnset, bool.default(true)),
+    TANOOR_TOKEN_RATE_LIMIT_MINUTE: z.preprocess(
+      blankIsUnset,
+      z.coerce.number().int().min(0).max(1_000_000).default(120),
+    ),
+    TANOOR_TOKEN_RATE_LIMIT_DAY: z.preprocess(
+      blankIsUnset,
+      z.coerce.number().int().min(0).max(100_000_000).default(5000),
+    ),
+    TANOOR_TOKEN_MAX_DAYS: z.preprocess(blankIsUnset, z.coerce.number().int().min(1).max(3650).default(365)),
     // Pins the first-run setup code. For automated tests only; leave unset in production.
     TANOOR_SETUP_CODE: z.preprocess(
       blankIsUnset,
@@ -75,6 +87,11 @@ const Env = z
     trustedProxy: env.TANOOR_TRUSTED_PROXY,
     viewCounts: env.TANOOR_VIEW_COUNTS,
     rateLimit: { user: env.TANOOR_RATE_LIMIT_USER, anon: env.TANOOR_RATE_LIMIT_ANON },
+    apiTokens: {
+      enabled: env.TANOOR_API_TOKENS,
+      maxDays: env.TANOOR_TOKEN_MAX_DAYS,
+      limits: { minute: env.TANOOR_TOKEN_RATE_LIMIT_MINUTE, day: env.TANOOR_TOKEN_RATE_LIMIT_DAY },
+    },
     softLimits: {
       users: env.TANOOR_SOFT_LIMIT_USERS,
       storageBytes: Math.round(env.TANOOR_SOFT_LIMIT_STORAGE_GB * 1024 ** 3),

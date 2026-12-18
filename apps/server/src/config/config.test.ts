@@ -109,3 +109,21 @@ test('request limits default to 600 signed in and 120 signed out; 0 turns one of
   for (const bad of ['-1', 'many', '1.5'])
     expect(() => loadConfig({ ...base, TANOOR_RATE_LIMIT_ANON: bad })).toThrow(/TANOOR_RATE_LIMIT_ANON/);
 });
+
+test('API tokens are on by default with 120 a minute, 5,000 a day and a year at most; 0 turns a limit off; junk fails', () => {
+  expect(loadConfig(base).apiTokens).toEqual({ enabled: true, maxDays: 365, limits: { minute: 120, day: 5000 } });
+  const env = {
+    ...base,
+    TANOOR_API_TOKENS: 'false',
+    TANOOR_TOKEN_RATE_LIMIT_MINUTE: '0',
+    TANOOR_TOKEN_RATE_LIMIT_DAY: '10',
+    TANOOR_TOKEN_MAX_DAYS: '30',
+  };
+  expect(loadConfig(env).apiTokens).toEqual({ enabled: false, maxDays: 30, limits: { minute: 0, day: 10 } });
+  expect(loadConfig({ ...base, TANOOR_TOKEN_RATE_LIMIT_DAY: '' }).apiTokens.limits.day).toBe(5000);
+  for (const name of ['TANOOR_TOKEN_RATE_LIMIT_MINUTE', 'TANOOR_TOKEN_RATE_LIMIT_DAY', 'TANOOR_TOKEN_MAX_DAYS'])
+    for (const bad of ['-1', 'many', '1.5'])
+      expect(() => loadConfig({ ...base, [name]: bad })).toThrow(new RegExp(name));
+  expect(() => loadConfig({ ...base, TANOOR_TOKEN_MAX_DAYS: '0' })).toThrow(/TANOOR_TOKEN_MAX_DAYS/);
+  expect(() => loadConfig({ ...base, TANOOR_API_TOKENS: 'maybe' })).toThrow(/TANOOR_API_TOKENS/);
+});

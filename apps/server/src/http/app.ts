@@ -26,6 +26,16 @@ import { reimportApi } from '@/reimport';
 import { searchApi } from '@/search';
 import { shoppingApi } from '@/shopping';
 import { socialApi } from '@/social';
+import {
+  bearerAuth,
+  DEFAULT_DAY_LIMIT,
+  DEFAULT_MINUTE_LIMIT,
+  type RouteLookup,
+  routeLookup,
+  type TokenLimits,
+  tokenLimiter,
+  tokensApi,
+} from '@/tokens';
 import { viewsApi } from '@/views';
 import { clientIp } from './client-ip';
 import { handleError } from './errors';
@@ -55,6 +65,8 @@ export interface AppDeps {
   readonly trustedProxy?: boolean;
   /** Baseline limit on every /api route (see global-rate-limit.ts). Off when absent. */
   readonly rateLimit?: GlobalLimitOptions;
+  /** API tokens (see tokens/): the operator switch, the longest life in days and the per-token limits. */
+  readonly apiTokens?: { enabled: boolean; maxDays: number; limits: TokenLimits; now?: () => number };
   /** Warn-only limits on accounts and photo bytes (0 = off). */
   readonly softLimits?: { users: number; storageBytes: number };
   /** Photo storage and the variants queue. */
@@ -122,6 +134,8 @@ export function createApp(deps: AppDeps): OpenAPIHono {
     moderationApi(userDeps && { ...userDeps, softLimits: deps.softLimits ?? { users: 0, storageBytes: 0 } }),
   );
   api.route('/', cookingNotesApi(userDeps));
+  const tokenSettings = { enabled: deps.apiTokens?.enabled ?? true, maxDays: deps.apiTokens?.maxDays ?? 365 };
+  api.route('/', tokensApi(userDeps && { ...userDeps, settings: tokenSettings }));
   api.route('/', backupApi(userDeps && deps.media ? { ...userDeps, storage: deps.media.storage } : undefined));
   api.route(
     '/',
@@ -143,6 +157,21 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   );
   const { auth } = deps;
   if (deps.rateLimit) app.use('/api/*', globalRateLimit(deps.rateLimit, deps.trustedProxy));
+  // After every route is declared, so the policy lookup knows them all; until then no token request arrives.
+  const lookup: RouteLookup = routeLookup(api.routes);
+  if (deps.db && tokenSettings.enabled) {
+    const limits = deps.apiTokens?.limits ?? { minute: DEFAULT_MINUTE_LIMIT, day: DEFAULT_DAY_LIMIT };
+    app.use(
+      '/api/*',
+      bearerAuth({
+        db: deps.db,
+        lookup,
+        limiter: tokenLimiter(deps.db, limits, deps.apiTokens?.now),
+        trustedProxy: deps.trustedProxy,
+        now: deps.apiTokens?.now,
+      }),
+    );
+  }
   if (auth)
     app.on(['GET', 'POST'], '/api/auth/*', (c) => {
       // Whatever the client sent in this header is replaced by the address Tanoor trusts.
