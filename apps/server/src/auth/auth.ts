@@ -26,6 +26,7 @@ export const HOUSEHOLD_CODE_REFUSED =
   "That household code can't create an account: it may have expired or been used. Ask the admin for an invite link.";
 export const WRONG_SETUP_CODE = "That setup code isn't right. Find the current one in the server log.";
 export const NAME_TOO_LONG = 'Use a name of 100 characters or fewer.';
+export const ADMIN_CANNOT_DELETE = "The admin account can't be deleted: it runs this Tanoor.";
 export const SETUP_LOCKED = 'Too many wrong setup codes. Restart Tanoor, then use the new code from the server log.';
 
 /** The header the HTTP app puts the resolved client address in before Better Auth sees a request. */
@@ -48,6 +49,8 @@ export interface AuthOptions {
   requireEmailVerification?: boolean;
   /** Set to make sign-up (and only sign-up) need a solved Cloudflare Turnstile check. */
   turnstileSecretKey?: string | undefined;
+  /** Removes stored files (a deleted account's photos). Failures are logged, not thrown: a stray file costs disk only. */
+  deleteFiles?: ((keys: readonly string[]) => Promise<void>) | undefined;
 }
 
 /** Auth calls that also take away the signed-in person's calendar secrets. */
@@ -91,6 +94,8 @@ function authConfig(db: Db, opts: AuthOptions) {
   // Invites claimed in create.before, by the request context Better Auth also passes to create.after.
   const claimedInvites = new WeakMap<object, string>();
   const claimedHouseholds = new WeakMap<object, string>();
+  // Photo files of accounts being deleted: read while their rows exist, removed once the rows are gone.
+  const doomedFiles = new Map<string, string[]>();
   return {
     secret: opts.secret,
     baseURL: opts.baseURL,
@@ -109,6 +114,17 @@ function authConfig(db: Db, opts: AuthOptions) {
       // Calendar apps and the feed link are sign-ins too: they go with sessions, and with a ban.
       onPasswordReset: async ({ user }: { user: { id: string } }): Promise<void> => {
         await repo.deleteCalendarCredentialsOf(db, user.id);
+      },
+    },
+    // Self-service deletion asks for the password. The databaseHooks below run for this and the admin's remove-user.
+    user: {
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async (user: { id: string }): Promise<void> => {
+          if ((await repo.findUserRole(db, user.id)) === 'admin') {
+            throw new APIError('BAD_REQUEST', { message: ADMIN_CANNOT_DELETE, code: 'ADMIN_CANNOT_DELETE' });
+          }
+        },
       },
     },
     hooks: {
@@ -221,6 +237,12 @@ function authConfig(db: Db, opts: AuthOptions) {
           // The admin plugin's remove-user. The cascade would otherwise leave households with no owner.
           before: async (user: { id: string }): Promise<void> => {
             await releaseHouseholds(db, user.id);
+            if (opts.deleteFiles) doomedFiles.set(user.id, await repo.listStorageKeysOf(db, user.id));
+          },
+          after: async (user: { id: string }): Promise<void> => {
+            const keys = doomedFiles.get(user.id);
+            doomedFiles.delete(user.id);
+            if (keys?.length) await opts.deleteFiles?.(keys);
           },
         },
         update: {

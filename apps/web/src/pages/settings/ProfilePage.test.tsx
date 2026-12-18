@@ -35,3 +35,18 @@ test('a too-short new password is refused before anything is sent', async () => 
   expect(screen.getByText('Use at least 10 characters.')).toBeDefined();
   expect(net.requests.some((r) => r.url.includes('change-password'))).toBe(false);
 });
+
+test('deleting the account asks for the password and sends it', async () => {
+  const net = fakeApi({
+    '/api/auth/get-session': signedOut,
+    '/api/auth/delete-user': () => Response.json({ success: true }),
+    '/api/me/profile': () => Response.json({ name: 'Ada', bio: '', image: null }),
+  });
+  renderWithProviders(<ProfilePage />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Delete my account…' }));
+  const confirm = screen.getByRole('button', { name: 'Delete everything' });
+  expect(confirm.hasAttribute('disabled')).toBe(true);
+  await userEvent.type(screen.getByLabelText('Your password'), 'correct horse battery');
+  await userEvent.click(confirm);
+  await waitFor(() => expect(net.requests.some((r) => r.url.includes('delete-user'))).toBe(true));
+});

@@ -29,6 +29,7 @@ const setupGate = createSetupGate({
   onLock: (): void => log.warn('too many wrong setup codes: restart Tanoor to get a new one'),
 });
 const sendMail = config.smtp ? createMailer(config.smtp) : undefined;
+const storage = new LocalStorage(config.TANOOR_MEDIA_DIR);
 const auth = createAuth(db, {
   secret: config.BETTER_AUTH_SECRET,
   baseURL: config.TANOOR_URL,
@@ -36,6 +37,11 @@ const auth = createAuth(db, {
   sendMail,
   requireEmailVerification: config.requireEmailVerification,
   turnstileSecretKey: config.turnstile?.secretKey,
+  deleteFiles: async (keys: readonly string[]): Promise<void> => {
+    let failed = 0;
+    for (const key of keys) await storage.delete(key).catch(() => failed++);
+    if (failed) log.warn('photo files of a deleted account were left behind', { failed });
+  },
 });
 // Show the code at start while the instance has no admin, so the operator finds it in the log.
 if ((await repo.countUsers(db)) === 0) setupGate.current();
@@ -56,7 +62,7 @@ const app = createApp({
     await boss.send(RECIPE_IMPORT_JOB, payload, { db: rawSql(tx) });
   },
   media: {
-    storage: new LocalStorage(config.TANOOR_MEDIA_DIR),
+    storage,
     enqueueVariants: async (tx: Executor, assetId: string): Promise<void> => {
       const payload: MediaVariantsPayload = { assetId };
       await boss.send(MEDIA_VARIANTS_JOB, payload, { db: rawSql(tx) });

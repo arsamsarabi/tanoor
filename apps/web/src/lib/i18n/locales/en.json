@@ -717,6 +717,16 @@
       "failed": "Couldn't change your password. Try again.",
       "change": "Change password",
       "changed": "Password changed."
+    },
+    "delete": {
+      "title": "Delete your account",
+      "intro": "Removes your account and everything you own. This can't be undone.",
+      "open": "Delete my account…",
+      "body": "Your recipes, collections, shopping lists, pantry, meal plan, calendar links and photos are deleted for good, including any you shared with a household. In each household you belong to, someone else takes over as owner; a household with nobody else in it is deleted. Export your recipes first if you want a copy.",
+      "password": "Your password",
+      "keep": "Keep my account",
+      "confirm": "Delete everything",
+      "failed": "Couldn't delete your account. Try again."
     }
   },
   "kitchen": {

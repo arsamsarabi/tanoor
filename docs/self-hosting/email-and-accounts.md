@@ -57,6 +57,18 @@ Without email there is no password reset and no email confirmation, and the web 
 - The admin's account counts as confirmed.
 - Resetting a password signs that account out everywhere.
 
+## Deleting an account
+
+People delete their own account under Settings → Profile, with their password. The admin can also remove an account. Either way:
+
+- **Everything the person owns goes**: recipes (with their history), collections, shopping lists, pantry, meal plan, calendar links and app passwords, sessions, and the photo files on disk. That includes things they shared with a household: the household loses access, because the person owned them.
+- **Households keep an owner.** If the person was a household's only owner, the longest-standing owner, else admin, else member, else viewer takes over as owner. A household with nobody else in it is deleted with its shared items.
+- **Their sharing grants and pending household invites go with them**, so nothing they could grant outlives their account.
+- **Things the household owns stay**: meal plan entries and the like keep existing, with no author shown.
+- **The admin account cannot be deleted** (by itself or anyone): it runs the instance.
+- **Backups are not edited.** The account still exists in backups taken before it was deleted, until those age out.
+- Photo files are removed right after the account. If removal fails, the file is left on disk (a warning is logged); it is no longer served.
+
 ## Testing email
 
 In development, the dev stack sends every email to Mailpit at <http://localhost:18025>. In automated tests, `apps/server/src/testing/fake-smtp.ts` is the SMTP server.

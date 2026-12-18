@@ -1,14 +1,25 @@
-import { type ChangeEvent, type FormEvent, type ReactElement, useId, useState } from 'react';
+import { type ChangeEvent, type FormEvent, type MouseEvent, type ReactElement, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError, LoadError, Page, SectionTabs, TextField } from '@/components';
 import { AvatarField } from '@/components/avatar-field';
 import { SettingsCard } from '@/components/settings-card';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { UserAvatar } from '@/components/user-avatar';
-import { type Profile, useChangePassword, useProfile, useSaveProfile, useSession } from '@/hooks';
+import { type Profile, useChangePassword, useDeleteAccount, useProfile, useSaveProfile, useSession } from '@/hooks';
 
 const BIO_MAX = 500;
 const PASSWORD_MIN = 10;
@@ -147,7 +158,65 @@ function PasswordForm(): ReactElement {
   );
 }
 
-/** Who you are on this Tanoor, and your password. */
+function DeleteAccount(): ReactElement {
+  const { t } = useTranslation();
+  const remove = useDeleteAccount();
+  const [password, setPassword] = useState('');
+  return (
+    <AlertDialog
+      onOpenChange={(open: boolean): void => {
+        if (open) return;
+        setPassword('');
+        remove.reset();
+      }}
+    >
+      <AlertDialogTrigger asChild>
+        <Button variant="outline" className="h-11 w-fit px-4 text-destructive">
+          {t('profile.delete.open')}
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t('profile.delete.title')}</AlertDialogTitle>
+          <AlertDialogDescription>{t('profile.delete.body')}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <TextField
+          label={t('profile.delete.password')}
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e: ChangeEvent<HTMLInputElement>): void => setPassword(e.currentTarget.value)}
+        />
+        {remove.isError ? (
+          <FormError
+            message={
+              remove.error.code === 'INVALID_PASSWORD'
+                ? t('profile.password.wrong')
+                : remove.error.message || t('profile.delete.failed')
+            }
+          />
+        ) : null}
+        <AlertDialogFooter>
+          <AlertDialogCancel className="h-11 px-4">{t('profile.delete.keep')}</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            className="h-11 px-4"
+            disabled={!password || remove.isPending}
+            onClick={(e: MouseEvent<HTMLButtonElement>): void => {
+              // Stay open until it worked, so a wrong password shows here.
+              e.preventDefault();
+              remove.mutate(password);
+            }}
+          >
+            {t('profile.delete.confirm')}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+/** Who you are on this Tanoor, your password, and deleting your account. */
 export function ProfilePage(): ReactElement {
   const { t } = useTranslation();
   const profile = useProfile();
@@ -161,6 +230,9 @@ export function ProfilePage(): ReactElement {
           </SettingsCard>
           <SettingsCard title={t('profile.password.title')} description={t('profile.password.intro')}>
             <PasswordForm />
+          </SettingsCard>
+          <SettingsCard title={t('profile.delete.title')} description={t('profile.delete.intro')}>
+            <DeleteAccount />
           </SettingsCard>
         </>
       ) : profile.isError ? (

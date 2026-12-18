@@ -146,3 +146,13 @@ export async function deleteUnattached(db: Executor, ids: readonly string[]): Pr
     .returning({ id: mediaAssets.id });
   return rows.map((r) => r.id);
 }
+
+/** Storage keys of every file behind the photos this user uploaded, read before their account is deleted. */
+export async function listStorageKeysOf(db: Executor, userId: string): Promise<string[]> {
+  const files = await db
+    .select({ key: mediaVariants.storageKey })
+    .from(mediaVariants)
+    .innerJoin(mediaAssets, eq(mediaAssets.id, mediaVariants.assetId))
+    .where(eq(mediaAssets.ownerUserId, userId));
+  return files.map((f) => f.key);
+}
