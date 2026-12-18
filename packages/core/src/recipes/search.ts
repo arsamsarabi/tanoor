@@ -11,7 +11,9 @@ import type { Allergen, Difficulty, RestrictedDiet } from './vocabulary';
 export type SearchScope =
   | { kind: 'library'; userId: string }
   | { kind: 'collection'; userId: string; collectionId: string }
-  | { kind: 'explore'; viewerId: string | null };
+  | { kind: 'explore'; viewerId: string | null }
+  /** One cook's page: their Public recipes, and their Followers recipes too when the viewer follows them. */
+  | { kind: 'cook'; viewerId: string | null };
 
 export const EXPLORE_SORTS = ['newest', 'updated', 'favourited', 'adapted'] as const;
 export type ExploreSort = (typeof EXPLORE_SORTS)[number];

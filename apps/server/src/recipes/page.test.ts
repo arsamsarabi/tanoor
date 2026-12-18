@@ -33,6 +33,7 @@ describe.skipIf(!testDatabaseUrl)('JSON-LD in the served recipe page', () => {
     for (const [key, visibility, name] of [
       ['private', 'private', 'Private one'],
       ['unlisted', 'unlisted', 'Unlisted one'],
+      ['followers', 'followers', 'Followers one'],
       ['public', 'public', 'Public </script><b>one'],
     ] as const) {
       const image = await api.readyPhoto(ann);
@@ -73,8 +74,8 @@ describe.skipIf(!testDatabaseUrl)('JSON-LD in the served recipe page', () => {
     expect(ld(html)?.name).toBe('Public </script><b>one');
   });
 
-  test('Private, unknown and malformed ids get the plain page', async () => {
-    for (const id of [ids.private, crypto.randomUUID(), 'new', "x'--"]) {
+  test('Private, Followers, unknown and malformed ids get the plain page', async () => {
+    for (const id of [ids.private, ids.followers, crypto.randomUUID(), 'new', "x'--"]) {
       const html = await get(`/recipes/${id}`);
       expect(html).toContain('<title>Tanoor</title>');
       expect(ld(html)).toBeNull();
@@ -87,7 +88,7 @@ describe.skipIf(!testDatabaseUrl)('JSON-LD in the served recipe page', () => {
     expect(html).toContain('content="Public &lt;/script&gt;&lt;b&gt;one"');
     expect(html).toContain(`<meta property="og:url" content="https://tanoor.test/recipes/${ids.public}`);
     expect(html).toMatch(/og:image" content="https:\/\/tanoor\.test\/api\/media\//);
-    expect(await get(`/recipes/${ids.private}`)).not.toContain('og:title');
+    for (const key of ['private', 'followers']) expect(await get(`/recipes/${ids[key]}`)).not.toContain('og:title');
   });
 
   test('a cook page has preview tags only while it is on and visitors may open it', async () => {

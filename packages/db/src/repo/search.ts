@@ -9,8 +9,8 @@ import {
   eq,
   exists,
   ilike,
+  inArray,
   isNull,
-  ne,
   not,
   or,
   type SQL,
@@ -19,6 +19,7 @@ import {
 import type { Executor } from '../client';
 import { collectionRecipes, collections, recipeFavourites, recipes, recipeTags, tags, users } from '../schema';
 import { collectionGranted, grantedTo } from './grants';
+import { followsOwner } from './social';
 
 /** The columns a list card needs, plus the Explore extras. Explicit: never the whole row. */
 export interface SearchRow {
@@ -45,11 +46,21 @@ export const likeLiteral = (term: string): string => term.replace(/[\\%_]/g, (c)
 /** `a:* & b:*`. The terms come from parseSearchText (letters and digits only), and it is bound as a parameter. */
 const tsquery = (terms: readonly string[]): SQL => sql`to_tsquery('simple', ${terms.map((t) => `${t}:*`).join(' & ')})`;
 
-/** What canRead allows: the user's own, else not hidden by an admin and either not Private or granted to them. */
+/**
+ * What canRead allows: the user's own, else not hidden by an admin and Public or Unlisted, or granted to
+ * them, or Followers of an owner they follow. A list of what is allowed, so a new visibility opens nothing.
+ */
 export const readableBy = (userId: string): SQL =>
   or(
     eq(recipes.ownerUserId, userId),
-    and(isNull(recipes.hiddenAt), or(ne(recipes.visibility, 'private'), grantedTo(userId))),
+    and(
+      isNull(recipes.hiddenAt),
+      or(
+        inArray(recipes.visibility, ['public', 'unlisted']),
+        grantedTo(userId),
+        and(eq(recipes.visibility, 'followers'), followsOwner(userId)),
+      ),
+    ),
   ) as SQL;
 
 /**
@@ -78,13 +89,21 @@ function scopeCondition(scope: SearchScope, favourite: boolean): SQL {
       return favourite ? readableBy(scope.userId) : eq(recipes.ownerUserId, scope.userId);
     case 'explore':
       return and(eq(recipes.visibility, 'public'), isNull(recipes.hiddenAt)) as SQL;
+    case 'cook':
+      return and(
+        isNull(recipes.hiddenAt),
+        or(
+          eq(recipes.visibility, 'public'),
+          scope.viewerId ? and(eq(recipes.visibility, 'followers'), followsOwner(scope.viewerId)) : undefined,
+        ),
+      ) as SQL;
     case 'collection':
       return listedInCollection(scope.userId, scope.collectionId);
   }
 }
 
 function conditions(scope: SearchScope, f: RecipeFilters): (SQL | undefined)[] {
-  const userId = scope.kind === 'explore' ? null : scope.userId;
+  const userId = scope.kind === 'library' || scope.kind === 'collection' ? scope.userId : null;
   const text = f.terms.length ? tsquery(f.terms) : null;
   // The library also matches the owner's own tag names; Explore never sees anyone's labels.
   const ownTags = sql`(select to_tsvector('simple', coalesce(string_agg(${tags.name}, ' '), '')) from ${recipeTags} join ${tags} on ${tags.id} = ${recipeTags.tagId} where ${recipeTags.recipeId} = ${recipes.id} and ${tags.ownerUserId} = ${userId})`;
@@ -124,6 +143,8 @@ function order(
   favouriteCount: SQL<number>,
   adaptationCount: SQL<number>,
 ): SQL[] {
+  if (scope.kind === 'cook')
+    return [sql`coalesce(${recipes.datePublished}, ${recipes.dateModified}) desc`, desc(recipes.id)];
   if (scope.kind !== 'explore') {
     const rank = f.terms.length ? [sql`ts_rank(${recipes.searchVector}, ${tsquery(f.terms)}) desc`] : [];
     return [...rank, desc(recipes.dateModified), desc(recipes.id)];
@@ -143,7 +164,7 @@ function order(
 
 export function searchRecipes(db: Executor): SearchRecipesQuery<SearchRow> {
   return async (scope: SearchScope, filters: RecipeFilters, page: SearchPage): Promise<SearchResult<SearchRow>> => {
-    const viewerId = scope.kind === 'explore' ? scope.viewerId : scope.userId;
+    const viewerId = scope.kind === 'library' || scope.kind === 'collection' ? scope.userId : scope.viewerId;
     const favouriteCount = sql<number>`(select count(*)::int from ${recipeFavourites} where ${recipeFavourites.recipeId} = ${recipes.id})`;
     const adaptationCount = sql<number>`(select count(*)::int from recipes as child where child.parent_recipe_id = ${recipes.id} and child.hidden_at is null)`;
     const rows = await db

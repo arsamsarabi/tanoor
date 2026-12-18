@@ -314,6 +314,7 @@
     },
     "exploreSignedOut": "Signed-out visitors can open Explore",
     "reportButton": "Show the Report button on recipes",
+    "social": "Let cooks follow each other",
     "measurementLegend": "Default measurements for new accounts",
     "save": "Save changes",
     "saving": "Saving…",
@@ -324,6 +325,7 @@
     "nameBlocksSave": "Save is off until this Tanoor has a name.",
     "exploreSignedOutAbout": "People without an account can browse Public recipes.",
     "reportButtonAbout": "Signed-in cooks can report another person's recipe to you.",
+    "socialAbout": "Cooks with a public page can be followed, and can share recipes with their followers. Off: recipes shared with followers can only be opened by their owner.",
     "discardBody": "These settings have unsaved changes. Leaving now throws them away."
   },
   "backup": {

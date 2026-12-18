@@ -1,5 +1,5 @@
 // The recipe link each event may carry.
-import { canLinkOriginal } from '@tanoor/core/recipes';
+import { canLinkOriginal, NO_REACH } from '@tanoor/core/recipes';
 import { type Db, repo } from '@tanoor/db';
 import { linkedRecipes } from '@/meal-plan';
 
@@ -34,7 +34,9 @@ export async function sharedLinks(
 ): Promise<EventLink> {
   const ids = [...new Set(entries.flatMap((e) => e.recipeId ?? []))];
   const open = new Set(
-    (await repo.findRecipesForPlan(db, ids, userId)).filter((r) => canLinkOriginal(r, ownerId, false)).map((r) => r.id),
+    (await repo.findRecipesForPlan(db, ids, userId))
+      .filter((r) => canLinkOriginal(r, ownerId, NO_REACH))
+      .map((r) => r.id),
   );
   return (entry: repo.MealEntryRow): string | null =>
     entry.recipeId && open.has(entry.recipeId) ? recipeUrl(appUrl, entry.recipeId) : null;

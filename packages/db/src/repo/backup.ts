@@ -29,6 +29,8 @@ import {
   shoppingListItems,
   shoppingLists,
   tags,
+  userBlocks,
+  userFollows,
   userPreferences,
   users,
 } from '../schema';
@@ -61,6 +63,8 @@ const TABLES = {
   meal_plan_settings: mealPlanSettings,
   meal_plan_caldav: mealPlanCaldav,
   calendar_settings: calendarSettings,
+  user_follows: userFollows,
+  user_blocks: userBlocks,
 } as const;
 
 export type BackupTable = keyof typeof TABLES;

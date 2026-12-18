@@ -28,7 +28,7 @@ const r = {
     path: '/profiles/{handle}/recipes',
     operationId: 'getPublicProfileRecipes',
     tags,
-    summary: "A cook's Public recipes, newest first",
+    summary: "A cook's Public recipes, newest first; with their Followers recipes when you follow them",
     request: { params: HandleParam, query: ProfileRecipesQuery },
     responses: {
       200: jsonContent(ExplorePage, 'A page of their Public recipes'),
@@ -66,7 +66,12 @@ export function profilesApi(deps?: {
       const found = await repo.findPublicProfile(db(), c.req.valid('param').handle);
       if (!found) return c.json({ error: 'No such cook.' }, 404);
       const { handle, name, bio, image } = found;
-      return c.json({ handle, name, bio, image }, 200);
+      const { viewerId } = c.var;
+      const viewer =
+        viewerId === null
+          ? null
+          : { self: viewerId === found.userId, ...(await repo.relationOf(db(), viewerId, found.userId)) };
+      return c.json({ handle, name, bio, image, viewer }, 200);
     })
     .openapi(r.recipes, async (c) => {
       const { viewerId } = c.var;
@@ -75,7 +80,7 @@ export function profilesApi(deps?: {
       if (!found) return c.json({ error: 'No such cook.' }, 404);
       const { limit, offset } = c.req.valid('query');
       const result = await repo.searchRecipes(db())(
-        { kind: 'explore', viewerId },
+        { kind: 'cook', viewerId },
         { terms: [], ingredients: [], diet: [], allergenFree: [], authorId: found.userId },
         { limit, offset, sort: 'newest' },
       );

@@ -11,3 +11,4 @@ export * from './moderation';
 export * from './organisation';
 export * from './recipes';
 export * from './shopping';
+export * from './social';

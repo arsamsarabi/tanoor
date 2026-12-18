@@ -127,6 +127,7 @@ test('the settings page shows the panel only while registration is invite_only',
       registration,
       exploreSignedOut: false,
       reportButton: true,
+      social: false,
       features: { subscriptions: false },
     });
   fakeApi({ '/api/admin/instance': () => settings('invite_only'), '/api/admin/invites': () => Response.json([]) });

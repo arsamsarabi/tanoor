@@ -15,7 +15,9 @@ import {
   documentProblems,
   keepPhotos,
   mediaIdsOf,
+  NO_REACH,
   publishedAt,
+  type Reach,
   type RecipeDocument,
   searchColumnsOf,
   toSnapshot,
@@ -56,7 +58,7 @@ export async function present(db: Executor, row: Row, viewerId: string | null): 
   if (row.parentRecipeId) {
     const parent = await repo.findRecipe(db, row.parentRecipeId);
     original =
-      parent && canLinkOriginal(parent, viewerId, await grantedFor(db, parent, viewerId))
+      parent && canLinkOriginal(parent, viewerId, await reachFor(db, parent, viewerId))
         ? { row: parent, author: (await repo.findUserName(db, parent.ownerUserId)) ?? '' }
         : null;
   }
@@ -88,14 +90,21 @@ export async function verifyRecipe(db: Db, id: string, userId: string): Promise<
   });
 }
 
-/** Whether a household grant shows the viewer this recipe: never needed for their own, never for a visitor. */
-export async function grantedFor(db: Executor, row: Row, viewerId: string | null): Promise<boolean> {
-  return viewerId !== null && row.ownerUserId !== viewerId && repo.isRecipeGranted(db, row.id, viewerId);
+/**
+ * What reaches the viewer beyond the recipe's visibility: a household grant, or a follow of its owner when it
+ * is a Followers recipe. Never needed for their own recipes, never true for a visitor.
+ */
+export async function reachFor(db: Executor, row: Row, viewerId: string | null): Promise<Reach> {
+  if (viewerId === null || row.ownerUserId === viewerId) return NO_REACH;
+  return {
+    granted: await repo.isRecipeGranted(db, row.id, viewerId),
+    follows: row.visibility === 'followers' && (await repo.isFollowing(db, viewerId, row.ownerUserId)),
+  };
 }
 
-/** core's canRead for a loaded row, household grants included. */
+/** core's canRead for a loaded row, household grants and follows included. */
 export async function mayRead(db: Executor, row: Row, viewerId: string | null): Promise<boolean> {
-  return canRead(row, viewerId, await grantedFor(db, row, viewerId));
+  return canRead(row, viewerId, await reachFor(db, row, viewerId));
 }
 
 /** Readable by the viewer, else not found. */

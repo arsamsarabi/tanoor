@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import type { Visibility } from '../instance';
-import { canLinkOriginal, canRead, isListedOn, publishedAt } from './visibility';
+import { VISIBILITIES } from '../instance';
+import { canLinkOriginal, canRead, isListedOn, NO_REACH, publishedAt, type Reach } from './visibility';
+
+const GRANTED: Reach = { granted: true, follows: false };
+const FOLLOWS: Reach = { granted: false, follows: true };
 
 const recipe = (visibility: Visibility): { ownerUserId: string; visibility: Visibility } => ({
   ownerUserId: 'owner',
@@ -9,15 +13,15 @@ const recipe = (visibility: Visibility): { ownerUserId: string; visibility: Visi
 
 test('canRead: Private is owner-only, Unlisted and Public are open to anyone, signed out too', () => {
   expect([
-    canRead(recipe('private'), 'owner', false),
-    canRead(recipe('private'), 'other', false),
-    canRead(recipe('private'), null, false),
+    canRead(recipe('private'), 'owner', NO_REACH),
+    canRead(recipe('private'), 'other', NO_REACH),
+    canRead(recipe('private'), null, NO_REACH),
   ]).toEqual([true, false, false]);
   for (const v of ['unlisted', 'public'] as const) {
     expect([
-      canRead(recipe(v), 'owner', false),
-      canRead(recipe(v), 'other', false),
-      canRead(recipe(v), null, false),
+      canRead(recipe(v), 'owner', NO_REACH),
+      canRead(recipe(v), 'other', NO_REACH),
+      canRead(recipe(v), null, NO_REACH),
     ]).toEqual([true, true, true]);
   }
 });
@@ -43,34 +47,71 @@ test('publishedAt is set on becoming Public and kept otherwise', () => {
 
 test('canLinkOriginal: only a Public original, or its owner, so an Unlisted link never leaks', () => {
   expect([
-    canLinkOriginal(recipe('public'), null, false),
-    canLinkOriginal(recipe('unlisted'), 'other', false),
-    canLinkOriginal(recipe('unlisted'), 'owner', false),
-    canLinkOriginal(recipe('private'), 'other', false),
+    canLinkOriginal(recipe('public'), null, NO_REACH),
+    canLinkOriginal(recipe('unlisted'), 'other', NO_REACH),
+    canLinkOriginal(recipe('unlisted'), 'owner', NO_REACH),
+    canLinkOriginal(recipe('private'), 'other', NO_REACH),
   ]).toEqual([true, false, true, false]);
 });
 
 test('a hidden recipe is readable by its owner only, whatever its visibility', () => {
-  for (const v of ['private', 'unlisted', 'public'] as const) {
+  for (const v of VISIBILITIES) {
     const hidden = { ...recipe(v), hiddenAt: new Date() };
-    expect([canRead(hidden, 'owner', false), canRead(hidden, 'other', false), canRead(hidden, null, false)]).toEqual([
-      true,
-      false,
-      false,
-    ]);
+    expect([
+      canRead(hidden, 'owner', NO_REACH),
+      canRead(hidden, 'other', NO_REACH),
+      canRead(hidden, null, NO_REACH),
+    ]).toEqual([true, false, false]);
   }
   const hiddenOriginal = { ...recipe('public'), hiddenAt: new Date() };
-  expect([canLinkOriginal(hiddenOriginal, 'other', false), canLinkOriginal(hiddenOriginal, 'owner', false)]).toEqual([
-    false,
-    true,
-  ]);
+  expect([
+    canLinkOriginal(hiddenOriginal, 'other', NO_REACH),
+    canLinkOriginal(hiddenOriginal, 'owner', NO_REACH),
+  ]).toEqual([false, true]);
 });
 
 test('a household grant opens a Private recipe and its attribution, but never a hidden one', () => {
-  expect([canRead(recipe('private'), 'member', true), canLinkOriginal(recipe('private'), 'member', true)]).toEqual([
-    true,
-    true,
-  ]);
+  expect([
+    canRead(recipe('private'), 'member', GRANTED),
+    canLinkOriginal(recipe('private'), 'member', GRANTED),
+  ]).toEqual([true, true]);
   const hidden = { ...recipe('private'), hiddenAt: new Date() };
-  expect([canRead(hidden, 'member', true), canLinkOriginal(hidden, 'member', true)]).toEqual([false, false]);
+  expect([canRead(hidden, 'member', GRANTED), canLinkOriginal(hidden, 'member', GRANTED)]).toEqual([false, false]);
+});
+
+// Every visibility must have a row here, so adding one without deciding who may read it fails this test.
+const WHO: Record<Visibility, Record<'owner' | 'follower' | 'stranger' | 'visitor' | 'granted', boolean>> = {
+  private: { owner: true, follower: false, stranger: false, visitor: false, granted: true },
+  followers: { owner: true, follower: true, stranger: false, visitor: false, granted: true },
+  unlisted: { owner: true, follower: true, stranger: true, visitor: true, granted: true },
+  public: { owner: true, follower: true, stranger: true, visitor: true, granted: true },
+};
+
+test('canRead: each visibility lets in exactly the readers it names', () => {
+  expect(Object.keys(WHO).sort()).toEqual([...VISIBILITIES].sort());
+  for (const v of VISIBILITIES) {
+    const r = recipe(v);
+    expect({
+      owner: canRead(r, 'owner', NO_REACH),
+      follower: canRead(r, 'fan', FOLLOWS),
+      stranger: canRead(r, 'other', NO_REACH),
+      visitor: canRead(r, null, NO_REACH),
+      granted: canRead(r, 'member', GRANTED),
+    }).toEqual(WHO[v]);
+  }
+});
+
+test('a follow never opens a hidden recipe, and a Followers original is linkable only to its followers', () => {
+  const hidden = { ...recipe('followers'), hiddenAt: new Date() };
+  expect([canRead(hidden, 'fan', FOLLOWS), canLinkOriginal(hidden, 'fan', FOLLOWS)]).toEqual([false, false]);
+  const original = recipe('followers');
+  expect([
+    canLinkOriginal(original, 'fan', FOLLOWS),
+    canLinkOriginal(original, 'other', NO_REACH),
+    canLinkOriginal(original, null, NO_REACH),
+  ]).toEqual([true, false, false]);
+});
+
+test('Explore and the library list the same recipes for every visibility but Public', () => {
+  for (const v of VISIBILITIES) expect(isListedOn(recipe(v), 'explore', 'owner')).toBe(v === 'public');
 });

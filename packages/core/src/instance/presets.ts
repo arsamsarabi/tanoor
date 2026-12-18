@@ -13,7 +13,8 @@ export type Registration = (typeof REGISTRATIONS)[number];
 export const MEASUREMENTS = ['metric', 'imperial', 'as_authored'] as const;
 export type Measurement = (typeof MEASUREMENTS)[number];
 
-export const VISIBILITIES = ['private', 'unlisted', 'public'] as const;
+// Followers is the cooks who follow the owner: more than Private, less than Unlisted (it needs an account).
+export const VISIBILITIES = ['private', 'followers', 'unlisted', 'public'] as const;
 export type Visibility = (typeof VISIBILITIES)[number];
 
 export interface Features {
@@ -26,6 +27,8 @@ export interface InstancePolicy {
   /** Whether signed-out visitors can open the Explore page. */
   exploreSignedOut: boolean;
   reportButton: boolean;
+  /** Follow cooks and share recipes with followers. */
+  social: boolean;
   features: Features;
 }
 
@@ -39,18 +42,21 @@ export const PRESETS: Readonly<Record<Purpose, Preset>> = Object.freeze({
     registration: 'single_user',
     exploreSignedOut: false,
     reportButton: false,
+    social: false,
     features: { subscriptions: false },
   }),
   private_community: preset({
     registration: 'invite_only',
     exploreSignedOut: false,
     reportButton: true,
+    social: true,
     features: { subscriptions: false },
   }),
   public_community: preset({
     registration: 'open',
     exploreSignedOut: true,
     reportButton: true,
+    social: true,
     features: { subscriptions: false },
   }),
 });

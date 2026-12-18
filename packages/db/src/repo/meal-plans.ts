@@ -5,6 +5,7 @@ import { and, asc, between, count, desc, eq, inArray, or } from 'drizzle-orm';
 import type { Executor } from '../client';
 import { mealPlanEntries, mealPlanSettings, recipes } from '../schema';
 import { grantedTo } from './grants';
+import { followsOwner } from './social';
 
 export type MealEntryRow = typeof mealPlanEntries.$inferSelect;
 export type MealEntryValues = Omit<
@@ -128,6 +129,7 @@ export async function findRecipesForPlan(
 ): Promise<
   (Pick<typeof recipes.$inferSelect, 'id' | 'name' | 'ownerUserId' | 'visibility' | 'hiddenAt'> & {
     granted: boolean;
+    follows: boolean;
   })[]
 > {
   if (!ids.length) return [];
@@ -146,8 +148,13 @@ export async function findRecipesForPlan(
     .select({ id: recipes.id })
     .from(recipes)
     .where(and(inArray(recipes.id, [...ids]), grantedTo(viewerId)));
+  const followed = await db
+    .select({ id: recipes.id })
+    .from(recipes)
+    .where(and(inArray(recipes.id, [...ids]), eq(recipes.visibility, 'followers'), followsOwner(viewerId)));
   const reached = new Set(granted.map((g) => g.id));
-  return found.map((r) => ({ ...r, granted: reached.has(r.id) }));
+  const following = new Set(followed.map((g) => g.id));
+  return found.map((r) => ({ ...r, granted: reached.has(r.id), follows: following.has(r.id) }));
 }
 
 /** For the user's export: the meals on their own plan. */

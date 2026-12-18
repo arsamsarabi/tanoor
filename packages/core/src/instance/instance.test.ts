@@ -6,18 +6,21 @@ test('each purpose applies the documented bundle (design §7.2)', () => {
     registration: 'single_user',
     exploreSignedOut: false,
     reportButton: false,
+    social: false,
     features: { subscriptions: false },
   });
   expect(PRESETS.private_community).toEqual({
     registration: 'invite_only',
     exploreSignedOut: false,
     reportButton: true,
+    social: true,
     features: { subscriptions: false },
   });
   expect(PRESETS.public_community).toEqual({
     registration: 'open',
     exploreSignedOut: true,
     reportButton: true,
+    social: true,
     features: { subscriptions: false },
   });
 });

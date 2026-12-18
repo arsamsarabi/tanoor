@@ -39,7 +39,7 @@ export async function recordRecipeView(
   purgeNow: boolean = Math.random() < 0.02,
 ): Promise<boolean> {
   const recipe = await getRecipe(db, req.recipeId, req.viewerId);
-  if (recipe.visibility === 'private' || recipe.hiddenAt) return false;
+  if (!(recipe.visibility === 'public' || recipe.visibility === 'unlisted') || recipe.hiddenAt) return false;
   if (recipe.ownerUserId === req.viewerId) return false;
   if (req.fetchSite !== 'same-origin' || isAutomated(req.userAgent, req.purpose)) return false;
   const day = dayOf(now);

@@ -50,6 +50,7 @@ export async function getPublicInstance(
     registration: s.registration,
     exploreSignedOut: s.exploreSignedOut,
     reportButton: s.reportButton,
+    social: s.social,
     defaultMeasurement: s.defaultMeasurement,
     passwordReset: opts.emailEnabled,
     emailVerification: opts.requireEmailVerification,

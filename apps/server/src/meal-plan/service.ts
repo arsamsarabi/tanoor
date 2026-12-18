@@ -49,7 +49,7 @@ export async function linkedRecipes(
     if (!recipe) return null;
     const chosenByViewer = row.ownerUserId === userId && row.createdByUserId === userId;
     const may = chosenByViewer ? canRead : canLinkOriginal;
-    return may(recipe, userId, recipe.granted) ? { id: recipe.id, name: recipe.name } : null;
+    return may(recipe, userId, recipe) ? { id: recipe.id, name: recipe.name } : null;
   };
 }
 

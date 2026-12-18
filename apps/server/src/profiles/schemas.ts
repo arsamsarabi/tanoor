@@ -8,6 +8,8 @@ export const PublicProfile = z
     bio: z.string(),
     /** A media id; null shows initials. */
     image: z.string().nullable(),
+    /** You, in relation to this cook; null when signed out. */
+    viewer: z.object({ self: z.boolean(), following: z.boolean(), blocked: z.boolean() }).nullable(),
   })
   .openapi('PublicProfile');
 

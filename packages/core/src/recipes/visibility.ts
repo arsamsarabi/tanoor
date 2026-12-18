@@ -7,14 +7,36 @@ export interface Shared {
   hiddenAt?: Date | null;
 }
 
+/** What reaches a viewer beyond the visibility itself. Both are false for a visitor. */
+export interface Reach {
+  /** A household grant shows this viewer the recipe (`repo.isRecipeGranted`). */
+  granted: boolean;
+  /** The viewer follows the owner. Only ever true for a Followers recipe. */
+  follows: boolean;
+}
+
+export const NO_REACH: Reach = { granted: false, follows: false };
+
 /**
- * The one read rule. Private is for the owner and for household members a grant reaches; Unlisted and Public
- * open for anyone with the link, signed out too (viewer null). A hidden recipe is owner-only, grants or not.
- * `granted`: a household grant lets this viewer read it (`repo.isRecipeGranted`); false for a visitor.
+ * The one read rule, written as a list of what is allowed so a new visibility opens nothing by default.
+ * Public and Unlisted: anyone with the link, signed out too (viewer null). Followers: cooks who follow the
+ * owner. Private: household members a grant reaches. A grant also reaches a Followers recipe. A hidden recipe
+ * is owner-only, grants and follows or not.
  */
-export function canRead(recipe: Shared, viewerUserId: string | null, granted: boolean): boolean {
+export function canRead(recipe: Shared, viewerUserId: string | null, reach: Reach): boolean {
   if (recipe.ownerUserId === viewerUserId) return true;
-  return !recipe.hiddenAt && (recipe.visibility !== 'private' || granted);
+  if (recipe.hiddenAt) return false;
+  switch (recipe.visibility) {
+    case 'public':
+    case 'unlisted':
+      return true;
+    case 'followers':
+      return reach.follows || reach.granted;
+    case 'private':
+      return reach.granted;
+    default:
+      return false;
+  }
 }
 
 /** Where a recipe appears in a list: the library is the viewer's own recipes, Explore and search are Public only. */
@@ -25,10 +47,13 @@ export function isListedOn(recipe: Shared, surface: 'library' | 'explore', viewe
 /**
  * Whether an adaptation may name or link its original. Unlisted is readable by anyone with the link, so
  * canRead would leak an Unlisted original's secret URL through a Public adaptation: only Public, its owner, or a
- * viewer a household grant already shows it to.
+ * viewer a household grant or a follow already shows it to.
  */
-export function canLinkOriginal(original: Shared, viewerUserId: string | null, granted: boolean): boolean {
-  return original.ownerUserId === viewerUserId || (!original.hiddenAt && (original.visibility === 'public' || granted));
+export function canLinkOriginal(original: Shared, viewerUserId: string | null, reach: Reach): boolean {
+  return (
+    original.ownerUserId === viewerUserId ||
+    (!original.hiddenAt && (original.visibility === 'public' || reach.granted || reach.follows))
+  );
 }
 
 /** datePublished: set each time the recipe becomes Public, otherwise unchanged. */

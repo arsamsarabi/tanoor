@@ -84,6 +84,9 @@
           "reportButton": {
             "type": "boolean"
           },
+          "social": {
+            "type": "boolean"
+          },
           "defaultMeasurement": {
             "type": "string",
             "enum": [
@@ -116,6 +119,7 @@
           "registration",
           "exploreSignedOut",
           "reportButton",
+          "social",
           "defaultMeasurement",
           "passwordReset",
           "emailVerification",
@@ -166,6 +170,9 @@
           "reportButton": {
             "type": "boolean"
           },
+          "social": {
+            "type": "boolean"
+          },
           "defaultMeasurement": {
             "type": "string",
             "enum": [
@@ -184,6 +191,7 @@
           "registration",
           "exploreSignedOut",
           "reportButton",
+          "social",
           "defaultMeasurement",
           "features"
         ]
@@ -242,6 +250,9 @@
             "type": "boolean"
           },
           "reportButton": {
+            "type": "boolean"
+          },
+          "social": {
             "type": "boolean"
           },
           "defaultMeasurement": {
@@ -351,6 +362,7 @@
             "type": "string",
             "enum": [
               "private",
+              "followers",
               "unlisted",
               "public"
             ]
@@ -491,6 +503,7 @@
                 "type": "string",
                 "enum": [
                   "private",
+                  "followers",
                   "unlisted",
                   "public"
                 ]
@@ -974,6 +987,7 @@
             "type": "string",
             "enum": [
               "private",
+              "followers",
               "unlisted",
               "public"
             ]
@@ -1794,14 +1808,134 @@
           "image": {
             "type": "string",
             "nullable": true
+          },
+          "viewer": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "self": {
+                "type": "boolean"
+              },
+              "following": {
+                "type": "boolean"
+              },
+              "blocked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "self",
+              "following",
+              "blocked"
+            ]
           }
         },
         "required": [
           "handle",
           "name",
           "bio",
-          "image"
+          "image",
+          "viewer"
         ]
+      },
+      "Social": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "handle": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "handle",
+                "name"
+              ]
+            }
+          },
+          "followerCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "followers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "blocked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "following",
+          "followerCount",
+          "followers",
+          "blocked"
+        ]
+      },
+      "FollowTarget": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "handle"
+        ],
+        "additionalProperties": false
+      },
+      "BlockTarget": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "userId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "additionalProperties": false
       },
       "ShoppingList": {
         "type": "object",
@@ -2769,6 +2903,7 @@
                 "type": "string",
                 "enum": [
                   "private",
+                  "followers",
                   "unlisted",
                   "public"
                 ]
@@ -7829,7 +7964,7 @@
         "tags": [
           "Profiles"
         ],
-        "summary": "A cook's Public recipes, newest first",
+        "summary": "A cook's Public recipes, newest first; with their Followers recipes when you follow them",
         "parameters": [
           {
             "schema": {
@@ -7898,6 +8033,317 @@
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/social": {
+      "get": {
+        "operationId": "getSocial",
+        "tags": [
+          "Social"
+        ],
+        "summary": "Whom you follow, how many follow you, and whom you blocked",
+        "responses": {
+          "200": {
+            "description": "Your follows and blocks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Social"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/social/follows": {
+      "post": {
+        "operationId": "followCook",
+        "tags": [
+          "Social"
+        ],
+        "summary": "Follow a cook by their public page address. Open to anyone; nothing is sent to them. Doing it twice is fine.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowTarget"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/social/follows/{handle}": {
+      "delete": {
+        "operationId": "unfollowCook",
+        "tags": [
+          "Social"
+        ],
+        "summary": "Stop following a cook",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "required": true,
+            "name": "handle",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/social/blocks": {
+      "post": {
+        "operationId": "blockCook",
+        "tags": [
+          "Social"
+        ],
+        "summary": "Block a cook: any follow between you ends, and neither of you can follow the other",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockTarget"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/social/blocks/{id}": {
+      "delete": {
+        "operationId": "unblockCook",
+        "tags": [
+          "Social"
+        ],
+        "summary": "Lift a block. Earlier follows stay ended.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
             "content": {
               "application/json": {
                 "schema": {

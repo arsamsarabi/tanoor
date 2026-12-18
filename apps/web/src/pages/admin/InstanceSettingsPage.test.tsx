@@ -11,6 +11,7 @@ const settings = {
   registration: 'invite_only',
   exploreSignedOut: false,
   reportButton: true,
+  social: false,
   defaultMeasurement: 'metric',
   features: { subscriptions: true },
 };
