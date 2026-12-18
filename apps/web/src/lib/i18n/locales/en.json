@@ -649,7 +649,23 @@
       "hidden": "An admin has hidden this recipe, so its link opens for nobody but you.",
       "link": "Link to this recipe",
       "saved": "Saved.",
-      "saveError": "Couldn't change who can see this recipe. Try again."
+      "saveError": "Couldn't change who can see this recipe. Try again.",
+      "checklist": {
+        "title": "Before it's public",
+        "intro": "Suggestions only. You can share it as it is.",
+        "cover": {
+          "ok": "It has a cover photo.",
+          "missing": "No cover photo yet. Add one in Edit: it shows on Explore cards and in link previews."
+        },
+        "description": {
+          "ok": "It has a description.",
+          "missing": "No description yet. Add one in Edit: link previews show it."
+        },
+        "credit": {
+          "source": "Readers see that it came from {{host}}.",
+          "own": "Readers see you as the author."
+        }
+      }
     },
     "history": {
       "title": "Version history",

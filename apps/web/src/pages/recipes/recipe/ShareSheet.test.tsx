@@ -94,3 +94,25 @@ test('a server refusal is shown as an alert', async () => {
   );
   expect(within(dialog).getByRole('status').textContent).toBe('');
 });
+
+test('the checklist warns about a missing cover and description, and still lets the recipe go public', async () => {
+  const fake = open({});
+  await userEvent.click(await screen.findByRole('button', { name: 'Share' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Share Soup' });
+  const list = within(dialog).getByRole('region', { name: "Before it's public" });
+  expect(within(list).getByText(/No cover photo yet/)).toBeTruthy();
+  expect(within(list).getByText(/No description yet/)).toBeTruthy();
+  expect(within(list).getByText('Readers see you as the author.')).toBeTruthy();
+  await userEvent.click(within(dialog).getByRole('radio', { name: 'Public' }));
+  await waitFor(() => expect(fake.requests.some((r) => r.method === 'PUT')).toBe(true));
+});
+
+test('with a cover, a description and an import source, the checklist has nothing to warn about', async () => {
+  open({ image: 'media-1', description: 'Thin ones.', isBasedOnUrl: 'https://www.example.com/soup' });
+  await userEvent.click(await screen.findByRole('button', { name: 'Share' }));
+  const list = within(await screen.findByRole('dialog', { name: 'Share Soup' })).getByRole('region', {
+    name: "Before it's public",
+  });
+  expect(within(list).queryByText(/No cover photo yet|No description yet/)).toBeNull();
+  expect(within(list).getByText('Readers see that it came from www.example.com.')).toBeTruthy();
+});
