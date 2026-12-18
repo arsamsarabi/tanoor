@@ -1,0 +1,36 @@
+# Running an instance for creators
+
+For an operator whose Tanoor will host cooks who publish: chefs, food writers, a community where people share on purpose. Tanoor stays one instance with one admin. There are no follows, comments or feeds, so what you are guarding against is spam, copied content and a public face you did not choose.
+
+## Start closed, then open on purpose
+
+1. Choose **Private community** at setup (or **Invite only** under Admin, People). Invite the cooks you know. Each invite link works once and expires after 7 days.
+2. Let them make their public pages (Settings → Profile) and publish recipes. See [public pages](./email-and-accounts.md#public-pages).
+3. Open registration only when you accept the risk below. If you do, set up the Cloudflare Turnstile check on sign-up first (see [environment variables](./environment.md): `TANOOR_TURNSTILE_SITE_KEY` and `TANOOR_TURNSTILE_SECRET_KEY`).
+
+Staying invite only is the safe default for a creator instance. Open registration is the **Public community** preset: anyone can sign up, and Explore without signing in is on.
+
+## What becomes public
+
+| Setting | Who sees what |
+| --- | --- |
+| Recipe set to **Public** | Anyone with the link, and listed in Explore. |
+| Recipe set to **Unlisted** | Anyone with the link, listed nowhere, asks search engines not to index it. |
+| Public page switched on | Name, photo, bio and Public recipes at `/u/<address>`. Visitors who aren't signed in can open it only while **Explore without signing in** is on. |
+| Link preview | Public and Unlisted recipes, and public pages, carry title, description and photo for chat and social sites. Set `TANOOR_URL` to your public address, or previews point at the wrong host. |
+
+Nothing else about a cook is public: never their email address, and never Private recipes.
+
+## Moderation minimum
+
+- Keep the **Report button** on. Signed-in cooks can report another person's recipe. Reports land in the **Moderation** tab under your avatar, where **Hide** removes a recipe from everyone but its owner, **Dismiss reports** keeps it and **Remove** deletes it for good.
+- **Lock sign-ups** (Admin, Instance, Usage) switches registration to Only me in one click if a flood starts.
+- Check Moderation on a schedule you can keep, weekly at least. An open instance with nobody reading reports is the failure to avoid.
+- Take a backup before you open registration, and keep taking them: [From zero to your first recipe](./thirty-minutes.md) shows how.
+
+## Things to decide before you go public
+
+- **Who may sign up.** Invite only until you have read the points above and accept them.
+- **Addresses.** Cooks choose their own `/u/<address>`. A short list of words such as `admin` is reserved. Addresses are unique across the instance; you can't rename someone else's, so ask them to change it.
+- **Your own name.** The admin account can't be deleted and its name shows on its recipes like anyone's. Use an account name you are happy to show.
+- **Deleting accounts.** A cook can delete their own account under Settings → Profile. Their recipes, photos and page go with it; backups are not edited. See [deleting an account](./email-and-accounts.md#deleting-an-account).
