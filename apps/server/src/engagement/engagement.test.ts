@@ -278,4 +278,35 @@ describe.skipIf(!testDatabaseUrl)('comments and votes on shared recipes', () => 
       (await api.call('PUT', `/engagement/recipes/${ids.followers}/review`, bob, { rating: 5, text: null })).status,
     ).toBe(204);
   });
+
+  test('rating words can be reported, hidden by the admin (left out of the average), dismissed and removed', async () => {
+    const id = await make('public', 'Rated soup');
+    expect(
+      (await api.call('PUT', `/engagement/recipes/${id}/review`, bob, { rating: 1, text: 'Spam spam' })).status,
+    ).toBe(204);
+    await api.call('PUT', `/engagement/recipes/${id}/review`, cy, { rating: 5, text: null });
+    type Seen = { ratingCount: number; ratingValue: number; reviews: { id: string; mine: boolean; hidden: boolean }[] };
+    const seen = async (cookie: string): Promise<Seen> => (await read(id, cookie)).json() as never;
+    const bobs = (await seen(bob)).reviews.find((r) => r.mine) as { id: string };
+    const report = (cookie: string): Promise<Response> =>
+      api.call('POST', `/engagement/reviews/${bobs.id}/report`, cookie, { reason: 'spam', note: null });
+    expect((await report(bob)).status).toBe(400);
+    expect((await report('')).status).toBe(401);
+    expect((await report(cy)).status).toBe(204);
+    const queue = async (): Promise<{ review: { id: string }; hidden: boolean; openReports: number }[]> =>
+      (await api.call('GET', '/admin/reviews', admin)).json() as never;
+    expect((await queue()).find((q) => q.review.id === bobs.id)?.openReports).toBe(1);
+    expect((await api.call('GET', '/admin/reviews', ann)).status).toBe(403);
+    expect((await api.call('PUT', `/admin/reviews/${bobs.id}/hidden`, admin, { hidden: true })).status).toBe(204);
+    const other = await seen(cy);
+    expect([other.ratingCount, other.ratingValue, other.reviews.length]).toEqual([1, 5, 1]);
+    expect((await seen(bob)).reviews.find((r) => r.mine)?.hidden).toBe(true);
+    expect((await report(cy)).status).toBe(404); // can't see it any more
+    expect((await queue()).find((q) => q.review.id === bobs.id)?.hidden).toBe(true);
+    expect((await api.call('PUT', `/admin/reviews/${bobs.id}/hidden`, admin, { hidden: false })).status).toBe(204);
+    expect((await seen(cy)).ratingCount).toBe(2);
+    expect((await api.call('POST', `/admin/reviews/${bobs.id}/dismiss`, admin)).status).toBe(204);
+    expect((await api.call('DELETE', `/admin/reviews/${bobs.id}`, admin)).status).toBe(204);
+    expect((await seen(cy)).ratingCount).toBe(1);
+  });
 });

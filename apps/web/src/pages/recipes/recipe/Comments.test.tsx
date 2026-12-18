@@ -113,7 +113,15 @@ test('your own rating can be updated or taken back, and the owner gets no form',
   const fake = open(
     overview({
       reviews: [
-        { author: { name: 'Ada', handle: null }, mine: true, rating: 2, text: null, date: '2026-12-10T10:00:00.000Z' },
+        {
+          id: 'r1',
+          hidden: false,
+          author: { name: 'Ada', handle: null },
+          mine: true,
+          rating: 2,
+          text: null,
+          date: '2026-12-10T10:00:00.000Z',
+        },
       ],
     }),
   );

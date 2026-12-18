@@ -7,7 +7,7 @@ import type { ReportReason, Visibility } from '@tanoor/core/instance';
 import { type Db, repo } from '@tanoor/db';
 import { getRecipe } from '@/recipes/recipes-service';
 import { SOCIAL_OFF } from '@/social/routes';
-import type { Comment, CommentModerationItem, Engagement } from './schemas';
+import type { Comment, CommentModerationItem, Engagement, ReviewModerationItem } from './schemas';
 
 export const NOT_FOUND = 'Not found';
 export const REPORTS_OFF = 'Reports are turned off on this Tanoor.';
@@ -73,6 +73,8 @@ export async function overview(db: Db, recipeId: string, viewerId: string | null
     ratingCount: rating.count,
     ratingValue: rating.average,
     reviews: reviews.map((r) => ({
+      id: r.id,
+      hidden: r.hiddenAt !== null,
       author: { name: r.authorName, handle: r.authorHandle },
       mine: r.authorUserId === viewerId,
       rating: r.rating,
@@ -192,4 +194,52 @@ export async function saveReview(
 /** Your own review, even with social off, so it can always be taken back. */
 export async function deleteReview(db: Db, userId: string, recipeId: string): Promise<void> {
   await repo.deleteReview(db, recipeId, userId);
+}
+
+/** The rating and its recipe when the user may see both; else 404. */
+async function visibleReview(
+  db: Db,
+  userId: string,
+  reviewId: string,
+): Promise<NonNullable<Awaited<ReturnType<typeof repo.findReview>>>> {
+  const review = await repo.findReview(db, reviewId);
+  if (!review) throw notFound();
+  await engageable(db, review.recipeId, userId);
+  if (review.hiddenAt && review.authorUserId !== userId) throw notFound();
+  return review;
+}
+
+export async function reportReview(
+  db: Db,
+  userId: string,
+  reviewId: string,
+  report: { reason: ReportReason; note: string | null },
+): Promise<void> {
+  if (!(await repo.findInstanceSettings(db)).reportButton) throw new ForbiddenError(REPORTS_OFF);
+  const review = await visibleReview(db, userId, reviewId);
+  if (review.authorUserId === userId) throw new ValidationError("You can't report your own rating.");
+  await repo.createReviewReport(db, { id: crypto.randomUUID(), reviewId, reporterUserId: userId, ...report });
+}
+
+export async function reviewQueue(db: Db): Promise<z.infer<typeof ReviewModerationItem>[]> {
+  return (await repo.listReviewModeration(db)).map((i) => ({
+    review: { id: i.reviewId, rating: i.rating, text: i.text, authorName: i.authorName },
+    recipe: { id: i.recipeId, name: i.recipeName },
+    hidden: i.hiddenAt !== null,
+    openReports: i.openReports,
+    reports: i.reports.map((r) => ({ reason: r.reason, note: r.note, date: r.dateCreated.toISOString() })),
+  }));
+}
+
+export async function setReviewHidden(db: Db, reviewId: string, hidden: boolean): Promise<void> {
+  if (!(await repo.setReviewHidden(db, reviewId, hidden))) throw notFound();
+}
+
+export async function dismissReviewReports(db: Db, reviewId: string): Promise<void> {
+  if (!(await repo.findReview(db, reviewId))) throw notFound();
+  await repo.resolveReviewReports(db, reviewId);
+}
+
+export async function removeReview(db: Db, reviewId: string): Promise<void> {
+  if (!(await repo.deleteReviewById(db, reviewId))) throw notFound();
 }

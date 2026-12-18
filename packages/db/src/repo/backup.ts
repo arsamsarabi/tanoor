@@ -31,6 +31,7 @@ import {
   recipeVersions,
   recipeVotes,
   resourceGrants,
+  reviewReports,
   shoppingListItems,
   shoppingLists,
   tags,
@@ -74,6 +75,7 @@ const TABLES = {
   comment_votes: commentVotes,
   recipe_votes: recipeVotes,
   recipe_reviews: recipeReviews,
+  review_reports: reviewReports,
   comment_reports: commentReports,
 } as const;
 

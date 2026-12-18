@@ -27,6 +27,9 @@ export const Comment = CommentBase.extend({ replies: z.array(Reply) }).openapi('
 
 export const Review = z
   .object({
+    id: z.uuid(),
+    /** An admin hid the words; only their author is shown that. */
+    hidden: z.boolean(),
     author: z.object({ name: z.string(), handle: z.string().nullable() }),
     mine: z.boolean(),
     /** schema.org reviewRating, 1 to 5. */
@@ -90,3 +93,19 @@ export const CommentModerationItem = z
     ),
   })
   .openapi('CommentModerationItem');
+
+export const ReviewModerationItem = z
+  .object({
+    review: z.object({ id: z.uuid(), rating: z.int(), text: z.string().nullable(), authorName: z.string() }),
+    recipe: z.object({ id: z.uuid(), name: z.string() }),
+    hidden: z.boolean(),
+    openReports: z.int(),
+    reports: z.array(
+      z.object({
+        reason: z.enum(['spam', 'offensive', 'copyright', 'other']),
+        note: z.string().nullable(),
+        date: z.iso.datetime(),
+      }),
+    ),
+  })
+  .openapi('ReviewModerationItem');

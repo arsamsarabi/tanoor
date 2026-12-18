@@ -1,4 +1,4 @@
-import { IconStar } from '@tabler/icons-react';
+import { IconFlag, IconStar } from '@tabler/icons-react';
 import { COMMENT_MAX } from '@tanoor/core/instance';
 import { Link } from '@tanstack/react-router';
 import { type ChangeEvent, type FormEvent, type ReactElement, useState } from 'react';
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { type Engagement, type Review, useDeleteReview, useSaveReview } from '@/hooks';
+import { ReportComment } from './Comments';
 
 const STARS = [1, 2, 3, 4, 5] as const;
 
@@ -100,28 +101,52 @@ export function Reviews({ recipeId, data }: { readonly recipeId: string; readonl
         {data.reviews
           .filter((r: Review) => r.text && !r.mine)
           .map((r: Review) => (
-            <li key={r.date + r.author.name} className="flex flex-col gap-1 rounded-xl border bg-card p-4">
-              <p className="flex items-center gap-2 text-small text-muted-foreground">
-                <Stars value={r.rating} />
-                <span className="sr-only">
-                  {t(r.rating === 1 ? 'reviews.starOne' : 'reviews.starOther', { count: r.rating })}
-                </span>
-                {r.author.handle ? (
-                  <Link
-                    to="/u/$handle"
-                    params={{ handle: r.author.handle }}
-                    className="rounded-sm font-semibold text-foreground underline outline-none focus-visible:ring-3 focus-visible:ring-ring"
-                  >
-                    {r.author.name}
-                  </Link>
-                ) : (
-                  <span className="font-semibold text-foreground">{r.author.name}</span>
-                )}
-              </p>
-              <p className="whitespace-pre-wrap break-words">{r.text}</p>
-            </li>
+            <ReviewItem key={r.id} recipeId={recipeId} review={r} canReport={data.canEngage} />
           ))}
       </ul>
+      {mine?.hidden ? <p className="text-small text-muted-foreground">{t('reviews.hidden')}</p> : null}
     </section>
+  );
+}
+
+function ReviewItem({
+  recipeId,
+  review: r,
+  canReport,
+}: {
+  readonly recipeId: string;
+  readonly review: Review;
+  readonly canReport: boolean;
+}): ReactElement {
+  const { t } = useTranslation();
+  const [reporting, setReporting] = useState(false);
+  return (
+    <li className="flex flex-col gap-1 rounded-xl border bg-card p-4">
+      <p className="flex items-center gap-2 text-small text-muted-foreground">
+        <Stars value={r.rating} />
+        <span className="sr-only">
+          {t(r.rating === 1 ? 'reviews.starOne' : 'reviews.starOther', { count: r.rating })}
+        </span>
+        {r.author.handle ? (
+          <Link
+            to="/u/$handle"
+            params={{ handle: r.author.handle }}
+            className="rounded-sm font-semibold text-foreground underline outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            {r.author.name}
+          </Link>
+        ) : (
+          <span className="font-semibold text-foreground">{r.author.name}</span>
+        )}
+      </p>
+      <p className="whitespace-pre-wrap break-words">{r.text}</p>
+      {canReport ? (
+        <Button type="button" variant="ghost" className="h-11 self-start px-3" onClick={() => setReporting(true)}>
+          <IconFlag aria-hidden />
+          {t('report.open')}
+        </Button>
+      ) : null}
+      <ReportComment recipeId={recipeId} id={r.id} target="review" open={reporting} onOpenChange={setReporting} />
+    </li>
   );
 }

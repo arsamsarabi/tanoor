@@ -1093,6 +1093,8 @@
     "removeBody": "This deletes the recipe and its history for good, and its reports. {{name}} is not told. This can't be undone.",
     "commentsTitle": "Reported comments",
     "commentsIntro": "Comments people reported, and comments you hid. A hidden comment stays with its author but disappears for everyone else.",
+    "ratingsTitle": "Reported ratings",
+    "ratingsIntro": "Ratings people reported, and ratings you hid. A hidden rating stays with its author but is left out of the average and the list.",
     "onRecipe": "On {{name}}",
     "actionError": "Couldn't do that. Try again.",
     "reports": "Open reports: {{count}}"
@@ -1110,7 +1112,8 @@
     "save": "Save rating",
     "update": "Update rating",
     "remove": "Take it back",
-    "error": "Couldn't save that. Try again."
+    "error": "Couldn't save that. Try again.",
+    "hidden": "An admin hid your rating. Only you can see it."
   },
   "comments": {
     "title": "Comments",

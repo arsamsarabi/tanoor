@@ -1,5 +1,5 @@
 {
-  "id": "3a6f8a77-65a6-46cf-9f20-0a765dabba1f",
+  "id": "6234d0ce-f51f-407a-9bd2-33be30a1a0c7",
   "prevId": "20a4df46-0cf1-4023-a091-60c49a31f76f",
   "version": "7",
   "dialect": "postgresql",
@@ -1166,6 +1166,12 @@
       "name": "recipe_reviews",
       "schema": "",
       "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
         "recipe_id": {
           "name": "recipe_id",
           "type": "uuid",
@@ -1203,6 +1209,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "hidden_at": {
+          "name": "hidden_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -1242,13 +1254,14 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {
-        "recipe_reviews_recipe_id_author_user_id_pk": {
-          "name": "recipe_reviews_recipe_id_author_user_id_pk",
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "recipe_reviews_recipe_author_unique": {
+          "name": "recipe_reviews_recipe_author_unique",
+          "nullsNotDistinct": false,
           "columns": ["recipe_id", "author_user_id"]
         }
       },
-      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
         "recipe_reviews_rating": {
@@ -1330,6 +1343,125 @@
         "recipe_votes_value": {
           "name": "recipe_votes_value",
           "value": "\"recipe_votes\".\"value\" in (-1, 1)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.review_reports": {
+      "name": "review_reports",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "review_id": {
+          "name": "review_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reporter_user_id": {
+          "name": "reporter_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'open'"
+        },
+        "date_created": {
+          "name": "date_created",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "date_resolved": {
+          "name": "date_resolved",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "review_reports_status_idx": {
+          "name": "review_reports_status_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "date_created",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "review_reports_review_id_recipe_reviews_id_fk": {
+          "name": "review_reports_review_id_recipe_reviews_id_fk",
+          "tableFrom": "review_reports",
+          "tableTo": "recipe_reviews",
+          "columnsFrom": ["review_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "review_reports_reporter_user_id_users_id_fk": {
+          "name": "review_reports_reporter_user_id_users_id_fk",
+          "tableFrom": "review_reports",
+          "tableTo": "users",
+          "columnsFrom": ["reporter_user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "review_reports_review_reporter_unique": {
+          "name": "review_reports_review_reporter_unique",
+          "nullsNotDistinct": false,
+          "columns": ["review_id", "reporter_user_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "review_reports_reason_vocab": {
+          "name": "review_reports_reason_vocab",
+          "value": "\"review_reports\".\"reason\" in ('spam','offensive','copyright','other')"
+        },
+        "review_reports_status_vocab": {
+          "name": "review_reports_status_vocab",
+          "value": "\"review_reports\".\"status\" in ('open','resolved')"
         }
       },
       "isRLSEnabled": false

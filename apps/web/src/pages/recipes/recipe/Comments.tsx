@@ -30,6 +30,7 @@ import {
   useInstance,
   usePostComment,
   useReportComment,
+  useReportReview,
   useSession,
   useVoteComment,
   useVoteRecipe,
@@ -142,19 +143,23 @@ function CommentForm({
   );
 }
 
-function ReportComment({
+export function ReportComment({
   recipeId,
   id,
+  target = 'comment',
   open,
   onOpenChange,
 }: {
   readonly recipeId: string;
   readonly id: string;
+  readonly target?: 'comment' | 'review';
   readonly open: boolean;
   readonly onOpenChange: (o: boolean) => void;
 }): ReactElement {
   const { t } = useTranslation();
-  const report = useReportComment(recipeId);
+  const commentReport = useReportComment(recipeId);
+  const reviewReport = useReportReview(recipeId);
+  const report = target === 'review' ? reviewReport : commentReport;
   const [reason, setReason] = useState<ReportReason | null>(null);
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
