@@ -46,6 +46,7 @@ import { Route as UHandleRouteImport } from './routes/u/$handle'
 import { Route as RecipesRecipeIdIndexRouteImport } from './routes/recipes/$recipeId/index'
 import { Route as RecipesRecipeIdCookRouteImport } from './routes/recipes/$recipeId/cook'
 import { Route as RecipesRecipeIdEditRouteImport } from './routes/recipes/$recipeId/edit'
+import { Route as RecipesRecipeIdFamilyRouteImport } from './routes/recipes/$recipeId/family'
 import { Route as RecipesRecipeIdFullRouteImport } from './routes/recipes/$recipeId/full'
 import { Route as RecipesRecipeIdHistoryIndexRouteImport } from './routes/recipes/$recipeId/history/index'
 import { Route as RecipesRecipeIdHistoryVersionRouteImport } from './routes/recipes/$recipeId/history/$version'
@@ -235,6 +236,11 @@ const RecipesRecipeIdEditRoute = RecipesRecipeIdEditRouteImport.update({
   path: '/recipes/$recipeId/edit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecipesRecipeIdFamilyRoute = RecipesRecipeIdFamilyRouteImport.update({
+  id: '/recipes/$recipeId/family',
+  path: '/recipes/$recipeId/family',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecipesRecipeIdFullRoute = RecipesRecipeIdFullRouteImport.update({
   id: '/recipes/$recipeId/full',
   path: '/recipes/$recipeId/full',
@@ -290,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/shopping/': typeof ShoppingIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
+  '/recipes/$recipeId/family': typeof RecipesRecipeIdFamilyRoute
   '/recipes/$recipeId/full': typeof RecipesRecipeIdFullRoute
   '/recipes/$recipeId/': typeof RecipesRecipeIdIndexRoute
   '/recipes/$recipeId/history/$version': typeof RecipesRecipeIdHistoryVersionRoute
@@ -332,6 +339,7 @@ export interface FileRoutesByTo {
   '/shopping': typeof ShoppingIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
+  '/recipes/$recipeId/family': typeof RecipesRecipeIdFamilyRoute
   '/recipes/$recipeId/full': typeof RecipesRecipeIdFullRoute
   '/recipes/$recipeId': typeof RecipesRecipeIdIndexRoute
   '/recipes/$recipeId/history/$version': typeof RecipesRecipeIdHistoryVersionRoute
@@ -375,6 +383,7 @@ export interface FileRoutesById {
   '/shopping/': typeof ShoppingIndexRoute
   '/recipes/$recipeId/cook': typeof RecipesRecipeIdCookRoute
   '/recipes/$recipeId/edit': typeof RecipesRecipeIdEditRoute
+  '/recipes/$recipeId/family': typeof RecipesRecipeIdFamilyRoute
   '/recipes/$recipeId/full': typeof RecipesRecipeIdFullRoute
   '/recipes/$recipeId/': typeof RecipesRecipeIdIndexRoute
   '/recipes/$recipeId/history/$version': typeof RecipesRecipeIdHistoryVersionRoute
@@ -419,6 +428,7 @@ export interface FileRouteTypes {
     | '/shopping/'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
+    | '/recipes/$recipeId/family'
     | '/recipes/$recipeId/full'
     | '/recipes/$recipeId/'
     | '/recipes/$recipeId/history/$version'
@@ -461,6 +471,7 @@ export interface FileRouteTypes {
     | '/shopping'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
+    | '/recipes/$recipeId/family'
     | '/recipes/$recipeId/full'
     | '/recipes/$recipeId'
     | '/recipes/$recipeId/history/$version'
@@ -503,6 +514,7 @@ export interface FileRouteTypes {
     | '/shopping/'
     | '/recipes/$recipeId/cook'
     | '/recipes/$recipeId/edit'
+    | '/recipes/$recipeId/family'
     | '/recipes/$recipeId/full'
     | '/recipes/$recipeId/'
     | '/recipes/$recipeId/history/$version'
@@ -546,6 +558,7 @@ export interface RootRouteChildren {
   ShoppingIndexRoute: typeof ShoppingIndexRoute
   RecipesRecipeIdCookRoute: typeof RecipesRecipeIdCookRoute
   RecipesRecipeIdEditRoute: typeof RecipesRecipeIdEditRoute
+  RecipesRecipeIdFamilyRoute: typeof RecipesRecipeIdFamilyRoute
   RecipesRecipeIdFullRoute: typeof RecipesRecipeIdFullRoute
   RecipesRecipeIdIndexRoute: typeof RecipesRecipeIdIndexRoute
   RecipesRecipeIdHistoryVersionRoute: typeof RecipesRecipeIdHistoryVersionRoute
@@ -813,6 +826,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecipesRecipeIdEditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recipes/$recipeId/family': {
+      id: '/recipes/$recipeId/family'
+      path: '/recipes/$recipeId/family'
+      fullPath: '/recipes/$recipeId/family'
+      preLoaderRoute: typeof RecipesRecipeIdFamilyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recipes/$recipeId/full': {
       id: '/recipes/$recipeId/full'
       path: '/recipes/$recipeId/full'
@@ -874,6 +894,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShoppingIndexRoute: ShoppingIndexRoute,
   RecipesRecipeIdCookRoute: RecipesRecipeIdCookRoute,
   RecipesRecipeIdEditRoute: RecipesRecipeIdEditRoute,
+  RecipesRecipeIdFamilyRoute: RecipesRecipeIdFamilyRoute,
   RecipesRecipeIdFullRoute: RecipesRecipeIdFullRoute,
   RecipesRecipeIdIndexRoute: RecipesRecipeIdIndexRoute,
   RecipesRecipeIdHistoryVersionRoute: RecipesRecipeIdHistoryVersionRoute,

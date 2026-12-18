@@ -155,7 +155,8 @@ How the signed-in app is put together. The look and the rules for each piece are
 - Parent is never mutated by adaptations; parent edits do not mutate existing adaptations.
 - Multi-generation links are first-class (`parent_recipe_id` chain).
 - The API returns `isBasedOn.recipe` (id, name, author) only when core's `canLinkOriginal` allows it: the original is Public or the viewer owns it. Otherwise it is `null`, so neither a Private name nor an Unlisted link leaks. JSON-LD's `isBasedOn` URL follows the same rule.
-- MVP UI: Adapt + “Adapted from …” attribution; family-tree browser later.
+- **Family tree** (`GET /lineage/recipes/{id}`, open to signed-out visitors like views and engagement): the recipe's ancestors (up to 20) and its adaptations (up to 6 generations), at most 200 recipes, found with a recursive CTE in `packages/db/src/repo/lineage.ts`. The recipe itself must pass `canRead` (else 404). Every other recipe is listed by the `canLinkOriginal` rule, not `canRead`: Public, the viewer's own, or reached by a grant or a follow. So an Unlisted recipe's secret link never appears in someone else's tree, and an admin-hidden one is for its owner only. A recipe the viewer may not see leaves no trace: it is dropped, and its readable adaptations hang off the nearest readable recipe above them as ordinary adaptations. Only readable recipes count toward the caps and `truncated`, and no counts are returned. Link previews do not carry lineage.
+- UI: Adapt + “Adapted from …” attribution on the recipe page, and a **Family tree** view at `/recipes/{id}/family`, linked from the recipe page when there is something to show.
 
 ### 7.3 Visibility and authz
 
