@@ -18,7 +18,7 @@ import { type MediaDeps, mediaApi } from '@/media';
 import { moderationApi } from '@/moderation';
 import { organisationApi } from '@/organisation';
 import { preferencesApi } from '@/preferences';
-import { profilesApi } from '@/profiles';
+import { profilePage, profilesApi } from '@/profiles';
 import { recipePage, recipesApi } from '@/recipes';
 import { reimportApi } from '@/reimport';
 import { searchApi } from '@/search';
@@ -163,6 +163,15 @@ export function createApp(deps: AppDeps): OpenAPIHono {
           return c.html(page);
         });
       }
+    }
+    if (db && appUrl) {
+      app.get('/u/:handle', async (c, next) => {
+        const html = await Bun.file(`${webDir}/index.html`).text();
+        const page = await profilePage(db, html, c.req.param('handle'), appUrl.replace(/\/$/, ''));
+        if (page === html) return next();
+        c.header('Cache-Control', 'no-cache');
+        return c.html(page);
+      });
     }
     app.get(
       '/*',

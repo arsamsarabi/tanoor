@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { repo } from '@tanoor/db';
 import { type FreshDb, freshDb, testDatabaseUrl } from '@tanoor/db/testing';
 import { createApp } from '@/http';
 import { type RecipeApi, recipeApi, recipeBody, testAuth } from '@/testing';
@@ -78,5 +79,34 @@ describe.skipIf(!testDatabaseUrl)('JSON-LD in the served recipe page', () => {
       expect(html).toContain('<title>Tanoor</title>');
       expect(ld(html)).toBeNull();
     }
+  });
+
+  test('shared pages carry link-preview tags, escaped, with the photo as an absolute URL', async () => {
+    const html = await get(`/recipes/${ids.public}`);
+    expect(html).toContain('<meta property="og:type" content="article">');
+    expect(html).toContain('content="Public &lt;/script&gt;&lt;b&gt;one"');
+    expect(html).toContain(`<meta property="og:url" content="https://tanoor.test/recipes/${ids.public}`);
+    expect(html).toMatch(/og:image" content="https:\/\/tanoor\.test\/api\/media\//);
+    expect(await get(`/recipes/${ids.private}`)).not.toContain('og:title');
+  });
+
+  test('a cook page has preview tags only while it is on and visitors may open it', async () => {
+    expect((await api.call('PATCH', '/me/profile', ann, { handle: 'ann', bio: 'Soup & stew.' })).status).toBe(200);
+    expect(await get('/u/ann')).not.toContain('og:title');
+    await api.call('PATCH', '/me/profile', ann, { profilePublic: true });
+    expect(await get('/u/ann')).not.toContain('og:title'); // Explore is closed to visitors
+    await repo.updateInstanceSettings(t.db, { exploreSignedOut: true });
+    const html = await get('/u/ANN');
+    expect(html).toContain('<meta property="og:type" content="profile">');
+    expect(html).toContain('og:description" content="Soup &amp; stew."');
+    expect(await get('/u/nobody')).not.toContain('og:title');
+  });
+
+  test("a recipe names its author's page only while that page is on", async () => {
+    const recipe = async (): Promise<{ author: { name: string; handle: string | null } }> =>
+      (await api.call('GET', `/recipes/${ids.public}`, '')).json() as never;
+    expect((await recipe()).author).toEqual({ name: 'Ann', handle: 'ann' });
+    await api.call('PATCH', '/me/profile', ann, { profilePublic: false });
+    expect((await recipe()).author).toEqual({ name: 'Ann', handle: null });
   });
 });

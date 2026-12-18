@@ -51,7 +51,7 @@ export function assertSound(doc: RecipeDocument): void {
 
 /** The response shape, with the author's name and the original only when canLinkOriginal allows. */
 export async function present(db: Executor, row: Row, viewerId: string | null): Promise<z.infer<typeof Recipe>> {
-  const author = (await repo.findUserName(db, row.ownerUserId)) ?? '';
+  const author = (await repo.findAuthor(db, row.ownerUserId)) ?? { name: '', handle: null };
   let original: Original | null | undefined;
   if (row.parentRecipeId) {
     const parent = await repo.findRecipe(db, row.parentRecipeId);

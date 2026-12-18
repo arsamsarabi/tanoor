@@ -633,7 +633,8 @@
       "cook": "Cook",
       "hiddenTitle": "An admin has hidden this recipe",
       "hiddenBody": "Only you can see it. It is out of Explore and search, and shared links no longer work. Contact the admin of this Tanoor if you think this is a mistake.",
-      "plan": "Add to meal plan"
+      "plan": "Add to meal plan",
+      "byLabel": "By"
     },
     "share": {
       "open": "Share",

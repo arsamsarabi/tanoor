@@ -446,7 +446,7 @@
                 "format": "uuid"
               },
               "author": {
-                "$ref": "#/components/schemas/Person"
+                "$ref": "#/components/schemas/Author"
               },
               "isBasedOnUrl": {
                 "type": "string",
@@ -734,6 +734,25 @@
           "image"
         ],
         "additionalProperties": false
+      },
+      "Author": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Person"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "handle": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "handle"
+            ]
+          }
+        ]
       },
       "RecipeInput": {
         "type": "object",

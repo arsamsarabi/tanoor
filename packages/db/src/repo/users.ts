@@ -116,3 +116,15 @@ export async function isPublicProfilePicture(db: Executor, assetId: string): Pro
     .limit(1);
   return row !== undefined;
 }
+
+/** The name on a recipe and, when the cook's public page is on, its address to link to. */
+export async function findAuthor(
+  db: Executor,
+  userId: string,
+): Promise<{ name: string; handle: string | null } | undefined> {
+  const [row] = await db
+    .select({ name: users.name, handle: users.handle, profilePublic: users.profilePublic, banned: users.banned })
+    .from(users)
+    .where(eq(users.id, userId));
+  return row && { name: row.name, handle: row.profilePublic && !row.banned ? row.handle : null };
+}

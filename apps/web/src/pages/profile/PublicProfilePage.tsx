@@ -102,6 +102,7 @@ export function PublicProfilePage({ handle }: { readonly handle: string }): Reac
           <EmptyState message={t('publicProfile.empty', { name: profile.data.name })} />
         )
       ) : null}
+      <p className="text-small text-muted-foreground">{t('recipes.labels.disclaimer')}</p>
     </Page>
   );
 }

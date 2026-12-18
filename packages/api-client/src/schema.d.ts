@@ -1374,7 +1374,7 @@ export interface components {
         Recipe: components["schemas"]["RecipeInput"] & {
             /** Format: uuid */
             id: string;
-            author: components["schemas"]["Person"];
+            author: components["schemas"]["Author"];
             isBasedOnUrl: string | null;
             unverifiedFields: ("name" | "description" | "image" | "gallery" | "recipeIngredient" | "recipeInstructions" | "recipeYield" | "prepTime" | "cookTime" | "totalTime" | "recipeCuisine" | "suitableForDiet" | "allergens" | "difficulty" | "notes" | "citation" | "additionalProperty")[];
             unparsedIngredientIds: string[];
@@ -1432,6 +1432,9 @@ export interface components {
             text: string;
             /** Format: uuid */
             image: string | null;
+        };
+        Author: components["schemas"]["Person"] & {
+            handle: string | null;
         };
         RecipeInput: {
             name: string;
