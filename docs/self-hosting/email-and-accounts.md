@@ -57,6 +57,14 @@ Without email there is no password reset and no email confirmation, and the web 
 - The admin's account counts as confirmed.
 - Resetting a password signs that account out everywhere.
 
+## Public pages
+
+Each cook can switch on a public page under Settings → Profile. It lives at `/u/<address>` and shows their name, photo, bio and Public recipes. Nothing else is shown: never the email address, and never Private or Unlisted recipes.
+
+- The page is off for every account until its owner turns it on, and they choose the address (3 to 30 lowercase letters, digits and hyphens; a few words such as `admin` are reserved). Addresses are unique across the instance.
+- Visitors who aren't signed in can open a page only when **Explore without signing in** is on (see the table above). Otherwise it needs an account. Visitors are rate limited the same way as Explore.
+- A banned account's page disappears. Deleting an account removes its page.
+
 ## Deleting an account
 
 People delete their own account under Settings → Profile, with their password. The admin can also remove an account. Either way:

@@ -81,6 +81,7 @@ export async function readVariant(
     asset.ownerUserId === viewerId ||
     (viewerId !== null && (await repo.isHouseholdPictureFor(db, id, viewerId))) ||
     (viewerId !== null && (await repo.isPantryPhotoFor(db, id, viewerId))) ||
+    (await repo.isPublicProfilePicture(db, id)) ||
     (recipe && onRecipe && ((await mayRead(db, recipe, viewerId)) || (await adminMayReview(db, recipe, viewerId))));
   if (!readable) throw notFound();
   const variant = await repo.findVariant(db, id, kind);

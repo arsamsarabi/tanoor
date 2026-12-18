@@ -18,6 +18,7 @@ import { type MediaDeps, mediaApi } from '@/media';
 import { moderationApi } from '@/moderation';
 import { organisationApi } from '@/organisation';
 import { preferencesApi } from '@/preferences';
+import { profilesApi } from '@/profiles';
 import { recipePage, recipesApi } from '@/recipes';
 import { reimportApi } from '@/reimport';
 import { searchApi } from '@/search';
@@ -87,6 +88,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   );
   api.route('/', organisationApi(userDeps));
   api.route('/', searchApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
+  api.route('/', profilesApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
   api.route('/', shoppingApi(userDeps));
   api.route('/', mealPlanApi(userDeps));
   api.route('/', calendarApi(userDeps && deps.appUrl ? { ...userDeps, appUrl: deps.appUrl } : undefined));

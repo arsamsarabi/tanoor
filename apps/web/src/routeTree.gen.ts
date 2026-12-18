@@ -42,6 +42,7 @@ import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as ShoppingIndexRouteImport } from './routes/shopping/index'
 import { Route as ShoppingListIdRouteImport } from './routes/shopping/$listId'
 import { Route as ShoppingPantryRouteImport } from './routes/shopping/pantry'
+import { Route as UHandleRouteImport } from './routes/u/$handle'
 import { Route as RecipesRecipeIdIndexRouteImport } from './routes/recipes/$recipeId/index'
 import { Route as RecipesRecipeIdCookRouteImport } from './routes/recipes/$recipeId/cook'
 import { Route as RecipesRecipeIdEditRouteImport } from './routes/recipes/$recipeId/edit'
@@ -214,6 +215,11 @@ const ShoppingPantryRoute = ShoppingPantryRouteImport.update({
   path: '/shopping/pantry',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UHandleRoute = UHandleRouteImport.update({
+  id: '/u/$handle',
+  path: '/u/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecipesRecipeIdIndexRoute = RecipesRecipeIdIndexRouteImport.update({
   id: '/recipes/$recipeId/',
   path: '/recipes/$recipeId/',
@@ -277,6 +283,7 @@ export interface FileRoutesByFullPath {
   '/settings/profile': typeof SettingsProfileRoute
   '/shopping/$listId': typeof ShoppingListIdRoute
   '/shopping/pantry': typeof ShoppingPantryRoute
+  '/u/$handle': typeof UHandleRoute
   '/collections/': typeof CollectionsIndexRoute
   '/households/': typeof HouseholdsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
@@ -318,6 +325,7 @@ export interface FileRoutesByTo {
   '/settings/profile': typeof SettingsProfileRoute
   '/shopping/$listId': typeof ShoppingListIdRoute
   '/shopping/pantry': typeof ShoppingPantryRoute
+  '/u/$handle': typeof UHandleRoute
   '/collections': typeof CollectionsIndexRoute
   '/households': typeof HouseholdsIndexRoute
   '/recipes': typeof RecipesIndexRoute
@@ -360,6 +368,7 @@ export interface FileRoutesById {
   '/settings/profile': typeof SettingsProfileRoute
   '/shopping/$listId': typeof ShoppingListIdRoute
   '/shopping/pantry': typeof ShoppingPantryRoute
+  '/u/$handle': typeof UHandleRoute
   '/collections/': typeof CollectionsIndexRoute
   '/households/': typeof HouseholdsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
@@ -403,6 +412,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/shopping/$listId'
     | '/shopping/pantry'
+    | '/u/$handle'
     | '/collections/'
     | '/households/'
     | '/recipes/'
@@ -444,6 +454,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/shopping/$listId'
     | '/shopping/pantry'
+    | '/u/$handle'
     | '/collections'
     | '/households'
     | '/recipes'
@@ -485,6 +496,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/shopping/$listId'
     | '/shopping/pantry'
+    | '/u/$handle'
     | '/collections/'
     | '/households/'
     | '/recipes/'
@@ -527,6 +539,7 @@ export interface RootRouteChildren {
   SettingsProfileRoute: typeof SettingsProfileRoute
   ShoppingListIdRoute: typeof ShoppingListIdRoute
   ShoppingPantryRoute: typeof ShoppingPantryRoute
+  UHandleRoute: typeof UHandleRoute
   CollectionsIndexRoute: typeof CollectionsIndexRoute
   HouseholdsIndexRoute: typeof HouseholdsIndexRoute
   RecipesIndexRoute: typeof RecipesIndexRoute
@@ -772,6 +785,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShoppingPantryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/u/$handle': {
+      id: '/u/$handle'
+      path: '/u/$handle'
+      fullPath: '/u/$handle'
+      preLoaderRoute: typeof UHandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recipes/$recipeId/': {
       id: '/recipes/$recipeId/'
       path: '/recipes/$recipeId'
@@ -847,6 +867,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsProfileRoute: SettingsProfileRoute,
   ShoppingListIdRoute: ShoppingListIdRoute,
   ShoppingPantryRoute: ShoppingPantryRoute,
+  UHandleRoute: UHandleRoute,
   CollectionsIndexRoute: CollectionsIndexRoute,
   HouseholdsIndexRoute: HouseholdsIndexRoute,
   RecipesIndexRoute: RecipesIndexRoute,

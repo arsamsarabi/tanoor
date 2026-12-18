@@ -50,17 +50,69 @@ export interface Profile {
   bio: string;
   /** The account's photo, a media id; Better Auth calls the column `image`. */
   image: string | null;
+  /** The cook's public address, unique across the instance; null until chosen. */
+  handle: string | null;
+  /** Whether the page at /u/<handle> is on. */
+  profilePublic: boolean;
 }
 
 export async function findProfile(db: Executor, userId: string): Promise<Profile | undefined> {
   const [row] = await db
-    .select({ name: users.name, bio: users.bio, image: users.image })
+    .select({
+      name: users.name,
+      bio: users.bio,
+      image: users.image,
+      handle: users.handle,
+      profilePublic: users.profilePublic,
+    })
     .from(users)
     .where(eq(users.id, userId));
   return row;
 }
 
-export async function updateProfile(db: Executor, userId: string, patch: Partial<Profile>): Promise<void> {
-  if (Object.keys(patch).length === 0) return;
-  await db.update(users).set(patch).where(eq(users.id, userId));
+/** Postgres refuses a second row with the same unique value: Drizzle wraps the driver error, so look one level down. */
+const isUniqueViolation = (e: unknown): boolean =>
+  [e, (e as { cause?: unknown } | null)?.cause].some((x) => (x as { code?: string } | null)?.code === '23505');
+
+/** Saves the fields given. 'handle-taken' when another account already owns that handle; nothing is saved then. */
+export async function updateProfile(
+  db: Executor,
+  userId: string,
+  patch: Partial<Profile>,
+): Promise<'saved' | 'handle-taken'> {
+  if (Object.keys(patch).length === 0) return 'saved';
+  try {
+    await db.update(users).set(patch).where(eq(users.id, userId));
+    return 'saved';
+  } catch (e) {
+    if (isUniqueViolation(e)) return 'handle-taken';
+    throw e;
+  }
+}
+
+/** What a visitor may see of a cook: only when the owner turned the page on, never for a banned account. */
+export interface PublicProfile {
+  userId: string;
+  handle: string;
+  name: string;
+  bio: string;
+  image: string | null;
+}
+
+export async function findPublicProfile(db: Executor, handle: string): Promise<PublicProfile | undefined> {
+  const [row] = await db
+    .select({ userId: users.id, handle: users.handle, name: users.name, bio: users.bio, image: users.image })
+    .from(users)
+    .where(and(eq(users.handle, handle), eq(users.profilePublic, true), eq(users.banned, false)));
+  return row?.handle ? { ...row, handle: row.handle } : undefined;
+}
+
+/** Whether `assetId` is the photo of a cook whose public page is on: anyone who can open the page may see it. */
+export async function isPublicProfilePicture(db: Executor, assetId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.image, assetId), eq(users.profilePublic, true), eq(users.banned, false)))
+    .limit(1);
+  return row !== undefined;
 }

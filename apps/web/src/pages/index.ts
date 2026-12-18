@@ -8,6 +8,7 @@ export { HouseholdPage, HouseholdsPage, JoinPage } from './households';
 export { ImportPage } from './imports';
 export { OfflinePage } from './offline';
 export { PlannerPage } from './planner';
+export { PublicProfilePage } from './profile';
 export { EditRecipePage, HistoryPage, LibraryPage, NewRecipePage, RecipePage, VersionPage } from './recipes';
 export { CalendarPage, DataPage, FoodPage, OrganisationPage, PreferencesPage, ProfilePage } from './settings';
 export { SetupPage } from './setup';

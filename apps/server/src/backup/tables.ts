@@ -105,6 +105,9 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       banExpires: nullableDate,
       welcomeDone: z.boolean(),
       bio: text,
+      // Absent from a backup made before creator profiles: no address, page off.
+      handle: nullableText.default(null),
+      profilePublic: z.boolean().default(false),
       createdAt: date,
       updatedAt: date,
     })

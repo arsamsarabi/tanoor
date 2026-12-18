@@ -26,6 +26,10 @@ export const users = pgTable('users', {
   welcomeDone: boolean('welcome_done').notNull().default(false),
   /** A line or two about the cook; empty until written. Only its owner reads it. */
   bio: text('bio').notNull().default(''),
+  /** The cook's public address, unique across the instance; null until chosen. */
+  handle: text('handle').unique(),
+  /** Whether the profile page at /u/<handle> is on. Off for every account until its owner turns it on. */
+  profilePublic: boolean('profile_public').notNull().default(false),
   ...timestamps,
 });
 

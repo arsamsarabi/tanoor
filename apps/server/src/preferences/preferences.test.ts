@@ -65,12 +65,12 @@ describe.skipIf(!testDatabaseUrl)('preferences API', () => {
 
   test('a profile saves name, bio and photo for its own account only', async () => {
     const read = async (cookie: string): Promise<unknown> => (await api.call('GET', '/me/profile', cookie)).json();
-    expect(await read(ann)).toEqual({ name: 'Ann', bio: '', image: null });
+    expect(await read(ann)).toEqual({ name: 'Ann', bio: '', image: null, handle: null, profilePublic: false });
 
     const res = await api.call('PATCH', '/me/profile', ann, { name: '  Ann B ', bio: 'Stews.' });
     expect(res.status).toBe(200);
-    expect(await read(ann)).toEqual({ name: 'Ann B', bio: 'Stews.', image: null });
-    expect(await read(bob)).toEqual({ name: 'Bob', bio: '', image: null });
+    expect(await read(ann)).toEqual({ name: 'Ann B', bio: 'Stews.', image: null, handle: null, profilePublic: false });
+    expect(await read(bob)).toEqual({ name: 'Bob', bio: '', image: null, handle: null, profilePublic: false });
 
     for (const body of [
       { name: '   ' },
