@@ -85,7 +85,7 @@ describe.skipIf(!testDatabaseUrl)('JSON-LD in the served recipe page', () => {
     const html = await get(`/recipes/${ids.public}`);
     expect(html).toContain('<meta property="og:type" content="article">');
     expect(html).toContain('content="Public &lt;/script&gt;&lt;b&gt;one"');
-    expect(html).toContain('<meta property="og:url" content="https://tanoor.test/recipes/' + ids.public);
+    expect(html).toContain(`<meta property="og:url" content="https://tanoor.test/recipes/${ids.public}`);
     expect(html).toMatch(/og:image" content="https:\/\/tanoor\.test\/api\/media\//);
     expect(await get(`/recipes/${ids.private}`)).not.toContain('og:title');
   });
