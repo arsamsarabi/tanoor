@@ -30,6 +30,10 @@ Every variable Tanoor reads today. The Compose file reads the four below, plus `
 | `TANOOR_CLIENT_IP_HEADER` | No | unset | With `TANOOR_TRUSTED_PROXY`, read the visitor's address from this header, such as `CF-Connecting-IP` behind a Cloudflare Tunnel plus a reverse proxy. Set it only if the outer proxy always overwrites it. |
 | `TANOOR_RATE_LIMIT_USER` | No | `600` | Requests a minute a signed-in session may make to `/api`. `0` turns this limit off. See [request limits](#request-limits). |
 | `TANOOR_RATE_LIMIT_ANON` | No | `120` | Requests a minute one address may make to `/api` when signed out. `0` turns this limit off. |
+| `TANOOR_API_TOKENS` | No | `true` | Lets cooks make [API tokens](#api-tokens) in their settings. `false` turns the feature off: none can be made and a token sent to the API is ignored. Tokens already made are kept. |
+| `TANOOR_TOKEN_RATE_LIMIT_MINUTE` | No | `120` | Requests a minute one API token may make. `0` turns this limit off. |
+| `TANOOR_TOKEN_RATE_LIMIT_DAY` | No | `5000` | Requests a UTC day one API token may make. `0` turns this limit off. |
+| `TANOOR_TOKEN_MAX_DAYS` | No | `365` | The longest an API token may live, in days (1 to 3650). Tokens last a year unless the cook picks less. |
 | `TANOOR_SOFT_LIMIT_USERS` | No | `100` | Accounts at which the admin is warned (from 80 %, and again past it). A warning only: nothing is blocked. `0` turns it off. |
 | `TANOOR_SOFT_LIMIT_STORAGE_GB` | No | `10` | Photo storage, in GB, at which the admin is warned (from 80 %). A warning only. `0` turns it off. |
 | `TANOOR_SETUP_CODE` | No | random each start | Pins the 4-digit first-run setup code. For automated tests only; never set it on a real instance. |
@@ -45,6 +49,23 @@ Everything under `/api` has a baseline limit, on top of the stricter limits some
 - Counters live in memory and start again when Tanoor restarts.
 - Addresses are only real behind your reverse proxy if you set `TANOOR_TRUSTED_PROXY=true` (and `TANOOR_CLIENT_IP_HEADER=CF-Connecting-IP` behind Cloudflare). Without it every visitor shares the proxy's address, and so one signed-out budget.
 - For an outer layer, add [Cloudflare rate limiting rules](https://developers.cloudflare.com/waf/rate-limiting-rules/) in front of Tanoor: they stop a flood before it reaches your server.
+
+## API tokens
+
+A cook can let a script or an AI assistant read their recipes with an API token. A token is a password with fewer permissions: it can do only what its scopes allow, and never more than its owner can. It sees exactly what the owner would see in the web app, so a Private recipe is a `404` to anyone else's token as it is to anyone else.
+
+- **Make one** in **Preferences → Data → API tokens**: name it, pick what it may do and when it expires. The secret (it starts with `tnr_`) is shown once. Tanoor keeps only a SHA-256 of it, so a lost token cannot be shown again; revoke it and make a new one. Each cook can hold 20 live tokens, and must have signed in within the last day to make one.
+- **Scopes.** Only `recipes:read` can be granted so far: read recipes, search, Explore, family trees, comments and ratings the owner can see, and recipe photos. Everything else (the account, tokens, backups, admin, households, calendar, meal plans, shopping, writes) is closed to tokens.
+- **Use it** with an `Authorization` header:
+
+  ```sh
+  curl -H "Authorization: Bearer tnr_..." https://recipes.example.com/api/recipes
+  ```
+
+- **Limits.** Each token may make `TANOOR_TOKEN_RATE_LIMIT_MINUTE` requests a minute and `TANOOR_TOKEN_RATE_LIMIT_DAY` a UTC day, counted in Postgres so they survive a restart. Responses carry `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` for the tighter of the two windows, and a `429` adds `Retry-After`. Token requests also count against the baseline `/api` limit in their own bucket, not the owner's session or address. Too many wrong secrets from one address in a minute get a `429` too.
+- **Revoking.** Revoking a token, deleting its owner or banning them stops it at once. Backups do not carry tokens: after a restore everyone makes new ones.
+- **Outer layer.** [Cloudflare rate limiting rules](https://developers.cloudflare.com/waf/rate-limiting-rules/) in front of Tanoor remain the first line against floods; token limits are the second.
+- Serve Tanoor over HTTPS: the token travels with every request.
 
 ## Calendar apps
 
