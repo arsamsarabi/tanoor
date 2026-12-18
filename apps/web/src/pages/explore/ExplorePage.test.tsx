@@ -96,7 +96,7 @@ test('the sort and filters come from the URL, and changing the sort sends it to 
   const first = new URL(api.requests.find((r) => r.url.includes('/explore?'))?.url ?? '').searchParams;
   expect(first.get('sort')).toBe('adapted');
   expect(first.getAll('diet')).toEqual(['VeganDiet']);
-  expect(screen.getByRole('combobox', { name: 'Sort by' }).textContent).toContain('Most adapted');
+  expect(screen.getByRole('combobox', { name: 'Sort by' }).textContent).toContain('Most remixed');
   await userEvent.click(screen.getByRole('combobox', { name: 'Sort by' }));
   await userEvent.click(await screen.findByRole('option', { name: 'Newest' }));
   await waitFor(() => expect(router.state.location.search).toEqual({ diet: ['VeganDiet'] }));
