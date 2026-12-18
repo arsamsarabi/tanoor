@@ -57,6 +57,8 @@ export interface SignUpInput extends Credentials {
   readonly household?: string | undefined;
   /** Sent as `x-tanoor-setup-code` (the first account only). */
   readonly setupCode?: string;
+  /** Turnstile's token, on an instance that asks for one. */
+  readonly captcha?: string;
 }
 
 /** Resolves with Better Auth's sign-up body; `token` is null while the email still needs confirming. */
@@ -70,11 +72,13 @@ export function useSignUp(): UseMutationResult<{ token: string | null }, AuthErr
       invite,
       household,
       setupCode,
+      captcha,
     }: SignUpInput): Promise<{ token: string | null }> => {
       const headers: Record<string, string> = {};
       if (invite) headers['x-tanoor-invite'] = invite;
       if (household) headers['x-tanoor-household-invite'] = household;
       if (setupCode) headers['x-tanoor-setup-code'] = setupCode;
+      if (captcha) headers['x-captcha-response'] = captcha;
       return unwrap(await authClient.signUp.email({ name, email, password }, { headers }));
     },
     // Returned, so the mutation stays pending until the session is fetched; a failure there becomes its error.
@@ -128,6 +132,8 @@ export function useRefreshSessionOnMount(enabled: boolean): void {
 export interface AdminInput extends Credentials {
   readonly name: string;
   readonly setupCode: string;
+  /** Turnstile's token, on an instance that asks for one. */
+  readonly captcha?: string;
 }
 
 /**
@@ -143,11 +149,11 @@ export function useCreateAdmin(): UseMutationResult<unknown, AuthError, AdminInp
   const created = useRef(false);
   const [accountCreated, setAccountCreated] = useState(false);
   const mutation = useMutation<unknown, AuthError, AdminInput>({
-    mutationFn: async ({ name, email, password, setupCode }: AdminInput): Promise<unknown> => {
+    mutationFn: async ({ name, email, password, setupCode, captcha }: AdminInput): Promise<unknown> => {
       if (!created.current) {
-        const signedUp = unwrap(
-          await authClient.signUp.email({ name, email, password }, { headers: { 'x-tanoor-setup-code': setupCode } }),
-        );
+        const headers: Record<string, string> = { 'x-tanoor-setup-code': setupCode };
+        if (captcha) headers['x-captcha-response'] = captcha;
+        const signedUp = unwrap(await authClient.signUp.email({ name, email, password }, { headers }));
         created.current = true;
         setAccountCreated(true);
         // A token means sign-up already made a session; signing in again would make a duplicate.

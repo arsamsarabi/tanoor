@@ -35,6 +35,7 @@ const auth = createAuth(db, {
   setupGate,
   sendMail,
   requireEmailVerification: config.requireEmailVerification,
+  turnstileSecretKey: config.turnstile?.secretKey,
 });
 // Show the code at start while the instance has no admin, so the operator finds it in the log.
 if ((await repo.countUsers(db)) === 0) setupGate.current();
@@ -48,6 +49,7 @@ const app = createApp({
   sendMail,
   requireEmailVerification: config.requireEmailVerification,
   trustedProxy: config.trustedProxy,
+  captchaSiteKey: config.turnstile?.siteKey,
   softLimits: config.softLimits,
   enqueueImport: async (tx: Executor, importId: string): Promise<void> => {
     const payload: RecipeImportPayload = { importId };

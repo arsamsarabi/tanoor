@@ -41,6 +41,8 @@ export interface AppDeps {
   /** The mailer, when email is set up: password reset is offered and household invites can be emailed. */
   readonly sendMail?: SendMail;
   readonly requireEmailVerification?: boolean;
+  /** Turnstile's public key; the sign-up forms show the check when it is set. */
+  readonly captchaSiteKey?: string | undefined;
   /** TANOOR_TRUSTED_PROXY. */
   readonly trustedProxy?: boolean;
   /** Warn-only limits on accounts and photo bytes (0 = off). */
@@ -65,6 +67,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
             appUrl: deps.appUrl,
             emailEnabled: Boolean(deps.sendMail),
             requireEmailVerification: Boolean(deps.requireEmailVerification),
+            captchaSiteKey: deps.captchaSiteKey,
           }
         : undefined,
     ),

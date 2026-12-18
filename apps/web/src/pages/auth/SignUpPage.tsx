@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
-import type { FormEvent, ReactElement, ReactNode } from 'react';
+import { type FormEvent, type ReactElement, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AuthCard, FormError, InstanceGate, TextField } from '@/components';
+import { AuthCard, Captcha, FormError, InstanceGate, TextField } from '@/components';
 import { Button } from '@/components/ui/button';
 import { type PublicInstance, useSignUp } from '@/hooks';
 import { authErrorMessage } from './auth-error';
@@ -17,6 +17,7 @@ export function SignUpPage({
 }): ReactElement {
   const { t } = useTranslation();
   const signUp = useSignUp();
+  const [captcha, setCaptcha] = useState('');
 
   const footer = (
     <>
@@ -43,7 +44,9 @@ export function SignUpPage({
       password: field(f, 'password'),
       invite,
       household,
+      captcha,
     });
+    setCaptcha('');
   };
 
   return (
@@ -90,7 +93,15 @@ export function SignUpPage({
                 label={t('auth.password')}
                 hint={t('auth.passwordHint')}
               />
-              <Button type="submit" className="h-11 w-full" disabled={signUp.isPending}>
+              {instance.captchaSiteKey ? (
+                // A new widget for each attempt: its token is spent even when sign-up is refused.
+                <Captcha key={signUp.submittedAt} siteKey={instance.captchaSiteKey} onToken={setCaptcha} />
+              ) : null}
+              <Button
+                type="submit"
+                className="h-11 w-full"
+                disabled={signUp.isPending || Boolean(instance.captchaSiteKey && !captcha)}
+              >
                 {signUp.isPending ? t('auth.signUp.pending') : t('auth.signUp.submit')}
               </Button>
             </form>

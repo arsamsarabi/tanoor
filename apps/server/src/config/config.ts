@@ -30,6 +30,9 @@ const Env = z
     TANOOR_MAIL_FROM: z.preprocess(blankIsUnset, z.string().trim().min(1).optional()),
     // New accounts confirm their email before signing in. Defaults to true with email, false without.
     TANOOR_REQUIRE_EMAIL_VERIFICATION: z.preprocess(blankIsUnset, bool.optional()),
+    // Cloudflare Turnstile check on sign-up. Set both, or neither.
+    TANOOR_TURNSTILE_SITE_KEY: z.preprocess(blankIsUnset, z.string().trim().min(1).optional()),
+    TANOOR_TURNSTILE_SECRET_KEY: z.preprocess(blankIsUnset, z.string().trim().min(1).optional()),
     // Behind your own reverse proxy: take the client address from X-Forwarded-For (for rate limits).
     TANOOR_TRUSTED_PROXY: z.preprocess(blankIsUnset, bool.default(false)),
     // Soft limits warn the admin; they never block anything. 0 switches a meter off.
@@ -52,8 +55,16 @@ const Env = z
     message: 'TANOOR_REQUIRE_EMAIL_VERIFICATION=true needs email: set TANOOR_SMTP_URL and TANOOR_MAIL_FROM',
     path: ['TANOOR_REQUIRE_EMAIL_VERIFICATION'],
   })
+  .refine((env) => !env.TANOOR_TURNSTILE_SITE_KEY === !env.TANOOR_TURNSTILE_SECRET_KEY, {
+    message: 'set both TANOOR_TURNSTILE_SITE_KEY and TANOOR_TURNSTILE_SECRET_KEY, or neither',
+    path: ['TANOOR_TURNSTILE_SECRET_KEY'],
+  })
   .transform((env) => ({
     ...env,
+    turnstile:
+      env.TANOOR_TURNSTILE_SITE_KEY && env.TANOOR_TURNSTILE_SECRET_KEY
+        ? { siteKey: env.TANOOR_TURNSTILE_SITE_KEY, secretKey: env.TANOOR_TURNSTILE_SECRET_KEY }
+        : null,
     smtp: env.TANOOR_SMTP_URL && env.TANOOR_MAIL_FROM ? { url: env.TANOOR_SMTP_URL, from: env.TANOOR_MAIL_FROM } : null,
     requireEmailVerification: env.TANOOR_REQUIRE_EMAIL_VERIFICATION ?? Boolean(env.TANOOR_SMTP_URL),
     trustedProxy: env.TANOOR_TRUSTED_PROXY,

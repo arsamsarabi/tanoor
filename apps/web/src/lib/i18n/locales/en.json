@@ -153,6 +153,7 @@
     "password": "Password",
     "name": "Your name",
     "passwordHint": "At least 10 characters.",
+    "captchaFailed": "The check that you're human didn't load. Turn off content blocking for this page and reload.",
     "signIn": {
       "title": "Sign in",
       "submit": "Sign in",

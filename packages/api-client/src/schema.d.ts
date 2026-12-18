@@ -1259,6 +1259,7 @@ export interface components {
             passwordReset: boolean;
             emailVerification: boolean;
             features: components["schemas"]["Features"];
+            captchaSiteKey: string | null;
         };
         Features: {
             subscriptions: boolean;
