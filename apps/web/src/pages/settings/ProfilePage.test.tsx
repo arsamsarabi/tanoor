@@ -50,3 +50,23 @@ test('deleting the account asks for the password and sends it', async () => {
   await userEvent.click(confirm);
   await waitFor(() => expect(net.requests.some((r) => r.url.includes('delete-user'))).toBe(true));
 });
+
+test('the public page saves an address and turns on together', async () => {
+  let saved = { name: 'Ada', bio: '', image: null, handle: null as string | null, profilePublic: false };
+  const net = fakeApi({
+    '/api/auth/get-session': signedOut,
+    '/api/me/profile': async (req) => {
+      if (req.method === 'PATCH') saved = { ...saved, ...((await req.json()) as object) };
+      return Response.json(saved);
+    },
+  });
+  renderWithProviders(<ProfilePage />);
+  const toggle = await screen.findByRole('switch', { name: 'Show my public page' });
+  expect(toggle.hasAttribute('disabled')).toBe(true);
+  await userEvent.type(screen.getByLabelText('Address'), ' Ada-Cooks ');
+  await userEvent.click(screen.getByRole('switch', { name: 'Show my public page' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Save public page' }));
+  await waitFor(() => expect(saved.profilePublic).toBe(true));
+  expect(saved.handle).toBe('ada-cooks');
+  expect(net.requests.filter((r) => r.method === 'PATCH')).toHaveLength(1);
+});

@@ -1,5 +1,6 @@
 import { z } from '@hono/zod-openapi';
 import { MEASUREMENTS } from '@tanoor/core/instance';
+import { handleProblem } from '@tanoor/core/profiles';
 import { ALLERGENS, RESTRICTED_DIETS } from '@tanoor/core/recipes';
 
 /** The cook's own diets and allergens, in the recipe vocabulary. */
@@ -21,10 +22,40 @@ const bio = z.string().trim().max(500);
 /** A media id of one of your own uploads; null shows your initials. */
 const image = z.uuid().nullable();
 
-/** How you appear: name, a short bio and a photo. */
-export const Profile = z.object({ name: z.string(), bio: z.string(), image: z.string().nullable() }).openapi('Profile');
+export const HANDLE_MESSAGES = {
+  length: 'The address must be 3 to 30 characters.',
+  shape: 'The address can use lowercase letters, digits and single hyphens.',
+  reserved: 'That address is reserved.',
+} as const;
+
+/** The public address, in lowercase; the pattern and the reserved words are the core rule. */
+const handle = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .superRefine((value, ctx) => {
+    const problem = handleProblem(value);
+    if (problem) ctx.addIssue({ code: 'custom', message: HANDLE_MESSAGES[problem] });
+  });
+
+/** How you appear: name, a short bio, a photo, and your public page when it is on. */
+export const Profile = z
+  .object({
+    name: z.string(),
+    bio: z.string(),
+    image: z.string().nullable(),
+    handle: z.string().nullable(),
+    profilePublic: z.boolean(),
+  })
+  .openapi('Profile');
 
 export const ProfilePatch = z
-  .object({ name: name.optional(), bio: bio.optional(), image: image.optional() })
+  .object({
+    name: name.optional(),
+    bio: bio.optional(),
+    image: image.optional(),
+    handle: handle.nullable().optional(),
+    profilePublic: z.boolean().optional(),
+  })
   .strict()
   .openapi('ProfilePatch');

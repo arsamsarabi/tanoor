@@ -7,6 +7,9 @@ import { errorResponses as errors, jsonBody, jsonContent, newApi, writeLimit } f
 import { PHOTO_UNAVAILABLE } from '@/recipes/recipes-service';
 import { Onboarding, Preferences, Profile, ProfilePatch } from './schemas';
 
+export const HANDLE_TAKEN = 'That address is already taken.';
+export const HANDLE_NEEDED = 'Choose an address before turning your page on.';
+
 const tags: string[] = ['Preferences'];
 const signedIn = { 401: errors[401], 403: errors[403] } as const;
 
@@ -26,7 +29,13 @@ const r = {
     tags,
     summary: 'Change your name, bio or photo',
     request: jsonBody(ProfilePatch),
-    responses: { 200: jsonContent(Profile, 'Your profile'), 400: errors[400], ...signedIn, 413: errors[413] },
+    responses: {
+      200: jsonContent(Profile, 'Your profile'),
+      400: errors[400],
+      ...signedIn,
+      409: errors[409],
+      413: errors[413],
+    },
   }),
   get: createRoute({
     method: 'get',
@@ -93,7 +102,13 @@ export function preferencesApi(deps?: {
         const asset = await repo.findAsset(db(), patch.image);
         if (asset?.ownerUserId !== c.var.userId) return c.json({ error: PHOTO_UNAVAILABLE }, 400);
       }
-      await repo.updateProfile(db(), c.var.userId, patch);
+      const before = await profile(c.var.userId);
+      const after = { ...before, ...patch };
+      // A page with no address has nowhere to live.
+      if (after.profilePublic && !after.handle) return c.json({ error: HANDLE_NEEDED }, 400);
+      if ((await repo.updateProfile(db(), c.var.userId, patch)) === 'handle-taken') {
+        return c.json({ error: HANDLE_TAKEN }, 409);
+      }
       return c.json(await profile(c.var.userId), 200);
     })
     .openapi(r.get, async (c) => c.json(await repo.findPreferences(db(), c.var.userId), 200))

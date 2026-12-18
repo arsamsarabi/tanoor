@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { type ChangeEvent, type FormEvent, type MouseEvent, type ReactElement, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError, LoadError, Page, SectionTabs, TextField } from '@/components';
@@ -17,6 +18,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { UserAvatar } from '@/components/user-avatar';
 import { type Profile, useChangePassword, useDeleteAccount, useProfile, useSaveProfile, useSession } from '@/hooks';
@@ -88,6 +90,56 @@ function DetailsForm({ saved }: { readonly saved: Profile }): ReactElement {
         <Button type="submit" className="h-11 px-6" disabled={!changed || save.isPending}>
           {save.isPending ? t('profile.saving') : t('profile.save')}
         </Button>
+        <p role="status" className="text-small text-muted-foreground">
+          {save.isSuccess && !changed ? t('profile.saved') : ''}
+        </p>
+      </div>
+    </form>
+  );
+}
+
+function PublicPage({ saved }: { readonly saved: Profile }): ReactElement {
+  const { t } = useTranslation();
+  const switchId = useId();
+  const save = useSaveProfile();
+  const [handle, setHandle] = useState(saved.handle ?? '');
+  const [on, setOn] = useState(saved.profilePublic);
+  const clean = handle.trim().toLowerCase();
+  const changed = clean !== (saved.handle ?? '') || on !== saved.profilePublic;
+  const submit = (e: FormEvent): void => {
+    e.preventDefault();
+    save.mutate({ handle: clean || null, profilePublic: on && clean !== '' });
+  };
+  return (
+    <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+      <TextField
+        label={t('profile.public.handle')}
+        autoComplete="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        maxLength={30}
+        hint={t('profile.public.handleHint')}
+        value={handle}
+        onChange={(e: ChangeEvent<HTMLInputElement>): void => setHandle(e.currentTarget.value)}
+      />
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <Label htmlFor={switchId} className="text-base">
+          {t('profile.public.show')}
+        </Label>
+        <Switch id={switchId} checked={on} disabled={!clean} onCheckedChange={setOn} />
+      </div>
+      {save.isError ? <FormError message={save.error.message} /> : null}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" className="h-11 px-6" disabled={!changed || save.isPending}>
+          {save.isPending ? t('profile.saving') : t('profile.public.save')}
+        </Button>
+        {saved.profilePublic && saved.handle && !changed ? (
+          <Button asChild variant="link" className="h-11 px-0">
+            <Link to="/u/$handle" params={{ handle: saved.handle }}>
+              {t('profile.public.view')}
+            </Link>
+          </Button>
+        ) : null}
         <p role="status" className="text-small text-muted-foreground">
           {save.isSuccess && !changed ? t('profile.saved') : ''}
         </p>
@@ -227,6 +279,9 @@ export function ProfilePage(): ReactElement {
           <SettingsCard title={t('profile.title')} description={t('profile.intro')}>
             <ProfilePhoto profile={profile.data} />
             <DetailsForm saved={profile.data} />
+          </SettingsCard>
+          <SettingsCard title={t('profile.public.title')} description={t('profile.public.intro')}>
+            <PublicPage saved={profile.data} />
           </SettingsCard>
           <SettingsCard title={t('profile.password.title')} description={t('profile.password.intro')}>
             <PasswordForm />

@@ -13,6 +13,7 @@
     "./log": "./src/log/index.ts",
     "./meal-plans": "./src/meal-plans/index.ts",
     "./media": "./src/media/index.ts",
+    "./profiles": "./src/profiles/index.ts",
     "./recipes": "./src/recipes/index.ts",
     "./shopping": "./src/shopping/index.ts"
   },

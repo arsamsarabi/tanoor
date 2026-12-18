@@ -90,6 +90,7 @@ function conditions(scope: SearchScope, f: RecipeFilters): (SQL | undefined)[] {
   const ownTags = sql`(select to_tsvector('simple', coalesce(string_agg(${tags.name}, ' '), '')) from ${recipeTags} join ${tags} on ${tags.id} = ${recipeTags.tagId} where ${recipeTags.recipeId} = ${recipes.id} and ${tags.ownerUserId} = ${userId})`;
   return [
     scopeCondition(scope, Boolean(f.favourite)),
+    f.authorId ? eq(recipes.ownerUserId, f.authorId) : undefined,
     text
       ? userId
         ? sql`(${recipes.searchVector} || ${ownTags}) @@ ${text}`

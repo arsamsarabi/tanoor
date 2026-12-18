@@ -691,7 +691,7 @@
   },
   "profile": {
     "title": "Your profile",
-    "intro": "Your name shows on recipes you share. Your photo and bio are only visible to you for now.",
+    "intro": "Your name shows on recipes you share. Your photo and bio stay private unless you turn on your public page below.",
     "loadError": "Couldn't load your profile.",
     "photo": {
       "add": "Add a photo",
@@ -706,6 +706,15 @@
     "save": "Save profile",
     "saving": "Saving…",
     "saved": "Profile saved.",
+    "public": {
+      "title": "Your public page",
+      "intro": "A page anyone who can open Explore can visit, with your name, photo, bio and Public recipes. Off until you turn it on.",
+      "handle": "Address",
+      "handleHint": "3 to 30 lowercase letters, digits or hyphens. Your page lives at /u/ followed by this.",
+      "show": "Show my public page",
+      "save": "Save public page",
+      "view": "View my page"
+    },
     "password": {
       "title": "Password",
       "intro": "Changing it signs you out on your other devices.",
@@ -1520,5 +1529,12 @@
       "open": "Open list",
       "expired": "{{item}} · expired"
     }
+  },
+  "publicProfile": {
+    "title": "Cook",
+    "recipes": "Public recipes",
+    "empty": "{{name}} hasn't made any recipes public yet.",
+    "notFound": "There is no page here. It may be turned off, or the address is wrong.",
+    "loadError": "Couldn't load this page."
   }
 }

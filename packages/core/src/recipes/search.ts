@@ -30,6 +30,8 @@ export interface RecipeFilters {
   categoryId?: string;
   tagId?: string;
   favourite?: boolean;
+  /** Only this cook's recipes: a public profile's list. */
+  authorId?: string;
 }
 
 export interface SearchPage {
