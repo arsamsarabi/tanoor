@@ -264,6 +264,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/views/recipes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tell the server a shared recipe was read. Counts once per visitor per day; never for its owner or a crawler. */
+        post: operations["recordRecipeView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/households": {
         parameters: {
             query?: never;
@@ -1294,6 +1311,7 @@ export interface components {
             emailVerification: boolean;
             features: components["schemas"]["Features"];
             captchaSiteKey: string | null;
+            viewCounts: boolean;
         };
         Features: {
             subscriptions: boolean;
@@ -1382,6 +1400,7 @@ export interface components {
             visibility: "private" | "unlisted" | "public";
             version: number;
             isOwner: boolean;
+            viewCount: number | null;
             hidden: boolean;
             isBasedOn: {
                 recipe: {
@@ -3042,6 +3061,44 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    recordRecipeView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Received */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

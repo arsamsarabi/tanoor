@@ -94,6 +94,7 @@ export function instanceApi(deps?: {
   emailEnabled: boolean;
   requireEmailVerification: boolean;
   captchaSiteKey?: string | undefined;
+  viewCounts: boolean;
 }): OpenAPIHono<UserVars> {
   const app = newApi<UserVars>();
   app.use('/admin/*', requireAdmin(deps?.auth));
@@ -108,6 +109,7 @@ export function instanceApi(deps?: {
           emailEnabled: d().emailEnabled,
           requireEmailVerification: d().requireEmailVerification,
           captchaSiteKey: d().captchaSiteKey,
+          viewCounts: d().viewCounts,
         }),
         200,
       ),

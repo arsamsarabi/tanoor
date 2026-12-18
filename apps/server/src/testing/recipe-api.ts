@@ -79,7 +79,12 @@ export interface RecipeApi {
 
 export function recipeApi(
   t: FreshDb,
-  opts: { requireEmailVerification?: boolean; sendMail?: SendMail } = {},
+  opts: {
+    requireEmailVerification?: boolean;
+    sendMail?: SendMail;
+    trustedProxy?: boolean;
+    viewCounts?: { enabled: boolean; secret: string };
+  } = {},
 ): RecipeApi {
   const storage = new LocalStorage(mkdtempSync(join(tmpdir(), 'tanoor-api-media-')));
   const enqueued: string[] = [];

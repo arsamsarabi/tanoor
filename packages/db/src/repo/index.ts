@@ -17,3 +17,4 @@ export * from './search';
 export * from './shopping';
 export * from './users';
 export * from './versions';
+export * from './views';

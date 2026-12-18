@@ -6,6 +6,7 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ### Added
 
+- View counts for shared recipes, shown to their owner: one view per visitor per day, real readers only (not crawlers, previews, scripts or the owner), no cookies and no third-party analytics. `TANOOR_VIEW_COUNTS=false` turns it off. See [view counts](./self-hosting/email-and-accounts.md#view-counts).
 - Delete your own account under Settings → Profile (password required). Your data, shared items and photo files go; households you leave keep an owner. The admin account can't be deleted. See [email and accounts](./self-hosting/email-and-accounts.md#deleting-an-account).
 - A public page for each cook, off until they turn it on under Settings → Profile: `/u/<address>` shows their name, photo, bio and Public recipes. See [public pages](./self-hosting/email-and-accounts.md#public-pages).
 - Link previews: a shared recipe or a public cook page shows its title, description and photo when the link is pasted into a chat or social site. A recipe's author links to their public page when it is on.

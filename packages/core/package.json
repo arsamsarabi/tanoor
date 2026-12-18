@@ -15,7 +15,8 @@
     "./media": "./src/media/index.ts",
     "./profiles": "./src/profiles/index.ts",
     "./recipes": "./src/recipes/index.ts",
-    "./shopping": "./src/shopping/index.ts"
+    "./shopping": "./src/shopping/index.ts",
+    "./views": "./src/views/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p .",

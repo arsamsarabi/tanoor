@@ -52,6 +52,8 @@ export const PublicInstance = z
     features: Features,
     /** Set when sign-up needs a Cloudflare Turnstile check. */
     captchaSiteKey: z.string().nullable(),
+    /** Whether views of shared recipes are counted, so the page knows to report them and to show the owner's count. */
+    viewCounts: z.boolean(),
   })
   .openapi('PublicInstance');
 

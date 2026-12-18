@@ -66,6 +66,17 @@ Each cook can switch on a public page under Settings → Profile. It lives at `/
 - Shared recipes and public pages carry preview tags (title, description and photo) for chat and social sites. `TANOOR_URL` must be your public address, or the preview links point at the wrong host.
 - A banned account's page disappears. Deleting an account removes its page.
 
+## View counts
+
+A cook sees how often their Public and Unlisted recipes were read, on the recipe page. Only the owner sees the number.
+
+- A view is a person who kept the recipe page on screen for about 5 seconds. Crawlers, link previews and scripts don't count, because they never run the page; neither do prefetches.
+- One visitor counts once a day for each recipe: a signed-in cook by account, anyone else by address. The server stores a keyed hash of the day and that value, not the address, so it can't be followed from one day to the next. Those hashes are deleted after a day and aren't in backups.
+- Never counted: the owner's own visits, Private recipes shared with a household, and recipes an admin has hidden.
+- No cookies, no third-party analytics. Set `TANOOR_VIEW_COUNTS=false` to stop counting; the counts kept so far stay.
+
+Two readers behind one shared address (an office, a household network) count as one, so the number errs low.
+
 ## Deleting an account
 
 People delete their own account under Settings → Profile, with their password. The admin can also remove an account. Either way:

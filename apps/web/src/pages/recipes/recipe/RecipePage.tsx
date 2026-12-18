@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
 import { ConverterSheet, FormError, LoadError, Page } from '@/components';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { type Recipe, useRecipe } from '@/hooks';
+import { type Recipe, useInstance, useRecipe, useRecordView } from '@/hooks';
 import { converterLines, photoUrl } from '@/services';
 import { ImportReview } from './ImportReview';
 import { OwnLabels } from './OrganiseActions';
@@ -95,8 +95,23 @@ function SourceLink({ url }: { readonly url: string | null }): ReactElement | nu
   );
 }
 
+/** For the owner of a shared recipe: how often it was read (a person, once a day, never themselves). */
+function ViewCount({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
+  const { t } = useTranslation();
+  if (recipe.viewCount === null || recipe.visibility === 'private') return null;
+  return (
+    <p>
+      {t(recipe.viewCount === 1 ? 'recipes.view.viewCountOne' : 'recipes.view.viewCountOther', {
+        count: recipe.viewCount,
+      })}
+    </p>
+  );
+}
+
 function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
+  const counting = Boolean(useInstance().data?.viewCounts);
+  useRecordView(recipe, counting);
   return (
     <article>
       <title>{recipe.name}</title>
@@ -118,6 +133,7 @@ function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
               <Author author={recipe.author} />
               {recipe.isOwner ? ` · ${t(`recipes.visibility.${recipe.visibility}`)}` : ''}
             </p>
+            {counting ? <ViewCount recipe={recipe} /> : null}
             <Attribution recipe={recipe} />
             <SourceLink url={recipe.isBasedOnUrl} />
             <OwnLabels recipe={recipe} />

@@ -34,6 +34,7 @@ export const instanceBody = (over: Record<string, unknown> = {}): Record<string,
   reportButton: false,
   passwordReset: true,
   emailVerification: false,
+  viewCounts: false,
   features: { subscriptions: false },
   ...over,
 });
