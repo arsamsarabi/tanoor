@@ -281,4 +281,29 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
   calendar_settings: z.object({ userId: text, timeZone: text }).strict(),
   user_follows: z.object({ userId: text, followsUserId: text, dateCreated: date }).strict(),
   user_blocks: z.object({ userId: text, blocksUserId: text, dateCreated: date }).strict(),
+  recipe_comments: z
+    .object({
+      id,
+      recipeId: id,
+      authorUserId: text,
+      parentCommentId: id.nullable(),
+      text,
+      dateCreated: date,
+      hiddenAt: date.nullable(),
+    })
+    .strict(),
+  comment_votes: z.object({ commentId: id, userId: text, value: z.union([z.literal(1), z.literal(-1)]) }).strict(),
+  recipe_votes: z.object({ recipeId: id, userId: text, value: z.union([z.literal(1), z.literal(-1)]) }).strict(),
+  comment_reports: z
+    .object({
+      id,
+      commentId: id,
+      reporterUserId: text,
+      reason: z.enum(REPORT_REASONS),
+      note: nullableText,
+      status: z.enum(REPORT_STATUSES),
+      dateCreated: date,
+      dateResolved: date.nullable(),
+    })
+    .strict(),
 };

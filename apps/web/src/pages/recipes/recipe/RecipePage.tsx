@@ -8,6 +8,7 @@ import { ConverterSheet, FormError, LoadError, Page } from '@/components';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { type Recipe, useInstance, useRecipe, useRecordView } from '@/hooks';
 import { converterLines, photoUrl } from '@/services';
+import { Comments } from './Comments';
 import { ImportReview } from './ImportReview';
 import { OwnLabels } from './OrganiseActions';
 import { RecipeActions } from './RecipeActions';
@@ -144,6 +145,7 @@ function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
         actions={<RecipeActions recipe={recipe} />}
         ingredientsAction={<ConverterSheet lines={converterLines(recipe.recipeIngredient)} className="h-11 px-3" />}
       />
+      <Comments recipe={recipe} />
     </article>
   );
 }

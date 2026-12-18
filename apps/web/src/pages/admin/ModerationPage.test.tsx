@@ -75,3 +75,26 @@ test('a load failure offers Try again', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByText('Nothing to review.')).toBeTruthy();
 });
+
+test('a reported comment appears in its own list, and Hide calls the comment route', async () => {
+  const CID = '1c2d3e4f-0a1b-4c5d-8e9f-a0b1c2d3e4f5';
+  const fake = fakeApi({
+    '/api/admin/moderation': () => Response.json([]),
+    '/api/admin/comments': () =>
+      Response.json([
+        {
+          comment: { id: CID, text: 'Buy my stuff', authorName: 'Eve' },
+          recipe: { id: ID, name: 'Pancakes' },
+          hidden: false,
+          openReports: 1,
+          reports: [{ reason: 'spam', note: null, date: '2026-12-10T10:00:00.000Z' }],
+        },
+      ]),
+    [`/api/admin/comments/${CID}/hidden`]: () => new Response(null, { status: 204 }),
+  });
+  renderWithProviders(<ModerationPage />);
+  expect(await screen.findByText('Buy my stuff')).toBeTruthy();
+  await userEvent.click(screen.getByRole('button', { name: 'Hide' }));
+  const sent = fake.requests.find((r) => r.url.endsWith(`/admin/comments/${CID}/hidden`));
+  expect(await sent?.json()).toEqual({ hidden: true });
+});

@@ -95,6 +95,17 @@ export function checkRelations(t: repo.BackupRows, mediaKeys: readonly string[])
   refers('a follow', t.user_follows, 'followsUserId', users);
   refers('a block', t.user_blocks, 'userId', users);
   refers('a block', t.user_blocks, 'blocksUserId', users);
+  const comments = ids(t.recipe_comments, 'id');
+  unique('comments', t.recipe_comments, 'id');
+  refers('a comment', t.recipe_comments, 'recipeId', recipes);
+  refers('a comment', t.recipe_comments, 'authorUserId', users);
+  refers('a comment', t.recipe_comments, 'parentCommentId', comments, true);
+  refers('a comment vote', t.comment_votes, 'commentId', comments);
+  refers('a comment vote', t.comment_votes, 'userId', users);
+  refers('a recipe vote', t.recipe_votes, 'recipeId', recipes);
+  refers('a recipe vote', t.recipe_votes, 'userId', users);
+  refers('a comment report', t.comment_reports, 'commentId', comments);
+  refers('a comment report', t.comment_reports, 'reporterUserId', users);
 
   const variantKeys = new Set(t.media_variants.map((v) => v.storageKey));
   if (variantKeys.size !== t.media_variants.length) fail('two photo files share one storage key');

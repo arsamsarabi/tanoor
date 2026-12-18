@@ -31,6 +31,18 @@ With **Let cooks follow each other** on (Admin → Settings → Community), a co
 - **Turning the switch off** leaves the follows in place but stops them counting: a Followers recipe then opens for its owner and its household only, until you turn it back on. The switch starts on for community instances and off for a personal one. Instances upgraded from an earlier version start with it off.
 - Backups carry follows and blocks; restoring a backup restores them.
 
+## Comments and votes
+
+With the same switch on, cooks can comment on Public, Unlisted and Followers recipes and vote on them. Private recipes take neither.
+
+- **Who can read.** Anyone who can open the recipe, including a signed-out visitor on a Public or Unlisted one. Comments are never in link previews, search results or the page's structured data.
+- **Who can write.** Signed-in cooks who can open the recipe and are not blocked by its owner (or by the author they reply to). Plain text, up to 2,000 characters, one level of replies, 10 comments a minute per cook.
+- **Voting.** One up or down vote per cook on a recipe or a comment, never on your own. Pressing the same vote again takes it back. Votes are counts only: nobody sees who voted.
+- **Deleting.** The comment's author, the recipe's owner and the admin can delete a comment and its replies. A cook who deletes their account takes their comments and votes with them.
+- **Reports.** With the **Report button** on, any cook can report someone else's comment. Reported comments appear under **Reported comments** in the Moderation tab: **Hide** keeps it visible to its author only, **Dismiss reports** keeps it, **Remove** deletes it.
+- **Blocking.** A cook's block hides the blocked person's comments from them and stops that person from commenting on the blocker's recipes. Everyone else still sees the comments.
+- **Switching it off.** With the social switch off, comments and votes are hidden and can't be added; a cook can still delete their own comments. Turning it back on restores them.
+
 ## Moderation minimum
 
 - Keep the **Report button** on. Signed-in cooks can report another person's recipe. Reports land in the **Moderation** tab under your avatar, where **Hide** removes a recipe from everyone but its owner, **Dismiss reports** keeps it and **Remove** deletes it for good.

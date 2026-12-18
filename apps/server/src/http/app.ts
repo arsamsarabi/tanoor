@@ -9,6 +9,7 @@ import { backupApi } from '@/backup';
 import { calendarApi, davRoutes, feedRoutes } from '@/calendar';
 import { cookingNotesApi } from '@/cooking-notes';
 import type { SendMail } from '@/email';
+import { engagementApi } from '@/engagement';
 import { exportApi } from '@/export';
 import { householdsApi } from '@/households';
 import { type EnqueueImport, importsApi } from '@/imports';
@@ -106,6 +107,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   api.route('/', searchApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
   api.route('/', profilesApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
   api.route('/', socialApi(userDeps));
+  api.route('/', engagementApi(userDeps));
   api.route('/', shoppingApi(userDeps));
   api.route('/', mealPlanApi(userDeps));
   api.route('/', calendarApi(userDeps && deps.appUrl ? { ...userDeps, appUrl: deps.appUrl } : undefined));

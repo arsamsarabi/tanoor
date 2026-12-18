@@ -15,7 +15,14 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { type ModerationItem, useModerate, useModerationQueue } from '@/hooks';
+import {
+  type CommentModerationItem,
+  type ModerationItem,
+  useCommentQueue,
+  useModerate,
+  useModerateComment,
+  useModerationQueue,
+} from '@/hooks';
 
 const formatDate = (iso: string): string =>
   new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(iso));
@@ -128,6 +135,98 @@ function Item({ item }: { readonly item: ModerationItem }): ReactElement {
   );
 }
 
+function CommentItem({ item }: { readonly item: CommentModerationItem }): ReactElement {
+  const { t } = useTranslation();
+  const moderate = useModerateComment();
+  const { comment, recipe } = item;
+  const act = (kind: 'hide' | 'unhide' | 'dismiss' | 'remove'): void => moderate.mutate({ id: comment.id, kind });
+  return (
+    <li className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card md:p-6">
+      <div className="flex flex-col gap-1">
+        <p className="text-small text-muted-foreground">
+          {t('moderation.by', { name: comment.authorName })} ·{' '}
+          <Link
+            to="/recipes/$recipeId"
+            params={{ recipeId: recipe.id }}
+            className="rounded-sm underline outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            {t('moderation.onRecipe', { name: recipe.name })}
+          </Link>
+          {item.hidden ? ` · ${t('moderation.hidden')}` : ''}
+        </p>
+        <p className="whitespace-pre-wrap break-words">{comment.text}</p>
+      </div>
+      {item.reports.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <h3 className="text-group text-muted-foreground">{t('moderation.reports', { count: item.openReports })}</h3>
+          <ul className="flex flex-col gap-2">
+            {item.reports.map((r, i: number) => (
+              <li key={i} className="text-small">
+                <span className="font-semibold">{t(`moderation.reasons.${r.reason}`)}</span> · {formatDate(r.date)}
+                {r.note ? <span className="block whitespace-pre-wrap text-muted-foreground">{r.note}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {moderate.isError ? <FormError message={t('moderation.actionError')} /> : null}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 px-4"
+          disabled={moderate.isPending}
+          onClick={() => act(item.hidden ? 'unhide' : 'hide')}
+        >
+          {item.hidden ? <IconEye aria-hidden /> : <IconEyeOff aria-hidden />}
+          {item.hidden ? t('moderation.unhide') : t('moderation.hide')}
+        </Button>
+        {item.openReports > 0 ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 px-4"
+            disabled={moderate.isPending}
+            onClick={() => act('dismiss')}
+          >
+            {t('moderation.dismiss')}
+          </Button>
+        ) : null}
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 px-4"
+          disabled={moderate.isPending}
+          onClick={() => act('remove')}
+        >
+          <IconTrash aria-hidden />
+          {t('moderation.remove')}
+        </Button>
+      </div>
+    </li>
+  );
+}
+
+function CommentQueue(): ReactElement | null {
+  const { t } = useTranslation();
+  const queue = useCommentQueue();
+  // Quiet until a comment is reported or hidden: instances without social never show it.
+  if (!queue.data?.length) return null;
+  return (
+    <section aria-labelledby="comment-queue" className="flex flex-col gap-4">
+      <h2 id="comment-queue" className="font-heading text-section">
+        {t('moderation.commentsTitle')}
+      </h2>
+      <p className="text-body text-muted-foreground">{t('moderation.commentsIntro')}</p>
+      <ul className="flex flex-col gap-4">
+        {queue.data.map((item: CommentModerationItem) => (
+          <CommentItem key={item.comment.id} item={item} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function QueueSkeleton(): ReactElement {
   return (
     <ContentSkeleton>
@@ -160,6 +259,7 @@ export function ModerationPage(): ReactElement {
       ) : (
         <QueueSkeleton />
       )}
+      <CommentQueue />
     </Page>
   );
 }
