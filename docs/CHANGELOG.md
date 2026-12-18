@@ -6,6 +6,7 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ### Added
 
+- Explore's **Show** filter gains **Remixes of mine**: Public recipes other cooks adapted from one of your own and shared. It needs no social switch.
 - Explore has a **Show** choice beside the filters and sorts: Everyone (the default), Following (Public and Followers recipes from the cooks you follow, newest first; needs the social switch) and Hearted (Public recipes you hearted). Your choice is saved. A new **Popular lately** sort ranks recipes by hearts in the last 14 days and works with every Show value and filter. Diet prefer, hide and warn on the feed is not part of this change.
 - Family tree for a recipe: from its page, **See the family tree** shows the recipes it was adapted from and every adaptation of it, many generations deep, at `/recipes/<id>/family`. You only ever see recipes you may open, and a recipe you can't see leaves no gap or count behind. Large families are cut at 200 recipes with a note.
 - Ratings on shared recipes: 1 to 5 stars with a few optional words, one per cook, never on your own recipe. The recipe shows the average and who rated it, kept apart from comments. You can change or take back your rating, and report someone else's; the admin can hide or remove reported ratings from the Moderation tab. Same rules as comments: needs the social switch, a recipe you can open, and no block with its owner.

@@ -2482,7 +2482,7 @@ export interface components {
         };
         ExploreShow: {
             /** @enum {string} */
-            show: "everyone" | "following" | "hearted";
+            show: "everyone" | "following" | "hearted" | "remixes";
         };
         Onboarding: {
             done: boolean;
@@ -6006,7 +6006,7 @@ export interface operations {
                 limit?: number;
                 offset?: number | null;
                 sort?: "newest" | "updated" | "favourited" | "adapted" | "popular";
-                show?: "everyone" | "following" | "hearted";
+                show?: "everyone" | "following" | "hearted" | "remixes";
             };
             header?: never;
             path?: never;

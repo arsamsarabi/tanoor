@@ -131,6 +131,7 @@ test('Show offers Following only with social on, saves the choice and sends it t
     'Everyone',
     'Following',
     'Hearted',
+    'Remixes of mine',
   ]);
   await userEvent.click(screen.getByRole('option', { name: 'Hearted' }));
   await waitFor(() => expect(saved).toBe('hearted'));
@@ -148,7 +149,11 @@ test('Show hides Following with social off, and a visitor gets no Show at all', 
   });
   const { unmount } = renderWithProviders(<ExplorePage />);
   await userEvent.click(await screen.findByRole('combobox', { name: 'Show' }));
-  expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual(['Everyone', 'Hearted']);
+  expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual([
+    'Everyone',
+    'Hearted',
+    'Remixes of mine',
+  ]);
   unmount();
   fakeApi({ '/api/explore': () => page([recipe('Dal')]), '/api/auth/get-session': signedOut });
   renderWithProviders(<ExplorePage />);

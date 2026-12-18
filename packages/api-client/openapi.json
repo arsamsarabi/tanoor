@@ -3499,7 +3499,8 @@
             "enum": [
               "everyone",
               "following",
-              "hearted"
+              "hearted",
+              "remixes"
             ]
           }
         },
@@ -8483,7 +8484,8 @@
               "enum": [
                 "everyone",
                 "following",
-                "hearted"
+                "hearted",
+                "remixes"
               ],
               "default": "everyone"
             },

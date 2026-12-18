@@ -23,8 +23,8 @@ const DAY = 86_400_000;
 test('every Show value has a need row, and the UI offers what the viewer can use', () => {
   expect(Object.keys(EXPLORE_SHOW_NEEDS).sort()).toEqual([...EXPLORE_SHOWS].sort());
   expect(availableShows({ signedIn: false, social: true })).toEqual(['everyone']);
-  expect(availableShows({ signedIn: true, social: false })).toEqual(['everyone', 'hearted']);
-  expect(availableShows({ signedIn: true, social: true })).toEqual(['everyone', 'following', 'hearted']);
+  expect(availableShows({ signedIn: true, social: false })).toEqual(['everyone', 'hearted', 'remixes']);
+  expect(availableShows({ signedIn: true, social: true })).toEqual(['everyone', 'following', 'hearted', 'remixes']);
 });
 
 describe.skipIf(!testDatabaseUrl)('Explore Show and Popular lately', () => {
@@ -169,5 +169,38 @@ describe.skipIf(!testDatabaseUrl)('Explore Show and Popular lately', () => {
     // No recent hearts at all: newest first.
     await t.pool.query('delete from recipe_favourites');
     expect(await list('f', 'everyone', 'popular')).toEqual(['p public', 'o public']);
+  });
+
+  test("Remixes: Public adaptations by other cooks of the viewer's own recipes, nothing else", async () => {
+    const remix = async (
+      name: string,
+      owner: string,
+      parent: string,
+      visibility = 'public',
+      hidden = false,
+    ): Promise<void> => {
+      await add(name, owner, visibility, '2026-04-01', hidden);
+      await t.pool.query('update recipes set parent_recipe_id = $1 where id = $2', [ids[parent], ids[name]]);
+    };
+    await remix('remix by s', 's', 'o public');
+    await remix('remix of followers by f', 'f', 'o followers'); // Public remix of a Followers recipe: listed, it is public
+    await remix('remix unlisted', 's', 'o public', 'unlisted');
+    await remix('remix private', 's', 'o public', 'private');
+    await remix('remix hidden', 's', 'o public', 'public', true);
+    await remix('remix by blocked', 'bf', 'o public');
+    await remix('own remix', 'o', 'o public'); // your own adaptation is not "of yours" by someone else
+    await remix('remix of other', 's', 'p public'); // adapted from p's recipe, not o's
+    await t.pool.query('update recipes set parent_recipe_id = $1 where id = $2', [
+      crypto.randomUUID(),
+      ids['remix of other'],
+    ]); // original deleted
+    expect((await list('o', 'remixes')).sort()).toEqual(['remix by s', 'remix of followers by f']);
+    // For anyone else it is their own remixes: s has none, and a visitor sees nothing.
+    expect(await list('s', 'remixes')).toEqual([]);
+    expect(await list(null, 'remixes')).toEqual([]);
+    expect(await list('p', 'remixes')).toEqual([]);
+    // Works with the sorts and filters like every Show value.
+    expect((await list('o', 'remixes', 'popular')).sort()).toEqual(['remix by s', 'remix of followers by f']);
+    expect(await list('o', 'remixes', 'newest', { diet: ['VeganDiet'] })).toHaveLength(2);
   });
 });
