@@ -687,6 +687,19 @@
         }
       }
     },
+    "family": {
+      "title": "Family tree",
+      "open": "See the family tree",
+      "ancestor": "Earlier recipe",
+      "self": "This recipe",
+      "adaptation": "Adaptation",
+      "hideOne": "Hide the adaptation of {{name}}",
+      "hideOther": "Hide the {{count}} adaptations of {{name}}",
+      "showOne": "Show the adaptation of {{name}}",
+      "showOther": "Show the {{count}} adaptations of {{name}}",
+      "more": "More recipes in this family are not shown here.",
+      "loadError": "Could not load the family tree."
+    },
     "history": {
       "title": "Version history",
       "back": "Back to the recipe",

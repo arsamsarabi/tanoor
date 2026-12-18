@@ -184,3 +184,14 @@ export function useDeleteRecipe(id: string) {
     },
   });
 }
+
+export type Family = Schemas['Family'];
+export type FamilyNode = Schemas['FamilyNode'];
+
+/** A recipe's adaptation family tree, as far as this viewer may see it. Works signed out for a Public recipe. */
+export const useFamilyTree = (id: string): UseQueryResult<Family, ApiError> =>
+  useQuery<Family, ApiError>({
+    queryKey: ['lineage', id],
+    retry: false,
+    queryFn: async (): Promise<Family> => unwrap(await api.GET('/lineage/recipes/{id}', { params: { path: { id } } })),
+  });

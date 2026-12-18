@@ -1,6 +1,7 @@
 export * from './densities';
 export * from './document';
 export * from './durations';
+export * from './family-tree';
 export * from './ingredient-line';
 export * from './json-ld';
 export * from './lineage';

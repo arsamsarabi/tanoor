@@ -14,6 +14,7 @@ import { exportApi } from '@/export';
 import { householdsApi } from '@/households';
 import { type EnqueueImport, importsApi } from '@/imports';
 import { instanceApi } from '@/instance';
+import { lineageApi } from '@/lineage';
 import { mealPlanApi } from '@/meal-plan';
 import { type MediaDeps, mediaApi } from '@/media';
 import { moderationApi } from '@/moderation';
@@ -108,6 +109,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   api.route('/', profilesApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
   api.route('/', socialApi(userDeps));
   api.route('/', engagementApi(userDeps));
+  api.route('/', lineageApi(userDeps));
   api.route('/', shoppingApi(userDeps));
   api.route('/', mealPlanApi(userDeps));
   api.route('/', calendarApi(userDeps && deps.appUrl ? { ...userDeps, appUrl: deps.appUrl } : undefined));

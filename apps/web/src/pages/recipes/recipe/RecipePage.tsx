@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
 import { ConverterSheet, FormError, LoadError, Page } from '@/components';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { type Recipe, useInstance, useRecipe, useRecordView } from '@/hooks';
+import { type Recipe, useFamilyTree, useInstance, useRecipe, useRecordView } from '@/hooks';
 import { converterLines, photoUrl } from '@/services';
 import { Comments } from './Comments';
 import { ImportReview } from './ImportReview';
@@ -75,6 +75,24 @@ function Attribution({ recipe }: { readonly recipe: Recipe }): ReactElement | nu
   );
 }
 
+/** Links to the family tree, only when the viewer can see an original or an adaptation to show there. */
+function FamilyLink({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
+  const { t } = useTranslation();
+  const tree = useFamilyTree(recipe.id);
+  if (!tree.data || tree.data.nodes.length < 2) return null;
+  return (
+    <p>
+      <Link
+        to="/recipes/$recipeId/family"
+        params={{ recipeId: recipe.id }}
+        className="rounded-sm text-foreground underline outline-none focus-visible:ring-3 focus-visible:ring-ring"
+      >
+        {t('recipes.family.open')}
+      </Link>
+    </p>
+  );
+}
+
 /** Credits the page or video it came from (schema.org isBasedOn). */
 function SourceLink({ url }: { readonly url: string | null }): ReactElement | null {
   const { t } = useTranslation();
@@ -138,6 +156,7 @@ function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
             </p>
             {counting ? <ViewCount recipe={recipe} /> : null}
             <Attribution recipe={recipe} />
+            <FamilyLink recipe={recipe} />
             <SourceLink url={recipe.isBasedOnUrl} />
             <OwnLabels recipe={recipe} />
           </>

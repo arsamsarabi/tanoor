@@ -1063,6 +1063,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lineage/recipes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A recipe's adaptation family tree: the recipes it is based on and its adaptations, only those you may see. 404 when you may not read the recipe itself. */
+        get: operations["getFamilyTree"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pantry": {
         parameters: {
             query?: never;
@@ -2210,6 +2227,23 @@ export interface components {
                 /** Format: date-time */
                 date: string;
             }[];
+        };
+        Family: {
+            nodes: components["schemas"]["FamilyNode"][];
+            truncated: boolean;
+        };
+        FamilyNode: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            author: {
+                name: string;
+                handle: string | null;
+            };
+            /** Format: uuid */
+            parentId: string | null;
+            /** @enum {string} */
+            relation: "ancestor" | "self" | "adaptation";
         };
         ShoppingList: {
             /** Format: uuid */
@@ -7275,6 +7309,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getFamilyTree: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The family tree */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Family"];
                 };
             };
             /** @description Not found */
