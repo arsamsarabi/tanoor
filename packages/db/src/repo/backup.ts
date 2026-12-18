@@ -1,7 +1,8 @@
 // Whole-instance backup and restore (E06). Dumps rows by Drizzle property names (dates become ISO strings
 // in JSON) and replaces them in one transaction. Sessions, verifications, invites (household ones too), app passwords and feed
 // links are never saved: restoring clears them, so everyone signs in and connects calendars again. The
-// calendar change log is rebuilt by its triggers.
+// calendar change log is rebuilt by its triggers. API tokens (and their counters) are credentials too: a restore
+// clears them, and people make new ones.
 import { sql } from 'drizzle-orm';
 import type { Db, Executor, Tx } from '../client';
 import {
@@ -111,7 +112,7 @@ const BATCH = 500;
  */
 export async function replaceInstance(tx: Tx, rows: BackupRows): Promise<Record<BackupTable, number>> {
   await tx.execute(
-    sql`truncate table users, accounts, instance_settings, user_preferences, categories, tags, collections, recipes, recipe_versions, recipe_tags, collection_recipes, recipe_favourites, recipe_reports, media_assets, media_variants, cooking_notes, recipe_imports, households, household_members, resource_grants, shopping_lists, shopping_list_items, meal_plan_entries, meal_plan_settings, meal_plan_caldav, meal_plan_changes, calendar_settings, calendar_credentials, sessions, verifications, invites, household_invites cascade`,
+    sql`truncate table users, accounts, instance_settings, user_preferences, categories, tags, collections, recipes, recipe_versions, recipe_tags, collection_recipes, recipe_favourites, recipe_reports, media_assets, media_variants, cooking_notes, recipe_imports, households, household_members, resource_grants, shopping_lists, shopping_list_items, meal_plan_entries, meal_plan_settings, meal_plan_caldav, meal_plan_changes, calendar_settings, calendar_credentials, api_tokens, api_token_usage, sessions, verifications, invites, household_invites cascade`,
   );
   const counts = {} as Record<BackupTable, number>;
   for (const name of BACKUP_TABLES) {
