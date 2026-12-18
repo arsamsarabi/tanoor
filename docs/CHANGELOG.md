@@ -6,6 +6,7 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ### Added
 
+- Follow cooks, and share a recipe with **Followers**: only its owner, the cooks who follow them and their households can open it. A cook's page lists their Followers recipes to their followers, and cooks can block each other. It is off until an admin turns on "Let cooks follow each other" (on for new community instances). See [following and Followers recipes](./self-hosting/creator-instances.md#following-and-followers-recipes).
 - View counts for shared recipes, shown to their owner: one view per visitor per day, real readers only (not crawlers, previews, scripts or the owner), no cookies and no third-party analytics. `TANOOR_VIEW_COUNTS=false` turns it off. See [view counts](./self-hosting/email-and-accounts.md#view-counts).
 - The Share panel on a recipe suggests a cover photo and a description before you make it public, and shows what readers will see as the credit. It only advises; nothing stops you sharing.
 - Guide for operators of creator-heavy instances: [running an instance for creators](./self-hosting/creator-instances.md).

@@ -15,7 +15,14 @@ const reported = new Set<string>();
 export const isCountable = (
   recipe: Pick<Recipe, 'isOwner' | 'hidden' | 'visibility'> | undefined,
   enabled: boolean,
-): boolean => Boolean(recipe && enabled && !recipe.isOwner && !recipe.hidden && recipe.visibility !== 'private');
+): boolean =>
+  Boolean(
+    recipe &&
+      enabled &&
+      !recipe.isOwner &&
+      !recipe.hidden &&
+      (recipe.visibility === 'public' || recipe.visibility === 'unlisted'),
+  );
 
 export function useRecordView(recipe: Recipe | undefined, enabled: boolean): void {
   const id = recipe?.id;

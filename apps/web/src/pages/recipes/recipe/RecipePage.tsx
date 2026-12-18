@@ -16,7 +16,7 @@ import { RecipeSkeleton } from './RecipeSkeleton';
 
 /** schema.org JSON-LD, only for shared recipes. `<` is escaped so a recipe's text can't end the script. */
 function JsonLd({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
-  if (recipe.visibility === 'private') return null;
+  if (recipe.visibility !== 'public' && recipe.visibility !== 'unlisted') return null;
   // The server already put this recipe's JSON-LD in the page it served (for crawlers); don't add a second.
   if (document.head.querySelector(`script[data-recipe-id="${recipe.id}"]`)) return null;
   const original = recipe.isBasedOn?.recipe;
@@ -98,7 +98,7 @@ function SourceLink({ url }: { readonly url: string | null }): ReactElement | nu
 /** For the owner of a shared recipe: how often it was read (a person, once a day, never themselves). */
 function ViewCount({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
   const { t } = useTranslation();
-  if (recipe.viewCount === null || recipe.visibility === 'private') return null;
+  if (recipe.viewCount === null || (recipe.visibility !== 'public' && recipe.visibility !== 'unlisted')) return null;
   return (
     <p>
       {t(recipe.viewCount === 1 ? 'recipes.view.viewCountOne' : 'recipes.view.viewCountOther', {
@@ -115,7 +115,9 @@ function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
   return (
     <article>
       <title>{recipe.name}</title>
-      {recipe.visibility === 'unlisted' ? <meta name="robots" content="noindex" /> : null}
+      {recipe.visibility === 'unlisted' || recipe.visibility === 'followers' ? (
+        <meta name="robots" content="noindex" />
+      ) : null}
       <JsonLd recipe={recipe} />
       {recipe.hidden ? (
         <Alert className="mb-4">

@@ -238,13 +238,20 @@ test('an adaptation credits its original, or says it is unavailable without nami
   expect(screen.queryByText(/Crêpes/)).toBeNull();
 });
 
-test('JSON-LD only for Unlisted and Public; Unlisted also noindex', async () => {
+test('JSON-LD only for Unlisted and Public; Unlisted and Followers also noindex', async () => {
   show({ visibility: 'private' });
   const first = renderWithProviders(<RecipePage recipeId={ID} />);
   await screen.findByRole('heading', { name: 'Pancakes' });
   expect(jsonLd()).toBeNull();
   expect(noindex()).toBeNull();
   first.unmount();
+
+  show({ visibility: 'followers', isOwner: false });
+  const followers = renderWithProviders(<RecipePage recipeId={ID} />);
+  await screen.findByRole('heading', { name: 'Pancakes' });
+  expect(jsonLd()).toBeNull();
+  expect(noindex()).not.toBeNull();
+  followers.unmount();
 
   show({ visibility: 'unlisted', isBasedOn: { recipe: { id: ORIGINAL, name: 'Crêpes', author: { name: 'Cy' } } } });
   const second = renderWithProviders(<RecipePage recipeId={ID} />);
@@ -473,5 +480,6 @@ test('only a visitor to a shared, visible recipe is countable', () => {
   expect(isCountable({ ...base, isOwner: true }, true)).toBe(false);
   expect(isCountable({ ...base, hidden: true }, true)).toBe(false);
   expect(isCountable({ ...base, visibility: 'private' }, true)).toBe(false);
+  expect(isCountable({ ...base, visibility: 'followers' }, true)).toBe(false);
   expect(isCountable(undefined, true)).toBe(false);
 });

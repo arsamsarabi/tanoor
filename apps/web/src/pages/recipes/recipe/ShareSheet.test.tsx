@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { fakeApi, renderWithProviders } from '@/testing';
+import { fakeApi, instanceBody, renderWithProviders } from '@/testing';
 import { RecipePage } from './RecipePage';
 
 const ID = '7b0c9a52-3f1e-4c55-9d8e-2f7a1b6c4d10';
@@ -40,8 +40,9 @@ const recipe = (over: Record<string, unknown>): Record<string, unknown> => ({
   ...over,
 });
 
-function open(over: Record<string, unknown>, refuse = false): ReturnType<typeof fakeApi> {
+function open(over: Record<string, unknown>, refuse = false, social = false): ReturnType<typeof fakeApi> {
   const fake = fakeApi({
+    '/api/instance': () => Response.json(instanceBody({ social })),
     '/api/auth/get-session': () => Response.json({ user: { id: '1', name: 'Ada' }, session: {} }),
     [`/api/recipes/${ID}`]: () => Response.json(recipe(over)),
     '/api/households': () => Response.json([]),
@@ -115,4 +116,20 @@ test('with a cover, a description and an import source, the checklist has nothin
   });
   expect(within(list).queryByText(/No cover photo yet|No description yet/)).toBeNull();
   expect(within(list).getByText('Readers see that it came from www.example.com.')).toBeTruthy();
+});
+
+test('Followers is offered only while the instance has social on, or when the recipe already uses it', async () => {
+  open({}, false, false);
+  await userEvent.click(await screen.findByRole('button', { name: 'Share' }));
+  const off = await screen.findByRole('dialog', { name: 'Share Soup' });
+  expect(within(off).queryByRole('radio', { name: 'Followers' })).toBeNull();
+});
+
+test('with social on, Followers saves and offers the link', async () => {
+  const fake = open({}, false, true);
+  await userEvent.click(await screen.findByRole('button', { name: 'Share' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Share Soup' });
+  await userEvent.click(await within(dialog).findByRole('radio', { name: 'Followers' }));
+  await waitFor(() => expect(fake.requests.some((r) => r.method === 'PUT')).toBe(true));
+  expect(await fake.requests.find((r) => r.method === 'PUT')?.json()).toEqual({ visibility: 'followers' });
 });

@@ -21,6 +21,16 @@ Staying invite only is the safe default for a creator instance. Open registratio
 
 Nothing else about a cook is public: never their email address, and never Private recipes.
 
+## Following and Followers recipes
+
+With **Let cooks follow each other** on (Admin → Settings → Community), a cook who has turned on their public page can be followed, and any recipe can be set to **Followers**: only the owner, the cooks who follow them and the households they share it with can open it. It is never in Explore, search, a link preview or a view count.
+
+- **Following needs no approval.** Anyone with an account who finds a cook's page can follow, so "Followers" means "any signed-in cook who chose to follow", not a vetted circle. Say so to your cooks, and use Private or a household for recipes that need a real audience limit.
+- **A cook with no public page can't be followed.** Turning the page off ends every follow.
+- **Blocking.** A cook can block another from their page or from their list of followers in Settings → Profile: the follow ends, and neither can follow the other. It hides nothing that is public, and the blocked cook is not told.
+- **Turning the switch off** leaves the follows in place but stops them counting: a Followers recipe then opens for its owner and its household only, until you turn it back on. The switch starts on for community instances and off for a personal one. Instances upgraded from an earlier version start with it off.
+- Backups carry follows and blocks; restoring a backup restores them.
+
 ## Moderation minimum
 
 - Keep the **Report button** on. Signed-in cooks can report another person's recipe. Reports land in the **Moderation** tab under your avatar, where **Hide** removes a recipe from everyone but its owner, **Dismiss reports** keeps it and **Remove** deletes it for good.
