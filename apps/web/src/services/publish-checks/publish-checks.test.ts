@@ -14,7 +14,7 @@ test('a cover and a real description pass; a blank description does not', () => 
   expect(byId({ ...base, description: '   ' })).toMatchObject({ description: false });
 });
 
-test('an imported recipe names its source site; an adaptation names no site', () => {
+test('an imported recipe names its source site; a remix names no site', () => {
   const url = 'https://www.example.com/pancakes';
   expect(publishChecks({ ...base, isBasedOnUrl: url }).find((c) => c.id === 'credit')?.host).toBe('www.example.com');
   expect(

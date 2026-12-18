@@ -4,6 +4,10 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ## [Unreleased]
 
+### Changed
+
+- "Adapt" is now **Remix** everywhere you read it: the recipe button, the credit ("Remixed from"), the Most remixed sort and the family tree. Nothing changes in your data or in the API.
+
 ### Added
 
 - Explore's **Show** filter gains **Remixes of mine**: Public recipes other cooks adapted from one of your own and shared. It needs no social switch.

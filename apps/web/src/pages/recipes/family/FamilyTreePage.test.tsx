@@ -43,7 +43,7 @@ test('shows the family nested, links every other recipe, and marks this one in w
   const here = within(tree).getByText('My dal');
   expect(here.getAttribute('aria-current')).toBe('page');
   expect(here.parentElement?.textContent).toContain('This recipe');
-  expect(within(tree).getByText('Spicy dal').parentElement?.textContent).toContain('Adaptation');
+  expect(within(tree).getByText('Spicy dal').parentElement?.textContent).toContain('Remix');
   expect(within(tree).getByText('Gran dal').parentElement?.textContent).toContain('Earlier recipe');
   // Nested lists: the grandchild sits inside the child's item.
   const childItem = within(tree).getByRole('link', { name: 'Spicy dal' }).closest('li') as HTMLElement;
@@ -60,18 +60,18 @@ test('says there is more when the server cut the tree', async () => {
 test('a branch folds with the keyboard, its button naming what it hides and how many', async () => {
   fakeApi({ [`/api/lineage/recipes/${ROOT}`]: () => Response.json(family()) });
   renderWithProviders(<FamilyTreePage recipeId={ROOT} />);
-  const hide = await screen.findByRole('button', { name: 'Hide the adaptation of Spicy dal' });
+  const hide = await screen.findByRole('button', { name: 'Hide the remix of Spicy dal' });
   expect(hide.getAttribute('aria-expanded')).toBe('true');
   // Every button and link on the way is a tab stop; focus the button and press Enter.
   hide.focus();
   await userEvent.keyboard('{Enter}');
-  const show = screen.getByRole('button', { name: 'Show the adaptation of Spicy dal' });
+  const show = screen.getByRole('button', { name: 'Show the remix of Spicy dal' });
   expect(show.getAttribute('aria-expanded')).toBe('false');
   expect(screen.queryByRole('link', { name: 'Spicier dal' })).toBeNull();
   await userEvent.keyboard(' ');
   expect(screen.getByRole('link', { name: 'Spicier dal' })).toBeTruthy();
-  // Plural wording for a branch with two adaptations.
-  expect(screen.getByRole('button', { name: 'Hide the 2 adaptations of My dal' })).toBeTruthy();
+  // Plural wording for a branch with two remixes.
+  expect(screen.getByRole('button', { name: 'Hide the 2 remixes of My dal' })).toBeTruthy();
 });
 
 test('a recipe the viewer may not read is "not found", and a failure offers Try again', async () => {

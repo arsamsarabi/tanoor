@@ -13,7 +13,7 @@ async function signIn(page: Page): Promise<void> {
   await expect(page.getByRole('button', { name: 'Your account' })).toBeVisible();
 }
 
-test('@recipes a phone journey from the library to a saved recipe, then edit, history, share, adapt, preferences, a phone and right to left', async ({
+test('@recipes a phone journey from the library to a saved recipe, then edit, history, share, remix, preferences, a phone and right to left', async ({
   page,
   request,
 }) => {
@@ -128,9 +128,9 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
     await expect(sheet).toBeHidden();
   });
 
-  await test.step('adapt', async () => {
-    // This recipe stays Private, so no second user sees it: the admin adapts their own recipe
-    // (allowed, Product decision 3). The page offers Adapt only to non-owners, so this goes through the API.
+  await test.step('remix', async () => {
+    // This recipe stays Private, so no second user sees it: the admin remixes their own recipe
+    // (allowed, Product decision 3). The page offers Remix only to non-owners, so this goes through the API.
     const res = await page.request.post(`/api/recipes/${recipeId}/adaptations`);
     expect(res.status()).toBe(201);
     const copy = (await res.json()) as { id: string; visibility: string };
@@ -138,7 +138,7 @@ test('@recipes a phone journey from the library to a saved recipe, then edit, hi
 
     await page.goto(`/recipes/${copy.id}`);
     await expect(page.getByRole('heading', { level: 1, name: renamed })).toBeVisible();
-    await expect(page.getByText(`Adapted from ${renamed} by Ada`)).toBeVisible();
+    await expect(page.getByText(`Remixed from ${renamed} by Ada`)).toBeVisible();
     await page.getByRole('link', { name: renamed }).click();
     await expect(page).toHaveURL(new RegExp(`/recipes/${recipeId}$`));
 

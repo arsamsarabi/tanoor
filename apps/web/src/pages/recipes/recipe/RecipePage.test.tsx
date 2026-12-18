@@ -166,7 +166,7 @@ test('Cook is the one primary action, a link to cooking mode for the owner, anot
 
   show({ visibility: 'public' });
   const other = renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
-  expect((await screen.findByRole('button', { name: 'Adapt' })).dataset.variant).toBe('outline');
+  expect((await screen.findByRole('button', { name: 'Remix' })).dataset.variant).toBe('outline');
   expect((await cook()).dataset.variant).toBe('default');
   other.unmount();
 
@@ -194,7 +194,7 @@ test('the owner gets Edit, and History and Delete under More; Delete confirms, a
     { route: `/recipes/${ID}` },
   );
   expect((await screen.findByRole('link', { name: 'Edit' })).getAttribute('href')).toBe(`/recipes/${ID}/edit`);
-  expect(screen.queryByRole('button', { name: 'Adapt' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Remix' })).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
   expect((await screen.findByRole('menuitem', { name: 'Full screen' })).getAttribute('href')).toMatch(/\/full$/);
   expect((await screen.findByRole('menuitem', { name: 'History' })).getAttribute('href')).toBe(
@@ -209,21 +209,21 @@ test('the owner gets Edit, and History and Delete under More; Delete confirms, a
   expect((await screen.findByText('Deleted Pancakes.')).closest('[aria-live="polite"]')).toBeTruthy();
 });
 
-test('others get Adapt, which opens the copy; signed out it is a sign-in link', async () => {
+test('others get Remix, which opens the copy; signed out it is a sign-in link', async () => {
   show({ visibility: 'public' });
   const { router, unmount } = renderWithProviders(<RecipePage recipeId={ID} />, { route: `/recipes/${ID}` });
   expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
-  await userEvent.click(await screen.findByRole('button', { name: 'Adapt' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Remix' }));
   await waitFor(() => expect(router.state.location.pathname).toBe(`/recipes/${COPY}`));
   unmount();
 
   show({ visibility: 'public' }, signedOut);
   renderWithProviders(<RecipePage recipeId={ID} />);
   expect((await screen.findByRole('link', { name: 'Sign in to adapt' })).getAttribute('href')).toBe('/sign-in');
-  expect(screen.queryByRole('button', { name: 'Adapt' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Remix' })).toBeNull();
 });
 
-test('an adaptation credits its original, or says it is unavailable without naming it', async () => {
+test('a remix credits its original, or says it is unavailable without naming it', async () => {
   const original = { id: ORIGINAL, name: 'Crêpes', author: { name: 'Cy' } };
   show({ isBasedOn: { recipe: original } });
   const { unmount } = renderWithProviders(<RecipePage recipeId={ID} />);
@@ -234,7 +234,7 @@ test('an adaptation credits its original, or says it is unavailable without nami
 
   show({ isBasedOn: { recipe: null } });
   renderWithProviders(<RecipePage recipeId={ID} />);
-  expect(await screen.findByText('Adapted from a recipe that is no longer available.')).toBeTruthy();
+  expect(await screen.findByText('Remixed from a recipe that is no longer available.')).toBeTruthy();
   expect(screen.queryByText(/Crêpes/)).toBeNull();
 });
 

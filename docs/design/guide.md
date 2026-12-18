@@ -138,7 +138,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 - **Set:** [Tabler Icons](https://tabler.io/icons) (`@tabler/icons-react`), outline only. No other icon set; the brand mark is the one exception. `components.json` names Tabler, so shadcn adds new components with Tabler icons.
 - **Stroke:** 1.75, set once in `globals.css` on `.tabler-icon`. Don't pass `stroke` at call sites.
 - **Size:** 16 px (`size-4`) in buttons, menus and fields, which the shadcn primitives already apply to their `svg`; 20 px in the dock. Don't pass `size`.
-- **Where:** on actions only, before the label: the recipe actions (Edit, Share, History, Delete, Adapt), Save and Cancel, add, move and remove in the editor, Copy, Try again, the user menu, the dock, and the admin's invite actions. Not on headings, body text, chips or the auth pages' submit buttons. One icon per action, the same icon for the same action everywhere (Delete and Remove are a bin, Add is a plus).
+- **Where:** on actions only, before the label: the recipe actions (Edit, Share, History, Delete, Remix), Save and Cancel, add, move and remove in the editor, Copy, Try again, the user menu, the dock, and the admin's invite actions. Not on headings, body text, chips or the auth pages' submit buttons. One icon per action, the same icon for the same action everywhere (Delete and Remove are a bin, Add is a plus).
 - **Names:** an icon beside a visible label gets `aria-hidden`. An icon-only button keeps its own name in `aria-label` (Move up, Move down, Remove). Tabler adds no `<title>` and no `aria-hidden` of its own, so pass `aria-hidden` every time.
 - **Right to left:** an icon that means forward or back flips. A symmetric chevron gets `rtl:rotate-180`; an asymmetric icon (arrows through a door, like sign in and sign out) gets `rtl:-scale-x-100`, a mirror, since rotating would turn it upside down. Up and down, plus, bin and the like don't flip.
 
@@ -148,7 +148,7 @@ Start with what's already in `components/ui` (shadcn on Radix). Add SmoothUI com
 
 1. A full-width cover photo, about 40% of the viewport height on phones.
 2. A **title card** on `card` overlapping the photo's bottom edge by 48 px. It holds diet chips, the title (Display), a description, then the info row: serves, prep, cook and total. Each has a value and a label-caps caption, separated by hairline dividers.
-3. The title card closes with one row of actions under a hairline: **Cook** (primary, for anyone who can read the recipe) and **Edit** (the owner; other cooks get Adapt, visitors Sign in to adapt) at the start; the favourite heart, Share and ⋯ More as 44 px outline icon buttons at the end. On phones Edit is its pencil alone, so the row stays on one line. More holds Keep offline (a checked item when on), Organise, History and Delete (owner), Report (others). The kitchen converter opens from a button beside the Ingredients heading.
+3. The title card closes with one row of actions under a hairline: **Cook** (primary, for anyone who can read the recipe) and **Edit** (the owner; other cooks get Remix, visitors Sign in to remix) at the start; the favourite heart, Share and ⋯ More as 44 px outline icon buttons at the end. On phones Edit is its pencil alone, so the row stays on one line. More holds Keep offline (a checked item when on), Organise, History and Delete (owner), Report (others). The kitchen converter opens from a button beside the Ingredients heading.
 4. From `md`: **Ingredients** (1 part) and **Method** (1.6 parts) side by side, with ingredients sticky. On phones they stack, ingredients first.
 5. Steps have `muted-foreground` numbers (solid, never faded: a cook glancing back at the counter finds their place by them) and a group heading per section.
 6. With no cover photo, the title card sits at the top with a `muted` band behind it, not an empty photo frame.
@@ -208,7 +208,7 @@ A signed-in viewer's recipe page has a **favourite toggle** (outline icon button
 
 ### Explore card
 
-The library card plus one line under the metadata: "By {author}". Explore opens at `/`, with a sort select (Newest, Recently updated, Most favourited, Most adapted) in the filter bar's row. A visitor turned away (401) is asked to sign in; a rate-limited one (429) is told to wait.
+The library card plus one line under the metadata: "By {author}". Explore opens at `/`, with a sort select (Newest, Recently updated, Most favourited, Most remixed) in the filter bar's row. A visitor turned away (401) is asked to sign in; a rate-limited one (429) is told to wait.
 
 ### Shopping lists
 
