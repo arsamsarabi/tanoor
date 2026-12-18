@@ -14,6 +14,7 @@ export const testAuth = (
     sendMail?: SendMail;
     requireEmailVerification?: boolean;
     turnstileSecretKey?: string;
+    deleteFiles?: (keys: readonly string[]) => Promise<void>;
   } = {},
 ): Auth =>
   createAuth(db, {
@@ -24,4 +25,5 @@ export const testAuth = (
     sendMail: opts.sendMail,
     requireEmailVerification: opts.requireEmailVerification,
     turnstileSecretKey: opts.turnstileSecretKey,
+    deleteFiles: opts.deleteFiles,
   });

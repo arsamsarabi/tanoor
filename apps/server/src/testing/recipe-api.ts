@@ -103,7 +103,12 @@ export function recipeApi(
     enqueueImport,
     ping: async () => {},
     db: t.db,
-    auth: testAuth(t.db, { sendMail: opts.sendMail }),
+    auth: testAuth(t.db, {
+      sendMail: opts.sendMail,
+      deleteFiles: async (keys: readonly string[]): Promise<void> => {
+        for (const key of keys) await storage.delete(key);
+      },
+    }),
     appUrl: origin,
     media: { storage, enqueueVariants },
     ...opts,

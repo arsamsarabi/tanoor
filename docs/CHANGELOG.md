@@ -6,7 +6,12 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ### Added
 
+- Delete your own account under Settings → Profile (password required). Your data, shared items and photo files go; households you leave keep an owner. The admin account can't be deleted. See [email and accounts](./self-hosting/email-and-accounts.md#deleting-an-account).
 - Optional Cloudflare Turnstile check on sign-up: set `TANOOR_TURNSTILE_SITE_KEY` and `TANOOR_TURNSTILE_SECRET_KEY`.
+
+### Fixed
+
+- Removing an account (by the admin) left its photo files on disk.
 
 ## [0.1.1] - 2026-12-14
 
