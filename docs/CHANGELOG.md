@@ -6,6 +6,7 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ### Added
 
+- The Share panel on a recipe suggests a cover photo and a description before you make it public, and shows what readers will see as the credit. It only advises; nothing stops you sharing.
 - Guide for operators of creator-heavy instances: [running an instance for creators](./self-hosting/creator-instances.md).
 - Delete your own account under Settings → Profile (password required). Your data, shared items and photo files go; households you leave keep an owner. The admin account can't be deleted. See [email and accounts](./self-hosting/email-and-accounts.md#deleting-an-account).
 - A public page for each cook, off until they turn it on under Settings → Profile: `/u/<address>` shows their name, photo, bio and Public recipes. See [public pages](./self-hosting/email-and-accounts.md#public-pages).
