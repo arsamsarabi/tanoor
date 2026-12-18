@@ -41,6 +41,7 @@ With the same switch on, cooks can comment on Public, Unlisted and Followers rec
 - **Deleting.** The comment's author, the recipe's owner and the admin can delete a comment and its replies. A cook who deletes their account takes their comments and votes with them.
 - **Reports.** With the **Report button** on, any cook can report someone else's comment. Reported comments appear under **Reported comments** in the Moderation tab: **Hide** keeps it visible to its author only, **Dismiss reports** keeps it, **Remove** deletes it.
 - **Blocking.** A cook's block hides the blocked person's comments from them and stops that person from commenting on the blocker's recipes. Everyone else still sees the comments.
+- **Ratings.** Cooks can rate a recipe from 1 to 5 stars with optional words, once each, never their own. Any cook can report someone else's rating. Reported ratings appear under **Reported ratings** in the Moderation tab, where **Hide** leaves the rating out of the average and the list for everyone but its author.
 - **Switching it off.** With the social switch off, comments and votes are hidden and can't be added; a cook can still delete their own comments. Turning it back on restores them.
 
 ## Moderation minimum

@@ -30,11 +30,13 @@ import {
   useInstance,
   usePostComment,
   useReportComment,
+  useReportReview,
   useSession,
   useVoteComment,
   useVoteRecipe,
   type Vote,
 } from '@/hooks';
+import { Reviews } from './Reviews';
 
 const formatDate = (iso: string): string =>
   new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(iso));
@@ -141,19 +143,23 @@ function CommentForm({
   );
 }
 
-function ReportComment({
+export function ReportComment({
   recipeId,
   id,
+  target = 'comment',
   open,
   onOpenChange,
 }: {
   readonly recipeId: string;
   readonly id: string;
+  readonly target?: 'comment' | 'review';
   readonly open: boolean;
   readonly onOpenChange: (o: boolean) => void;
 }): ReactElement {
   const { t } = useTranslation();
-  const report = useReportComment(recipeId);
+  const commentReport = useReportComment(recipeId);
+  const reviewReport = useReportReview(recipeId);
+  const report = target === 'review' ? reviewReport : commentReport;
   const [reason, setReason] = useState<ReportReason | null>(null);
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -330,6 +336,7 @@ export function Comments({ recipe }: { readonly recipe: Recipe }): ReactElement 
           />
         )}
       </div>
+      <Reviews recipeId={recipe.id} data={data} />
       {data.canEngage ? (
         <CommentForm recipeId={recipe.id} parentId={null} />
       ) : (

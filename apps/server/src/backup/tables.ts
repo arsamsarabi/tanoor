@@ -294,6 +294,30 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
     .strict(),
   comment_votes: z.object({ commentId: id, userId: text, value: z.union([z.literal(1), z.literal(-1)]) }).strict(),
   recipe_votes: z.object({ recipeId: id, userId: text, value: z.union([z.literal(1), z.literal(-1)]) }).strict(),
+  recipe_reviews: z
+    .object({
+      id,
+      recipeId: id,
+      authorUserId: text,
+      rating: z.int().min(1).max(5),
+      text: nullableText,
+      dateCreated: date,
+      dateModified: date,
+      hiddenAt: date.nullable(),
+    })
+    .strict(),
+  review_reports: z
+    .object({
+      id,
+      reviewId: id,
+      reporterUserId: text,
+      reason: z.enum(REPORT_REASONS),
+      note: nullableText,
+      status: z.enum(REPORT_STATUSES),
+      dateCreated: date,
+      dateResolved: date.nullable(),
+    })
+    .strict(),
   comment_reports: z
     .object({
       id,

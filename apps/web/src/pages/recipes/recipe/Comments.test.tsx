@@ -28,6 +28,10 @@ const overview = (over: Record<string, unknown> = {}): Record<string, unknown> =
   downvoteCount: 1,
   myVote: 0,
   canEngage: true,
+  canReview: true,
+  ratingCount: 2,
+  ratingValue: 4.5,
+  reviews: [],
   comments: [comment()],
   ...over,
 });
@@ -39,6 +43,7 @@ function open(body: Record<string, unknown>, social = true): ReturnType<typeof f
     '/api/instance': () => Response.json(instanceBody({ social })),
     '/api/auth/get-session': () => Response.json({ user: { id: '1', name: 'Ada' }, session: {} }),
     [`/api/engagement/recipes/${ID}`]: () => Response.json(body),
+    [`/api/engagement/recipes/${ID}/review`]: () => new Response(null, { status: 204 }),
     [`/api/engagement/recipes/${ID}/comments`]: () => new Response(null, { status: 204 }),
     [`/api/engagement/recipes/${ID}/vote`]: () => new Response(null, { status: 204 }),
     [`/api/engagement/comments/${CID}/vote`]: () => new Response(null, { status: 204 }),
@@ -93,4 +98,40 @@ test('when you may not engage the form is replaced by a note', async () => {
   expect(await screen.findByText("You can't comment on this recipe.")).toBeTruthy();
   expect(screen.queryByLabelText('Add a comment')).toBeNull();
   expect((screen.getAllByRole('button', { name: 'Vote up' })[0] as HTMLButtonElement).disabled).toBe(true);
+});
+
+test('shows the average and sends a rating with words', async () => {
+  const fake = open(overview());
+  expect(await screen.findByText('4.5 out of 5, from 2 cooks')).toBeTruthy();
+  await userEvent.click(screen.getByRole('button', { name: '4 stars' }));
+  await userEvent.type(screen.getByLabelText('Add a few words (optional)'), 'Easy');
+  await userEvent.click(screen.getByRole('button', { name: 'Save rating' }));
+  expect(await bodyOf(fake, `/${ID}/review`, 'PUT')).toEqual({ rating: 4, text: 'Easy' });
+});
+
+test('your own rating can be updated or taken back, and the owner gets no form', async () => {
+  const fake = open(
+    overview({
+      reviews: [
+        {
+          id: 'r1',
+          hidden: false,
+          author: { name: 'Ada', handle: null },
+          mine: true,
+          rating: 2,
+          text: null,
+          date: '2026-12-10T10:00:00.000Z',
+        },
+      ],
+    }),
+  );
+  expect(await screen.findByText('Your rating')).toBeTruthy();
+  await userEvent.click(screen.getByRole('button', { name: 'Take it back' }));
+  expect(fake.requests.some((r) => r.method === 'DELETE' && r.url.endsWith(`/${ID}/review`))).toBe(true);
+});
+
+test('with no way to review there is no rating form', async () => {
+  open(overview({ canReview: false, ratingValue: null, ratingCount: 0 }));
+  expect(await screen.findByText('Not rated yet.')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Save rating' })).toBeNull();
 });

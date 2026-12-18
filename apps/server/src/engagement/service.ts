@@ -7,7 +7,7 @@ import type { ReportReason, Visibility } from '@tanoor/core/instance';
 import { type Db, repo } from '@tanoor/db';
 import { getRecipe } from '@/recipes/recipes-service';
 import { SOCIAL_OFF } from '@/social/routes';
-import type { Comment, CommentModerationItem, Engagement } from './schemas';
+import type { Comment, CommentModerationItem, Engagement, ReviewModerationItem } from './schemas';
 
 export const NOT_FOUND = 'Not found';
 export const REPORTS_OFF = 'Reports are turned off on this Tanoor.';
@@ -38,11 +38,13 @@ const isAdmin = async (db: Db, userId: string | null): Promise<boolean> =>
 
 export async function overview(db: Db, recipeId: string, viewerId: string | null): Promise<z.infer<typeof Engagement>> {
   const recipe = await engageable(db, recipeId, viewerId);
-  const [rows, votes, admin, blocked] = await Promise.all([
+  const [rows, votes, admin, blocked, reviews, rating] = await Promise.all([
     repo.listComments(db, recipeId, viewerId),
     repo.recipeVoteTotals(db, recipeId, viewerId),
     isAdmin(db, viewerId),
     viewerId === null ? false : repo.blockedEitherWay(db, recipe.ownerUserId, viewerId),
+    repo.listReviews(db, recipeId, viewerId),
+    repo.ratingSummary(db, recipeId),
   ]);
   const view = (r: repo.CommentRow): View => ({
     id: r.id,
@@ -67,6 +69,18 @@ export async function overview(db: Db, recipeId: string, viewerId: string | null
     downvoteCount: votes.down,
     myVote: votes.mine === 1 ? 1 : votes.mine === -1 ? -1 : 0,
     canEngage: viewerId !== null && !recipe.hiddenAt && !blocked,
+    canReview: viewerId !== null && !recipe.hiddenAt && !blocked && recipe.ownerUserId !== viewerId,
+    ratingCount: rating.count,
+    ratingValue: rating.average,
+    reviews: reviews.map((r) => ({
+      id: r.id,
+      hidden: r.hiddenAt !== null,
+      author: { name: r.authorName, handle: r.authorHandle },
+      mine: r.authorUserId === viewerId,
+      rating: r.rating,
+      text: r.text,
+      date: r.dateModified.toISOString(),
+    })),
     comments,
   };
 }
@@ -162,4 +176,70 @@ export async function setCommentHidden(db: Db, commentId: string, hidden: boolea
 export async function dismissCommentReports(db: Db, commentId: string): Promise<void> {
   if (!(await repo.findComment(db, commentId))) throw notFound();
   await repo.resolveCommentReports(db, commentId);
+}
+
+/** One review per cook and recipe: saving again replaces it. Never on your own recipe. */
+export async function saveReview(
+  db: Db,
+  userId: string,
+  recipeId: string,
+  review: { rating: number; text: string | null },
+): Promise<void> {
+  const recipe = await engageable(db, recipeId, userId);
+  await mayWrite(db, recipe, userId);
+  if (recipe.ownerUserId === userId) throw new ValidationError("You can't review your own recipe.");
+  await repo.saveReview(db, { recipeId, authorUserId: userId, ...review });
+}
+
+/** Your own review, even with social off, so it can always be taken back. */
+export async function deleteReview(db: Db, userId: string, recipeId: string): Promise<void> {
+  await repo.deleteReview(db, recipeId, userId);
+}
+
+/** The rating and its recipe when the user may see both; else 404. */
+async function visibleReview(
+  db: Db,
+  userId: string,
+  reviewId: string,
+): Promise<NonNullable<Awaited<ReturnType<typeof repo.findReview>>>> {
+  const review = await repo.findReview(db, reviewId);
+  if (!review) throw notFound();
+  await engageable(db, review.recipeId, userId);
+  if (review.hiddenAt && review.authorUserId !== userId) throw notFound();
+  return review;
+}
+
+export async function reportReview(
+  db: Db,
+  userId: string,
+  reviewId: string,
+  report: { reason: ReportReason; note: string | null },
+): Promise<void> {
+  if (!(await repo.findInstanceSettings(db)).reportButton) throw new ForbiddenError(REPORTS_OFF);
+  const review = await visibleReview(db, userId, reviewId);
+  if (review.authorUserId === userId) throw new ValidationError("You can't report your own rating.");
+  await repo.createReviewReport(db, { id: crypto.randomUUID(), reviewId, reporterUserId: userId, ...report });
+}
+
+export async function reviewQueue(db: Db): Promise<z.infer<typeof ReviewModerationItem>[]> {
+  return (await repo.listReviewModeration(db)).map((i) => ({
+    review: { id: i.reviewId, rating: i.rating, text: i.text, authorName: i.authorName },
+    recipe: { id: i.recipeId, name: i.recipeName },
+    hidden: i.hiddenAt !== null,
+    openReports: i.openReports,
+    reports: i.reports.map((r) => ({ reason: r.reason, note: r.note, date: r.dateCreated.toISOString() })),
+  }));
+}
+
+export async function setReviewHidden(db: Db, reviewId: string, hidden: boolean): Promise<void> {
+  if (!(await repo.setReviewHidden(db, reviewId, hidden))) throw notFound();
+}
+
+export async function dismissReviewReports(db: Db, reviewId: string): Promise<void> {
+  if (!(await repo.findReview(db, reviewId))) throw notFound();
+  await repo.resolveReviewReports(db, reviewId);
+}
+
+export async function removeReview(db: Db, reviewId: string): Promise<void> {
+  if (!(await repo.deleteReviewById(db, reviewId))) throw notFound();
 }

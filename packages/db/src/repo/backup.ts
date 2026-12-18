@@ -25,11 +25,13 @@ import {
   recipeFavourites,
   recipeImports,
   recipeReports,
+  recipeReviews,
   recipes,
   recipeTags,
   recipeVersions,
   recipeVotes,
   resourceGrants,
+  reviewReports,
   shoppingListItems,
   shoppingLists,
   tags,
@@ -72,6 +74,8 @@ const TABLES = {
   recipe_comments: recipeComments,
   comment_votes: commentVotes,
   recipe_votes: recipeVotes,
+  recipe_reviews: recipeReviews,
+  review_reports: reviewReports,
   comment_reports: commentReports,
 } as const;
 

@@ -15,6 +15,7 @@ export type Comment = Schemas['Comment'];
 export type CommentReply = Comment['replies'][number];
 export type CommentModerationItem = Schemas['CommentModerationItem'];
 export type CommentReportInput = Schemas['ReportRecipe'];
+export type ReviewModerationItem = Schemas['ReviewModerationItem'];
 export type Vote = 1 | -1 | 0;
 
 const key = (recipeId: string): string[] => ['engagement', recipeId];
@@ -48,6 +49,20 @@ export const usePostComment = (
 ): UseMutationResult<void, ApiError, { text: string; parentId: string | null }> =>
   useChange(recipeId, async (body: { text: string; parentId: string | null }) =>
     unwrap(await api.POST('/engagement/recipes/{id}/comments', { params: { path: { id: recipeId } }, body })),
+  );
+
+export type Review = Engagement['reviews'][number];
+
+export const useSaveReview = (
+  recipeId: string,
+): UseMutationResult<void, ApiError, { rating: number; text: string | null }> =>
+  useChange(recipeId, async (body: { rating: number; text: string | null }) =>
+    unwrap(await api.PUT('/engagement/recipes/{id}/review', { params: { path: { id: recipeId } }, body })),
+  );
+
+export const useDeleteReview = (recipeId: string): UseMutationResult<void, ApiError, void> =>
+  useChange(recipeId, async () =>
+    unwrap(await api.DELETE('/engagement/recipes/{id}/review', { params: { path: { id: recipeId } } })),
   );
 
 export const useVoteRecipe = (recipeId: string): UseMutationResult<void, ApiError, Vote> =>
@@ -92,6 +107,36 @@ export function useModerateComment(): UseMutationResult<void, ApiError, Moderati
     onSuccess: () =>
       Promise.all([
         qc.invalidateQueries({ queryKey: ['admin', 'comments'] }),
+        qc.invalidateQueries({ queryKey: ['engagement'] }),
+      ]),
+  });
+}
+
+export const useReportReview = (
+  recipeId: string,
+): UseMutationResult<void, ApiError, { id: string; body: CommentReportInput }> =>
+  useChange(recipeId, async ({ id, body }: { id: string; body: CommentReportInput }) =>
+    unwrap(await api.POST('/engagement/reviews/{id}/report', { params: { path: { id } }, body })),
+  );
+
+export const useReviewQueue = (): UseQueryResult<ReviewModerationItem[], ApiError> =>
+  useQuery<ReviewModerationItem[], ApiError>({
+    queryKey: ['admin', 'reviews'],
+    queryFn: async (): Promise<ReviewModerationItem[]> => unwrap(await api.GET('/admin/reviews')),
+  });
+
+export function useModerateReview(): UseMutationResult<void, ApiError, Moderation> {
+  const qc = useQueryClient();
+  return useMutation<void, ApiError, Moderation>({
+    mutationFn: async ({ id, kind }: Moderation): Promise<void> => {
+      const params = { params: { path: { id } } };
+      if (kind === 'dismiss') unwrap(await api.POST('/admin/reviews/{id}/dismiss', params));
+      else if (kind === 'remove') unwrap(await api.DELETE('/admin/reviews/{id}', params));
+      else unwrap(await api.PUT('/admin/reviews/{id}/hidden', { ...params, body: { hidden: kind === 'hide' } }));
+    },
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ['admin', 'reviews'] }),
         qc.invalidateQueries({ queryKey: ['engagement'] }),
       ]),
   });

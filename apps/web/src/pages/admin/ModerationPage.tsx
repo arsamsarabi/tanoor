@@ -18,10 +18,13 @@ import { Button } from '@/components/ui/button';
 import {
   type CommentModerationItem,
   type ModerationItem,
+  type ReviewModerationItem,
   useCommentQueue,
   useModerate,
   useModerateComment,
+  useModerateReview,
   useModerationQueue,
+  useReviewQueue,
 } from '@/hooks';
 
 const formatDate = (iso: string): string =>
@@ -135,16 +138,35 @@ function Item({ item }: { readonly item: ModerationItem }): ReactElement {
   );
 }
 
-function CommentItem({ item }: { readonly item: CommentModerationItem }): ReactElement {
+type QueueAct = 'hide' | 'unhide' | 'dismiss' | 'remove';
+
+/** One reported comment or rating: its words, the reports against it, and the admin's actions. */
+function QueueEntry({
+  text,
+  stars,
+  authorName,
+  recipe,
+  hidden,
+  openReports,
+  reports,
+  moderate,
+}: {
+  readonly text: string | null;
+  readonly stars?: number;
+  readonly authorName: string;
+  readonly recipe: { readonly id: string; readonly name: string };
+  readonly hidden: boolean;
+  readonly openReports: number;
+  readonly reports: CommentModerationItem['reports'];
+  readonly moderate: { readonly isPending: boolean; readonly isError: boolean; readonly act: (k: QueueAct) => void };
+}): ReactElement {
   const { t } = useTranslation();
-  const moderate = useModerateComment();
-  const { comment, recipe } = item;
-  const act = (kind: 'hide' | 'unhide' | 'dismiss' | 'remove'): void => moderate.mutate({ id: comment.id, kind });
+  const { act } = moderate;
   return (
     <li className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card md:p-6">
       <div className="flex flex-col gap-1">
         <p className="text-small text-muted-foreground">
-          {t('moderation.by', { name: comment.authorName })} ·{' '}
+          {t('moderation.by', { name: authorName })} ·{' '}
           <Link
             to="/recipes/$recipeId"
             params={{ recipeId: recipe.id }}
@@ -152,15 +174,16 @@ function CommentItem({ item }: { readonly item: CommentModerationItem }): ReactE
           >
             {t('moderation.onRecipe', { name: recipe.name })}
           </Link>
-          {item.hidden ? ` · ${t('moderation.hidden')}` : ''}
+          {hidden ? ` · ${t('moderation.hidden')}` : ''}
         </p>
-        <p className="whitespace-pre-wrap break-words">{comment.text}</p>
+        {stars ? <p>{t(stars === 1 ? 'reviews.starOne' : 'reviews.starOther', { count: stars })}</p> : null}
+        {text ? <p className="whitespace-pre-wrap break-words">{text}</p> : null}
       </div>
-      {item.reports.length > 0 ? (
+      {reports.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <h3 className="text-group text-muted-foreground">{t('moderation.reports', { count: item.openReports })}</h3>
+          <h3 className="text-group text-muted-foreground">{t('moderation.reports', { count: openReports })}</h3>
           <ul className="flex flex-col gap-2">
-            {item.reports.map((r, i: number) => (
+            {reports.map((r, i: number) => (
               <li key={i} className="text-small">
                 <span className="font-semibold">{t(`moderation.reasons.${r.reason}`)}</span> · {formatDate(r.date)}
                 {r.note ? <span className="block whitespace-pre-wrap text-muted-foreground">{r.note}</span> : null}
@@ -176,12 +199,12 @@ function CommentItem({ item }: { readonly item: CommentModerationItem }): ReactE
           variant="outline"
           className="h-11 px-4"
           disabled={moderate.isPending}
-          onClick={() => act(item.hidden ? 'unhide' : 'hide')}
+          onClick={() => act(hidden ? 'unhide' : 'hide')}
         >
-          {item.hidden ? <IconEye aria-hidden /> : <IconEyeOff aria-hidden />}
-          {item.hidden ? t('moderation.unhide') : t('moderation.hide')}
+          {hidden ? <IconEye aria-hidden /> : <IconEyeOff aria-hidden />}
+          {hidden ? t('moderation.unhide') : t('moderation.hide')}
         </Button>
-        {item.openReports > 0 ? (
+        {openReports > 0 ? (
           <Button
             type="button"
             variant="outline"
@@ -204,6 +227,64 @@ function CommentItem({ item }: { readonly item: CommentModerationItem }): ReactE
         </Button>
       </div>
     </li>
+  );
+}
+
+function CommentItem({ item }: { readonly item: CommentModerationItem }): ReactElement {
+  const m = useModerateComment();
+  return (
+    <QueueEntry
+      text={item.comment.text}
+      authorName={item.comment.authorName}
+      recipe={item.recipe}
+      hidden={item.hidden}
+      openReports={item.openReports}
+      reports={item.reports}
+      moderate={{
+        isPending: m.isPending,
+        isError: m.isError,
+        act: (kind: QueueAct): void => m.mutate({ id: item.comment.id, kind }),
+      }}
+    />
+  );
+}
+
+function ReviewItem({ item }: { readonly item: ReviewModerationItem }): ReactElement {
+  const m = useModerateReview();
+  return (
+    <QueueEntry
+      text={item.review.text}
+      stars={item.review.rating}
+      authorName={item.review.authorName}
+      recipe={item.recipe}
+      hidden={item.hidden}
+      openReports={item.openReports}
+      reports={item.reports}
+      moderate={{
+        isPending: m.isPending,
+        isError: m.isError,
+        act: (kind: QueueAct): void => m.mutate({ id: item.review.id, kind }),
+      }}
+    />
+  );
+}
+
+function ReviewQueue(): ReactElement | null {
+  const { t } = useTranslation();
+  const queue = useReviewQueue();
+  if (!queue.data?.length) return null;
+  return (
+    <section aria-labelledby="review-queue" className="flex flex-col gap-4">
+      <h2 id="review-queue" className="font-heading text-section">
+        {t('moderation.ratingsTitle')}
+      </h2>
+      <p className="text-body text-muted-foreground">{t('moderation.ratingsIntro')}</p>
+      <ul className="flex flex-col gap-4">
+        {queue.data.map((item: ReviewModerationItem) => (
+          <ReviewItem key={item.review.id} item={item} />
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -260,6 +341,7 @@ export function ModerationPage(): ReactElement {
         <QueueSkeleton />
       )}
       <CommentQueue />
+      <ReviewQueue />
     </Page>
   );
 }

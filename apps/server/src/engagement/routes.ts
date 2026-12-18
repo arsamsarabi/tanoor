@@ -6,7 +6,7 @@ import { type Auth, optionalUser, requireAdmin, requireUser, type UserVars, type
 import { errorResponses as errors, jsonBody, jsonContent, newApi, writeLimit } from '@/http/openapi';
 import { createLimiter } from '@/http/rate-limit';
 import { HiddenBody, ReportBody } from '@/moderation/schemas';
-import { CommentModerationItem, Engagement, NewComment, VoteBody } from './schemas';
+import { CommentModerationItem, Engagement, NewComment, NewReview, ReviewModerationItem, VoteBody } from './schemas';
 import * as engagement from './service';
 
 const tags: string[] = ['Engagement'];
@@ -48,6 +48,68 @@ const r = {
     summary: 'Up or down vote a recipe that is not yours; 0 takes the vote back',
     request: { params: RecipeIdParam, ...jsonBody(VoteBody) },
     responses: { ...done, 400: errors[400], ...signedIn, 404: errors[404], 429: errors[429] },
+  }),
+  review: createRoute({
+    method: 'put',
+    path: '/engagement/recipes/{id}/review',
+    operationId: 'saveReview',
+    tags,
+    summary: 'Rate a recipe that is not yours from 1 to 5, with optional words; saving again replaces your review',
+    request: { params: RecipeIdParam, ...jsonBody(NewReview) },
+    responses: { ...done, 400: errors[400], ...signedIn, 404: errors[404], 429: errors[429] },
+  }),
+  unreview: createRoute({
+    method: 'delete',
+    path: '/engagement/recipes/{id}/review',
+    operationId: 'deleteReview',
+    tags,
+    summary: 'Take back your review',
+    request: { params: RecipeIdParam },
+    responses: { ...done, ...signedIn },
+  }),
+  reportReview: createRoute({
+    method: 'post',
+    path: '/engagement/reviews/{id}/report',
+    operationId: 'reportReview',
+    tags,
+    summary: "Report the words of someone else's rating to the admin. One report per person.",
+    request: { params: CommentIdParam, ...jsonBody(ReportBody) },
+    responses: { ...done, 400: errors[400], ...signedIn, 404: errors[404], 429: errors[429] },
+  }),
+  reviewQueue: createRoute({
+    method: 'get',
+    path: '/admin/reviews',
+    operationId: 'getReviewQueue',
+    tags,
+    summary: 'Ratings with open reports or hidden by an admin (admin only)',
+    responses: { 200: jsonContent(z.array(ReviewModerationItem), 'The queue'), ...signedIn },
+  }),
+  hideReview: createRoute({
+    method: 'put',
+    path: '/admin/reviews/{id}/hidden',
+    operationId: 'setReviewHidden',
+    tags,
+    summary: "Hide a rating's words and stars from everyone but its author, or show it again (admin only)",
+    request: { params: CommentIdParam, ...jsonBody(HiddenBody) },
+    responses: { ...done, 400: errors[400], ...signedIn, 404: errors[404] },
+  }),
+  dismissReview: createRoute({
+    method: 'post',
+    path: '/admin/reviews/{id}/dismiss',
+    operationId: 'dismissReviewReports',
+    tags,
+    summary: "Close a rating's open reports without acting on it (admin only)",
+    request: { params: CommentIdParam },
+    responses: { ...done, ...signedIn, 404: errors[404] },
+  }),
+  removeReview: createRoute({
+    method: 'delete',
+    path: '/admin/reviews/{id}',
+    operationId: 'removeReview',
+    tags,
+    summary: 'Delete a rating for good (admin only)',
+    request: { params: CommentIdParam },
+    responses: { ...done, ...signedIn, 404: errors[404] },
   }),
   remove: createRoute({
     method: 'delete',
@@ -122,9 +184,12 @@ export function engagementApi(deps?: {
   app.get('/engagement/recipes/:id', optionalUser(deps?.auth, verified));
   app.use('/engagement/recipes/:id/:rest{.+}', requireUser(deps?.auth, verified));
   app.use('/engagement/comments/*', requireUser(deps?.auth, verified));
+  app.use('/engagement/reviews/*', requireUser(deps?.auth, verified));
   app.use('/admin/comments', requireAdmin(deps?.auth));
+  app.use('/admin/reviews', requireAdmin(deps?.auth));
+  app.use('/admin/reviews/*', requireAdmin(deps?.auth));
   app.use('/admin/comments/*', requireAdmin(deps?.auth));
-  app.on(['POST', 'PUT'], ['/engagement/*', '/admin/comments/*'], writeLimit);
+  app.on(['POST', 'PUT'], ['/engagement/*', '/admin/comments/*', '/admin/reviews/*'], writeLimit);
   return app
     .openapi(r.get, async (c) => c.json(await engagement.overview(db(), c.req.valid('param').id, c.var.viewerId), 200))
     .openapi(r.comment, async (c) => {
@@ -135,6 +200,15 @@ export function engagementApi(deps?: {
     .openapi(r.voteRecipe, async (c) => {
       if (!voteLimiter.allow(c.var.userId)) return c.json(TOO_MANY, 429);
       await engagement.voteOnRecipe(db(), c.var.userId, c.req.valid('param').id, c.req.valid('json').value);
+      return c.body(null, 204);
+    })
+    .openapi(r.review, async (c) => {
+      if (!voteLimiter.allow(c.var.userId)) return c.json(TOO_MANY, 429);
+      await engagement.saveReview(db(), c.var.userId, c.req.valid('param').id, c.req.valid('json'));
+      return c.body(null, 204);
+    })
+    .openapi(r.unreview, async (c) => {
+      await engagement.deleteReview(db(), c.var.userId, c.req.valid('param').id);
       return c.body(null, 204);
     })
     .openapi(r.remove, async (c) => {
@@ -149,6 +223,24 @@ export function engagementApi(deps?: {
     .openapi(r.report, async (c) => {
       if (!reportLimiter.allow(c.var.userId)) return c.json(TOO_MANY, 429);
       await engagement.reportComment(db(), c.var.userId, c.req.valid('param').id, c.req.valid('json'));
+      return c.body(null, 204);
+    })
+    .openapi(r.reportReview, async (c) => {
+      if (!reportLimiter.allow(c.var.userId)) return c.json(TOO_MANY, 429);
+      await engagement.reportReview(db(), c.var.userId, c.req.valid('param').id, c.req.valid('json'));
+      return c.body(null, 204);
+    })
+    .openapi(r.reviewQueue, async (c) => c.json(await engagement.reviewQueue(db()), 200))
+    .openapi(r.hideReview, async (c) => {
+      await engagement.setReviewHidden(db(), c.req.valid('param').id, c.req.valid('json').hidden);
+      return c.body(null, 204);
+    })
+    .openapi(r.dismissReview, async (c) => {
+      await engagement.dismissReviewReports(db(), c.req.valid('param').id);
+      return c.body(null, 204);
+    })
+    .openapi(r.removeReview, async (c) => {
+      await engagement.removeReview(db(), c.req.valid('param').id);
       return c.body(null, 204);
     })
     .openapi(r.queue, async (c) => c.json(await engagement.commentQueue(db()), 200))

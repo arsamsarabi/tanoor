@@ -106,3 +106,52 @@ export const commentReports = pgTable(
     check('comment_reports_status_vocab', sql`${t.status} in ('open','resolved')`),
   ],
 );
+
+/** schema.org Review: `reviewRating` 1 to 5 and an optional `reviewBody`. One per cook and recipe, never the owner's. */
+export const recipeReviews = pgTable(
+  'recipe_reviews',
+  {
+    id: uuid('id').primaryKey(),
+    recipeId: uuid('recipe_id')
+      .notNull()
+      .references(() => recipes.id, { onDelete: 'cascade' }),
+    authorUserId: text('author_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    rating: smallint('rating').notNull(),
+    text: text('text'),
+    dateCreated: timestamp('date_created', { withTimezone: true }).notNull().defaultNow(),
+    dateModified: timestamp('date_modified', { withTimezone: true }).notNull().defaultNow(),
+    hiddenAt: timestamp('hidden_at', { withTimezone: true }),
+  },
+  (t) => [
+    unique('recipe_reviews_recipe_author_unique').on(t.recipeId, t.authorUserId),
+    index('recipe_reviews_author_idx').on(t.authorUserId),
+    check('recipe_reviews_rating', sql`${t.rating} between 1 and 5`),
+  ],
+);
+
+/** Reports on a rating's words, for the admin's queue. Like comment_reports. */
+export const reviewReports = pgTable(
+  'review_reports',
+  {
+    id: uuid('id').primaryKey(),
+    reviewId: uuid('review_id')
+      .notNull()
+      .references(() => recipeReviews.id, { onDelete: 'cascade' }),
+    reporterUserId: text('reporter_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    reason: text('reason', { enum: REPORT_REASONS }).notNull(),
+    note: text('note'),
+    status: text('status', { enum: REPORT_STATUSES }).notNull().default('open'),
+    dateCreated: timestamp('date_created', { withTimezone: true }).notNull().defaultNow(),
+    dateResolved: timestamp('date_resolved', { withTimezone: true }),
+  },
+  (t) => [
+    unique('review_reports_review_reporter_unique').on(t.reviewId, t.reporterUserId),
+    index('review_reports_status_idx').on(t.status, t.dateCreated),
+    check('review_reports_reason_vocab', sql`${t.reason} in ('spam','offensive','copyright','other')`),
+    check('review_reports_status_vocab', sql`${t.status} in ('open','resolved')`),
+  ],
+);

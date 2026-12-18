@@ -3,7 +3,17 @@
 import type { ReportReason } from '@tanoor/core/instance';
 import { and, asc, desc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from 'drizzle-orm';
 import type { Executor } from '../client';
-import { commentReports, commentVotes, recipeComments, recipes, recipeVotes, userBlocks, users } from '../schema';
+import {
+  commentReports,
+  commentVotes,
+  recipeComments,
+  recipeReviews,
+  recipes,
+  recipeVotes,
+  reviewReports,
+  userBlocks,
+  users,
+} from '../schema';
 
 export interface CommentRow {
   id: string;
@@ -240,5 +250,199 @@ export async function setCommentHidden(db: Executor, commentId: string, hidden: 
     .where(eq(recipeComments.id, commentId))
     .returning({ id: recipeComments.id });
   if (rows.length > 0 && hidden) await resolveCommentReports(db, commentId);
+  return rows.length > 0;
+}
+
+export interface ReviewRow {
+  id: string;
+  hiddenAt: Date | null;
+  authorUserId: string;
+  authorName: string;
+  authorHandle: string | null;
+  rating: number;
+  text: string | null;
+  dateModified: Date;
+}
+
+/** Newest first, without reviews by cooks the viewer blocked. */
+export async function listReviews(db: Executor, recipeId: string, viewerId: string | null): Promise<ReviewRow[]> {
+  return db
+    .select({
+      id: recipeReviews.id,
+      hiddenAt: recipeReviews.hiddenAt,
+      authorUserId: recipeReviews.authorUserId,
+      authorName: users.name,
+      authorHandle: sql<
+        string | null
+      >`case when ${users.profilePublic} and not ${users.banned} then ${users.handle} end`,
+      rating: recipeReviews.rating,
+      text: recipeReviews.text,
+      dateModified: recipeReviews.dateModified,
+    })
+    .from(recipeReviews)
+    .innerJoin(users, eq(users.id, recipeReviews.authorUserId))
+    .where(
+      and(
+        eq(recipeReviews.recipeId, recipeId),
+        viewerId
+          ? or(isNull(recipeReviews.hiddenAt), eq(recipeReviews.authorUserId, viewerId))
+          : isNull(recipeReviews.hiddenAt),
+        viewerId
+          ? sql`not exists (select 1 from ${userBlocks} b where b.user_id = ${viewerId} and b.blocks_user_id = ${recipeReviews.authorUserId})`
+          : undefined,
+      ),
+    )
+    .orderBy(desc(recipeReviews.dateModified))
+    .limit(LIST_MAX);
+}
+
+export async function ratingSummary(
+  db: Executor,
+  recipeId: string,
+): Promise<{ count: number; average: number | null }> {
+  const [row] = await db
+    .select({
+      count: sql<number>`count(*)::int`,
+      average: sql<number | null>`round(avg(${recipeReviews.rating})::numeric, 1)::float8`,
+    })
+    .from(recipeReviews)
+    .where(and(eq(recipeReviews.recipeId, recipeId), isNull(recipeReviews.hiddenAt)));
+  return row ?? { count: 0, average: null };
+}
+
+export async function saveReview(
+  db: Executor,
+  values: { recipeId: string; authorUserId: string; rating: number; text: string | null },
+): Promise<void> {
+  await db
+    .insert(recipeReviews)
+    .values({ id: crypto.randomUUID(), ...values })
+    .onConflictDoUpdate({
+      target: [recipeReviews.recipeId, recipeReviews.authorUserId],
+      set: { rating: values.rating, text: values.text, dateModified: new Date() },
+    });
+}
+
+export async function deleteReview(db: Executor, recipeId: string, authorUserId: string): Promise<void> {
+  await db
+    .delete(recipeReviews)
+    .where(and(eq(recipeReviews.recipeId, recipeId), eq(recipeReviews.authorUserId, authorUserId)));
+}
+
+export async function findReview(
+  db: Executor,
+  id: string,
+): Promise<
+  { id: string; recipeId: string; authorUserId: string; hiddenAt: Date | null; text: string | null } | undefined
+> {
+  const [row] = await db
+    .select({
+      id: recipeReviews.id,
+      recipeId: recipeReviews.recipeId,
+      authorUserId: recipeReviews.authorUserId,
+      hiddenAt: recipeReviews.hiddenAt,
+      text: recipeReviews.text,
+    })
+    .from(recipeReviews)
+    .where(eq(recipeReviews.id, id));
+  return row;
+}
+
+export async function createReviewReport(
+  db: Executor,
+  values: { id: string; reviewId: string; reporterUserId: string; reason: ReportReason; note: string | null },
+): Promise<void> {
+  await db
+    .insert(reviewReports)
+    .values(values)
+    .onConflictDoUpdate({
+      target: [reviewReports.reviewId, reviewReports.reporterUserId],
+      set: { reason: values.reason, note: values.note, status: 'open', dateCreated: new Date(), dateResolved: null },
+      setWhere: eq(reviewReports.status, 'resolved'),
+    });
+}
+
+export interface ReviewModerationItem {
+  reviewId: string;
+  rating: number;
+  text: string | null;
+  authorName: string;
+  recipeId: string;
+  recipeName: string;
+  hiddenAt: Date | null;
+  openReports: number;
+  reports: { reason: ReportReason; note: string | null; dateCreated: Date }[];
+}
+
+/** Ratings with open reports or hidden by an admin, most reported first. */
+export async function listReviewModeration(db: Executor): Promise<ReviewModerationItem[]> {
+  const openCount = sql<number>`count(${reviewReports.id}) filter (where ${reviewReports.status} = 'open')::int`;
+  const rows = await db
+    .select({
+      reviewId: recipeReviews.id,
+      rating: recipeReviews.rating,
+      text: recipeReviews.text,
+      authorName: users.name,
+      recipeId: recipes.id,
+      recipeName: recipes.name,
+      hiddenAt: recipeReviews.hiddenAt,
+      openReports: openCount,
+    })
+    .from(recipeReviews)
+    .innerJoin(users, eq(users.id, recipeReviews.authorUserId))
+    .innerJoin(recipes, eq(recipes.id, recipeReviews.recipeId))
+    .leftJoin(reviewReports, eq(reviewReports.reviewId, recipeReviews.id))
+    .groupBy(recipeReviews.id, users.name, recipes.id)
+    .having(or(isNotNull(recipeReviews.hiddenAt), sql`${openCount} > 0`))
+    .orderBy(desc(openCount), desc(recipeReviews.dateModified))
+    .limit(QUEUE_MAX);
+  if (rows.length === 0) return [];
+  const reports = await db
+    .select({
+      reviewId: reviewReports.reviewId,
+      reason: reviewReports.reason,
+      note: reviewReports.note,
+      dateCreated: reviewReports.dateCreated,
+    })
+    .from(reviewReports)
+    .where(
+      and(
+        eq(reviewReports.status, 'open'),
+        inArray(
+          reviewReports.reviewId,
+          rows.map((r) => r.reviewId),
+        ),
+      ),
+    )
+    .orderBy(desc(reviewReports.dateCreated));
+  return rows.map((r) => ({
+    ...r,
+    reports: reports
+      .filter((p) => p.reviewId === r.reviewId)
+      .slice(0, REASONS_SHOWN)
+      .map(({ reviewId: _r, ...rest }) => rest),
+  }));
+}
+
+export async function resolveReviewReports(db: Executor, reviewId: string): Promise<void> {
+  await db
+    .update(reviewReports)
+    .set({ status: 'resolved', dateResolved: new Date() })
+    .where(and(eq(reviewReports.reviewId, reviewId), eq(reviewReports.status, 'open')));
+}
+
+/** Hides or unhides; false when there is no such rating. Hiding resolves the open reports. */
+export async function setReviewHidden(db: Executor, reviewId: string, hidden: boolean): Promise<boolean> {
+  const rows = await db
+    .update(recipeReviews)
+    .set({ hiddenAt: hidden ? new Date() : null })
+    .where(eq(recipeReviews.id, reviewId))
+    .returning({ id: recipeReviews.id });
+  if (rows.length > 0 && hidden) await resolveReviewReports(db, reviewId);
+  return rows.length > 0;
+}
+
+export async function deleteReviewById(db: Executor, id: string): Promise<boolean> {
+  const rows = await db.delete(recipeReviews).where(eq(recipeReviews.id, id)).returning({ id: recipeReviews.id });
   return rows.length > 0;
 }
