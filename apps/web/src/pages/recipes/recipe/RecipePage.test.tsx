@@ -219,7 +219,7 @@ test('others get Remix, which opens the copy; signed out it is a sign-in link', 
 
   show({ visibility: 'public' }, signedOut);
   renderWithProviders(<RecipePage recipeId={ID} />);
-  expect((await screen.findByRole('link', { name: 'Sign in to adapt' })).getAttribute('href')).toBe('/sign-in');
+  expect((await screen.findByRole('link', { name: 'Sign in to remix' })).getAttribute('href')).toBe('/sign-in');
   expect(screen.queryByRole('button', { name: 'Remix' })).toBeNull();
 });
 
