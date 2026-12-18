@@ -58,6 +58,7 @@ const app = createApp({
   viewCounts: { enabled: config.viewCounts, secret: config.BETTER_AUTH_SECRET },
   captchaSiteKey: config.turnstile?.siteKey,
   softLimits: config.softLimits,
+  rateLimit: { ...config.rateLimit, sessionSecret: config.BETTER_AUTH_SECRET },
   enqueueImport: async (tx: Executor, importId: string): Promise<void> => {
     const payload: RecipeImportPayload = { importId };
     await boss.send(RECIPE_IMPORT_JOB, payload, { db: rawSql(tx) });

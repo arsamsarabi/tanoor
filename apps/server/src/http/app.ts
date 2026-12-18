@@ -29,6 +29,7 @@ import { socialApi } from '@/social';
 import { viewsApi } from '@/views';
 import { clientIp } from './client-ip';
 import { handleError } from './errors';
+import { type GlobalLimitOptions, globalRateLimit } from './global-rate-limit';
 import { healthApi } from './health';
 import { version } from './openapi';
 import { type Ping, readyApi } from './ready';
@@ -52,6 +53,8 @@ export interface AppDeps {
   readonly viewCounts?: { enabled: boolean; secret: string };
   /** TANOOR_TRUSTED_PROXY. */
   readonly trustedProxy?: boolean;
+  /** Baseline limit on every /api route (see global-rate-limit.ts). Off when absent. */
+  readonly rateLimit?: GlobalLimitOptions;
   /** Warn-only limits on accounts and photo bytes (0 = off). */
   readonly softLimits?: { users: number; storageBytes: number };
   /** Photo storage and the variants queue. */
@@ -139,6 +142,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
     secureHeaders({ xFrameOptions: 'DENY', strictTransportSecurity: false, crossOriginResourcePolicy: false }),
   );
   const { auth } = deps;
+  if (deps.rateLimit) app.use('/api/*', globalRateLimit(deps.rateLimit, deps.trustedProxy));
   if (auth)
     app.on(['GET', 'POST'], '/api/auth/*', (c) => {
       // Whatever the client sent in this header is replaced by the address Tanoor trusts.

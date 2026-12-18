@@ -40,6 +40,9 @@ const Env = z
     // Soft limits warn the admin; they never block anything. 0 switches a meter off.
     TANOOR_SOFT_LIMIT_USERS: z.preprocess(blankIsUnset, z.coerce.number().int().min(0).max(1_000_000).default(100)),
     TANOOR_SOFT_LIMIT_STORAGE_GB: z.preprocess(blankIsUnset, z.coerce.number().min(0).max(1_000_000).default(10)),
+    // Baseline request limits per minute on /api: signed-in sessions and signed-out addresses. 0 switches one off.
+    TANOOR_RATE_LIMIT_USER: z.preprocess(blankIsUnset, z.coerce.number().int().min(0).max(1_000_000).default(600)),
+    TANOOR_RATE_LIMIT_ANON: z.preprocess(blankIsUnset, z.coerce.number().int().min(0).max(1_000_000).default(120)),
     // Pins the first-run setup code. For automated tests only; leave unset in production.
     TANOOR_SETUP_CODE: z.preprocess(
       blankIsUnset,
@@ -71,6 +74,7 @@ const Env = z
     requireEmailVerification: env.TANOOR_REQUIRE_EMAIL_VERIFICATION ?? Boolean(env.TANOOR_SMTP_URL),
     trustedProxy: env.TANOOR_TRUSTED_PROXY,
     viewCounts: env.TANOOR_VIEW_COUNTS,
+    rateLimit: { user: env.TANOOR_RATE_LIMIT_USER, anon: env.TANOOR_RATE_LIMIT_ANON },
     softLimits: {
       users: env.TANOOR_SOFT_LIMIT_USERS,
       storageBytes: Math.round(env.TANOOR_SOFT_LIMIT_STORAGE_GB * 1024 ** 3),
