@@ -1361,6 +1361,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/explore-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which cooks Explore lists for you; Everyone until you pick another */
+        get: operations["getExploreShow"];
+        /** Save which cooks Explore lists for you */
+        put: operations["saveExploreShow"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/onboarding": {
         parameters: {
             query?: never;
@@ -2427,6 +2445,10 @@ export interface components {
             allergens: ("celery" | "cereals_containing_gluten" | "crustaceans" | "eggs" | "fish" | "lupin" | "milk" | "molluscs" | "mustard" | "tree_nuts" | "peanuts" | "sesame" | "soya" | "sulphites")[];
             /** @enum {string|null} */
             measurement: "metric" | "imperial" | "as_authored" | null;
+        };
+        ExploreShow: {
+            /** @enum {string} */
+            show: "everyone" | "following" | "hearted";
         };
         Onboarding: {
             done: boolean;
@@ -5949,7 +5971,8 @@ export interface operations {
                 allergenFree?: components["schemas"]["Allergen"][];
                 limit?: number;
                 offset?: number | null;
-                sort?: "newest" | "updated" | "favourited" | "adapted";
+                sort?: "newest" | "updated" | "favourited" | "adapted" | "popular";
+                show?: "everyone" | "following" | "hearted";
             };
             header?: never;
             path?: never;
@@ -8701,6 +8724,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Preferences"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The body is over 256 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getExploreShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Your Show choice */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExploreShow"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    saveExploreShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExploreShow"];
+            };
+        };
+        responses: {
+            /** @description Your Show choice */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExploreShow"];
                 };
             };
             /** @description Invalid request */

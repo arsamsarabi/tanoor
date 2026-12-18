@@ -11,12 +11,38 @@ import type { Allergen, Difficulty, RestrictedDiet } from './vocabulary';
 export type SearchScope =
   | { kind: 'library'; userId: string }
   | { kind: 'collection'; userId: string; collectionId: string }
-  | { kind: 'explore'; viewerId: string | null }
+  | { kind: 'explore'; viewerId: string | null; show: ExploreShow }
   /** One cook's page: their Public recipes, and their Followers recipes too when the viewer follows them. */
   | { kind: 'cook'; viewerId: string | null };
 
-export const EXPLORE_SORTS = ['newest', 'updated', 'favourited', 'adapted'] as const;
+/** `popular` is "Popular lately": hearts received in the last 14 days, newest first on a tie. */
+export const EXPLORE_SORTS = ['newest', 'updated', 'favourited', 'adapted', 'popular'] as const;
 export type ExploreSort = (typeof EXPLORE_SORTS)[number];
+
+/** How many days of hearts "Popular lately" counts. */
+export const POPULAR_DAYS = 14;
+
+/** Explore's Show filter: whose recipes to list. One at a time, saved per person. */
+export const EXPLORE_SHOWS = ['everyone', 'following', 'hearted'] as const;
+export type ExploreShow = (typeof EXPLORE_SHOWS)[number];
+
+/**
+ * What each Show value needs before it lists anything, written per value so a new one has to say. The SQL
+ * (db `exploreCondition`) switches over the same values and fails closed when a need is not met. A further
+ * value is one more entry here and one more case there.
+ */
+export const EXPLORE_SHOW_NEEDS: Record<ExploreShow, { signedIn: boolean; social: boolean }> = {
+  everyone: { signedIn: false, social: false },
+  following: { signedIn: true, social: true },
+  hearted: { signedIn: true, social: false },
+};
+
+/** The Show values this viewer can pick; the UI offers exactly these. */
+export function availableShows(viewer: { signedIn: boolean; social: boolean }): ExploreShow[] {
+  return EXPLORE_SHOWS.filter(
+    (s) => (!EXPLORE_SHOW_NEEDS[s].signedIn || viewer.signedIn) && (!EXPLORE_SHOW_NEEDS[s].social || viewer.social),
+  );
+}
 
 export interface RecipeFilters {
   /** Already run through parseSearchText. */

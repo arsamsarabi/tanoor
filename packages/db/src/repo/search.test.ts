@@ -57,7 +57,7 @@ describe.skipIf(!testDatabaseUrl)('recipe search', () => {
     p: Partial<SearchPage> = {},
   ): Promise<string[]> => (await searchRecipes(t.db)(scope, { ...none, ...f }, page(p))).rows.map((r) => r.name);
   const ann: SearchScope = { kind: 'library', userId: 'ann' };
-  const explore: SearchScope = { kind: 'explore', viewerId: null };
+  const explore: SearchScope = { kind: 'explore', viewerId: null, show: 'everyone' };
   const text = (s: string): Partial<RecipeFilters> => ({ terms: parseSearchText(s) });
 
   async function add(
@@ -179,9 +179,9 @@ describe.skipIf(!testDatabaseUrl)('recipe search', () => {
     await setFavourite(t.db, 'ann', ids['Public salad'] as string, true);
     await setFavourite(t.db, 'bob', ids['Public salad'] as string, true);
     expect(await search(ann, { favourite: true })).toEqual(['Public salad']);
-    const withCounts = (await searchRecipes(t.db)({ kind: 'explore', viewerId: 'ann' }, none, page())).rows.find(
-      (r) => r.name === 'Public salad',
-    );
+    const withCounts = (
+      await searchRecipes(t.db)({ kind: 'explore', viewerId: 'ann', show: 'everyone' }, none, page())
+    ).rows.find((r) => r.name === 'Public salad');
     expect(withCounts).toMatchObject({ favouriteCount: 2, isFavourite: true });
     // A collection holds recipes the user can read, owned or not.
     const col = await insertNamed(t.db, 'collections', 'ann', 'Saved');
@@ -238,7 +238,7 @@ describe.skipIf(!testDatabaseUrl)('recipe search', () => {
         if (!ids[key]) await add(key, owner, visibility, {}, '2026-02-01');
         const shared = { ownerUserId: owner, visibility };
         const inLibrary = viewer ? (await search({ kind: 'library', userId: viewer })).includes(key) : false;
-        const inExplore = (await search({ kind: 'explore', viewerId: viewer })).includes(key);
+        const inExplore = (await search({ kind: 'explore', viewerId: viewer, show: 'everyone' })).includes(key);
         expect(inLibrary).toBe(isListedOn(shared, 'library', viewer));
         expect(inExplore).toBe(isListedOn(shared, 'explore', viewer));
       }

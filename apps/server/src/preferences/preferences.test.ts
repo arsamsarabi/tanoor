@@ -91,4 +91,23 @@ describe.skipIf(!testDatabaseUrl)('preferences API', () => {
       (await api.call('PUT', '/me/preferences', '', { suitableForDiet: [], allergens: [], measurement: null })).status,
     ).toBe(401);
   });
+
+  test('the Explore Show choice saves per person, apart from diets and allergens', async () => {
+    const show = async (cookie: string): Promise<unknown> => (await api.call('GET', '/me/explore-show', cookie)).json();
+    expect(await show(ann)).toEqual({ show: 'everyone' });
+    const prefs = { suitableForDiet: ['VeganDiet'], allergens: [], measurement: null };
+    expect((await api.call('PUT', '/me/preferences', ann, prefs)).status).toBe(200);
+    expect((await api.call('PUT', '/me/explore-show', ann, { show: 'hearted' })).status).toBe(200);
+    expect(await show(ann)).toEqual({ show: 'hearted' });
+    expect(await read(ann)).toEqual(prefs);
+    expect(await show(bob)).toEqual({ show: 'everyone' });
+    // A person with no preferences row yet can save it, and saving it leaves diets empty.
+    const cara = await api.signUp('Cara');
+    expect((await api.call('PUT', '/me/explore-show', cara, { show: 'following' })).status).toBe(200);
+    expect(await read(cara)).toEqual({ suitableForDiet: [], allergens: [], measurement: null });
+    for (const body of [{ show: 'adaptations' }, { show: 'hearted', extra: 1 }]) {
+      expect((await api.call('PUT', '/me/explore-show', ann, body)).status).toBe(400);
+    }
+    expect((await api.call('GET', '/me/explore-show')).status).toBe(401);
+  });
 });

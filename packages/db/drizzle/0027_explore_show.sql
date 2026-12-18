@@ -1,0 +1,2 @@
+ALTER TABLE "user_preferences" ADD COLUMN "explore_show" text DEFAULT 'everyone' NOT NULL;--> statement-breakpoint
+ALTER TABLE "user_preferences" ADD CONSTRAINT "user_preferences_explore_show_vocab" CHECK ("user_preferences"."explore_show" = any(ARRAY['everyone','following','hearted']::text[]));

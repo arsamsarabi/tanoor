@@ -1,9 +1,10 @@
 // Each user's dietary preferences: one row per user, absent until first saved.
+import type { ExploreShow } from '@tanoor/core/recipes';
 import { eq } from 'drizzle-orm';
 import type { Executor } from '../client';
 import { userPreferences } from '../schema';
 
-export type PreferencesRow = Omit<typeof userPreferences.$inferSelect, 'userId'>;
+export type PreferencesRow = Omit<typeof userPreferences.$inferSelect, 'userId' | 'exploreShow'>;
 
 /** Empty lists until the user saves something. */
 export async function findPreferences(db: Executor, userId: string): Promise<PreferencesRow> {
@@ -27,4 +28,22 @@ export async function upsertPreferences(db: Executor, userId: string, values: Pr
     });
   if (!row) throw new Error('upsert returned nothing');
   return row;
+}
+
+/** Explore's saved Show choice; Everyone until the person picks another. */
+export async function findExploreShow(db: Executor, userId: string): Promise<ExploreShow> {
+  const [row] = await db
+    .select({ v: userPreferences.exploreShow })
+    .from(userPreferences)
+    .where(eq(userPreferences.userId, userId));
+  return row?.v ?? 'everyone';
+}
+
+/** Saves it without touching the diets and allergens beside it (a new row starts them empty). */
+export async function saveExploreShow(db: Executor, userId: string, show: ExploreShow): Promise<ExploreShow> {
+  await db
+    .insert(userPreferences)
+    .values({ userId, suitableForDiet: [], allergens: [], exploreShow: show })
+    .onConflictDoUpdate({ target: userPreferences.userId, set: { exploreShow: show } });
+  return show;
 }

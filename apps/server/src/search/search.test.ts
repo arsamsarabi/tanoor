@@ -205,6 +205,32 @@ describe.skipIf(!testDatabaseUrl)('library search and Explore', () => {
     expect(top?.datePublished).toBeString();
   });
 
+  test('Show: Following lists Followers recipes of followed cooks only with social on; Hearted needs none', async () => {
+    await make(bob, 'Bob followers pilau', 'followers');
+    await make(bob, 'Bob unlisted pilau', 'unlisted');
+    const bobId = (await t.pool.query<{ id: string }>("select id from users where name = 'Bob'")).rows[0]?.id;
+    const annId = (await t.pool.query<{ id: string }>("select id from users where name = 'Ann'")).rows[0]?.id;
+    await t.pool.query('insert into user_follows (user_id, follows_user_id) values ($1, $2) on conflict do nothing', [
+      annId,
+      bobId,
+    ]);
+    await repo.updateInstanceSettings(t.db, { social: true });
+    const following = await names('/explore?show=following', ann);
+    expect(following).toContain('Bob followers pilau');
+    expect(following).not.toContain('Bob unlisted pilau');
+    expect(following.every((n) => n.startsWith('Bob'))).toBe(true);
+    expect(await names('/explore?show=following', bob)).toEqual([]);
+    // A follower sees the Followers recipe nowhere else in Explore.
+    expect(await names('/explore', ann)).not.toContain('Bob followers pilau');
+    await repo.updateInstanceSettings(t.db, { social: false });
+    expect(await names('/explore?show=following', ann)).toEqual([]);
+    await setExploreOpen(true);
+    expect(await names('/explore?show=following')).toEqual([]);
+    expect(await names('/explore?show=hearted')).toEqual([]);
+    await setExploreOpen(false);
+    expect((await api.call('GET', '/explore?show=nobody', ann)).status).toBe(400);
+  });
+
   test('a visitor needs the instance setting, checked on every request', async () => {
     await setExploreOpen(false);
     const closed = await api.call('GET', '/explore');

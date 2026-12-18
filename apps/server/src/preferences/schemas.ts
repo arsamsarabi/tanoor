@@ -1,7 +1,7 @@
 import { z } from '@hono/zod-openapi';
 import { MEASUREMENTS } from '@tanoor/core/instance';
 import { handleProblem } from '@tanoor/core/profiles';
-import { ALLERGENS, RESTRICTED_DIETS } from '@tanoor/core/recipes';
+import { ALLERGENS, EXPLORE_SHOWS, RESTRICTED_DIETS } from '@tanoor/core/recipes';
 
 /** The cook's own diets and allergens, in the recipe vocabulary. */
 export const Preferences = z
@@ -59,3 +59,9 @@ export const ProfilePatch = z
   })
   .strict()
   .openapi('ProfilePatch');
+
+/** Explore's Show filter as this person last left it. Kept apart from Preferences, which is saved whole. */
+export const ExploreShow = z
+  .object({ show: z.enum(EXPLORE_SHOWS) })
+  .strict()
+  .openapi('ExploreShow');

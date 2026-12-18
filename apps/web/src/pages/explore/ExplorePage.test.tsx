@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { fakeApi, jsonError, renderWithProviders, signedOut } from '@/testing';
+import { fakeApi, instanceBody, jsonError, renderWithProviders, signedOut } from '@/testing';
 import { ExplorePage } from './ExplorePage';
 
 const recipe = (name: string, over: Record<string, unknown> = {}): Record<string, unknown> => ({
@@ -93,7 +93,7 @@ test('the sort and filters come from the URL, and changing the sort sends it to 
   const api = fakeApi({ '/api/explore': () => page([recipe('Dal')]) });
   const { router } = renderWithProviders(<ExplorePage />, { route: '/?sort=adapted&diet=%5B%22VeganDiet%22%5D' });
   await screen.findByRole('link', { name: 'Dal' });
-  const first = new URL(api.requests[0]?.url ?? '').searchParams;
+  const first = new URL(api.requests.find((r) => r.url.includes('/explore?'))?.url ?? '').searchParams;
   expect(first.get('sort')).toBe('adapted');
   expect(first.getAll('diet')).toEqual(['VeganDiet']);
   expect(screen.getByRole('combobox', { name: 'Sort by' }).textContent).toContain('Most adapted');
@@ -111,4 +111,47 @@ test('Load more appends the next page', async () => {
   renderWithProviders(<ExplorePage />);
   await userEvent.click(await screen.findByRole('button', { name: 'Load more' }));
   await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(2));
+});
+
+test('Show offers Following only with social on, saves the choice and sends it to the API', async () => {
+  let saved = 'everyone';
+  const api = fakeApi({
+    '/api/explore': () => page([recipe('Dal')]),
+    '/api/auth/get-session': signedIn,
+    '/api/instance': () => Response.json(instanceBody({ social: true })),
+    '/api/me/explore-show': async (req) => {
+      if (req.method === 'PUT') saved = ((await req.json()) as { show: string }).show;
+      return Response.json({ show: saved });
+    },
+  });
+  renderWithProviders(<ExplorePage />);
+  await screen.findByRole('link', { name: 'Dal' });
+  await userEvent.click(screen.getByRole('combobox', { name: 'Show' }));
+  expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual([
+    'Everyone',
+    'Following',
+    'Hearted',
+  ]);
+  await userEvent.click(screen.getByRole('option', { name: 'Hearted' }));
+  await waitFor(() => expect(saved).toBe('hearted'));
+  await waitFor(() =>
+    expect(api.requests.some((r) => new URL(r.url).searchParams.get('show') === 'hearted')).toBe(true),
+  );
+});
+
+test('Show hides Following with social off, and a visitor gets no Show at all', async () => {
+  fakeApi({
+    '/api/explore': () => page([recipe('Dal')]),
+    '/api/auth/get-session': signedIn,
+    '/api/instance': () => Response.json(instanceBody({ social: false })),
+    '/api/me/explore-show': () => Response.json({ show: 'following' }),
+  });
+  const { unmount } = renderWithProviders(<ExplorePage />);
+  await userEvent.click(await screen.findByRole('combobox', { name: 'Show' }));
+  expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual(['Everyone', 'Hearted']);
+  unmount();
+  fakeApi({ '/api/explore': () => page([recipe('Dal')]), '/api/auth/get-session': signedOut });
+  renderWithProviders(<ExplorePage />);
+  await screen.findByRole('link', { name: 'Dal' });
+  expect(screen.queryByRole('combobox', { name: 'Show' })).toBeNull();
 });

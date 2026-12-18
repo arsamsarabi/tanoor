@@ -14,7 +14,7 @@ import {
 } from '@tanoor/core/instance';
 import { MEAL_SLOTS } from '@tanoor/core/meal-plans';
 import { MEDIA_KINDS, MEDIA_STATES } from '@tanoor/core/media';
-import { ALLERGENS, DOCUMENT_FIELDS, RESTRICTED_DIETS } from '@tanoor/core/recipes';
+import { ALLERGENS, DOCUMENT_FIELDS, EXPLORE_SHOWS, RESTRICTED_DIETS } from '@tanoor/core/recipes';
 import { repo } from '@tanoor/db';
 import { z } from 'zod';
 import { Quantity, RecipeInput } from '@/recipes/schemas';
@@ -146,7 +146,14 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
     })
     .strict(),
   user_preferences: z
-    .object({ userId: text, suitableForDiet: diet, allergens, measurement: z.enum(MEASUREMENTS).nullable() })
+    .object({
+      userId: text,
+      suitableForDiet: diet,
+      allergens,
+      measurement: z.enum(MEASUREMENTS).nullable(),
+      // Older archives predate it.
+      exploreShow: z.enum(EXPLORE_SHOWS).default('everyone'),
+    })
     .strict(),
   categories: filing,
   tags: filing,
