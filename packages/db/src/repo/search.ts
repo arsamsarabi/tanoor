@@ -19,6 +19,7 @@ import {
   ilike,
   inArray,
   isNull,
+  ne,
   not,
   or,
   type SQL,
@@ -121,6 +122,16 @@ export function exploreCondition(viewerId: string | null, show: ExploreShow): SQ
         inArray(recipes.visibility, ['public', 'followers']),
         readableBy(viewerId),
         followsOwner(viewerId),
+        sql`not exists (select 1 from ${userBlocks} b where (b.user_id = ${viewerId} and b.blocks_user_id = ${recipes.ownerUserId})
+          or (b.user_id = ${recipes.ownerUserId} and b.blocks_user_id = ${viewerId}))`,
+      ) as SQL;
+    case 'remixes':
+      // Public recipes other cooks adapted from one of the viewer's own (schema.org isBasedOn). The original may
+      // be gone: the link has no foreign key, so it must still exist and be the viewer's.
+      return and(
+        listed,
+        ne(recipes.ownerUserId, viewerId),
+        exists(sql`(select 1 from recipes p where p.id = ${recipes.parentRecipeId} and p.owner_user_id = ${viewerId})`),
         sql`not exists (select 1 from ${userBlocks} b where (b.user_id = ${viewerId} and b.blocks_user_id = ${recipes.ownerUserId})
           or (b.user_id = ${recipes.ownerUserId} and b.blocks_user_id = ${viewerId}))`,
       ) as SQL;

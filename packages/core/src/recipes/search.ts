@@ -23,7 +23,7 @@ export type ExploreSort = (typeof EXPLORE_SORTS)[number];
 export const POPULAR_DAYS = 14;
 
 /** Explore's Show filter: whose recipes to list. One at a time, saved per person. */
-export const EXPLORE_SHOWS = ['everyone', 'following', 'hearted'] as const;
+export const EXPLORE_SHOWS = ['everyone', 'following', 'hearted', 'remixes'] as const;
 export type ExploreShow = (typeof EXPLORE_SHOWS)[number];
 
 /**
@@ -35,6 +35,8 @@ export const EXPLORE_SHOW_NEEDS: Record<ExploreShow, { signedIn: boolean; social
   everyone: { signedIn: false, social: false },
   following: { signedIn: true, social: true },
   hearted: { signedIn: true, social: false },
+  // Lists Public recipes only, so it needs no social switch.
+  remixes: { signedIn: true, social: false },
 };
 
 /** The Show values this viewer can pick; the UI offers exactly these. */
