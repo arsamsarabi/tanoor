@@ -7,6 +7,7 @@ export * from './measurement';
 export * from './offline';
 export * from './palettes';
 export * from './photos';
+export * from './publish-checks';
 export * from './recipe-form';
 export * from './recipe-search';
 export * from './reimport';

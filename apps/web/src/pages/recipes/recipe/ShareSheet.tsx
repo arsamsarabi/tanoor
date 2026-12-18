@@ -1,4 +1,4 @@
-import { IconShare } from '@tabler/icons-react';
+import { IconAlertTriangle, IconCircleCheck, IconShare } from '@tabler/icons-react';
 import { Direction } from 'radix-ui';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,9 +8,41 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { type Recipe, useSetRecipeVisibility, type Visibility } from '@/hooks';
+import { type PublishCheck, publishChecks } from '@/services';
 
 const VISIBILITIES: readonly Visibility[] = ['private', 'unlisted', 'public'];
 const isVisibility = (v: string): v is Visibility => (VISIBILITIES as readonly string[]).includes(v);
+
+/** Advice before going public: what is missing, and what readers will see. Never blocks. */
+function PublishChecklist({ recipe }: { readonly recipe: Recipe }): ReactElement {
+  const { t } = useTranslation();
+  return (
+    <section aria-labelledby="share-checklist" className="flex flex-col gap-2 rounded-lg border border-border p-3">
+      <h3 id="share-checklist" className="font-heading text-group">
+        {t('recipes.share.checklist.title')}
+      </h3>
+      <p className="text-small text-muted-foreground">{t('recipes.share.checklist.intro')}</p>
+      <ul className="flex flex-col gap-2">
+        {publishChecks(recipe).map((c: PublishCheck) => (
+          <li key={c.id} className="flex items-start gap-2 text-small">
+            {c.ok ? (
+              <IconCircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            ) : (
+              <IconAlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
+            )}
+            <span className={c.ok ? 'text-muted-foreground' : undefined}>
+              {c.id === 'credit'
+                ? c.host
+                  ? t('recipes.share.checklist.credit.source', { host: c.host })
+                  : t('recipes.share.checklist.credit.own')
+                : t(`recipes.share.checklist.${c.id}.${c.ok ? 'ok' : 'missing'}`)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 /** Owner only. Choosing a visibility saves it at once; A hidden
  * recipe's link opens for nobody else, so none is offered. */
@@ -75,6 +107,7 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
               </div>
             ))}
           </RadioGroup>
+          {recipe.hidden ? null : <PublishChecklist recipe={recipe} />}
           {recipe.visibility === 'private' || recipe.hidden ? null : (
             <CopyLinkField url={url} label={t('recipes.share.link')} />
           )}
