@@ -72,3 +72,6 @@ export const REPORT_REASONS = ['spam', 'offensive', 'copyright', 'other'] as con
 export type ReportReason = (typeof REPORT_REASONS)[number];
 export const REPORT_STATUSES = ['open', 'resolved'] as const;
 export const REPORT_NOTE_MAX = 500;
+
+/** The longest comment, shared by the API schema and the web input. */
+export const COMMENT_MAX = 2000;

@@ -10,6 +10,8 @@ import {
   categories,
   collectionRecipes,
   collections,
+  commentReports,
+  commentVotes,
   cookingNotes,
   householdMembers,
   households,
@@ -19,12 +21,14 @@ import {
   mealPlanSettings,
   mediaAssets,
   mediaVariants,
+  recipeComments,
   recipeFavourites,
   recipeImports,
   recipeReports,
   recipes,
   recipeTags,
   recipeVersions,
+  recipeVotes,
   resourceGrants,
   shoppingListItems,
   shoppingLists,
@@ -65,6 +69,10 @@ const TABLES = {
   calendar_settings: calendarSettings,
   user_follows: userFollows,
   user_blocks: userBlocks,
+  recipe_comments: recipeComments,
+  comment_votes: commentVotes,
+  recipe_votes: recipeVotes,
+  comment_reports: commentReports,
 } as const;
 
 export type BackupTable = keyof typeof TABLES;
@@ -103,7 +111,11 @@ export async function replaceInstance(tx: Tx, rows: BackupRows): Promise<Record<
   );
   const counts = {} as Record<BackupTable, number>;
   for (const name of BACKUP_TABLES) {
-    const list = rows[name];
+    // A reply's parent must be inserted first.
+    const list =
+      name === 'recipe_comments'
+        ? [...rows[name]].sort((a, b) => Number(a.parentCommentId !== null) - Number(b.parentCommentId !== null))
+        : rows[name];
     for (let i = 0; i < list.length; i += BATCH) {
       // The row shapes were validated against these tables' columns, so the cast holds.
       await tx.insert(TABLES[name]).values(list.slice(i, i + BATCH) as never);

@@ -18,7 +18,7 @@ export async function isFollowing(db: Executor, viewerId: string, ownerId: strin
 }
 
 /** The pair's block, in either direction. */
-async function blockedEitherWay(db: Executor, a: string, b: string): Promise<boolean> {
+export async function blockedEitherWay(db: Executor, a: string, b: string): Promise<boolean> {
   const rows = await db
     .select({ n: sql<number>`1` })
     .from(userBlocks)

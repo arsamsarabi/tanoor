@@ -2,6 +2,7 @@
 export * from './auth';
 export * from './calendar';
 export * from './cooking';
+export * from './engagement';
 export * from './households';
 export * from './imports';
 export * from './instance';
