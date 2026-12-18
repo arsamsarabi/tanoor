@@ -25,6 +25,30 @@ const CommentBase = z.object({
 const Reply = CommentBase.openapi('Reply');
 export const Comment = CommentBase.extend({ replies: z.array(Reply) }).openapi('Comment');
 
+export const Review = z
+  .object({
+    author: z.object({ name: z.string(), handle: z.string().nullable() }),
+    mine: z.boolean(),
+    /** schema.org reviewRating, 1 to 5. */
+    rating: z.int().min(1).max(5),
+    text: z.string().nullable(),
+    date: z.iso.datetime(),
+  })
+  .openapi('Review');
+
+export const NewReview = z
+  .object({
+    rating: z.int().min(1).max(5),
+    text: z
+      .string()
+      .trim()
+      .max(COMMENT_MAX)
+      .nullable()
+      .transform((t) => t || null),
+  })
+  .strict()
+  .openapi('NewReview');
+
 export const Engagement = z
   .object({
     upvoteCount: z.int(),
@@ -32,6 +56,13 @@ export const Engagement = z
     myVote: Vote,
     /** You may comment and vote here: signed in, and no block between you and the recipe's owner. */
     canEngage: z.boolean(),
+    /** schema.org aggregateRating: how many cooks rated it, and the mean (one decimal), null with none. */
+    ratingCount: z.int(),
+    ratingValue: z.number().nullable(),
+    /** Newest first; yours is flagged. */
+    reviews: z.array(Review),
+    /** You may review: engage, and not your own recipe. */
+    canReview: z.boolean(),
     /** Top-level comments newest first, each with its replies oldest first. */
     comments: z.array(Comment),
   })

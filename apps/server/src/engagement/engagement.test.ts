@@ -240,4 +240,42 @@ describe.skipIf(!testDatabaseUrl)('comments and votes on shared recipes', () => 
     expect((await api.call('POST', '/auth/delete-user', dee, { password: 'correct horse battery' })).status).toBe(200);
     expect(await overview(id, ann)).toMatchObject({ comments: [], upvoteCount: 0 });
   });
+
+  test('reviews: 1 to 5 stars with optional words, one per cook, never on your own recipe, averaged', async () => {
+    const id = await make('public', 'Review soup');
+    const rate = (cookie: string, body: unknown): Promise<Response> =>
+      api.call('PUT', `/engagement/recipes/${id}/review`, cookie, body);
+    expect((await rate(ann, { rating: 5, text: null })).status).toBe(400);
+    expect((await rate('', { rating: 5, text: null })).status).toBe(401);
+    expect((await rate(bob, { rating: 0, text: null })).status).toBe(400);
+    expect((await rate(bob, { rating: 6, text: null })).status).toBe(400);
+    expect((await rate(bob, { rating: 4, text: 'x'.repeat(2001) })).status).toBe(400);
+    expect((await rate(bob, { rating: 4, text: '  Nice  ' })).status).toBe(204);
+    expect((await rate(cy, { rating: 5, text: '   ' })).status).toBe(204);
+    expect((await rate(bob, { rating: 3, text: 'Fine' })).status).toBe(204); // replaces, not adds
+    const seen = (await (await read(id, bob)).json()) as {
+      ratingCount: number;
+      ratingValue: number;
+      canReview: boolean;
+      reviews: { rating: number; text: string | null; mine: boolean }[];
+    };
+    expect([seen.ratingCount, seen.ratingValue, seen.canReview]).toEqual([2, 4, true]);
+    expect(seen.reviews.map((r) => [r.rating, r.text, r.mine]).sort()).toEqual([
+      [3, 'Fine', true],
+      [5, null, false],
+    ]);
+    expect(((await (await read(id, ann)).json()) as { canReview: boolean }).canReview).toBe(false);
+    expect((await api.call('DELETE', `/engagement/recipes/${id}/review`, bob)).status).toBe(204);
+    expect(((await (await read(id, '')).json()) as { ratingCount: number }).ratingCount).toBe(1);
+    // Reading and writing follow the recipe visibility, like comments.
+    expect(
+      (await api.call('PUT', `/engagement/recipes/${ids.followers}/review`, cy, { rating: 5, text: null })).status,
+    ).toBe(404);
+    expect(
+      (await api.call('PUT', `/engagement/recipes/${ids.private}/review`, bob, { rating: 5, text: null })).status,
+    ).toBe(404);
+    expect(
+      (await api.call('PUT', `/engagement/recipes/${ids.followers}/review`, bob, { rating: 5, text: null })).status,
+    ).toBe(204);
+  });
 });

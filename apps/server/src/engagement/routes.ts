@@ -6,7 +6,7 @@ import { type Auth, optionalUser, requireAdmin, requireUser, type UserVars, type
 import { errorResponses as errors, jsonBody, jsonContent, newApi, writeLimit } from '@/http/openapi';
 import { createLimiter } from '@/http/rate-limit';
 import { HiddenBody, ReportBody } from '@/moderation/schemas';
-import { CommentModerationItem, Engagement, NewComment, VoteBody } from './schemas';
+import { CommentModerationItem, Engagement, NewComment, NewReview, VoteBody } from './schemas';
 import * as engagement from './service';
 
 const tags: string[] = ['Engagement'];
@@ -48,6 +48,24 @@ const r = {
     summary: 'Up or down vote a recipe that is not yours; 0 takes the vote back',
     request: { params: RecipeIdParam, ...jsonBody(VoteBody) },
     responses: { ...done, 400: errors[400], ...signedIn, 404: errors[404], 429: errors[429] },
+  }),
+  review: createRoute({
+    method: 'put',
+    path: '/engagement/recipes/{id}/review',
+    operationId: 'saveReview',
+    tags,
+    summary: 'Rate a recipe that is not yours from 1 to 5, with optional words; saving again replaces your review',
+    request: { params: RecipeIdParam, ...jsonBody(NewReview) },
+    responses: { ...done, 400: errors[400], ...signedIn, 404: errors[404], 429: errors[429] },
+  }),
+  unreview: createRoute({
+    method: 'delete',
+    path: '/engagement/recipes/{id}/review',
+    operationId: 'deleteReview',
+    tags,
+    summary: 'Take back your review',
+    request: { params: RecipeIdParam },
+    responses: { ...done, ...signedIn },
   }),
   remove: createRoute({
     method: 'delete',
@@ -135,6 +153,15 @@ export function engagementApi(deps?: {
     .openapi(r.voteRecipe, async (c) => {
       if (!voteLimiter.allow(c.var.userId)) return c.json(TOO_MANY, 429);
       await engagement.voteOnRecipe(db(), c.var.userId, c.req.valid('param').id, c.req.valid('json').value);
+      return c.body(null, 204);
+    })
+    .openapi(r.review, async (c) => {
+      if (!voteLimiter.allow(c.var.userId)) return c.json(TOO_MANY, 429);
+      await engagement.saveReview(db(), c.var.userId, c.req.valid('param').id, c.req.valid('json'));
+      return c.body(null, 204);
+    })
+    .openapi(r.unreview, async (c) => {
+      await engagement.deleteReview(db(), c.var.userId, c.req.valid('param').id);
       return c.body(null, 204);
     })
     .openapi(r.remove, async (c) => {

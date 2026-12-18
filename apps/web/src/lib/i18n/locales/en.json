@@ -1097,6 +1097,21 @@
     "actionError": "Couldn't do that. Try again.",
     "reports": "Open reports: {{count}}"
   },
+  "reviews": {
+    "title": "Ratings",
+    "none": "Not rated yet.",
+    "summaryOne": "{{value}} out of 5, from {{count}} cook",
+    "summaryOther": "{{value}} out of 5, from {{count}} cooks",
+    "rate": "Rate this recipe",
+    "yours": "Your rating",
+    "starOne": "{{count}} star",
+    "starOther": "{{count}} stars",
+    "words": "Add a few words (optional)",
+    "save": "Save rating",
+    "update": "Update rating",
+    "remove": "Take it back",
+    "error": "Couldn't save that. Try again."
+  },
   "comments": {
     "title": "Comments",
     "label": "Add a comment",

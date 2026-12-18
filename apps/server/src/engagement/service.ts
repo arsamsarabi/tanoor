@@ -38,11 +38,13 @@ const isAdmin = async (db: Db, userId: string | null): Promise<boolean> =>
 
 export async function overview(db: Db, recipeId: string, viewerId: string | null): Promise<z.infer<typeof Engagement>> {
   const recipe = await engageable(db, recipeId, viewerId);
-  const [rows, votes, admin, blocked] = await Promise.all([
+  const [rows, votes, admin, blocked, reviews, rating] = await Promise.all([
     repo.listComments(db, recipeId, viewerId),
     repo.recipeVoteTotals(db, recipeId, viewerId),
     isAdmin(db, viewerId),
     viewerId === null ? false : repo.blockedEitherWay(db, recipe.ownerUserId, viewerId),
+    repo.listReviews(db, recipeId, viewerId),
+    repo.ratingSummary(db, recipeId),
   ]);
   const view = (r: repo.CommentRow): View => ({
     id: r.id,
@@ -67,6 +69,16 @@ export async function overview(db: Db, recipeId: string, viewerId: string | null
     downvoteCount: votes.down,
     myVote: votes.mine === 1 ? 1 : votes.mine === -1 ? -1 : 0,
     canEngage: viewerId !== null && !recipe.hiddenAt && !blocked,
+    canReview: viewerId !== null && !recipe.hiddenAt && !blocked && recipe.ownerUserId !== viewerId,
+    ratingCount: rating.count,
+    ratingValue: rating.average,
+    reviews: reviews.map((r) => ({
+      author: { name: r.authorName, handle: r.authorHandle },
+      mine: r.authorUserId === viewerId,
+      rating: r.rating,
+      text: r.text,
+      date: r.dateModified.toISOString(),
+    })),
     comments,
   };
 }
@@ -162,4 +174,22 @@ export async function setCommentHidden(db: Db, commentId: string, hidden: boolea
 export async function dismissCommentReports(db: Db, commentId: string): Promise<void> {
   if (!(await repo.findComment(db, commentId))) throw notFound();
   await repo.resolveCommentReports(db, commentId);
+}
+
+/** One review per cook and recipe: saving again replaces it. Never on your own recipe. */
+export async function saveReview(
+  db: Db,
+  userId: string,
+  recipeId: string,
+  review: { rating: number; text: string | null },
+): Promise<void> {
+  const recipe = await engageable(db, recipeId, userId);
+  await mayWrite(db, recipe, userId);
+  if (recipe.ownerUserId === userId) throw new ValidationError("You can't review your own recipe.");
+  await repo.saveReview(db, { recipeId, authorUserId: userId, ...review });
+}
+
+/** Your own review, even with social off, so it can always be taken back. */
+export async function deleteReview(db: Db, userId: string, recipeId: string): Promise<void> {
+  await repo.deleteReview(db, recipeId, userId);
 }

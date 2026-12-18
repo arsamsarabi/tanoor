@@ -3,7 +3,16 @@
 import type { ReportReason } from '@tanoor/core/instance';
 import { and, asc, desc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from 'drizzle-orm';
 import type { Executor } from '../client';
-import { commentReports, commentVotes, recipeComments, recipes, recipeVotes, userBlocks, users } from '../schema';
+import {
+  commentReports,
+  commentVotes,
+  recipeComments,
+  recipeReviews,
+  recipes,
+  recipeVotes,
+  userBlocks,
+  users,
+} from '../schema';
 
 export interface CommentRow {
   id: string;
@@ -241,4 +250,73 @@ export async function setCommentHidden(db: Executor, commentId: string, hidden: 
     .returning({ id: recipeComments.id });
   if (rows.length > 0 && hidden) await resolveCommentReports(db, commentId);
   return rows.length > 0;
+}
+
+export interface ReviewRow {
+  authorUserId: string;
+  authorName: string;
+  authorHandle: string | null;
+  rating: number;
+  text: string | null;
+  dateModified: Date;
+}
+
+/** Newest first, without reviews by cooks the viewer blocked. */
+export async function listReviews(db: Executor, recipeId: string, viewerId: string | null): Promise<ReviewRow[]> {
+  return db
+    .select({
+      authorUserId: recipeReviews.authorUserId,
+      authorName: users.name,
+      authorHandle: sql<
+        string | null
+      >`case when ${users.profilePublic} and not ${users.banned} then ${users.handle} end`,
+      rating: recipeReviews.rating,
+      text: recipeReviews.text,
+      dateModified: recipeReviews.dateModified,
+    })
+    .from(recipeReviews)
+    .innerJoin(users, eq(users.id, recipeReviews.authorUserId))
+    .where(
+      and(
+        eq(recipeReviews.recipeId, recipeId),
+        viewerId
+          ? sql`not exists (select 1 from ${userBlocks} b where b.user_id = ${viewerId} and b.blocks_user_id = ${recipeReviews.authorUserId})`
+          : undefined,
+      ),
+    )
+    .orderBy(desc(recipeReviews.dateModified))
+    .limit(LIST_MAX);
+}
+
+export async function ratingSummary(
+  db: Executor,
+  recipeId: string,
+): Promise<{ count: number; average: number | null }> {
+  const [row] = await db
+    .select({
+      count: sql<number>`count(*)::int`,
+      average: sql<number | null>`round(avg(${recipeReviews.rating})::numeric, 1)::float8`,
+    })
+    .from(recipeReviews)
+    .where(eq(recipeReviews.recipeId, recipeId));
+  return row ?? { count: 0, average: null };
+}
+
+export async function saveReview(
+  db: Executor,
+  values: { recipeId: string; authorUserId: string; rating: number; text: string | null },
+): Promise<void> {
+  await db
+    .insert(recipeReviews)
+    .values(values)
+    .onConflictDoUpdate({
+      target: [recipeReviews.recipeId, recipeReviews.authorUserId],
+      set: { rating: values.rating, text: values.text, dateModified: new Date() },
+    });
+}
+
+export async function deleteReview(db: Executor, recipeId: string, authorUserId: string): Promise<void> {
+  await db
+    .delete(recipeReviews)
+    .where(and(eq(recipeReviews.recipeId, recipeId), eq(recipeReviews.authorUserId, authorUserId)));
 }

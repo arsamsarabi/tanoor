@@ -104,6 +104,8 @@ export function checkRelations(t: repo.BackupRows, mediaKeys: readonly string[])
   refers('a comment vote', t.comment_votes, 'userId', users);
   refers('a recipe vote', t.recipe_votes, 'recipeId', recipes);
   refers('a recipe vote', t.recipe_votes, 'userId', users);
+  refers('a review', t.recipe_reviews, 'recipeId', recipes);
+  refers('a review', t.recipe_reviews, 'authorUserId', users);
   refers('a comment report', t.comment_reports, 'commentId', comments);
   refers('a comment report', t.comment_reports, 'reporterUserId', users);
 

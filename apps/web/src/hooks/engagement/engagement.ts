@@ -50,6 +50,20 @@ export const usePostComment = (
     unwrap(await api.POST('/engagement/recipes/{id}/comments', { params: { path: { id: recipeId } }, body })),
   );
 
+export type Review = Engagement['reviews'][number];
+
+export const useSaveReview = (
+  recipeId: string,
+): UseMutationResult<void, ApiError, { rating: number; text: string | null }> =>
+  useChange(recipeId, async (body: { rating: number; text: string | null }) =>
+    unwrap(await api.PUT('/engagement/recipes/{id}/review', { params: { path: { id: recipeId } }, body })),
+  );
+
+export const useDeleteReview = (recipeId: string): UseMutationResult<void, ApiError, void> =>
+  useChange(recipeId, async () =>
+    unwrap(await api.DELETE('/engagement/recipes/{id}/review', { params: { path: { id: recipeId } } })),
+  );
+
 export const useVoteRecipe = (recipeId: string): UseMutationResult<void, ApiError, Vote> =>
   useChange(recipeId, async (value: Vote) =>
     unwrap(await api.PUT('/engagement/recipes/{id}/vote', { params: { path: { id: recipeId } }, body: { value } })),

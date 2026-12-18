@@ -35,6 +35,7 @@ import {
   useVoteRecipe,
   type Vote,
 } from '@/hooks';
+import { Reviews } from './Reviews';
 
 const formatDate = (iso: string): string =>
   new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(iso));
@@ -330,6 +331,7 @@ export function Comments({ recipe }: { readonly recipe: Recipe }): ReactElement 
           />
         )}
       </div>
+      <Reviews recipeId={recipe.id} data={data} />
       {data.canEngage ? (
         <CommentForm recipeId={recipe.id} parentId={null} />
       ) : (
