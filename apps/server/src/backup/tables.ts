@@ -64,6 +64,8 @@ const recipeRow = z.preprocess(
     dateModified: date,
     datePublished: nullableDate,
     hiddenAt: nullableDate,
+    // Absent from a backup made before view counts: nobody had read it yet.
+    viewCount: int.default(0),
     // Derived from the document on every write; plain columns, so they are saved as they are.
     ingredientText: text,
     totalMinutes: int.nullable(),

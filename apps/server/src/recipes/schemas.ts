@@ -136,6 +136,8 @@ export const Recipe = RecipeInput.extend({
   version: z.number().int(),
   /** Whether the signed-in viewer owns it (may edit, share and delete). */
   isOwner: z.boolean(),
+  /** How often it was read, for its owner only; null for anyone else. */
+  viewCount: z.number().int().nullable(),
   /** An admin hid it: only its owner (and an admin) can open it. Extension: schema.org has no moderation term. */
   hidden: z.boolean(),
   /** Null unless an adaptation; `recipe` is null when the original is gone or may not be shown. */

@@ -23,6 +23,7 @@ import { recipePage, recipesApi } from '@/recipes';
 import { reimportApi } from '@/reimport';
 import { searchApi } from '@/search';
 import { shoppingApi } from '@/shopping';
+import { viewsApi } from '@/views';
 import { clientIp } from './client-ip';
 import { handleError } from './errors';
 import { healthApi } from './health';
@@ -44,6 +45,8 @@ export interface AppDeps {
   readonly requireEmailVerification?: boolean;
   /** Turnstile's public key; the sign-up forms show the check when it is set. */
   readonly captchaSiteKey?: string | undefined;
+  /** View counting: TANOOR_VIEW_COUNTS, and the secret that keys the visitor hash. Off when absent. */
+  readonly viewCounts?: { enabled: boolean; secret: string };
   /** TANOOR_TRUSTED_PROXY. */
   readonly trustedProxy?: boolean;
   /** Warn-only limits on accounts and photo bytes (0 = off). */
@@ -69,6 +72,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
             emailEnabled: Boolean(deps.sendMail),
             requireEmailVerification: Boolean(deps.requireEmailVerification),
             captchaSiteKey: deps.captchaSiteKey,
+            viewCounts: Boolean(deps.viewCounts?.enabled),
           }
         : undefined,
     ),
@@ -78,6 +82,17 @@ export function createApp(deps: AppDeps): OpenAPIHono {
       ? { db: deps.db, auth: deps.auth, requireEmailVerification: Boolean(deps.requireEmailVerification) }
       : undefined;
   api.route('/', recipesApi(userDeps));
+  api.route(
+    '/',
+    viewsApi(
+      userDeps && {
+        ...userDeps,
+        trustedProxy: deps.trustedProxy,
+        secret: deps.viewCounts?.secret ?? '',
+        enabled: Boolean(deps.viewCounts?.enabled),
+      },
+    ),
+  );
   api.route(
     '/',
     householdsApi(userDeps && deps.appUrl ? { ...userDeps, appUrl: deps.appUrl, sendMail: deps.sendMail } : undefined),

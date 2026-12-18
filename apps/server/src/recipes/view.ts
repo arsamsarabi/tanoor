@@ -34,6 +34,8 @@ export function recipeView(
     visibility: row.visibility,
     version: row.version,
     isOwner: row.ownerUserId === viewerId,
+    // Only its owner sees how often it was read.
+    viewCount: row.ownerUserId === viewerId ? row.viewCount : null,
     hidden: row.hiddenAt !== null,
     isBasedOn:
       original === undefined

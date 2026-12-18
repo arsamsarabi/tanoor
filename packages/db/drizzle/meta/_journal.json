@@ -162,6 +162,13 @@
       "when": 1797603270672,
       "tag": "0022_creator_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797605808966,
+      "tag": "0023_view_counts",
+      "breakpoints": true
     }
   ]
 }

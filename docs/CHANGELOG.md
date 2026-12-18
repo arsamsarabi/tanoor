@@ -6,6 +6,7 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ### Added
 
+- View counts for shared recipes, shown to their owner: one view per visitor per day, real readers only (not crawlers, previews, scripts or the owner), no cookies and no third-party analytics. `TANOOR_VIEW_COUNTS=false` turns it off. See [view counts](./self-hosting/email-and-accounts.md#view-counts).
 - The Share panel on a recipe suggests a cover photo and a description before you make it public, and shows what readers will see as the credit. It only advises; nothing stops you sharing.
 - Guide for operators of creator-heavy instances: [running an instance for creators](./self-hosting/creator-instances.md).
 - Delete your own account under Settings → Profile (password required). Your data, shared items and photo files go; households you leave keep an owner. The admin account can't be deleted. See [email and accounts](./self-hosting/email-and-accounts.md#deleting-an-account).

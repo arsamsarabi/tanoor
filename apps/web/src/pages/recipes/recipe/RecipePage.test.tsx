@@ -2,14 +2,17 @@ import { beforeEach, expect, test } from 'bun:test';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Toaster } from '@/components/ui/sonner';
+import { isCountable, VIEW_DWELL_MS } from '@/hooks';
 import { fakeApi, instanceBody, renderWithProviders, signedOut } from '@/testing';
 import { RecipePage } from './RecipePage';
 
 /** The unit system the fake instance and cook choose; tests that are not about units show amounts as written. */
 const units: { default: string; own: string | null } = { default: 'as_authored', own: null };
+const views = { on: false };
 beforeEach(() => {
   units.default = 'as_authored';
   units.own = null;
+  views.on = false;
 });
 const ID = '7b0c9a52-3f1e-4c55-9d8e-2f7a1b6c4d10';
 const COPY = '0d7e5b1a-9c2f-4e8d-8a6b-3f1c2d4e5a60';
@@ -78,13 +81,14 @@ const recipe = (over: Record<string, unknown> = {}): Record<string, unknown> => 
 
 function show(over: Record<string, unknown> = {}, session = signedIn): ReturnType<typeof fakeApi> {
   return fakeApi({
-    '/api/instance': () => Response.json(instanceBody({ defaultMeasurement: units.default })),
+    '/api/instance': () => Response.json(instanceBody({ defaultMeasurement: units.default, viewCounts: views.on })),
     '/api/me/preferences': () => Response.json({ suitableForDiet: [], allergens: [], measurement: units.own }),
     '/api/auth/get-session': session,
     [`/api/recipes/${ID}`]: (req: Request) =>
       req.method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json(recipe(over)),
     [`/api/recipes/${ID}/adaptations`]: () => Response.json(recipe({ id: COPY, isOwner: true }), { status: 201 }),
     '/api/recipes': () => Response.json([]),
+    [`/api/views/recipes/${ID}`]: () => new Response(null, { status: 204 }),
   });
 }
 
@@ -423,4 +427,51 @@ test('the author links to their public page when they have one, and is plain tex
   renderWithProviders(<RecipePage recipeId={ID} />);
   expect(await screen.findByText('By Ada')).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'Ada' })).toBeNull();
+});
+
+const sentViews = (net: ReturnType<typeof fakeApi>): number =>
+  net.requests.filter((r) => r.method === 'POST' && r.url.includes('/api/views/recipes/')).length;
+const waitDwell = (): Promise<void> => new Promise((done) => setTimeout(done, VIEW_DWELL_MS + 250));
+
+test('a reader of a shared recipe reports one view after staying on the page', async () => {
+  views.on = true;
+  const net = show({ visibility: 'public', isOwner: false });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  await screen.findByRole('heading', { level: 1, name: 'Pancakes' });
+  expect(sentViews(net)).toBe(0);
+  await waitDwell();
+  expect(sentViews(net)).toBe(1);
+}, 15000);
+
+test('the owner never reports a view and sees the count on a shared recipe', async () => {
+  views.on = true;
+  const net = show({ visibility: 'public', isOwner: true, viewCount: 3 });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  expect(await screen.findByText('3 views')).toBeTruthy();
+  await waitDwell();
+  expect(sentViews(net)).toBe(0);
+}, 15000);
+
+test('no count is shown when counting is off or the recipe is private', async () => {
+  show({ visibility: 'public', isOwner: true, viewCount: 3 });
+  const first = renderWithProviders(<RecipePage recipeId={ID} />);
+  await screen.findByRole('heading', { level: 1, name: 'Pancakes' });
+  expect(screen.queryByText('3 views')).toBeNull();
+  first.unmount();
+  views.on = true;
+  show({ visibility: 'private', isOwner: true, viewCount: 0 });
+  renderWithProviders(<RecipePage recipeId={ID} />);
+  await screen.findByRole('heading', { level: 1, name: 'Pancakes' });
+  expect(screen.queryByText(/\d+ views?/)).toBeNull();
+});
+
+test('only a visitor to a shared, visible recipe is countable', () => {
+  const base = { isOwner: false, hidden: false, visibility: 'public' } as const;
+  expect(isCountable(base, true)).toBe(true);
+  expect(isCountable({ ...base, visibility: 'unlisted' }, true)).toBe(true);
+  expect(isCountable(base, false)).toBe(false);
+  expect(isCountable({ ...base, isOwner: true }, true)).toBe(false);
+  expect(isCountable({ ...base, hidden: true }, true)).toBe(false);
+  expect(isCountable({ ...base, visibility: 'private' }, true)).toBe(false);
+  expect(isCountable(undefined, true)).toBe(false);
 });

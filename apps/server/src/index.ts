@@ -55,6 +55,7 @@ const app = createApp({
   sendMail,
   requireEmailVerification: config.requireEmailVerification,
   trustedProxy: config.trustedProxy,
+  viewCounts: { enabled: config.viewCounts, secret: config.BETTER_AUTH_SECRET },
   captchaSiteKey: config.turnstile?.siteKey,
   softLimits: config.softLimits,
   enqueueImport: async (tx: Executor, importId: string): Promise<void> => {

@@ -12,10 +12,12 @@ import { type SQL, sql } from 'drizzle-orm';
 import {
   check,
   customType,
+  date,
   index,
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -77,6 +79,8 @@ export const recipes = pgTable(
     datePublished: timestamp('date_published', { withTimezone: true }),
     // Extension: schema.org has no moderation term. Set when an admin hides the recipe; only its owner can read it then.
     hiddenAt: timestamp('hidden_at', { withTimezone: true }),
+    // Extension: schema.org has no view term. Real views of a shared recipe by someone other than its owner, once per visitor per day.
+    viewCount: integer('view_count').notNull().default(0),
     // Derived from the document by the service on every write, so search needs no JSON digging.
     ingredientText: text('ingredient_text').notNull().default(''),
     totalMinutes: integer('total_minutes'),
@@ -105,6 +109,23 @@ export const recipes = pgTable(
     check('recipes_suitable_for_diet_vocab', sql`${t.suitableForDiet} <@ ${list(RESTRICTED_DIETS)}`),
     check('recipes_allergens_vocab', sql`${t.allergens} <@ ${list(ALLERGENS)}`),
   ],
+);
+
+/**
+ * Who has already been counted for a recipe today, so one visitor is one view a day. `visitor` is a keyed hash of
+ * the day and the account or address, never the address itself, so it cannot be followed from one day to the next.
+ * Rows older than a day are deleted; a backup does not carry them.
+ */
+export const recipeViewVisitors = pgTable(
+  'recipe_view_visitors',
+  {
+    recipeId: uuid('recipe_id')
+      .notNull()
+      .references(() => recipes.id, { onDelete: 'cascade' }),
+    visitor: text('visitor').notNull(),
+    day: date('day', { mode: 'string' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.recipeId, t.visitor, t.day] }), index('recipe_view_visitors_day_idx').on(t.day)],
 );
 
 /** Append-only: a trigger (migration 0002) refuses UPDATE. */

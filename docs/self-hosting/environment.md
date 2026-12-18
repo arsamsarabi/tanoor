@@ -1,6 +1,6 @@
 # Environment variables
 
-Every variable Tanoor reads today. The Compose file reads the four below, plus `TANOOR_URL`, `TANOOR_SMTP_URL`, `TANOOR_MAIL_FROM`, `TANOOR_TURNSTILE_SITE_KEY`, `TANOOR_TURNSTILE_SECRET_KEY`, `TANOOR_REQUIRE_EMAIL_VERIFICATION`, `TANOOR_TRUSTED_PROXY`, `TANOOR_SOFT_LIMIT_USERS`, `TANOOR_SOFT_LIMIT_STORAGE_GB` and `TANOOR_SETUP_CODE`, from `deploy/docker/.env` (or your shell); the rest are set for you in the image or in the development setup.
+Every variable Tanoor reads today. The Compose file reads the four below, plus `TANOOR_URL`, `TANOOR_SMTP_URL`, `TANOOR_MAIL_FROM`, `TANOOR_TURNSTILE_SITE_KEY`, `TANOOR_TURNSTILE_SECRET_KEY`, `TANOOR_REQUIRE_EMAIL_VERIFICATION`, `TANOOR_TRUSTED_PROXY`, `TANOOR_VIEW_COUNTS`, `TANOOR_SOFT_LIMIT_USERS`, `TANOOR_SOFT_LIMIT_STORAGE_GB` and `TANOOR_SETUP_CODE`, from `deploy/docker/.env` (or your shell); the rest are set for you in the image or in the development setup.
 
 ## Compose (`deploy/docker/compose.yaml`)
 
@@ -26,6 +26,7 @@ Every variable Tanoor reads today. The Compose file reads the four below, plus `
 | `TANOOR_TURNSTILE_SECRET_KEY` | No | unset | The widget's secret key. Keep it with your other secrets. |
 | `TANOOR_REQUIRE_EMAIL_VERIFICATION` | No | `true` with email, else `false` | New accounts confirm their address before signing in. `true` without email is a configuration error. |
 | `TANOOR_TRUSTED_PROXY` | No | `false` | Set `true` only behind your own reverse proxy that sets `X-Forwarded-For`; sign-in rate limits use the client address. |
+| `TANOOR_VIEW_COUNTS` | No | `true` | Count how often shared recipes are read and show it to their owners. Nothing is sent anywhere. `false` stops counting; counts already kept stay. See [view counts](./email-and-accounts.md#view-counts). |
 | `TANOOR_CLIENT_IP_HEADER` | No | unset | With `TANOOR_TRUSTED_PROXY`, read the visitor's address from this header, such as `CF-Connecting-IP` behind a Cloudflare Tunnel plus a reverse proxy. Set it only if the outer proxy always overwrites it. |
 | `TANOOR_SOFT_LIMIT_USERS` | No | `100` | Accounts at which the admin is warned (from 80 %, and again past it). A warning only: nothing is blocked. `0` turns it off. |
 | `TANOOR_SOFT_LIMIT_STORAGE_GB` | No | `10` | Photo storage, in GB, at which the admin is warned (from 80 %). A warning only. `0` turns it off. |

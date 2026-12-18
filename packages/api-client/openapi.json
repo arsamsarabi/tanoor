@@ -104,6 +104,9 @@
           "captchaSiteKey": {
             "type": "string",
             "nullable": true
+          },
+          "viewCounts": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -117,7 +120,8 @@
           "passwordReset",
           "emailVerification",
           "features",
-          "captchaSiteKey"
+          "captchaSiteKey",
+          "viewCounts"
         ]
       },
       "Features": {
@@ -497,6 +501,10 @@
               "isOwner": {
                 "type": "boolean"
               },
+              "viewCount": {
+                "type": "integer",
+                "nullable": true
+              },
               "hidden": {
                 "type": "boolean"
               },
@@ -553,6 +561,7 @@
               "visibility",
               "version",
               "isOwner",
+              "viewCount",
               "hidden",
               "isBasedOn",
               "dateCreated",
@@ -4512,6 +4521,51 @@
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/views/recipes/{id}": {
+      "post": {
+        "operationId": "recordRecipeView",
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "Tell the server a shared recipe was read. Counts once per visitor per day; never for its owner or a crawler.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Received"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
             "content": {
               "application/json": {
                 "schema": {
