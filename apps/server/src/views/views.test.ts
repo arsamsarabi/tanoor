@@ -157,6 +157,14 @@ describe.skipIf(!testDatabaseUrl)('counting views', () => {
     for (let i = 0; i < 35; i++) statuses.push((await view(id, { ip: '198.51.100.50' })).status);
     expect(statuses.filter((s) => s === 429).length).toBeGreaterThan(0);
   });
+  test('a Followers recipe is never counted, even when a follower reads it', async () => {
+    await repo.updateInstanceSettings(t.db, { social: true });
+    expect((await api.call('PATCH', '/me/profile', ann, { handle: 'viewann', profilePublic: true })).status).toBe(200);
+    expect((await api.call('POST', '/social/follows', bob, { handle: 'viewann' })).status).toBe(204);
+    const id = await make('followers');
+    expect((await view(id, { cookie: bob })).status).toBe(204); // 204, not 404: Bob can read it
+    expect(await count(id)).toBe(0);
+  });
 });
 
 describe.skipIf(!testDatabaseUrl)('view counting switched off', () => {

@@ -139,6 +139,7 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       registration: z.enum(REGISTRATIONS),
       exploreSignedOut: z.boolean(),
       reportButton: z.boolean(),
+      social: z.boolean().default(false),
       defaultMeasurement: z.enum(MEASUREMENTS),
       features: z.object({ subscriptions: z.boolean() }).strict(),
       updatedAt: date,
@@ -278,4 +279,6 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
     .strict(),
   meal_plan_caldav: z.object({ entryId: id, uid: text, extra: nullableText }).strict(),
   calendar_settings: z.object({ userId: text, timeZone: text }).strict(),
+  user_follows: z.object({ userId: text, followsUserId: text, dateCreated: date }).strict(),
+  user_blocks: z.object({ userId: text, blocksUserId: text, dateCreated: date }).strict(),
 };

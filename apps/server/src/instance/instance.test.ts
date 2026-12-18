@@ -53,6 +53,7 @@ describe.skipIf(!testDatabaseUrl)('with a database', () => {
       registration: 'open',
       exploreSignedOut: true,
       reportButton: true,
+      social: true,
       defaultMeasurement: 'metric',
       features: { subscriptions: false },
     });

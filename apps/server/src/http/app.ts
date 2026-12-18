@@ -23,6 +23,7 @@ import { recipePage, recipesApi } from '@/recipes';
 import { reimportApi } from '@/reimport';
 import { searchApi } from '@/search';
 import { shoppingApi } from '@/shopping';
+import { socialApi } from '@/social';
 import { viewsApi } from '@/views';
 import { clientIp } from './client-ip';
 import { handleError } from './errors';
@@ -104,6 +105,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   api.route('/', organisationApi(userDeps));
   api.route('/', searchApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
   api.route('/', profilesApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
+  api.route('/', socialApi(userDeps));
   api.route('/', shoppingApi(userDeps));
   api.route('/', mealPlanApi(userDeps));
   api.route('/', calendarApi(userDeps && deps.appUrl ? { ...userDeps, appUrl: deps.appUrl } : undefined));

@@ -16,7 +16,7 @@ import { type Db, repo } from '@tanoor/db';
 import type { MediaStorage } from '@tanoor/media';
 import { version } from '@/http/openapi';
 import { linkedRecipes } from '@/meal-plan';
-import { documentOf, grantedFor } from '@/recipes';
+import { documentOf, reachFor } from '@/recipes';
 
 export const EXPORT_FORMAT = 'tanoor-export';
 export const EXPORT_FORMAT_VERSION = 1;
@@ -88,7 +88,7 @@ export async function createExport(
     let isBasedOn: { id: string; name: string; author: string; version: number | null } | null = null;
     if (row.parentRecipeId) {
       const parent = await repo.findRecipe(db, row.parentRecipeId);
-      if (parent && canLinkOriginal(parent, userId, await grantedFor(db, parent, userId))) {
+      if (parent && canLinkOriginal(parent, userId, await reachFor(db, parent, userId))) {
         isBasedOn = {
           id: parent.id,
           name: parent.name,

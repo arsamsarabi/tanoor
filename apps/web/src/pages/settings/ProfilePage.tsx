@@ -22,6 +22,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { UserAvatar } from '@/components/user-avatar';
 import { type Profile, useChangePassword, useDeleteAccount, useProfile, useSaveProfile, useSession } from '@/hooks';
+import { PeopleCard } from './PeopleCard';
 
 const BIO_MAX = 500;
 const PASSWORD_MIN = 10;
@@ -283,6 +284,7 @@ export function ProfilePage(): ReactElement {
           <SettingsCard title={t('profile.public.title')} description={t('profile.public.intro')}>
             <PublicPage saved={profile.data} />
           </SettingsCard>
+          <PeopleCard />
           <SettingsCard title={t('profile.password.title')} description={t('profile.password.intro')}>
             <PasswordForm />
           </SettingsCard>

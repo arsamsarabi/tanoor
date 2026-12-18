@@ -65,7 +65,13 @@ describe.skipIf(!testDatabaseUrl)('public profiles', () => {
 
     const profile = await api.call('GET', '/profiles/ann-cooks', '');
     expect(profile.status).toBe(200);
-    expect(await profile.json()).toEqual({ handle: 'ann-cooks', name: 'Ann', bio: 'Soup, mostly.', image: null });
+    expect(await profile.json()).toEqual({
+      handle: 'ann-cooks',
+      name: 'Ann',
+      bio: 'Soup, mostly.',
+      image: null,
+      viewer: null,
+    });
 
     const list = (await (await api.call('GET', '/profiles/ann-cooks/recipes', '')).json()) as Items;
     expect(list.items.map((i) => i.name)).toEqual(['Ann public soup']);

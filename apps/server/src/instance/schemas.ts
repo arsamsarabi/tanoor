@@ -10,6 +10,8 @@ export const InstanceSettings = z
     registration: z.enum(REGISTRATIONS),
     exploreSignedOut: z.boolean(),
     reportButton: z.boolean(),
+    /** Follow cooks and share recipes with followers. */
+    social: z.boolean(),
     /** What users who have not chosen a unit system see. */
     defaultMeasurement: z.enum(MEASUREMENTS),
     features: Features,
@@ -22,6 +24,8 @@ export const InstanceSettingsPatch = z
     registration: z.enum(REGISTRATIONS),
     exploreSignedOut: z.boolean(),
     reportButton: z.boolean(),
+    /** Follow cooks and share recipes with followers. */
+    social: z.boolean(),
     defaultMeasurement: z.enum(MEASUREMENTS),
     features: Features,
   })
@@ -44,6 +48,8 @@ export const PublicInstance = z
     registration: z.enum(REGISTRATIONS),
     exploreSignedOut: z.boolean(),
     reportButton: z.boolean(),
+    /** Follow cooks and share recipes with followers. */
+    social: z.boolean(),
     defaultMeasurement: z.enum(MEASUREMENTS),
     /** Email is set up, so "Forgot password?" works. */
     passwordReset: z.boolean(),

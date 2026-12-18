@@ -314,6 +314,7 @@
     },
     "exploreSignedOut": "Signed-out visitors can open Explore",
     "reportButton": "Show the Report button on recipes",
+    "social": "Let cooks follow each other",
     "measurementLegend": "Default measurements for new accounts",
     "save": "Save changes",
     "saving": "Saving…",
@@ -324,6 +325,7 @@
     "nameBlocksSave": "Save is off until this Tanoor has a name.",
     "exploreSignedOutAbout": "People without an account can browse Public recipes.",
     "reportButtonAbout": "Signed-in cooks can report another person's recipe to you.",
+    "socialAbout": "Cooks with a public page can be followed, and can share recipes with their followers. Off: recipes shared with followers can only be opened by their owner.",
     "discardBody": "These settings have unsaved changes. Leaving now throws them away."
   },
   "backup": {
@@ -446,6 +448,7 @@
     },
     "visibility": {
       "private": "Private",
+      "followers": "Followers",
       "unlisted": "Unlisted",
       "public": "Public"
     },
@@ -646,6 +649,7 @@
       "who": "Who can see this recipe",
       "about": {
         "private": "Only you, and any household you share it with.",
+        "followers": "Cooks who follow you, and any household you share it with. They can follow once your public page is on.",
         "unlisted": "Anyone with the link. It is not listed or searchable.",
         "public": "Anyone. It can appear in Explore and search."
       },
@@ -1554,6 +1558,31 @@
     "recipes": "Public recipes",
     "empty": "{{name}} hasn't made any recipes public yet.",
     "notFound": "There is no page here. It may be turned off, or the address is wrong.",
-    "loadError": "Couldn't load this page."
+    "loadError": "Couldn't load this page.",
+    "follow": "Follow",
+    "following": "Following",
+    "followFailed": "Couldn't change that. Try again.",
+    "block": "Block",
+    "blockTitle": "Block {{name}}?",
+    "blockBody": "You stop following each other, and neither of you can follow the other. Their Public recipes stay public. You can lift the block in Settings.",
+    "blockCancel": "Cancel",
+    "blocked": "You blocked this cook. You can lift the block in Settings."
+  },
+  "people": {
+    "title": "People",
+    "intro": "Cooks you follow, cooks who follow you, and cooks you blocked.",
+    "following": "You follow",
+    "followingNone": "You don't follow anyone yet. Follow a cook from their page.",
+    "followers": "Follow you",
+    "followersNone": "Nobody follows you yet. A cook can follow you once your public page is on.",
+    "followersCountOne": "{{count}} cook follows you",
+    "followersCountOther": "{{count}} cooks follow you",
+    "blocked": "You blocked",
+    "blockedNone": "Nobody.",
+    "block": "Block",
+    "blockOne": "Block {{name}}",
+    "unblock": "Unblock",
+    "unblockOne": "Unblock {{name}}",
+    "loadError": "Couldn't load your people."
   }
 }

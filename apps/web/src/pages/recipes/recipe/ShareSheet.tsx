@@ -7,10 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { type Recipe, useSetRecipeVisibility, type Visibility } from '@/hooks';
+import { type Recipe, useInstance, useSetRecipeVisibility, type Visibility } from '@/hooks';
 import { type PublishCheck, publishChecks } from '@/services';
 
-const VISIBILITIES: readonly Visibility[] = ['private', 'unlisted', 'public'];
+const VISIBILITIES: readonly Visibility[] = ['private', 'followers', 'unlisted', 'public'];
 const isVisibility = (v: string): v is Visibility => (VISIBILITIES as readonly string[]).includes(v);
 
 /** Advice before going public: what is missing, and what readers will see. Never blocks. */
@@ -49,6 +49,7 @@ function PublishChecklist({ recipe }: { readonly recipe: Recipe }): ReactElement
 export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElement {
   const { t } = useTranslation();
   const save = useSetRecipeVisibility(recipe.id);
+  const social = Boolean(useInstance().data?.social);
   // Opens from the inline-end edge: the right in LTR, the left in RTL.
   const side = Direction.useDirection() === 'rtl' ? 'left' : 'right';
   const [saved, setSaved] = useState(false);
@@ -93,19 +94,21 @@ export function ShareSheet({ recipe }: { readonly recipe: Recipe }): ReactElemen
             onValueChange={choose}
             className="gap-3"
           >
-            {VISIBILITIES.map((v: Visibility) => (
-              <div key={v} className="flex items-start gap-3 rounded-lg border border-border p-3">
-                <RadioGroupItem id={`share-${v}`} value={v} aria-describedby={`share-${v}-body`} className="mt-1" />
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor={`share-${v}`} className="min-h-6 text-base">
-                    {t(`recipes.visibility.${v}`)}
-                  </Label>
-                  <p id={`share-${v}-body`} className="text-small text-muted-foreground">
-                    {t(`recipes.share.about.${v}`)}
-                  </p>
+            {VISIBILITIES.filter((v: Visibility) => v !== 'followers' || social || recipe.visibility === v).map(
+              (v: Visibility) => (
+                <div key={v} className="flex items-start gap-3 rounded-lg border border-border p-3">
+                  <RadioGroupItem id={`share-${v}`} value={v} aria-describedby={`share-${v}-body`} className="mt-1" />
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor={`share-${v}`} className="min-h-6 text-base">
+                      {t(`recipes.visibility.${v}`)}
+                    </Label>
+                    <p id={`share-${v}-body`} className="text-small text-muted-foreground">
+                      {t(`recipes.share.about.${v}`)}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ),
+            )}
           </RadioGroup>
           {recipe.hidden ? null : <PublishChecklist recipe={recipe} />}
           {recipe.visibility === 'private' || recipe.hidden ? null : (

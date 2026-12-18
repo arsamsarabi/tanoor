@@ -1,12 +1,27 @@
 import { type ReactElement, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, GRID, LoadError, LoadMoreButton, Page, RecipeCard } from '@/components';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import { initials } from '@/components/user-avatar';
 import {
   type ExploreRecipe,
   type PublicProfile,
   pagesItems,
+  useBlock,
+  useFollow,
+  useInstance,
   useLoadMore,
   usePublicProfile,
   usePublicProfileRecipes,
@@ -31,6 +46,55 @@ function Face({ profile }: { readonly profile: PublicProfile }): ReactElement {
         </AvatarFallback>
       )}
     </Avatar>
+  );
+}
+
+/** Follow and block, for a signed-in cook looking at someone else's page while the instance has social on. */
+function SocialControls({ profile }: { readonly profile: PublicProfile }): ReactElement | null {
+  const { t } = useTranslation();
+  const social = Boolean(useInstance().data?.social);
+  const follow = useFollow(profile.handle);
+  const block = useBlock();
+  const viewer = profile.viewer;
+  if (!social || !viewer || viewer.self) return null;
+  if (viewer.blocked) return <p className="text-small text-muted-foreground">{t('publicProfile.blocked')}</p>;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        className="h-11 px-6"
+        variant={viewer.following ? 'outline' : 'default'}
+        aria-pressed={viewer.following}
+        disabled={follow.isPending}
+        onClick={(): void => follow.mutate(!viewer.following)}
+      >
+        {t(viewer.following ? 'publicProfile.following' : 'publicProfile.follow')}
+      </Button>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button type="button" variant="ghost" className="h-11 px-4">
+            {t('publicProfile.block')}
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('publicProfile.blockTitle', { name: profile.name })}</AlertDialogTitle>
+            <AlertDialogDescription>{t('publicProfile.blockBody')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('publicProfile.blockCancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={(): void => block.mutate({ handle: profile.handle })}>
+              {t('publicProfile.block')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {follow.isError || block.isError ? (
+        <p role="alert" className="text-small text-destructive">
+          {t('publicProfile.followFailed')}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -75,6 +139,7 @@ export function PublicProfilePage({ handle }: { readonly handle: string }): Reac
         <div className="flex flex-col gap-1">
           <p className="text-small text-muted-foreground">@{profile.data.handle}</p>
           {profile.data.bio ? <p className="max-w-prose whitespace-pre-line">{profile.data.bio}</p> : null}
+          <SocialControls profile={profile.data} />
         </div>
       </div>
       <h2 className="font-heading text-section">{t('publicProfile.recipes')}</h2>

@@ -20,8 +20,9 @@ export async function reportRecipe(
   if (!(await repo.findInstanceSettings(db)).reportButton) throw new ForbiddenError(REPORTS_OFF);
   const row = await repo.findRecipe(db, recipeId);
   // Not readable is "not found", so a report can't probe for a Private or hidden recipe.
-  // Visibility only, not household grants: a report puts the recipe in the admin's queue.
-  if (!row || !canRead(row, userId, false)) throw new NotFoundError(NOT_FOUND);
+  // Visibility and follows, not household grants: a report puts the recipe in the admin's queue.
+  const follows = row?.visibility === 'followers' && (await repo.isFollowing(db, userId, row.ownerUserId));
+  if (!row || !canRead(row, userId, { granted: false, follows })) throw new NotFoundError(NOT_FOUND);
   if (row.ownerUserId === userId) throw new ValidationError(OWN_RECIPE);
   await repo.createReport(db, { id: crypto.randomUUID(), recipeId, reporterUserId: userId, ...report });
 }

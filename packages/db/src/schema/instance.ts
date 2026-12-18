@@ -17,6 +17,8 @@ export const instanceSettings = pgTable(
       .default('single_user'),
     exploreSignedOut: boolean('explore_signed_out').notNull().default(false),
     reportButton: boolean('report_button').notNull().default(false),
+    /** Follows and Followers visibility. Off: nobody counts as a follower, so Followers recipes are owner-only. */
+    social: boolean('social').notNull().default(false),
     /** Extension: schema.org has no unit-system term. What users who haven't chosen see. */
     defaultMeasurement: text('default_measurement', { enum: MEASUREMENTS }).notNull().default('metric'),
     features: jsonb('features').$type<{ subscriptions: boolean }>().notNull().default({ subscriptions: false }),

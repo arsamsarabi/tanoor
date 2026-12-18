@@ -99,6 +99,12 @@ export function InstanceSettingsForm({ part, settings, onSave, saving, saved, er
               checked={draft.reportButton}
               onChange={(v: boolean): void => set('reportButton', v)}
             />
+            <SwitchRow
+              label={t('admin.social')}
+              description={t('admin.socialAbout')}
+              checked={draft.social}
+              onChange={(v: boolean): void => set('social', v)}
+            />
           </SettingsCard>
           <SettingsCard title={t('admin.sections.measurement')}>
             <MeasurementField

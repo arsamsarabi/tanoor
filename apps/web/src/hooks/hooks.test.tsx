@@ -20,6 +20,7 @@ test('useInstance reads /api/instance', async () => {
       registration: 'single_user',
       exploreSignedOut: false,
       reportButton: false,
+      social: false,
       passwordReset: false,
       emailVerification: false,
       features: { subscriptions: false },

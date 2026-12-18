@@ -2,6 +2,7 @@
 import { and, asc, eq, ne } from 'drizzle-orm';
 import type { Executor } from '../client';
 import { users } from '../schema';
+import { dropFollowers } from './social';
 
 export const countUsers = (db: Executor): Promise<number> => db.$count(users);
 
@@ -83,6 +84,8 @@ export async function updateProfile(
   if (Object.keys(patch).length === 0) return 'saved';
   try {
     await db.update(users).set(patch).where(eq(users.id, userId));
+    // Following needs the page to find a cook by, so turning it off ends the follows.
+    if (patch.profilePublic === false) await dropFollowers(db, userId);
     return 'saved';
   } catch (e) {
     if (isUniqueViolation(e)) return 'handle-taken';

@@ -712,11 +712,96 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A cook's Public recipes, newest first */
+        /** A cook's Public recipes, newest first; with their Followers recipes when you follow them */
         get: operations["getPublicProfileRecipes"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/social": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whom you follow, how many follow you, and whom you blocked */
+        get: operations["getSocial"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/social/follows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Follow a cook by their public page address. Open to anyone; nothing is sent to them. Doing it twice is fine. */
+        post: operations["followCook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/social/follows/{handle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop following a cook */
+        delete: operations["unfollowCook"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/social/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Block a cook: any follow between you ends, and neither of you can follow the other */
+        post: operations["blockCook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/social/blocks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Lift a block. Earlier follows stay ended. */
+        delete: operations["unblockCook"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1305,6 +1390,7 @@ export interface components {
             registration: "single_user" | "invite_only" | "open";
             exploreSignedOut: boolean;
             reportButton: boolean;
+            social: boolean;
             /** @enum {string} */
             defaultMeasurement: "metric" | "imperial" | "as_authored";
             passwordReset: boolean;
@@ -1324,6 +1410,7 @@ export interface components {
             registration: "single_user" | "invite_only" | "open";
             exploreSignedOut: boolean;
             reportButton: boolean;
+            social: boolean;
             /** @enum {string} */
             defaultMeasurement: "metric" | "imperial" | "as_authored";
             features: components["schemas"]["Features"];
@@ -1342,6 +1429,7 @@ export interface components {
             registration?: "single_user" | "invite_only" | "open";
             exploreSignedOut?: boolean;
             reportButton?: boolean;
+            social?: boolean;
             /** @enum {string} */
             defaultMeasurement?: "metric" | "imperial" | "as_authored";
             features?: components["schemas"]["Features"];
@@ -1373,7 +1461,7 @@ export interface components {
             name: string;
             image: string | null;
             /** @enum {string} */
-            visibility: "private" | "unlisted" | "public";
+            visibility: "private" | "followers" | "unlisted" | "public";
             totalTime: string | null;
             suitableForDiet: components["schemas"]["RestrictedDiet"][];
             allergens: components["schemas"]["Allergen"][];
@@ -1397,7 +1485,7 @@ export interface components {
             unverifiedFields: ("name" | "description" | "image" | "gallery" | "recipeIngredient" | "recipeInstructions" | "recipeYield" | "prepTime" | "cookTime" | "totalTime" | "recipeCuisine" | "suitableForDiet" | "allergens" | "difficulty" | "notes" | "citation" | "additionalProperty")[];
             unparsedIngredientIds: string[];
             /** @enum {string} */
-            visibility: "private" | "unlisted" | "public";
+            visibility: "private" | "followers" | "unlisted" | "public";
             version: number;
             isOwner: boolean;
             viewCount: number | null;
@@ -1490,7 +1578,7 @@ export interface components {
         };
         VisibilityInput: {
             /** @enum {string} */
-            visibility: "private" | "unlisted" | "public";
+            visibility: "private" | "followers" | "unlisted" | "public";
         };
         RecipeVersionSummary: {
             version: number;
@@ -1691,6 +1779,33 @@ export interface components {
             name: string;
             bio: string;
             image: string | null;
+            viewer: {
+                self: boolean;
+                following: boolean;
+                blocked: boolean;
+            } | null;
+        };
+        Social: {
+            following: {
+                handle: string;
+                name: string;
+            }[];
+            followerCount: number;
+            followers: {
+                id: string;
+                name: string;
+            }[];
+            blocked: {
+                id: string;
+                name: string;
+            }[];
+        };
+        FollowTarget: {
+            handle: string;
+        };
+        BlockTarget: {
+            handle?: string;
+            userId?: string;
         };
         ShoppingList: {
             /** Format: uuid */
@@ -1942,7 +2057,7 @@ export interface components {
                 name: string;
                 description: string | null;
                 /** @enum {string} */
-                visibility: "private" | "unlisted" | "public";
+                visibility: "private" | "followers" | "unlisted" | "public";
                 ownerName: string;
             };
             hidden: boolean;
@@ -5594,6 +5709,281 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getSocial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Your follows and blocks */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Social"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    followCook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowTarget"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    unfollowCook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    blockCook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockTarget"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    unblockCook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
