@@ -34,6 +34,25 @@ function JsonLd({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
   return <script type="application/ld+json">{JSON.stringify(json).replace(/</g, '\\u003c')}</script>;
 }
 
+/** "By Ada", linking to their public page when they have one. */
+function Author({ author }: { readonly author: Recipe['author'] }): ReactElement {
+  const { t } = useTranslation();
+  const { handle } = author;
+  if (!handle) return <>{t('recipes.view.author', { name: author.name })}</>;
+  return (
+    <>
+      {t('recipes.view.byLabel')}{' '}
+      <Link
+        to="/u/$handle"
+        params={{ handle }}
+        className="rounded-sm text-foreground underline outline-none focus-visible:ring-3 focus-visible:ring-ring"
+      >
+        {author.name}
+      </Link>
+    </>
+  );
+}
+
 /** Credits the original, or says it is gone; never names an original the viewer may not see. */
 function Attribution({ recipe }: { readonly recipe: Recipe }): ReactElement | null {
   const { t } = useTranslation();
@@ -96,7 +115,7 @@ function RecipeView({ recipe }: { readonly recipe: Recipe }): ReactElement {
         byline={
           <>
             <p>
-              {t('recipes.view.author', { name: recipe.author.name })}
+              <Author author={recipe.author} />
               {recipe.isOwner ? ` · ${t(`recipes.visibility.${recipe.visibility}`)}` : ''}
             </p>
             <Attribution recipe={recipe} />

@@ -19,14 +19,14 @@ export interface Original {
 export function recipeView(
   row: Row,
   viewerId: string | null,
-  author: string,
+  author: { name: string; handle: string | null },
   /** Undefined when not an adaptation; null when the original is gone or may not be shown. */
   original: Original | null | undefined,
 ): z.infer<typeof Recipe> {
   return {
     id: row.id,
     ...documentOf(row),
-    author: { name: author },
+    author,
     isBasedOnUrl: row.isBasedOnUrl,
     // Review state is the owner's business.
     unverifiedFields: row.ownerUserId === viewerId ? row.unverifiedFields : [],

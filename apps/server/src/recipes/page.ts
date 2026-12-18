@@ -4,11 +4,12 @@
 import { toSchemaOrgRecipe } from '@tanoor/core/recipes';
 import type { Db } from '@tanoor/db';
 import { getRecipe, present } from './recipes-service';
+import { shareTags } from './share-tags';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * `html` with the JSON-LD added before `</head>`, or `html` unchanged when the recipe isn't open to everyone.
+ * `html` with the JSON-LD and the link-preview tags added before `</head>`, or `html` unchanged when the recipe isn't open to everyone.
  * The cook page passes `jsonLd: false`: it only needs Unlisted's noindex.
  */
 export async function recipePage(
@@ -40,5 +41,13 @@ export async function recipePage(
   });
   // `<` is escaped so the recipe's own text can't close the script. The attributes tell the web app not to add a second copy.
   const script = `<script type="application/ld+json" data-recipe-id="${row.id}">${JSON.stringify(json).replace(/</g, '\\u003c')}</script>`;
-  return withHead(`${robots}${script}`);
+  const image = recipe.image ? `${appUrl}/api/media/${recipe.image}/display` : null;
+  const share = shareTags({
+    title: recipe.name,
+    description: recipe.description,
+    image,
+    url: `${appUrl}/recipes/${row.id}`,
+    type: 'article',
+  });
+  return withHead(`${robots}${share}${script}`);
 }
