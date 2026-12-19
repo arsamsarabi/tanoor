@@ -36,6 +36,7 @@
     "e2e:lists": "playwright test --grep @lists",
     "e2e:shared-collections": "playwright test --grep @shared-collections",
     "e2e:moderation": "playwright test --grep @moderation",
+    "e2e:a11y": "playwright test --grep @a11y",
     "prepare": "husky",
     "api:generate": "bun run --filter @tanoor/api-client generate"
   },

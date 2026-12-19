@@ -7,10 +7,11 @@ import { PillChoice } from '@/components/pill-choice';
 import { Button } from '@/components/ui/button';
 import type { RecipeDraft } from '@/services';
 import { Group, TextAreaField } from './fields';
+import type { RecipeEditor } from './useRecipeEditor';
 
 interface Props {
   readonly draft: RecipeDraft;
-  readonly update: (patch: Partial<RecipeDraft>) => void;
+  readonly update: RecipeEditor['update'];
   /** The translated error for a field path, from the last failed submit. */
   readonly err: (field: string) => string | undefined;
 }
@@ -29,8 +30,10 @@ export function EditorBasics({ draft, update, err }: Props): ReactElement {
       update({ [field]: e.currentTarget.value });
   const time =
     (field: 'prepTime' | 'cookTime' | 'totalTime') =>
-    (e: ChangeEvent<HTMLInputElement>): void =>
-      update({ [field]: { ...draft[field], text: e.currentTarget.value } });
+    (e: ChangeEvent<HTMLInputElement>): void => {
+      const text = e.currentTarget.value;
+      update((d) => ({ [field]: { ...d[field], text } }));
+    };
   // Anything that isn't a number yet counts as none, so the first press gives one.
   const count = Number(draft.yieldValue) || 0;
   const step = (by: 1 | -1): void => update({ yieldValue: String(Math.max(1, Math.floor(count) + by)) });

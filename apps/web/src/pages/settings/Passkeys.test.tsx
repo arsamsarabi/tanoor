@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fakeApi, instanceBody, jsonError, renderWithProviders } from '@/testing';
 import { Passkeys } from './Passkeys';
@@ -48,6 +48,7 @@ test('says so when the browser has no passkeys, and offers no add button', async
 });
 
 test('removing one asks first, then sends its id', async () => {
+  win.PublicKeyCredential = class {};
   const net = fakeApi({
     '/api/instance': () => Response.json(instanceBody({ passkeys: true })),
     '/api/auth/passkey/list-user-passkeys': () => Response.json([key]),
@@ -60,6 +61,8 @@ test('removing one asks first, then sends its id', async () => {
   await screen.findByText('You have no passkeys yet.').catch(() => undefined);
   const sent = net.requests.find((r) => r.url.endsWith('/passkey/delete-passkey'));
   expect(await sent?.json()).toEqual({ id: 'pk1' });
+  // The row's button goes with the passkey: focus moves to the name field instead of the page.
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Name of the passkey')));
 });
 
 test('removing the last way to sign in shows the server reason', async () => {

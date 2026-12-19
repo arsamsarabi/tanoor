@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fakeApi, renderWithProviders } from '@/testing';
 import { ApiTokens, expiryChoices } from './ApiTokens';
@@ -69,6 +69,8 @@ test('revoking asks first, then revokes', async () => {
   expect(net.requests.some((r) => r.method === 'DELETE')).toBe(false);
   await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Revoke' }));
   expect(net.requests.some((r) => r.method === 'DELETE' && r.url.endsWith(`/api-tokens/${token.id}`))).toBe(true);
+  // The Revoke button goes with the token: focus moves to its row instead of the page.
+  await waitFor(() => expect(document.activeElement?.tagName).toBe('LI'));
 });
 
 test('a revoked token stays listed with its date and no revoke button', async () => {

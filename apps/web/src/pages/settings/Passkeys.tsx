@@ -1,5 +1,5 @@
 import { IconFingerprint, IconTrash } from '@tabler/icons-react';
-import { type ChangeEvent, type FormEvent, type ReactElement, useId, useState } from 'react';
+import { type ChangeEvent, type FormEvent, type ReactElement, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormError, LoadError } from '@/components';
 import { SettingsCard } from '@/components/settings-card';
@@ -17,17 +17,29 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { type Passkey, passkeysSupported, useAddPasskey, useDeletePasskey, useInstance, usePasskeys } from '@/hooks';
+import {
+  type Passkey,
+  passkeysSupported,
+  useAddPasskey,
+  useDeletePasskey,
+  useFocusAfterConfirm,
+  useInstance,
+  usePasskeys,
+} from '@/hooks';
 import { formatDay } from '@/services';
 
 function PasskeyRow({
   passkey,
   onRemove,
+  onGone,
 }: {
   readonly passkey: Passkey;
   readonly onRemove: (id: string) => void;
+  /** Where focus goes once the row, and its Remove button, are gone. */
+  readonly onGone: () => HTMLElement | null;
 }): ReactElement {
   const { t } = useTranslation();
+  const focus = useFocusAfterConfirm(onGone);
   const name = passkey.name || t('passkeys.unnamed');
   return (
     <li className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-border py-2 first:border-t-0">
@@ -53,14 +65,21 @@ function PasskeyRow({
             {t('passkeys.remove')}
           </Button>
         </AlertDialogTrigger>
-        <AlertDialogContent>
+        <AlertDialogContent onCloseAutoFocus={focus.onCloseAutoFocus}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('passkeys.removeTitle', { name })}</AlertDialogTitle>
             <AlertDialogDescription>{t('passkeys.removeBody')}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="h-11 px-4">{t('passkeys.cancel')}</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" className="h-11 px-4" onClick={() => onRemove(passkey.id)}>
+            <AlertDialogAction
+              variant="destructive"
+              className="h-11 px-4"
+              onClick={() => {
+                focus.confirm();
+                onRemove(passkey.id);
+              }}
+            >
               {t('passkeys.remove')}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -80,6 +99,7 @@ export function Passkeys(): ReactElement | null {
   const add = useAddPasskey();
   const remove = useDeletePasskey();
   const [name, setName] = useState('');
+  const nameField = useRef<HTMLInputElement>(null);
   if (!on) return null;
   const submit = (e: FormEvent): void => {
     e.preventDefault();
@@ -90,7 +110,12 @@ export function Passkeys(): ReactElement | null {
       {data?.length ? (
         <ul className="flex flex-col">
           {data.map((p: Passkey) => (
-            <PasskeyRow key={p.id} passkey={p} onRemove={(gone: string): void => remove.mutate(gone)} />
+            <PasskeyRow
+              key={p.id}
+              passkey={p}
+              onRemove={(gone: string): void => remove.mutate(gone)}
+              onGone={(): HTMLElement | null => nameField.current}
+            />
           ))}
         </ul>
       ) : isError ? (
@@ -108,6 +133,7 @@ export function Passkeys(): ReactElement | null {
           <div className="flex flex-col gap-2">
             <Label htmlFor={`${id}-name`}>{t('passkeys.name')}</Label>
             <Input
+              ref={nameField}
               id={`${id}-name`}
               value={name}
               maxLength={60}
