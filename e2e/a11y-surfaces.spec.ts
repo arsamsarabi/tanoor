@@ -296,5 +296,5 @@ test('admin token usage panel with a used token, and the revoke dialog trap @a11
     .press('Enter');
   await dialog.getByRole('button', { name: 'Revoke' }).press('Enter');
   await expect(dialog).toBeHidden();
-  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('LI');
+  await expect(page.locator('li:focus')).toHaveCount(1);
 });
