@@ -50,6 +50,12 @@ Use a plain `smtp://` URL without `requireTLS=true` only for a local mail catche
 
 Without email there is no password reset and no email confirmation, and the web app hides "Forgot password?".
 
+### The emails Tanoor sends
+
+Three, all built in: confirm your address, reset your password, and an invitation to a household. Each has a branded HTML version and a plain-text twin, shows your instance's name (set in Admin) and links back to `TANOOR_URL`. The wording and design are fixed in the code, not editable in Admin. Sender and reply address are unchanged (`TANOOR_MAIL_FROM`).
+
+To see them without sending anything, run `bun run mail:preview` in `apps/server`. It writes the HTML and text files to `apps/server/.mail-preview/` and prints their paths; open them in a browser.
+
 ## Email confirmation policy
 
 - With email set up, new accounts must confirm their address before they can sign in (`TANOOR_REQUIRE_EMAIL_VERIFICATION`, on by default). Set it to `false` to turn that off.

@@ -6,6 +6,7 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ### Changed
 
+- Branded emails: confirmation, password reset and household invitation mails now use one Tanoor design (a table layout that works in mail clients, with a dark-mode variant and a plain-text twin) and carry your instance's name. They are built in, not editable in Admin. `bun run mail:preview` in `apps/server` renders them to files without sending. See [the emails Tanoor sends](./self-hosting/email-and-accounts.md#the-emails-tanoor-sends).
 - "Adapt" is now **Remix** everywhere you read it: the recipe button, the credit ("Remixed from"), the Most remixed sort and the family tree. Nothing changes in your data or in the API.
 
 ### Added

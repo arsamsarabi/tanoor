@@ -13,7 +13,7 @@ import { type BetterAuthOptions, betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { admin, captcha } from 'better-auth/plugins';
-import { type AccountEmailKind, accountEmail, type SendMail } from '@/email';
+import { type AccountEmailKind, accountEmail, mailContext, type SendMail } from '@/email';
 import { HOUSEHOLD_INVITE_HEADER, hashHouseholdCode } from '@/households/codes';
 import { FULL, releaseHouseholds } from '@/households/members';
 import { hashInviteToken, INVITE_HEADER } from '@/instance/invites';
@@ -68,7 +68,12 @@ interface EmailData {
 const errorField = (err: unknown, key: string): unknown =>
   typeof err === 'object' && err !== null ? (err as Record<string, unknown>)[key] : undefined;
 
-function emailSender(sendMail: SendMail, kind: AccountEmailKind): (data: EmailData) => Promise<void> {
+function emailSender(
+  db: Db,
+  appUrl: string,
+  sendMail: SendMail,
+  kind: AccountEmailKind,
+): (data: EmailData) => Promise<void> {
   return async ({ user, url }: EmailData): Promise<void> => {
     // Better Auth asks on every sign-up; the admin is already confirmed.
     if (kind === 'verify' && user.emailVerified) return;
@@ -76,7 +81,8 @@ function emailSender(sendMail: SendMail, kind: AccountEmailKind): (data: EmailDa
     const link = new URL(url);
     link.searchParams.set('callbackURL', kind === 'verify' ? VERIFY_EMAIL_PATH : RESET_PASSWORD_PATH);
     // Not awaited: the reply must not take longer, or fail, only because the address has an account.
-    sendMail(accountEmail(kind, user, link.toString())).catch((err: unknown) =>
+    const ctx = await mailContext(db, appUrl);
+    sendMail(accountEmail(kind, user, link.toString(), ctx)).catch((err: unknown) =>
       log.warn('account email failed', {
         kind,
         userId: user.id,
@@ -107,7 +113,7 @@ function authConfig(db: Db, opts: AuthOptions) {
       minPasswordLength: 10,
       maxPasswordLength: 128,
       requireEmailVerification: Boolean(opts.requireEmailVerification && sendMail),
-      ...(sendMail && { sendResetPassword: emailSender(sendMail, 'reset') }),
+      ...(sendMail && { sendResetPassword: emailSender(db, opts.baseURL, sendMail, 'reset') }),
       resetPasswordTokenExpiresIn: 60 * 60,
       // A reset is often because someone else may know the old password: sign out everywhere.
       revokeSessionsOnPasswordReset: true,
@@ -140,7 +146,7 @@ function authConfig(db: Db, opts: AuthOptions) {
     },
     ...(sendMail && {
       emailVerification: {
-        sendVerificationEmail: emailSender(sendMail, 'verify'),
+        sendVerificationEmail: emailSender(db, opts.baseURL, sendMail, 'verify'),
         // Someone who lost the first email gets a new link when they try to sign in.
         sendOnSignIn: true,
         autoSignInAfterVerification: true,
