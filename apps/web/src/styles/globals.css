@@ -154,14 +154,12 @@
     @apply border-border outline-ring;
   }
   /* tw-animate-css (menus, popovers, sheets) ignores the setting itself: with reduced motion they appear at once.
-     Zero, not a tiny duration: a 0.01 ms transition still runs for a frame, which showed axe half-switched palette colours.
-     A 0 s animation still fires animationend, so Radix's presence handling keeps working. */
+     Scoped to the elements Radix marks open or closed, not `*`, so no other page element changes. Zero, not a tiny
+     duration: a 0.01 ms transition still runs for a frame, which showed axe half-switched palette colours. A 0 s
+     animation still fires animationend, so Radix's presence handling keeps working. */
   @media (prefers-reduced-motion: reduce) {
-    *,
-    ::before,
-    ::after {
+    :is([data-open], [data-closed], [data-state]) {
       animation-duration: 0s !important;
-      animation-iteration-count: 1 !important;
       transition-duration: 0s !important;
     }
   }
