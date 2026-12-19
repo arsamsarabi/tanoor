@@ -124,3 +124,36 @@ test('an untouched save sends the photos back as they were', async () => {
   } = recipe();
   expect(await sent()).toEqual(stored);
 });
+
+test('a step photo whose upload ends after the step text changed keeps both', async () => {
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const media = (id: string): Response => Response.json({ id, state: 'ready', width: 8, height: 6, failure: null });
+  const fake = fakeApi({
+    [`/api/recipes/${ID}`]: (req: Request) =>
+      Response.json(req.method === 'PUT' ? { ...recipe(), version: 3 } : recipe()),
+    '/api/media': async () => {
+      await gate;
+      return Response.json({ id: NEW, state: 'pending', width: 8, height: 6, failure: null }, { status: 201 });
+    },
+    ...Object.fromEntries([G1, G2, S1, NEW].map((id) => [`/api/media/${id}`, () => media(id)])),
+  });
+  await open('Method');
+  await userEvent.click(await screen.findByRole('button', { name: 'Remove photo' }));
+  const input = document.querySelector<HTMLInputElement>('[role="tabpanel"]:not([hidden]) input[type="file"]');
+  if (!input) throw new Error('no step chooser');
+  await userEvent.upload(input, new File([new Uint8Array(8)], 'soup.jpg', { type: 'image/jpeg' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Use photo' }));
+  // The upload is still pending: the cook keeps writing.
+  await userEvent.type(screen.getByRole('textbox', { name: 'Step 1' }), ' Salt.');
+  release();
+  await screen.findByRole('button', { name: 'Remove photo' });
+  await save();
+  await waitFor(() => expect(fake.requests.some((r) => r.method === 'PUT')).toBe(true));
+  const body = (await fake.requests.find((r) => r.method === 'PUT')?.json()) as {
+    recipeInstructions: { itemListElement: { text: string; image: string | null }[] }[];
+  };
+  expect(body.recipeInstructions[0]?.itemListElement[0]).toMatchObject({ text: 'Boil. Salt.', image: NEW });
+});

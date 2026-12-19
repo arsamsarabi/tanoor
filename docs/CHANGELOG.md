@@ -6,6 +6,7 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ### Fixed
 
+- The recipe editor no longer loses a step's new photo, an ingredient edit or a gallery change when a photo upload finishes after you kept typing: edits now apply to the latest draft.
 - Keyboard and screen reader users no longer lose their place after revoking an API token (Preferences and Admin), removing a passkey or unlinking a Google or GitHub sign-in: focus moves to the row or the card instead of the top of the page.
 - With "reduce motion" on, menus, popovers and sheets now appear at once instead of animating.
 

@@ -3,11 +3,14 @@ import { flushSync } from 'react-dom';
 import type { RecipeInput } from '@/hooks';
 import { draftToDocument, EDITOR_TABS, type EditorTab, type FieldError, type RecipeDraft, tabOf } from '@/services';
 
+/** A patch, or a function of the latest draft: an async callback (a finished photo upload) must not patch from the draft of the render that started it. */
+export type DraftPatch = Partial<RecipeDraft> | ((latest: RecipeDraft) => Partial<RecipeDraft>);
+
 export type EditorView = EditorTab | 'preview';
 
 export interface RecipeEditor {
   readonly draft: RecipeDraft;
-  readonly update: (patch: Partial<RecipeDraft>) => void;
+  readonly update: (patch: DraftPatch) => void;
   /** The error key for a field path, from the last failed submit. */
   readonly errorFor: (field: string) => string | undefined;
   readonly tab: EditorView;
@@ -23,7 +26,8 @@ export function useRecipeEditor(initial: RecipeDraft): RecipeEditor {
   const [errors, setErrors] = useState<readonly FieldError[]>([]);
   const [tab, setTab] = useState<EditorView>('basics');
   const formRef = useRef<HTMLFormElement>(null);
-  const update = (patch: Partial<RecipeDraft>): void => setDraft((d: RecipeDraft): RecipeDraft => ({ ...d, ...patch }));
+  const update = (patch: DraftPatch): void =>
+    setDraft((d: RecipeDraft): RecipeDraft => ({ ...d, ...(typeof patch === 'function' ? patch(d) : patch) }));
   const errorFor = (field: string): string | undefined => errors.find((e: FieldError) => e.field === field)?.key;
   const submit = (): RecipeInput | null => {
     const result = draftToDocument(draft);
