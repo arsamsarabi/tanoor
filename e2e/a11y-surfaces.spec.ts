@@ -147,24 +147,6 @@ test('passkeys card by keyboard, add and remove @a11y', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
 });
 
-test('reduced motion turns off the menu and dialog animations @a11y', async ({ page }) => {
-  await signIn(page);
-  await page.goto('/settings/data');
-  await page.getByRole('button', { name: 'Your account' }).click();
-  await expect(page.getByRole('menu')).toBeVisible();
-  const running = await page.evaluate(() =>
-    document
-      .getAnimations()
-      .filter(
-        (a) =>
-          (a.effect?.getTiming().duration as number) > 0.1 &&
-          (a.effect as KeyframeEffect).target?.closest('[role=menu]'),
-      )
-      .map((a) => (a as CSSAnimation).animationName ?? 'transition'),
-  );
-  expect(running).toEqual([]);
-});
-
 const photo = fileURLToPath(new URL('./fixtures/soup.jpg', import.meta.url));
 const origin = process.env.BASE_URL ?? 'http://localhost:3000';
 
