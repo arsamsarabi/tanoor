@@ -1,7 +1,7 @@
 // Dev only: writes every mail as an .html file (and its text twin) to apps/server/.mail-preview/. Sends nothing.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { accountEmail, householdInviteEmail } from '@/email';
+import { accountEmail, householdInviteEmail, pantryDigestEmail } from '@/email';
 
 const dir = join(import.meta.dir, '..', '.mail-preview');
 const ctx = { instanceName: 'Nana’s Kitchen', appUrl: 'https://recipes.example.com' };
@@ -17,6 +17,18 @@ const mails = {
       inviter: 'Ada',
       url: 'https://recipes.example.com/households/join?code=ABCD-1234',
       code: 'ABCD-1234',
+    },
+    ctx,
+  ),
+  'pantry-digest': pantryDigestEmail(
+    {
+      to: user.email,
+      name: user.name,
+      today: '2027-01-01',
+      items: [
+        { name: 'Milk', expires: '2027-01-01', location: 'fridge', owner: null },
+        { name: 'Yoghurt', expires: '2027-01-03', location: 'fridge', owner: 'Bo' },
+      ],
     },
     ctx,
   ),

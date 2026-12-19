@@ -1097,6 +1097,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pantry/expiring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Items in every pantry you may view that are past their date or expire within your reminder lead time */
+        get: operations["listExpiringPantryItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/shopping-lists": {
         parameters: {
             query?: never;
@@ -1389,6 +1406,24 @@ export interface paths {
         get: operations["getExploreShow"];
         /** Save which cooks Explore lists for you */
         put: operations["saveExploreShow"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/pantry-reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many days before a pantry item expires you are emailed; null when off */
+        get: operations["getPantryReminders"];
+        /** Turn the daily pantry expiry email on with a lead time, or off with null */
+        put: operations["savePantryReminders"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2346,6 +2381,22 @@ export interface components {
             /** Format: date */
             onHandExpires: string | null;
         };
+        Expiring: {
+            days: number;
+            items: components["schemas"]["ExpiringItem"][];
+        };
+        ExpiringItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            listId: string;
+            name: string;
+            /** Format: date */
+            expires: string;
+            location: string | null;
+            ownerName: string;
+            isOwn: boolean;
+        };
         ShoppingListSummary: {
             /** Format: uuid */
             id: string;
@@ -2554,6 +2605,9 @@ export interface components {
         ExploreShow: {
             /** @enum {string} */
             show: "everyone" | "following" | "hearted" | "remixes";
+        };
+        PantryReminders: {
+            days: number | null;
         };
         Onboarding: {
             done: boolean;
@@ -7507,6 +7561,55 @@ export interface operations {
             };
         };
     };
+    listExpiringPantryItems: {
+        parameters: {
+            query: {
+                today: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The items, earliest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expiring"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     listShoppingLists: {
         parameters: {
             query?: never;
@@ -9003,6 +9106,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExploreShow"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The body is over 256 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPantryReminders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Your reminder setting */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PantryReminders"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    savePantryReminders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PantryReminders"];
+            };
+        };
+        responses: {
+            /** @description Your reminder setting */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PantryReminders"];
                 };
             };
             /** @description Invalid request */

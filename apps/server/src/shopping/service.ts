@@ -1,9 +1,16 @@
 // Shopping list rules on top of the repository. Every read and write of one list goes through `allowed`.
 import type { z } from '@hono/zod-openapi';
 import { ForbiddenError, NotFoundError, ValidationError } from '@tanoor/core/errors';
-import { onHandMatcher, pantryMatcher, type ShoppingListAction, shoppingListActions } from '@tanoor/core/shopping';
+import {
+  onHandMatcher,
+  PANTRY_SOON_DAYS,
+  pantryMatcher,
+  type ShoppingListAction,
+  shoppingListActions,
+} from '@tanoor/core/shopping';
 import { type Db, repo } from '@tanoor/db';
 import {
+  type Expiring,
   SHOPPING_LIMITS,
   type ShoppingItem,
   type ShoppingItemInput,
@@ -92,6 +99,14 @@ export async function createList(db: Db, userId: string, name: string): Promise<
 
 export async function ensurePantry(db: Db, userId: string): Promise<List> {
   return getList(db, userId, await repo.ensurePantry(db, userId));
+}
+
+/** Dated items of the pantries the user may view, up to their lead time from `today` (their own date). */
+export async function expiringItems(db: Db, userId: string, today: string): Promise<z.infer<typeof Expiring>> {
+  const days = (await repo.findPantryReminderDays(db, userId)) ?? PANTRY_SOON_DAYS;
+  const until = new Date(Date.parse(today) + days * 86_400_000).toISOString().slice(0, 10);
+  const rows = await repo.listExpiringPantryItems(db, userId, { until });
+  return { days, items: rows.map(({ ownerUserId, ...r }) => ({ ...r, isOwn: ownerUserId === userId })) };
 }
 
 export async function getList(db: Db, userId: string, id: string): Promise<List> {

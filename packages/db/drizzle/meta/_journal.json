@@ -218,6 +218,13 @@
       "when": 1797643496393,
       "tag": "0030_passkeys",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797674058387,
+      "tag": "0031_pantry_reminders",
+      "breakpoints": true
     }
   ]
 }

@@ -62,6 +62,12 @@ services:
   worker:
     <<: *tanoor
     command: ["bun", "apps/worker/src/index.ts"]
+    # The daily pantry reminder mail goes out through the same SMTP server as the API's mail.
+    environment:
+      <<: *tanoor-env
+      TANOOR_URL: ${TANOOR_URL:-http://localhost:${TANOOR_PORT:-3000}}
+      TANOOR_SMTP_URL: ${TANOOR_SMTP_URL:-}
+      TANOOR_MAIL_FROM: ${TANOOR_MAIL_FROM:-}
 
   postgres:
     image: postgres:18-alpine

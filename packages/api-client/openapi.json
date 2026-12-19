@@ -2702,6 +2702,63 @@
           "onHandExpires"
         ]
       },
+      "Expiring": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpiringItem"
+            }
+          }
+        },
+        "required": [
+          "days",
+          "items"
+        ]
+      },
+      "ExpiringItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "listId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date"
+          },
+          "location": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "isOwn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "listId",
+          "name",
+          "expires",
+          "location",
+          "ownerName",
+          "isOwn"
+        ]
+      },
       "ShoppingListSummary": {
         "type": "object",
         "properties": {
@@ -3517,6 +3574,21 @@
         },
         "required": [
           "show"
+        ],
+        "additionalProperties": false
+      },
+      "PantryReminders": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 14
+          }
+        },
+        "required": [
+          "days"
         ],
         "additionalProperties": false
       },
@@ -10362,6 +10434,68 @@
         }
       }
     },
+    "/pantry/expiring": {
+      "get": {
+        "operationId": "listExpiringPantryItems",
+        "tags": [
+          "Shopping lists"
+        ],
+        "summary": "Items in every pantry you may view that are past their date or expire within your reminder lead time",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "today",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The items, earliest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expiring"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/shopping-lists": {
       "get": {
         "operationId": "listShoppingLists",
@@ -12143,6 +12277,116 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ExploreShow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 256 KB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/pantry-reminders": {
+      "get": {
+        "operationId": "getPantryReminders",
+        "tags": [
+          "Preferences"
+        ],
+        "summary": "How many days before a pantry item expires you are emailed; null when off",
+        "responses": {
+          "200": {
+            "description": "Your reminder setting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PantryReminders"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "savePantryReminders",
+        "tags": [
+          "Preferences"
+        ],
+        "summary": "Turn the daily pantry expiry email on with a lead time, or off with null",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PantryReminders"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Your reminder setting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PantryReminders"
                 }
               }
             }

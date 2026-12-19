@@ -297,7 +297,8 @@ test('@lists the pantry marks what you already have, for you and whoever you sha
     await sheet.getByRole('button', { name: 'Save' }).click();
     await expect(sheet).toBeHidden();
     await expect(page.getByRole('heading', { level: 2, name: 'Fridge' })).toBeVisible();
-    await expect(page.getByText('Expired 4 May 2001')).toBeVisible();
+    // The date shows on the item and again in the use-up panel, so take the first.
+    await expect(page.getByText('Expired 4 May 2001').first()).toBeVisible();
     await expect(page.getByRole('button', { name: `Open ${have}` })).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     await expectNoAxeViolations(page, 'pantry with details');

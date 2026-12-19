@@ -5,7 +5,7 @@ import { type Db, repo } from '@tanoor/db';
 import { type Auth, requireUser, type UserVars } from '@/auth';
 import { errorResponses as errors, jsonBody, jsonContent, newApi, writeLimit } from '@/http/openapi';
 import { PHOTO_UNAVAILABLE } from '@/recipes/recipes-service';
-import { ExploreShow, Onboarding, Preferences, Profile, ProfilePatch } from './schemas';
+import { ExploreShow, Onboarding, PantryReminders, Preferences, Profile, ProfilePatch } from './schemas';
 
 export const HANDLE_TAKEN = 'That address is already taken.';
 export const HANDLE_NEEDED = 'Choose an address before turning your page on.';
@@ -71,6 +71,28 @@ const r = {
     request: jsonBody(ExploreShow),
     responses: { 200: jsonContent(ExploreShow, 'Your Show choice'), 400: errors[400], ...signedIn, 413: errors[413] },
   }),
+  getPantryReminders: createRoute({
+    method: 'get',
+    path: '/me/pantry-reminders',
+    operationId: 'getPantryReminders',
+    tags,
+    summary: 'How many days before a pantry item expires you are emailed; null when off',
+    responses: { 200: jsonContent(PantryReminders, 'Your reminder setting'), ...signedIn },
+  }),
+  putPantryReminders: createRoute({
+    method: 'put',
+    path: '/me/pantry-reminders',
+    operationId: 'savePantryReminders',
+    tags,
+    summary: 'Turn the daily pantry expiry email on with a lead time, or off with null',
+    request: jsonBody(PantryReminders),
+    responses: {
+      200: jsonContent(PantryReminders, 'Your reminder setting'),
+      400: errors[400],
+      ...signedIn,
+      413: errors[413],
+    },
+  }),
   getOnboarding: createRoute({
     method: 'get',
     path: '/me/onboarding',
@@ -97,7 +119,7 @@ export function preferencesApi(deps?: {
   requireEmailVerification: boolean;
 }): OpenAPIHono<UserVars> {
   const app = newApi<UserVars>();
-  for (const path of ['/me/preferences', '/me/explore-show', '/me/onboarding', '/me/profile']) {
+  for (const path of ['/me/preferences', '/me/explore-show', '/me/pantry-reminders', '/me/onboarding', '/me/profile']) {
     app.use(path, requireUser(deps?.auth, { requireVerified: Boolean(deps?.requireEmailVerification) }));
     app.put(path, writeLimit);
     app.patch(path, writeLimit);
@@ -143,6 +165,14 @@ export function preferencesApi(deps?: {
     .openapi(r.putExploreShow, async (c) =>
       c.json({ show: await repo.saveExploreShow(db(), c.var.userId, c.req.valid('json').show) }, 200),
     )
+    .openapi(r.getPantryReminders, async (c) =>
+      c.json({ days: await repo.findPantryReminderDays(db(), c.var.userId) }, 200),
+    )
+    .openapi(r.putPantryReminders, async (c) => {
+      const { days } = c.req.valid('json');
+      await repo.savePantryReminderDays(db(), c.var.userId, days);
+      return c.json({ days }, 200);
+    })
     .openapi(r.getOnboarding, async (c) => c.json({ done: await repo.isWelcomeDone(db(), c.var.userId) }, 200))
     .openapi(r.putOnboarding, async (c) => {
       const { done } = c.req.valid('json');

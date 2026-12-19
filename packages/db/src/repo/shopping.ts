@@ -1,8 +1,8 @@
 // Shopping lists and their items. These queries do not decide who may see a list: the server applies
 // shoppingListActions (@tanoor/core) before it reads or writes one.
-import { and, asc, count, eq, getTableColumns, or, sql } from 'drizzle-orm';
+import { and, asc, count, eq, getTableColumns, gte, isNotNull, lte, or, sql } from 'drizzle-orm';
 import type { Executor } from '../client';
-import { shoppingListItems, shoppingLists, users } from '../schema';
+import { pantryReminderSent, shoppingListItems, shoppingLists, userPreferences, users } from '../schema';
 import { shoppingListGranted } from './grants';
 
 export type ShoppingListRow = typeof shoppingLists.$inferSelect;
@@ -85,6 +85,82 @@ export function listPantryThings(db: Executor, viewerId: string): Promise<{ name
     .from(shoppingListItems)
     .innerJoin(shoppingLists, eq(shoppingLists.id, shoppingListItems.listId))
     .where(viewablePantry(viewerId));
+}
+
+export interface ExpiringItemRow {
+  id: string;
+  listId: string;
+  name: string;
+  /** An ISO date. */
+  expires: string;
+  location: string | null;
+  ownerUserId: string;
+  ownerName: string;
+}
+
+/**
+ * Dated items of every pantry the viewer may view, dated `until` or earlier (and `from` or later, when given).
+ * `unsent` leaves out what a digest already named to the viewer. Earliest first.
+ */
+export function listExpiringPantryItems(
+  db: Executor,
+  viewerId: string,
+  opts: { until: string; from?: string; unsent?: boolean; limit?: number },
+): Promise<ExpiringItemRow[]> {
+  const sent = sql`not exists (select 1 from ${pantryReminderSent} s where s.user_id = ${viewerId}
+    and s.item_id = ${shoppingListItems.id} and s.expires = ${shoppingListItems.expires})`;
+  return db
+    .select({
+      id: shoppingListItems.id,
+      listId: shoppingListItems.listId,
+      name: shoppingListItems.name,
+      expires: sql<string>`${shoppingListItems.expires}`,
+      location: shoppingListItems.location,
+      ownerUserId: shoppingLists.ownerUserId,
+      ownerName: users.name,
+    })
+    .from(shoppingListItems)
+    .innerJoin(shoppingLists, eq(shoppingLists.id, shoppingListItems.listId))
+    .innerJoin(users, eq(users.id, shoppingLists.ownerUserId))
+    .where(
+      and(
+        viewablePantry(viewerId),
+        isNotNull(shoppingListItems.expires),
+        lte(shoppingListItems.expires, opts.until),
+        opts.from ? gte(shoppingListItems.expires, opts.from) : undefined,
+        opts.unsent ? sent : undefined,
+      ),
+    )
+    .orderBy(asc(shoppingListItems.expires), asc(shoppingListItems.name), asc(shoppingListItems.id))
+    .limit(opts.limit ?? 200);
+}
+
+/** People who asked for pantry reminders and whose address is confirmed. */
+export function listPantryReminderRecipients(
+  db: Executor,
+): Promise<{ userId: string; name: string; email: string; days: number }[]> {
+  return db
+    .select({
+      userId: users.id,
+      name: users.name,
+      email: users.email,
+      days: sql<number>`${userPreferences.pantryReminderDays}`,
+    })
+    .from(userPreferences)
+    .innerJoin(users, eq(users.id, userPreferences.userId))
+    .where(and(isNotNull(userPreferences.pantryReminderDays), eq(users.emailVerified, true), eq(users.banned, false)));
+}
+
+export async function markPantryRemindersSent(
+  db: Executor,
+  userId: string,
+  items: readonly { id: string; expires: string }[],
+): Promise<void> {
+  if (items.length === 0) return;
+  await db
+    .insert(pantryReminderSent)
+    .values(items.map((i) => ({ userId, itemId: i.id, expires: i.expires })))
+    .onConflictDoNothing();
 }
 
 /** Whether the photo is on an item of a pantry the viewer may view. */

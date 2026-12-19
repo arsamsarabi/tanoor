@@ -52,7 +52,13 @@ Without email there is no password reset and no email confirmation, and the web 
 
 ### The emails Tanoor sends
 
-Three, all built in: confirm your address, reset your password, and an invitation to a household. Each has a branded HTML version and a plain-text twin, shows your instance's name (set in Admin) and links back to `TANOOR_URL`. The wording and design are fixed in the code, not editable in Admin. Sender and reply address are unchanged (`TANOOR_MAIL_FROM`).
+Four, all built in: confirm your address, reset your password, an invitation to a household, and the pantry expiry digest. Each has a branded HTML version and a plain-text twin, shows your instance's name (set in Admin) and links back to `TANOOR_URL`. The wording and design are fixed in the code, not editable in Admin. Sender and reply address are unchanged (`TANOOR_MAIL_FROM`).
+
+### Pantry expiry reminders
+
+Off until a cook turns it on under **Preferences → Food → Pantry reminders** and picks how many days ahead (0 to 14; 0 is the day itself). The worker (not the API) sends it once a day at 07:00 UTC: one digest per person, naming the dated items of their own pantry and of pantries shared with them (the household read rule) that expire within their lead time. Each item and expiry date is mailed once; moving an item's date makes it eligible again. It goes only to confirmed addresses, never to banned accounts, and nothing is sent when no SMTP is set.
+
+The worker needs the same `TANOOR_SMTP_URL` and `TANOOR_MAIL_FROM` as the API, plus `TANOOR_URL` for the link. The bundled Compose file passes them to it. If you run the worker yourself, set all three there too. "Today" is the server's UTC day. A restore from backup can mail one digest again, because the record of what was sent is not backed up.
 
 To see them without sending anything, run `bun run mail:preview` in `apps/server`. It writes the HTML and text files to `apps/server/.mail-preview/` and prints their paths; open them in a browser.
 

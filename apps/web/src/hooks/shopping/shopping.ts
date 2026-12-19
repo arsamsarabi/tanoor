@@ -162,3 +162,38 @@ export function useRemoveShoppingItem(id: string): UseMutationResult<void, ApiEr
     },
   });
 }
+
+export type ExpiringPantry = Schemas['Expiring'];
+export type PantryReminders = Schemas['PantryReminders'];
+
+/** Pantry items (yours and shared with you) past their date or within your reminder lead time, by your own date. */
+export const useExpiringPantry = (today: string, enabled = true): UseQueryResult<ExpiringPantry, ApiError> =>
+  useQuery({
+    // Under the lists' key, so every pantry change refreshes it.
+    queryKey: ['shopping-lists', 'expiring', today],
+    enabled,
+    queryFn: async (): Promise<ExpiringPantry> =>
+      unwrap(await api.GET('/pantry/expiring', { params: { query: { today } } })),
+  });
+
+const REMINDERS = ['me', 'pantry-reminders'] as const;
+
+export const usePantryReminders = (): UseQueryResult<PantryReminders, ApiError> =>
+  useQuery({
+    queryKey: REMINDERS,
+    queryFn: async (): Promise<PantryReminders> => unwrap(await api.GET('/me/pantry-reminders')),
+  });
+
+export function useSavePantryReminders(): UseMutationResult<PantryReminders, ApiError, PantryReminders> {
+  const qc = useQueryClient();
+  return useMutation({
+    scope: { id: 'pantry-reminders' },
+    mutationFn: async (body: PantryReminders): Promise<PantryReminders> =>
+      unwrap(await api.PUT('/me/pantry-reminders', { body })),
+    onSuccess: (saved: PantryReminders) => {
+      qc.setQueryData(REMINDERS, saved);
+      // The list's reach follows the lead time.
+      void qc.invalidateQueries({ queryKey: ['shopping-lists', 'expiring'] });
+    },
+  });
+}

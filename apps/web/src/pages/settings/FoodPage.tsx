@@ -8,6 +8,7 @@ import { SettingsCard } from '@/components/settings-card';
 import { ContentSkeleton, SkeletonBlock } from '@/components/smoothui/content-skeleton';
 import { Button } from '@/components/ui/button';
 import { type Preferences, useInstance, usePreferences, useSavePreferences } from '@/hooks';
+import { PantryReminders } from './PantryReminders';
 
 /** Every change saves itself; a line says so, and a failed save offers to try again. */
 export function FoodForm({ saved }: { readonly saved: Preferences }): ReactElement {
@@ -52,6 +53,7 @@ export function FoodForm({ saved }: { readonly saved: Preferences }): ReactEleme
           onChange={(measurement: Preferences['measurement']): void => change({ measurement })}
         />
       </SettingsCard>
+      <PantryReminders />
       {save.isError ? (
         <div className="flex flex-col items-start gap-2">
           <FormError message={t('preferences.saveError')} />

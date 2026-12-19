@@ -141,3 +141,28 @@ export const ShoppingFromPlan = z
 
 export const ListId = z.object({ id: z.uuid() });
 export const ItemParams = z.object({ id: z.uuid(), itemId: z.uuid() });
+
+/** The viewer's own date: the server never judges what day it is for them. */
+export const ExpiringQuery = z.object({ today: z.iso.date() }).openapi('ExpiringQuery');
+
+export const ExpiringItem = z
+  .object({
+    id: z.uuid(),
+    /** The pantry holding it, for the link to its owner's list. */
+    listId: z.uuid(),
+    name: z.string(),
+    /** schema.org `expires`: an ISO date, before `today` when it is already past. */
+    expires: z.iso.date(),
+    location: z.string().nullable(),
+    ownerName: z.string(),
+    isOwn: z.boolean(),
+  })
+  .openapi('ExpiringItem');
+
+export const Expiring = z
+  .object({
+    /** Your reminder lead time, or the 3-day default while reminders are off. */
+    days: z.number().int(),
+    items: z.array(ExpiringItem),
+  })
+  .openapi('Expiring');

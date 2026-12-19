@@ -828,6 +828,13 @@
     "diets": "Diets I follow",
     "allergens": "Allergens I avoid",
     "saved": "Saved.",
+    "pantryReminders": {
+      "title": "Pantry reminders",
+      "intro": "One email a day names the pantry items about to expire, yours and those shared with you. Each item is named once. The Pantry tab shows the same list.",
+      "email": "Email me before pantry items expire",
+      "days": "Days ahead",
+      "daysHint": "0 to {{max}}. 0 means the day it expires. Also sets how soon the Pantry tab flags an item."
+    },
     "saveError": "Couldn't save your preferences. Try again.",
     "loadError": "Couldn't load your preferences.",
     "export": {
@@ -1538,6 +1545,12 @@
       "expired": "Expired {{date}}",
       "soon": "Expires soon · {{date}}",
       "expires": "Expires {{date}}",
+      "expiring": {
+        "titleOne": "{{count}} item to use up",
+        "titleOther": "{{count}} items to use up",
+        "badgeOne": "{{count}} item to use up",
+        "badgeOther": "{{count}} items to use up"
+      },
       "places": {
         "fridge": "Fridge",
         "freezer": "Freezer",

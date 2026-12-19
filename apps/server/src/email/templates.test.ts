@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { accountEmail } from './account-emails';
 import { householdInviteEmail } from './household-emails';
+import { pantryDigestEmail } from './pantry-emails';
 import { escapeHtml } from './templates/layout';
 
 const EVIL = `</title><script>alert(1)</script>"'&`;
@@ -68,4 +69,31 @@ test('names are cut to one line', () => {
   );
   expect(m.subject).toBe('Join “Home Fake line” on Nana & Co');
   expect(m.text).not.toContain('Ada\r\nBo');
+});
+
+describe('pantry digest mail', () => {
+  const digest = pantryDigestEmail(
+    {
+      to: 'ann@example.com',
+      name: 'Ann',
+      today: '2027-01-01',
+      items: [
+        { name: EVIL, expires: '2027-01-01', location: 'fridge', owner: null },
+        { name: 'Milk\nBcc: x', expires: '2027-01-02', location: null, owner: 'Bo' },
+        ...Array.from({ length: 45 }, () => ({ name: 'Rice', expires: '2027-01-04', location: null, owner: null })),
+      ],
+    },
+    ctx,
+  );
+
+  test('counts, escapes item text, keeps names on one line and caps the list', () => {
+    expect(digest.subject).toBe('47 pantry items are about to expire on Nana & Co');
+    expect(digest.html).not.toContain('<script>');
+    expect(digest.text).toContain('today (2027-01-01), fridge');
+    expect(digest.text).toContain('tomorrow (2027-01-02)');
+    expect(digest.text).toContain('Milk Bcc: x');
+    expect(digest.text).toContain('in 3 days (2027-01-04)');
+    expect(digest.text).toContain('And 7 more.');
+    expect(digest.text).toContain('https://recipes.example.com/shopping/pantry');
+  });
 });
