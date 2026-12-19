@@ -51,6 +51,23 @@ test('deleting the account asks for the password and sends it', async () => {
   await waitFor(() => expect(net.requests.some((r) => r.url.includes('delete-user'))).toBe(true));
 });
 
+test('an account without a password has no password card, and deleting needs no password', async () => {
+  const net = fakeApi({
+    '/api/auth/get-session': signedOut,
+    '/api/auth/list-accounts': () => Response.json([{ id: 'a1', providerId: 'google' }]),
+    '/api/auth/delete-user': () => Response.json({ success: true }),
+    '/api/me/profile': () => Response.json({ name: 'Ada', bio: '', image: null }),
+  });
+  renderWithProviders(<ProfilePage />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Delete my account…' }));
+  expect(screen.queryByLabelText('Your password')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Change password' })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'Delete everything' }));
+  await waitFor(() => expect(net.requests.some((r) => r.url.includes('delete-user'))).toBe(true));
+  const sent = net.requests.find((r) => r.url.includes('delete-user'));
+  expect(await sent?.json()).toEqual({});
+});
+
 test('the public page saves an address and turns on together', async () => {
   let saved = { name: 'Ada', bio: '', image: null, handle: null as string | null, profilePublic: false };
   const net = fakeApi({

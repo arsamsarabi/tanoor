@@ -198,6 +198,29 @@
       "loadHint": "Check your connection, then try again.",
       "signOut": "Couldn't sign you out. Try again.",
       "unverified": "Confirm your email first. We've sent you a new link."
+    },
+    "social": {
+      "continue": "Continue with {{provider}}",
+      "google": "Google",
+      "github": "GitHub",
+      "or": "or use your email",
+      "failed": "Couldn't reach the sign-in provider. Try again."
+    },
+    "oauthErrors": {
+      "generic": "Signing in with that provider didn't work. Try again, or use your email and password.",
+      "OAUTH_EMAIL_UNVERIFIED": "That provider hasn't confirmed your email address, so Tanoor can't use it. Confirm it there and try again, or sign up with an email and password.",
+      "OAUTH_FIRST_ACCOUNT": "Create the first account with an email, a password and the setup code from the server log. You can add Google or GitHub afterwards.",
+      "SIGN_UPS_CLOSED": "Sign-ups are closed on this Tanoor.",
+      "INVITE_REQUIRED": "This Tanoor is invite-only. Open the invite link you were sent, then continue with your provider from there.",
+      "INVITE_INVALID": "That invite link has expired or has already been used. Ask for a new one.",
+      "HOUSEHOLD_CODE_REFUSED": "That household code can't create an account: it may have expired or been used.",
+      "HOUSEHOLD_FULL": "That household is full.",
+      "BANNED_USER": "This account can't sign in.",
+      "account_not_linked": "An account with that email already exists. Sign in with your password, then add the provider under Preferences, Profile.",
+      "unable_to_link_account": "Couldn't link that provider. Make sure its email address is confirmed and that your Tanoor email is confirmed too.",
+      "email_does_not_match": "That provider account uses a different email address.",
+      "account_already_linked_to_different_user": "That provider account already belongs to another Tanoor account.",
+      "email_not_found": "That provider didn't share an email address, which Tanoor needs."
     }
   },
   "recovery": {
@@ -1752,5 +1775,21 @@
     "cancel": "Keep it",
     "loadError": "Couldn't load your passkeys.",
     "unsupported": "This browser can't make passkeys."
+  },
+  "signInMethods": {
+    "title": "Sign-in providers",
+    "intro": "Sign in with a provider instead of your password. Tanoor only reads your name, email address and picture from it.",
+    "linked": "Linked",
+    "none": "No provider is linked.",
+    "link": "Link {{provider}}",
+    "unlink": "Unlink",
+    "unlinkLabel": "Unlink {{provider}}",
+    "unlinkTitle": "Unlink {{provider}}?",
+    "unlinkBody": "You won't be able to sign in with it any more.",
+    "cancel": "Keep it",
+    "unlinkError": "Couldn't unlink it. Try again.",
+    "linkError": "Couldn't link it. Try again.",
+    "loadError": "Couldn't load your sign-in providers.",
+    "password": "Password"
   }
 }

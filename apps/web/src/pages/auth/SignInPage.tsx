@@ -15,6 +15,8 @@ import {
 } from '@/hooks';
 import { authErrorMessage } from './auth-error';
 import { field } from './form-data';
+import { oauthErrorMessage } from './oauth-error';
+import { SocialButtons } from './SocialButtons';
 
 /** The explicit passkey button, and passkey autofill on the email field where the browser has it. */
 function PasskeySignIn(): ReactElement {
@@ -47,7 +49,8 @@ function PasskeySignIn(): ReactElement {
   );
 }
 
-export function SignInPage(): ReactElement {
+/** `error` is the `?error=` code a provider sign-in came back with. */
+export function SignInPage({ error: providerError }: { readonly error?: string | undefined } = {}): ReactElement {
   const { t } = useTranslation();
   const signIn = useSignIn();
 
@@ -59,7 +62,7 @@ export function SignInPage(): ReactElement {
   const error =
     signIn.error instanceof AuthError && signIn.error.status === 403
       ? t('auth.errors.unverified')
-      : authErrorMessage(signIn.error, t);
+      : (authErrorMessage(signIn.error, t) ?? oauthErrorMessage(providerError, t));
 
   return (
     <InstanceGate title={t('auth.signIn.title')}>
@@ -77,6 +80,7 @@ export function SignInPage(): ReactElement {
             )
           }
         >
+          <SocialButtons providers={instance.socialProviders} />
           <form onSubmit={submit} className="flex flex-col gap-4">
             <FormError message={error} />
             <TextField

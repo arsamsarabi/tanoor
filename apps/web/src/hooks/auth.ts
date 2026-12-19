@@ -107,12 +107,14 @@ export function useSignOut(): UseMutationResult<unknown, Error, void> {
   });
 }
 
-/** Deletes your own account (password required), then leaves like a sign-out: nothing of it stays on this device. */
+/** Deletes your own account (password required when it has one), then leaves like a sign-out: nothing of it stays on this device. */
 export function useDeleteAccount(): UseMutationResult<unknown, AuthError, string> {
   const qc = useQueryClient();
   const navigate = useNavigate();
   return useMutation({
-    mutationFn: async (password: string): Promise<unknown> => unwrap(await authClient.deleteUser({ password })),
+    // No password for accounts that sign in with a provider or a passkey: a fresh session is the proof.
+    mutationFn: async (password: string): Promise<unknown> =>
+      unwrap(await authClient.deleteUser(password ? { password } : {})),
     onSuccess: async (): Promise<void> => {
       await offline.wipe().catch((e: unknown) => console.error('offline wipe', e));
       qc.clear();
