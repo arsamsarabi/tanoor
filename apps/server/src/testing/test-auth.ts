@@ -1,5 +1,6 @@
 import type { Db } from '@tanoor/db';
 import { type Auth, createAuth } from '@/auth';
+import type { SocialProviderId, SocialProviders } from '@/auth/social';
 import type { SendMail } from '@/email';
 import type { SetupGate } from '@/instance/setup-code';
 
@@ -15,6 +16,8 @@ export const testAuth = (
     requireEmailVerification?: boolean;
     turnstileSecretKey?: string;
     passkeys?: boolean;
+    socialProviders?: SocialProviders;
+    socialProviderOverrides?: Partial<Record<SocialProviderId, object>>;
     rateLimit?: boolean;
     deleteFiles?: (keys: readonly string[]) => Promise<void>;
   } = {},
@@ -28,5 +31,7 @@ export const testAuth = (
     requireEmailVerification: opts.requireEmailVerification,
     turnstileSecretKey: opts.turnstileSecretKey,
     passkeys: opts.passkeys,
+    socialProviders: opts.socialProviders,
+    socialProviderOverrides: opts.socialProviderOverrides,
     deleteFiles: opts.deleteFiles,
   });

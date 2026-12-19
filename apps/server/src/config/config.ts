@@ -1,5 +1,6 @@
 // Server settings from the environment, validated once at start. Every problem is listed at once.
 import { z } from 'zod';
+import type { SocialProviders } from '@/auth/social';
 
 // Compose passes an unset variable through as '', which counts as unset.
 const blankIsUnset = (v: unknown): unknown => (v === '' ? undefined : v);
@@ -59,6 +60,12 @@ const Env = z
     TANOOR_TOKEN_MAX_DAYS: z.preprocess(blankIsUnset, z.coerce.number().int().min(1).max(3650).default(365)),
     // Passkey sign-in (needs HTTPS, or localhost, and a TANOOR_URL that matches the address people use). `false` hides it and answers 404.
     TANOOR_PASSKEYS: z.preprocess(blankIsUnset, bool.default(true)),
+    // Sign in with Google or GitHub: each needs both its id and its secret, or neither. Redirect URI to register:
+    // TANOOR_URL/api/auth/callback/google and TANOOR_URL/api/auth/callback/github.
+    TANOOR_OAUTH_GOOGLE_CLIENT_ID: z.preprocess(blankIsUnset, z.string().trim().min(1).optional()),
+    TANOOR_OAUTH_GOOGLE_CLIENT_SECRET: z.preprocess(blankIsUnset, z.string().trim().min(1).optional()),
+    TANOOR_OAUTH_GITHUB_CLIENT_ID: z.preprocess(blankIsUnset, z.string().trim().min(1).optional()),
+    TANOOR_OAUTH_GITHUB_CLIENT_SECRET: z.preprocess(blankIsUnset, z.string().trim().min(1).optional()),
     // Pins the first-run setup code. For automated tests only; leave unset in production.
     TANOOR_SETUP_CODE: z.preprocess(
       blankIsUnset,
@@ -80,6 +87,14 @@ const Env = z
     message: 'set both TANOOR_TURNSTILE_SITE_KEY and TANOOR_TURNSTILE_SECRET_KEY, or neither',
     path: ['TANOOR_TURNSTILE_SECRET_KEY'],
   })
+  .refine((env) => !env.TANOOR_OAUTH_GOOGLE_CLIENT_ID === !env.TANOOR_OAUTH_GOOGLE_CLIENT_SECRET, {
+    message: 'set both TANOOR_OAUTH_GOOGLE_CLIENT_ID and TANOOR_OAUTH_GOOGLE_CLIENT_SECRET, or neither',
+    path: ['TANOOR_OAUTH_GOOGLE_CLIENT_SECRET'],
+  })
+  .refine((env) => !env.TANOOR_OAUTH_GITHUB_CLIENT_ID === !env.TANOOR_OAUTH_GITHUB_CLIENT_SECRET, {
+    message: 'set both TANOOR_OAUTH_GITHUB_CLIENT_ID and TANOOR_OAUTH_GITHUB_CLIENT_SECRET, or neither',
+    path: ['TANOOR_OAUTH_GITHUB_CLIENT_SECRET'],
+  })
   .transform((env) => ({
     ...env,
     turnstile:
@@ -91,6 +106,17 @@ const Env = z
     trustedProxy: env.TANOOR_TRUSTED_PROXY,
     viewCounts: env.TANOOR_VIEW_COUNTS,
     rateLimit: { user: env.TANOOR_RATE_LIMIT_USER, anon: env.TANOOR_RATE_LIMIT_ANON },
+    // Only the providers that are fully set up.
+    oauth: {
+      ...(env.TANOOR_OAUTH_GOOGLE_CLIENT_ID &&
+        env.TANOOR_OAUTH_GOOGLE_CLIENT_SECRET && {
+          google: { clientId: env.TANOOR_OAUTH_GOOGLE_CLIENT_ID, clientSecret: env.TANOOR_OAUTH_GOOGLE_CLIENT_SECRET },
+        }),
+      ...(env.TANOOR_OAUTH_GITHUB_CLIENT_ID &&
+        env.TANOOR_OAUTH_GITHUB_CLIENT_SECRET && {
+          github: { clientId: env.TANOOR_OAUTH_GITHUB_CLIENT_ID, clientSecret: env.TANOOR_OAUTH_GITHUB_CLIENT_SECRET },
+        }),
+    } as SocialProviders,
     mcp: env.TANOOR_MCP,
     passkeys: env.TANOOR_PASSKEYS,
     apiTokens: {

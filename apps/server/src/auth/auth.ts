@@ -13,13 +13,14 @@ import { log } from '@tanoor/core/log';
 import { type Db, repo, schema } from '@tanoor/db';
 import { type BetterAuthOptions, betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getOAuthState, getSessionFromCtx } from 'better-auth/api';
 import { admin, captcha } from 'better-auth/plugins';
 import { type AccountEmailKind, accountEmail, mailContext, type SendMail } from '@/email';
 import { HOUSEHOLD_INVITE_HEADER, hashHouseholdCode } from '@/households/codes';
 import { FULL, releaseHouseholds } from '@/households/members';
 import { hashInviteToken, INVITE_HEADER } from '@/instance/invites';
 import { SETUP_CODE_HEADER, type SetupGate } from '@/instance/setup-code';
+import { OAUTH_EMAIL_UNVERIFIED, OAUTH_FIRST_ACCOUNT, type SocialProviderId, type SocialProviders } from './social';
 
 export const SIGN_UPS_CLOSED = 'Sign-ups are closed on this Tanoor. Ask its admin if you need an account.';
 export const INVITE_REQUIRED = 'This Tanoor is invite-only. Ask its admin for an invite link.';
@@ -30,7 +31,7 @@ export const WRONG_SETUP_CODE = "That setup code isn't right. Find the current o
 export const NAME_TOO_LONG = 'Use a name of 100 characters or fewer.';
 export const ADMIN_CANNOT_DELETE = "The admin account can't be deleted: it runs this Tanoor.";
 export const LAST_SIGN_IN_METHOD =
-  "That's your only way to sign in. Add a password or another passkey first, so you can't lock yourself out.";
+  "That's your only way to sign in. Add a password, a passkey or another provider first, so you can't lock yourself out.";
 export const CONFIRM_EMAIL_TO_SIGN_IN = 'Confirm your email address first: check your inbox for the link.';
 export const SETUP_LOCKED = 'Too many wrong setup codes. Restart Tanoor, then use the new code from the server log.';
 
@@ -60,6 +61,10 @@ export interface AuthOptions {
   turnstileSecretKey?: string | undefined;
   /** TANOOR_PASSKEYS: sign in with passkeys. On when absent; off leaves the /passkey endpoints unmounted (404). */
   passkeys?: boolean;
+  /** Google and GitHub, each only when both its id and secret are set. Nothing is offered otherwise. */
+  socialProviders?: SocialProviders;
+  /** Tests only: per provider, options that stand in for its token and profile calls (e.g. `getUserInfo`). */
+  socialProviderOverrides?: Partial<Record<SocialProviderId, object>>;
   /** Removes stored files (a deleted account's photos). Failures are logged, not thrown: a stray file costs disk only. */
   deleteFiles?: ((keys: readonly string[]) => Promise<void>) | undefined;
 }
@@ -68,6 +73,8 @@ export interface AuthOptions {
 const OWN_REVOKES = new Set(['/change-password', '/revoke-sessions', '/revoke-other-sessions']);
 /** And those where an admin takes away another's. */
 const ADMIN_REVOKES = new Set(['/admin/set-user-password', '/admin/revoke-user-sessions', '/admin/ban-user']);
+/** Better Auth's OAuth routes: the provider redirect back, and the ID-token sign-in. */
+const isOAuthPath = (path: string): boolean => path.startsWith('/callback/') || path === '/sign-in/social';
 const bansThroughUpdate = (path: string, body: unknown): boolean =>
   path === '/admin/update-user' && Boolean((body as { data?: { banned?: unknown } }).data?.banned);
 
@@ -124,12 +131,49 @@ function authConfig(db: Db, opts: AuthOptions) {
             ...(opts.rateLimit === true && { enabled: true }),
             // Per address and path. Guessing is pointless against a passkey, but each call costs a database write.
             customRules: {
+              // Each sign-in starts a redirect and each return writes sessions or accounts.
+              '/sign-in/social': { window: 60, max: 20 },
+              '/callback/*': { window: 60, max: 20 },
               '/passkey/verify-authentication': { window: 60, max: 10 },
               '/passkey/generate-authenticate-options': { window: 60, max: 20 },
               '/passkey/*': { window: 60, max: 30 },
             },
           },
     database: drizzleAdapter(db, { provider: 'pg', schema, usePlural: true }),
+    // Redirect URIs are TANOOR_URL/api/auth/callback/<provider>. Only the email scope is asked for, and the
+    // sign-in flow with an ID token from an app is off: Tanoor's own pages use the redirect.
+    socialProviders: {
+      ...(opts.socialProviders?.google && {
+        google: {
+          ...opts.socialProviders.google,
+          disableIdTokenSignIn: true,
+          ...opts.socialProviderOverrides?.google,
+        },
+      }),
+      ...(opts.socialProviders?.github && {
+        github: {
+          ...opts.socialProviders.github,
+          // `user:email` is enough to read the profile and the verified address; the default adds read:user.
+          disableDefaultScope: true,
+          scope: ['user:email'],
+          ...opts.socialProviderOverrides?.github,
+        },
+      }),
+    },
+    account: {
+      accountLinking: {
+        enabled: true,
+        // Nobody is trusted by name: an existing account is only linked when the provider says the address
+        // is verified, and Better Auth then also needs the account's own address to be confirmed.
+        trustedProviders: [],
+        // Signed in, someone may add a provider whose address differs from their account's.
+        allowDifferentEmails: true,
+        // Tanoor's own guard (below) keeps the last way to sign in.
+        allowUnlinkingAll: true,
+      },
+      // Tanoor never calls the provider again after sign-in, so it keeps no provider tokens.
+      updateAccountOnSignIn: false,
+    },
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 10,
@@ -157,12 +201,15 @@ function authConfig(db: Db, opts: AuthOptions) {
     },
     hooks: {
       before: createAuthMiddleware(async (ctx): Promise<void> => {
-        if (ctx.path !== '/passkey/delete-passkey') return;
-        // Better Auth checks who owns the passkey; this only keeps the last way in.
+        const removesPasskey = ctx.path === '/passkey/delete-passkey';
+        if (!removesPasskey && ctx.path !== '/unlink-account') return;
+        // Better Auth checks who owns it; this only keeps the last way in.
         const userId = (await getSessionFromCtx(ctx))?.user.id;
-        const passkeyId = (ctx.body as { id?: unknown } | null)?.id;
-        if (!userId || typeof passkeyId !== 'string') return;
-        if ((await repo.countOtherSignInMethods(db, userId, { passkeyId })) === 0)
+        const body = ctx.body as { id?: unknown; accountId?: unknown } | null;
+        const target = removesPasskey ? body?.id : body?.accountId;
+        if (!userId || typeof target !== 'string') return;
+        const except = removesPasskey ? { passkeyId: target } : { accountId: target };
+        if ((await repo.countOtherSignInMethods(db, userId, except)) === 0)
           throw new APIError('BAD_REQUEST', { message: LAST_SIGN_IN_METHOD, code: 'LAST_SIGN_IN_METHOD' });
       }),
       after: createAuthMiddleware(async (ctx): Promise<void> => {
@@ -218,16 +265,36 @@ function authConfig(db: Db, opts: AuthOptions) {
     // Rate limits key on the address the HTTP app resolved (clientIp), never on a client's own header.
     advanced: { ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] } },
     databaseHooks: {
+      account: {
+        create: {
+          before: async <A extends { providerId: string }>(account: A): Promise<{ data: A }> => ({
+            data: { ...account, accessToken: null, refreshToken: null, idToken: null },
+          }),
+        },
+      },
       user: {
         create: {
-          before: async <U extends { name: string }>(
-            user: U,
+          before: async <U extends { name: string; email: string; emailVerified?: boolean }>(
+            data: U,
             ctx: { path: string; headers?: Headers } | null,
           ): Promise<{ data: U & { role: string; emailVerified?: boolean } }> => {
+            const oauth = ctx !== null && isOAuthPath(ctx.path);
+            const user = oauth
+              ? { ...data, name: data.name.trim().slice(0, 100) || data.email.split('@')[0] || 'Cook' }
+              : data;
             // The name goes into email text.
-            if (user.name.length > 100) throw new APIError('BAD_REQUEST', { message: NAME_TOO_LONG });
+            if (user.name.length > 100 && !oauth) throw new APIError('BAD_REQUEST', { message: NAME_TOO_LONG });
+            // A provider decides the name and the address. An address it hasn't confirmed proves nothing.
+            if (oauth && !user.emailVerified)
+              throw new APIError('BAD_REQUEST', { message: OAUTH_EMAIL_UNVERIFIED, code: 'OAUTH_EMAIL_UNVERIFIED' });
             const selfSignUp = ctx !== null && ctx.path !== '/admin/create-user';
-            const inviteToken = selfSignUp ? ctx.headers?.get(INVITE_HEADER) : null;
+            // An OAuth sign-up leaves the site and comes back, so a sign-up page puts its links in the OAuth state.
+            const state = oauth ? await getOAuthState() : null;
+            const stateValue = (key: string): string | null => {
+              const v = (state as Record<string, unknown> | null)?.[key];
+              return typeof v === 'string' && v ? v : null;
+            };
+            const inviteToken = selfSignUp ? (ctx.headers?.get(INVITE_HEADER) ?? stateValue('invite')) : null;
             const [users, settings] = await Promise.all([repo.countUsers(db), repo.findInstanceSettings(db)]);
             // If the user insert fails after the claim, the invite is spent; accepted, the admin issues a new one.
             // Claimed before admitting, in one UPDATE, so two sign-ups can't share an invite.
@@ -236,13 +303,15 @@ function authConfig(db: Db, opts: AuthOptions) {
             let hasInvite = false;
             // A household code joins the new account to that household. On an invite-only instance one the
             // admin made also admits the sign-up, when there is no account invite.
-            const householdCode = selfSignUp ? ctx.headers?.get(HOUSEHOLD_INVITE_HEADER) : null;
+            const householdCode = selfSignUp
+              ? (ctx.headers?.get(HOUSEHOLD_INVITE_HEADER) ?? stateValue('householdInvite'))
+              : null;
             // One transaction, so a refused claim spends neither secret.
             await db.transaction(async (tx) => {
               if (inviteToken && users > 0 && settings.registration === 'invite_only') {
                 const hash = await hashInviteToken(inviteToken);
                 hasInvite = await repo.claimInvite(tx, hash);
-                if (!hasInvite) throw new APIError('BAD_REQUEST', { message: INVITE_INVALID });
+                if (!hasInvite) throw new APIError('BAD_REQUEST', { message: INVITE_INVALID, code: 'INVITE_INVALID' });
                 if (ctx) claimedInvites.set(ctx, hash);
               }
               if (householdCode && users > 0 && settings.registration !== 'single_user') {
@@ -252,10 +321,13 @@ function authConfig(db: Db, opts: AuthOptions) {
                 const found = await repo.findUsableHouseholdInvite(tx, hash);
                 const held = found && (await repo.lockHousehold(tx, found.householdId));
                 if (held && (await repo.listMembers(tx, found.householdId)).length >= HOUSEHOLD_LIMITS.members) {
-                  throw new APIError('BAD_REQUEST', { message: FULL });
+                  throw new APIError('BAD_REQUEST', { message: FULL, code: 'HOUSEHOLD_FULL' });
                 }
                 if (!(await repo.claimHouseholdInvite(tx, hash, { adminOnly })))
-                  throw new APIError('BAD_REQUEST', { message: HOUSEHOLD_CODE_REFUSED });
+                  throw new APIError('BAD_REQUEST', {
+                    message: HOUSEHOLD_CODE_REFUSED,
+                    code: 'HOUSEHOLD_CODE_REFUSED',
+                  });
                 if (ctx) claimedHouseholds.set(ctx, hash);
                 hasInvite ||= adminOnly;
               }
@@ -264,8 +336,12 @@ function authConfig(db: Db, opts: AuthOptions) {
             if (!admission.ok)
               throw new APIError('BAD_REQUEST', {
                 message: admission.reason === 'closed' ? SIGN_UPS_CLOSED : INVITE_REQUIRED,
+                code: admission.reason === 'closed' ? 'SIGN_UPS_CLOSED' : 'INVITE_REQUIRED',
               });
             if (admission.role === 'admin') {
+              // The setup code is typed on the first-run form; a provider redirect can't carry it.
+              if (oauth)
+                throw new APIError('BAD_REQUEST', { message: OAUTH_FIRST_ACCOUNT, code: 'OAUTH_FIRST_ACCOUNT' });
               if (!opts.setupGate.check(ctx?.headers?.get(SETUP_CODE_HEADER))) {
                 const locked = opts.setupGate.locked();
                 // `code` lets the web app mark the setup-code field without matching message text.

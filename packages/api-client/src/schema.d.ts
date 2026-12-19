@@ -1758,6 +1758,7 @@ export interface components {
             features: components["schemas"]["Features"];
             captchaSiteKey: string | null;
             passkeys: boolean;
+            socialProviders: string[];
             viewCounts: boolean;
         };
         Features: {

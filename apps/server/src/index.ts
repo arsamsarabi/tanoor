@@ -6,6 +6,7 @@ import { createDb, type Executor, ping, rawSql, repo, runMigrations } from '@tan
 import { LocalStorage } from '@tanoor/media';
 import { PgBoss } from 'pg-boss';
 import { createAuth } from './auth';
+import { enabledProviders } from './auth/social';
 import { MAX_RESTORE_BYTES } from './backup';
 import { loadConfig } from './config';
 import { createMailer } from './email';
@@ -38,6 +39,7 @@ const auth = createAuth(db, {
   requireEmailVerification: config.requireEmailVerification,
   turnstileSecretKey: config.turnstile?.secretKey,
   passkeys: config.passkeys,
+  socialProviders: config.oauth,
   deleteFiles: async (keys: readonly string[]): Promise<void> => {
     let failed = 0;
     for (const key of keys) await storage.delete(key).catch(() => failed++);
@@ -59,6 +61,7 @@ const app = createApp({
   viewCounts: { enabled: config.viewCounts, secret: config.BETTER_AUTH_SECRET },
   captchaSiteKey: config.turnstile?.siteKey,
   passkeys: config.passkeys,
+  socialProviders: enabledProviders(config.oauth),
   softLimits: config.softLimits,
   rateLimit: { ...config.rateLimit, sessionSecret: config.BETTER_AUTH_SECRET },
   apiTokens: config.apiTokens,

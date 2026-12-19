@@ -65,6 +65,8 @@ export interface AppDeps {
   readonly captchaSiteKey?: string | undefined;
   /** TANOOR_PASSKEYS: the sign-in page offers passkeys. Off when absent. */
   readonly passkeys?: boolean;
+  /** The providers (`google`, `github`) the sign-in pages offer; empty when none is set up. */
+  readonly socialProviders?: readonly string[];
   /** View counting: TANOOR_VIEW_COUNTS, and the secret that keys the visitor hash. Off when absent. */
   readonly viewCounts?: { enabled: boolean; secret: string };
   /** TANOOR_TRUSTED_PROXY. */
@@ -99,6 +101,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
             requireEmailVerification: Boolean(deps.requireEmailVerification),
             captchaSiteKey: deps.captchaSiteKey,
             passkeys: Boolean(deps.passkeys),
+            socialProviders: [...(deps.socialProviders ?? [])],
             viewCounts: Boolean(deps.viewCounts?.enabled),
           }
         : undefined,

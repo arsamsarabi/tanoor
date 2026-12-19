@@ -10,3 +10,4 @@ export {
   type UserVars,
   type ViewerVars,
 } from './require-user';
+export { enabledProviders, type SocialProviderId, type SocialProviders } from './social';
