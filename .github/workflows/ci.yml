@@ -168,6 +168,9 @@ jobs:
       - run: bun run e2e:calendar
         env:
           BASE_URL: http://localhost:3000
+      - run: bun run e2e:a11y
+        env:
+          BASE_URL: http://localhost:3000
       # Last on purpose: it locks sign-ups on the stack.
       - run: bun run e2e:moderation
         env:

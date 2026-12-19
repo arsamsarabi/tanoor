@@ -1,6 +1,6 @@
 import { IconTrash } from '@tabler/icons-react';
 import type { TFunction } from 'i18next';
-import { type ReactElement, useState } from 'react';
+import { type ReactElement, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LoadError } from '@/components';
 import { SettingsCard } from '@/components/settings-card';
@@ -17,7 +17,13 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { type AdminApiToken, type AdminTokenSort, useAdminApiTokens, useRevokeAnyApiToken } from '@/hooks';
+import {
+  type AdminApiToken,
+  type AdminTokenSort,
+  useAdminApiTokens,
+  useFocusAfterConfirm,
+  useRevokeAnyApiToken,
+} from '@/hooks';
 import { formatDay } from '@/services';
 
 const PAGE = 10;
@@ -38,10 +44,16 @@ function Row({
   readonly onRevoke: (id: string) => void;
 }): ReactElement {
   const { t } = useTranslation();
+  const row = useRef<HTMLLIElement>(null);
+  const focus = useFocusAfterConfirm(() => row.current);
   const ended =
     Boolean(token.revokedAt) || Boolean(token.expiresAt && new Date(token.expiresAt).getTime() <= Date.now());
   return (
-    <li className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-border py-2 first:border-t-0">
+    <li
+      ref={row}
+      tabIndex={-1}
+      className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-border py-2 outline-none first:border-t-0"
+    >
       <div className="min-w-0 text-small">
         <p className="break-words font-medium">
           {token.name} <span className="font-mono text-muted-foreground">{token.prefix}…</span>
@@ -69,7 +81,7 @@ function Row({
               {t('adminTokens.revoke')}
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent>
+          <AlertDialogContent onCloseAutoFocus={focus.onCloseAutoFocus}>
             <AlertDialogHeader>
               <AlertDialogTitle>
                 {t('adminTokens.revokeTitle', { name: token.name, owner: token.ownerName })}
@@ -78,7 +90,14 @@ function Row({
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel className="h-11 px-4">{t('adminTokens.cancel')}</AlertDialogCancel>
-              <AlertDialogAction variant="destructive" className="h-11 px-4" onClick={() => onRevoke(token.id)}>
+              <AlertDialogAction
+                variant="destructive"
+                className="h-11 px-4"
+                onClick={() => {
+                  focus.confirm();
+                  onRevoke(token.id);
+                }}
+              >
                 {t('adminTokens.revoke')}
               </AlertDialogAction>
             </AlertDialogFooter>
