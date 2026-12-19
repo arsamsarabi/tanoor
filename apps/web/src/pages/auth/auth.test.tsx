@@ -165,20 +165,20 @@ test('the passkey button shows only when passkeys are on and the browser has the
     win.PublicKeyCredential = class {};
     fakeApi(base({ passkeys: true }));
     const first = renderWithProviders(<SignInPage />);
-    expect(await screen.findByRole('button', { name: 'Sign in with a passkey' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Use a passkey' })).toBeTruthy();
     first.unmount();
 
     fakeApi(base({ passkeys: false }));
     const second = renderWithProviders(<SignInPage />);
     await screen.findByRole('button', { name: 'Sign in' });
-    expect(screen.queryByRole('button', { name: 'Sign in with a passkey' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Use a passkey' })).toBeNull();
     second.unmount();
 
     win.PublicKeyCredential = undefined;
     fakeApi(base({ passkeys: true }));
     renderWithProviders(<SignInPage />);
     await screen.findByRole('button', { name: 'Sign in' });
-    expect(screen.queryByRole('button', { name: 'Sign in with a passkey' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Use a passkey' })).toBeNull();
   } finally {
     win.PublicKeyCredential = undefined;
   }
