@@ -37,6 +37,7 @@ const auth = createAuth(db, {
   sendMail,
   requireEmailVerification: config.requireEmailVerification,
   turnstileSecretKey: config.turnstile?.secretKey,
+  passkeys: config.passkeys,
   deleteFiles: async (keys: readonly string[]): Promise<void> => {
     let failed = 0;
     for (const key of keys) await storage.delete(key).catch(() => failed++);
@@ -57,6 +58,7 @@ const app = createApp({
   trustedProxy: config.trustedProxy,
   viewCounts: { enabled: config.viewCounts, secret: config.BETTER_AUTH_SECRET },
   captchaSiteKey: config.turnstile?.siteKey,
+  passkeys: config.passkeys,
   softLimits: config.softLimits,
   rateLimit: { ...config.rateLimit, sessionSecret: config.BETTER_AUTH_SECRET },
   apiTokens: config.apiTokens,

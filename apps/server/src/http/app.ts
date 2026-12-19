@@ -63,6 +63,8 @@ export interface AppDeps {
   readonly requireEmailVerification?: boolean;
   /** Turnstile's public key; the sign-up forms show the check when it is set. */
   readonly captchaSiteKey?: string | undefined;
+  /** TANOOR_PASSKEYS: the sign-in page offers passkeys. Off when absent. */
+  readonly passkeys?: boolean;
   /** View counting: TANOOR_VIEW_COUNTS, and the secret that keys the visitor hash. Off when absent. */
   readonly viewCounts?: { enabled: boolean; secret: string };
   /** TANOOR_TRUSTED_PROXY. */
@@ -96,6 +98,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
             emailEnabled: Boolean(deps.sendMail),
             requireEmailVerification: Boolean(deps.requireEmailVerification),
             captchaSiteKey: deps.captchaSiteKey,
+            passkeys: Boolean(deps.passkeys),
             viewCounts: Boolean(deps.viewCounts?.enabled),
           }
         : undefined,

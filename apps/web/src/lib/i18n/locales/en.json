@@ -176,7 +176,8 @@
       "pending": "Signing in…",
       "forgot": "Forgot password?",
       "noAccount": "New here?",
-      "createAccount": "Create an account"
+      "createAccount": "Create an account",
+      "passkey": "Use a passkey"
     },
     "signUp": {
       "title": "Create your account",
@@ -1732,5 +1733,24 @@
     "previous": "Previous",
     "next": "Next",
     "range": "{{from}} to {{to}} of {{total}}"
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "intro": "Sign in with your fingerprint, face or a security key instead of your password. They only work on the address you open Tanoor at.",
+    "none": "You have no passkeys yet.",
+    "unnamed": "Passkey",
+    "added": "Added {{date}}",
+    "name": "Name of the passkey",
+    "namePlaceholder": "For example, my phone",
+    "add": "Add a passkey",
+    "addError": "Couldn't add the passkey. Try again, or check that your device allows it.",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}}",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "You won't be able to sign in with it any more. Your password still works.",
+    "removeError": "Couldn't remove the passkey. Try again.",
+    "cancel": "Keep it",
+    "loadError": "Couldn't load your passkeys.",
+    "unsupported": "This browser can't make passkeys."
   }
 }

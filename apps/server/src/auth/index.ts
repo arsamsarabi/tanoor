@@ -1,4 +1,4 @@
-export { type Auth, CLIENT_IP_HEADER, createAuth } from './auth';
+export { type Auth, CLIENT_IP_HEADER, createAuth, LAST_SIGN_IN_METHOD } from './auth';
 export {
   ADMIN_ONLY,
   type ApiTokenAuth,

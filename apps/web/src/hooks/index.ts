@@ -15,6 +15,7 @@ export * from './moderation';
 export * from './offline';
 export * from './onboarding';
 export * from './organisation';
+export * from './passkeys';
 export * from './preferences';
 export * from './profile';
 export * from './public-profile';

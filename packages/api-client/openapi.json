@@ -108,6 +108,9 @@
             "type": "string",
             "nullable": true
           },
+          "passkeys": {
+            "type": "boolean"
+          },
           "viewCounts": {
             "type": "boolean"
           }
@@ -125,6 +128,7 @@
           "emailVerification",
           "features",
           "captchaSiteKey",
+          "passkeys",
           "viewCounts"
         ]
       },

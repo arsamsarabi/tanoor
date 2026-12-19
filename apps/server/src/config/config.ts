@@ -57,6 +57,8 @@ const Env = z
       z.coerce.number().int().min(0).max(100_000_000).default(5000),
     ),
     TANOOR_TOKEN_MAX_DAYS: z.preprocess(blankIsUnset, z.coerce.number().int().min(1).max(3650).default(365)),
+    // Passkey sign-in (needs HTTPS, or localhost, and a TANOOR_URL that matches the address people use). `false` hides it and answers 404.
+    TANOOR_PASSKEYS: z.preprocess(blankIsUnset, bool.default(true)),
     // Pins the first-run setup code. For automated tests only; leave unset in production.
     TANOOR_SETUP_CODE: z.preprocess(
       blankIsUnset,
@@ -90,6 +92,7 @@ const Env = z
     viewCounts: env.TANOOR_VIEW_COUNTS,
     rateLimit: { user: env.TANOOR_RATE_LIMIT_USER, anon: env.TANOOR_RATE_LIMIT_ANON },
     mcp: env.TANOOR_MCP,
+    passkeys: env.TANOOR_PASSKEYS,
     apiTokens: {
       enabled: env.TANOOR_API_TOKENS,
       maxDays: env.TANOOR_TOKEN_MAX_DAYS,

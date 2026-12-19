@@ -1,7 +1,7 @@
 // What the server needs to know about accounts outside Better Auth.
-import { and, asc, eq, ne } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, ne, or } from 'drizzle-orm';
 import type { Executor } from '../client';
-import { users } from '../schema';
+import { accounts, passkeys, users } from '../schema';
 import { dropFollowers } from './social';
 
 export const countUsers = (db: Executor): Promise<number> => db.$count(users);
@@ -12,7 +12,41 @@ export async function findUserRole(db: Executor, userId: string): Promise<string
 }
 
 /**
- * Two first sign-ups racing on an empty instance can both become admin. Keeps the earliest and
+ * How many ways someone has to sign in, not counting the passkey or linked account being removed:
+ * a password, each linked provider, each other passkey. Removing the last one would lock them out.
+ */
+export async function countOtherSignInMethods(
+  db: Executor,
+  userId: string,
+  except: { passkeyId?: string; accountId?: string } = {},
+): Promise<number> {
+  const [linked, keys] = await Promise.all([
+    db.$count(
+      accounts,
+      and(
+        eq(accounts.userId, userId),
+        or(ne(accounts.providerId, 'credential'), isNotNull(accounts.password)),
+        except.accountId ? ne(accounts.id, except.accountId) : undefined,
+      ),
+    ),
+    db.$count(
+      passkeys,
+      and(eq(passkeys.userId, userId), except.passkeyId ? ne(passkeys.id, except.passkeyId) : undefined),
+    ),
+  ]);
+  return linked + keys;
+}
+
+/** Which user owns this passkey, if any. */
+export async function findPasskeyOwner(db: Executor, credentialId: string): Promise<string | undefined> {
+  const [row] = await db
+    .select({ userId: passkeys.userId })
+    .from(passkeys)
+    .where(eq(passkeys.credentialID, credentialId));
+  return row?.userId;
+}
+
+/** Two first sign-ups racing on an empty instance can both become admin. Keeps the earliest and
  * demotes `userId` when another admin was made first. True when it demoted.
  */
 export async function demoteIfAdminTaken(db: Executor, userId: string): Promise<boolean> {

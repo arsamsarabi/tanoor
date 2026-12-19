@@ -14,6 +14,8 @@ export const testAuth = (
     sendMail?: SendMail;
     requireEmailVerification?: boolean;
     turnstileSecretKey?: string;
+    passkeys?: boolean;
+    rateLimit?: boolean;
     deleteFiles?: (keys: readonly string[]) => Promise<void>;
   } = {},
 ): Auth =>
@@ -21,9 +23,10 @@ export const testAuth = (
     secret: 'x'.repeat(32),
     baseURL: 'http://localhost:3000',
     setupGate: opts.setupGate ?? OPEN_SETUP_GATE,
-    rateLimit: false,
+    rateLimit: opts.rateLimit ?? false,
     sendMail: opts.sendMail,
     requireEmailVerification: opts.requireEmailVerification,
     turnstileSecretKey: opts.turnstileSecretKey,
+    passkeys: opts.passkeys,
     deleteFiles: opts.deleteFiles,
   });

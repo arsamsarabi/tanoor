@@ -1,11 +1,51 @@
+import { IconFingerprint } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
-import type { FormEvent, ReactElement, ReactNode } from 'react';
+import { type FormEvent, type ReactElement, type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthCard, FormError, InstanceGate, TextField } from '@/components';
 import { Button } from '@/components/ui/button';
-import { AuthError, type PublicInstance, useSignIn } from '@/hooks';
+import {
+  AuthError,
+  autofillSupported,
+  type PublicInstance,
+  passkeysSupported,
+  useAutofillPasskey,
+  useSignIn,
+  useSignInWithPasskey,
+} from '@/hooks';
 import { authErrorMessage } from './auth-error';
 import { field } from './form-data';
+
+/** The explicit passkey button, and passkey autofill on the email field where the browser has it. */
+function PasskeySignIn(): ReactElement {
+  const { t } = useTranslation();
+  const signIn = useSignInWithPasskey();
+  const { mutate: autofill } = useAutofillPasskey();
+  useEffect(() => {
+    let live = true;
+    void autofillSupported().then((ok: boolean): void => {
+      if (live && ok) autofill();
+    });
+    return (): void => {
+      live = false;
+    };
+  }, [autofill]);
+  return (
+    <div className="flex flex-col gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        className="h-11 w-full"
+        disabled={signIn.isPending}
+        onClick={() => signIn.mutate()}
+      >
+        <IconFingerprint aria-hidden />
+        {t('auth.signIn.passkey')}
+      </Button>
+      {signIn.isError ? <FormError message={authErrorMessage(signIn.error, t)} /> : null}
+    </div>
+  );
+}
 
 export function SignInPage(): ReactElement {
   const { t } = useTranslation();
@@ -42,7 +82,7 @@ export function SignInPage(): ReactElement {
             <TextField
               name="email"
               type="email"
-              autoComplete="email"
+              autoComplete={instance.passkeys && passkeysSupported() ? 'email webauthn' : 'email'}
               invalid={Boolean(error)}
               required
               label={t('auth.email')}
@@ -64,6 +104,7 @@ export function SignInPage(): ReactElement {
               </Button>
             ) : null}
           </form>
+          {instance.passkeys && passkeysSupported() ? <PasskeySignIn /> : null}
         </AuthCard>
       )}
     </InstanceGate>

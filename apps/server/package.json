@@ -10,6 +10,7 @@
     "mail:preview": "bun scripts/mail-preview.ts"
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.29",
     "@hono/zod-openapi": "1.6.4",
     "@tanoor/core": "workspace:*",
     "@tanoor/db": "workspace:*",
