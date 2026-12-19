@@ -1239,6 +1239,27 @@
     "retry": "Try again",
     "byHand": "Write it yourself",
     "deleted": "Imported, then deleted.",
+    "ai": {
+      "title": "Import with AI",
+      "disclaimer": "AI can get quantities, times and steps wrong. You get a draft to check and edit before you save or share it. What you add here is sent to an AI service run for this Tanoor, under its terms and privacy policy.",
+      "text": "Text",
+      "link": "Link",
+      "photo": "Photo",
+      "textLabel": "Paste a recipe, or describe a dish",
+      "textHint": "Up to 20,000 characters.",
+      "linkLabel": "Page link",
+      "linkHint": "For pages without a recipe card. Pages with one import better with Import above.",
+      "photoLabel": "Photo of a recipe",
+      "photoHint": "A cookbook page or a handwritten card. The photo is read and not kept.",
+      "start": "Make a draft",
+      "working": "Reading it…",
+      "error": {
+        "404": "AI import isn't set up on this Tanoor.",
+        "413": "That is too large. Use less text, a shorter page or a smaller photo.",
+        "422": "Couldn't make a recipe from that. Check that it holds a recipe, or write it yourself.",
+        "other": "AI import isn't available right now. Try again later."
+      }
+    },
     "from": "Imported from",
     "keeping": "The source is saved with this recipe: {{url}}",
     "failure": {

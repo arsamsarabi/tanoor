@@ -42,6 +42,7 @@ export async function getPublicInstance(
     passkeys: boolean;
     socialProviders: string[];
     viewCounts: boolean;
+    aiImport: boolean;
   },
 ): Promise<z.infer<typeof PublicInstance>> {
   const [s, users] = await Promise.all([getInstanceSettings(db), repo.countUsers(db)]);
@@ -61,5 +62,6 @@ export async function getPublicInstance(
     passkeys: opts.passkeys,
     socialProviders: opts.socialProviders,
     viewCounts: opts.viewCounts,
+    aiImport: opts.aiImport,
   };
 }

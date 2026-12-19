@@ -67,6 +67,16 @@ const Env = z
     TANOOR_OAUTH_GITHUB_CLIENT_ID: z.preprocess(blankIsUnset, z.string().trim().min(1).optional()),
     TANOOR_OAUTH_GITHUB_CLIENT_SECRET: z.preprocess(blankIsUnset, z.string().trim().min(1).optional()),
     // Pins the first-run setup code. For automated tests only; leave unset in production.
+    // AI-assisted import: off until the operator sets a key (Anthropic API). The model, the API address
+    // (for a gateway) and the daily caps (0 switches one off) are optional.
+    TANOOR_AI_API_KEY: z.preprocess(blankIsUnset, z.string().trim().min(1).optional()),
+    TANOOR_AI_MODEL: z.preprocess(blankIsUnset, z.string().trim().min(1).default('claude-sonnet-5-5')),
+    TANOOR_AI_BASE_URL: z.preprocess(
+      blankIsUnset,
+      z.url({ protocol: /^https?$/ }).default('https://api.anthropic.com'),
+    ),
+    TANOOR_AI_USER_DAILY_LIMIT: z.preprocess(blankIsUnset, z.coerce.number().int().min(0).max(100_000).default(20)),
+    TANOOR_AI_DAILY_LIMIT: z.preprocess(blankIsUnset, z.coerce.number().int().min(0).max(10_000_000).default(500)),
     TANOOR_SETUP_CODE: z.preprocess(
       blankIsUnset,
       z
@@ -117,6 +127,16 @@ const Env = z
           github: { clientId: env.TANOOR_OAUTH_GITHUB_CLIENT_ID, clientSecret: env.TANOOR_OAUTH_GITHUB_CLIENT_SECRET },
         }),
     } as SocialProviders,
+    // Null without a key: the feature is off and hidden.
+    ai: env.TANOOR_AI_API_KEY
+      ? {
+          apiKey: env.TANOOR_AI_API_KEY,
+          model: env.TANOOR_AI_MODEL,
+          baseUrl: env.TANOOR_AI_BASE_URL.replace(/\/+$/, ''),
+          userDaily: env.TANOOR_AI_USER_DAILY_LIMIT,
+          daily: env.TANOOR_AI_DAILY_LIMIT,
+        }
+      : null,
     mcp: env.TANOOR_MCP,
     passkeys: env.TANOOR_PASSKEYS,
     apiTokens: {

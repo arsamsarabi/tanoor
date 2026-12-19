@@ -7,7 +7,7 @@ import { request as httpRequest, type IncomingMessage } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
 import { brotliDecompressSync, gunzipSync, inflateSync } from 'node:zlib';
-import { sourceUrl } from '@tanoor/core/import';
+import { sourceUrl } from '../import/job';
 import { isPublicAddress } from './address';
 
 export const FETCH_LIMITS = { redirects: 5, timeoutMs: 15_000, bytes: 5 * 1024 * 1024 } as const;

@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api';
 import { FormError, LoadError, Page, TextField } from '@/components';
 import { Button } from '@/components/ui/button';
-import { importRunning, type RecipeImport, useCreateImport, useImports } from '@/hooks';
+import { importRunning, type RecipeImport, useCreateImport, useImports, useInstance } from '@/hooks';
+import { AiImportSection } from './AiImportSection';
 
 const linkClass = 'rounded-sm text-foreground underline outline-none focus-visible:ring-3 focus-visible:ring-ring';
 
@@ -58,6 +59,7 @@ export function ImportPage(): ReactElement {
   const navigate = useNavigate();
   const imports = useImports();
   const create = useCreateImport();
+  const aiOn = useInstance().data?.aiImport === true;
   const [url, setUrl] = useState('');
   const [waitingFor, setWaitingFor] = useState<string | null>(null);
   const waiting = imports.data?.find((i) => i.id === waitingFor);
@@ -103,6 +105,7 @@ export function ImportPage(): ReactElement {
           {t('imports.start')}
         </Button>
       </form>
+      {aiOn ? <AiImportSection /> : null}
       {/* Says how the import you just started is going; the list below holds the actions. */}
       <p role="status" className="text-small">
         {waiting

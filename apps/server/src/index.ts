@@ -5,6 +5,7 @@ import { MEDIA_VARIANTS_JOB, MEDIA_VARIANTS_QUEUE, type MediaVariantsPayload } f
 import { createDb, type Executor, ping, rawSql, repo, runMigrations } from '@tanoor/db';
 import { LocalStorage } from '@tanoor/media';
 import { PgBoss } from 'pg-boss';
+import { anthropicProvider, createAiImporter } from './ai-import';
 import { createAuth } from './auth';
 import { enabledProviders } from './auth/social';
 import { MAX_RESTORE_BYTES } from './backup';
@@ -49,6 +50,13 @@ const auth = createAuth(db, {
 // Show the code at start while the instance has no admin, so the operator finds it in the log.
 if ((await repo.countUsers(db)) === 0) setupGate.current();
 
+const aiImport = config.ai
+  ? createAiImporter(
+      { complete: anthropicProvider(config.ai), userDaily: config.ai.userDaily, daily: config.ai.daily },
+      db,
+    )
+  : undefined;
+
 const app = createApp({
   ping: () => ping(db),
   webDir: config.TANOOR_WEB_DIR,
@@ -66,6 +74,7 @@ const app = createApp({
   rateLimit: { ...config.rateLimit, sessionSecret: config.BETTER_AUTH_SECRET },
   apiTokens: config.apiTokens,
   mcpEnabled: config.mcp,
+  aiImport,
   enqueueImport: async (tx: Executor, importId: string): Promise<void> => {
     const payload: RecipeImportPayload = { importId };
     await boss.send(RECIPE_IMPORT_JOB, payload, { db: rawSql(tx) });

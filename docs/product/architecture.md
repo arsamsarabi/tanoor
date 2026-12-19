@@ -85,7 +85,7 @@ flowchart LR
 | ------- | ---- |
 | `apps/web` | Vite build served by the API container (no separate web container) |
 | `apps/server` | HTTP API, auth, authorisation, enqueue jobs, optional sync fast-path for tiny images |
-| `apps/worker` | pg-boss consumers: image variants and URL import (public addresses only, checked on every redirect hop; no downloads of third-party images); later AI assist |
+| `apps/worker` | pg-boss consumers: image variants and URL import (public addresses only, checked on every redirect hop; no downloads of third-party images). The address-checking fetcher lives in `@tanoor/core/safe-fetch`, shared with the API's AI import (text, link or photo to a Private draft in one request; off without `TANOOR_AI_API_KEY`) |
 | Postgres | Primary data store + job queue |
 | Media storage | Local filesystem default; S3-compatible optional via storage port |
 

@@ -36,6 +36,11 @@ Every variable Tanoor reads today. The Compose file reads the four below, plus `
 | `TANOOR_OAUTH_GOOGLE_CLIENT_SECRET` | No | unset | The Google OAuth client's secret. Keep it with your other secrets. |
 | `TANOOR_OAUTH_GITHUB_CLIENT_ID` | No | unset | Turns on [Sign in with GitHub](#sign-in-with-google-and-github). Set together with the secret. |
 | `TANOOR_OAUTH_GITHUB_CLIENT_SECRET` | No | unset | The GitHub OAuth app's client secret. |
+| `TANOOR_AI_API_KEY` | No | unset | Turns on [AI-assisted import](#ai-assisted-import): an [Anthropic API](https://platform.claude.com) key. Without it the feature is off and hidden. Keep it with your other secrets; it is never logged. |
+| `TANOOR_AI_MODEL` | No | `claude-sonnet-5-5` | The Anthropic model used. It must support images and structured outputs. |
+| `TANOOR_AI_BASE_URL` | No | `https://api.anthropic.com` | Where the Messages API is. Change it only for a gateway that speaks the same API. |
+| `TANOOR_AI_USER_DAILY_LIMIT` | No | `20` | AI imports one account may make in 24 hours. `0` turns this cap off. |
+| `TANOOR_AI_DAILY_LIMIT` | No | `500` | AI imports the whole instance may make in 24 hours. `0` turns this cap off. |
 | `TANOOR_PASSKEYS` | No | `true` | Sign in with [passkeys](#passkeys). `false` hides them in the sign-in page and Settings and makes the passkey endpoints answer `404`; passkeys already made are kept. |
 | `TANOOR_TOKEN_RATE_LIMIT_MINUTE` | No | `120` | Requests a minute one API token may make. `0` turns this limit off. |
 | `TANOOR_TOKEN_RATE_LIMIT_DAY` | No | `5000` | Requests a UTC day one API token may make. `0` turns this limit off. |
@@ -119,6 +124,18 @@ Tanoor can talk to AI assistants over [MCP](https://modelcontextprotocol.io) at 
   There are no tools for deleting a recipe, imports, reports, follows and blocks, households, account data or admin work (their routes stay closed to tokens), and none for uploading photos (a file upload does not fit a tool call; use the API).
 - **Limits.** A tool call counts as one request against the token's minute and day limits (`initialize`, `tools/list` and `ping` cost the token nothing). It counts twice against the baseline `/api` bucket, which is also the one the endpoint itself uses. A `429` reaches the assistant as a tool error that says how many seconds to wait. A hidden or private recipe is "not found", the same as over REST.
 - **Safety.** Recipe text, comments and imported pages are written by other people. Tanoor returns them as data fields and the tool descriptions say so, but the assistant reading them can still be misled by what they say: give a token only to assistants you trust with that recipe text, and keep tokens short-lived. No tool runs free-form commands. Write tools change data as the token owner: give an assistant write scopes only when you accept that, and note that `set_recipe_visibility` can publish a recipe. Messages are one JSON-RPC message per request (no batches), at most 64 KB.
+
+## AI-assisted import
+
+On the import page, **Import with AI** turns pasted text, a link or a photo of a recipe into a draft, using the [Anthropic API](https://platform.claude.com/docs/en/api/overview). It is **off until you set `TANOOR_AI_API_KEY`**, and hidden for everyone until then. You pay for every use, so Tanoor limits it:
+
+- Each account gets 5 a minute, 1 at a time, `TANOOR_AI_USER_DAILY_LIMIT` (20) in 24 hours, and the whole instance gets `TANOOR_AI_DAILY_LIMIT` (500) in 24 hours. The counters are kept in memory, so a restart resets them.
+- Pasted text is limited to 20,000 characters, a fetched page to its first 30,000 characters (2 MB downloaded), and a photo to 10 MB (it is resized and its metadata removed before it is sent).
+- Links are fetched the same safe way as ordinary imports: private and internal addresses are refused.
+- The model gets no tools and its answer must match a fixed recipe shape, otherwise it is thrown away. The result is always a **Private draft marked "not checked yet"**; nothing is published.
+- What a person pastes, links or photographs is sent to Anthropic, and is subject to [Anthropic's terms and privacy policy](https://www.anthropic.com/legal). Tell your people. Photos are not stored by Tanoor. Neither the key, the text nor the model's answer is logged: only the user, the kind of input, the outcome and token counts.
+- AI output can be wrong: quantities, times and steps need checking before the recipe is relied on. The import page says so, and the draft stays flagged until its owner marks it as checked.
+- API tokens and MCP cannot use it: it is open to signed-in sessions only. `GET /api/instance` has `aiImport: true` when it is on.
 
 ## Passkeys
 

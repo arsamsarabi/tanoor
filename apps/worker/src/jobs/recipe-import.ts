@@ -4,24 +4,22 @@
 import {
   type ImportedRecipe,
   type ImportFailure,
+  isSound,
+  MAX_DOCUMENT_BYTES,
   recipeFromJsonLd,
   youtubeOembedUrl,
   youtubeRecipe,
   youtubeWatchUrl,
 } from '@tanoor/core/import';
 import { errorFields, log } from '@tanoor/core/log';
-import { documentProblems, type RecipeDocument } from '@tanoor/core/recipes';
+import { FetchError, type FetchOptions, fetchText } from '@tanoor/core/safe-fetch';
 import { type Db, type Executor, repo } from '@tanoor/db';
-import { FetchError, type FetchOptions, fetchText } from '../import/fetch';
 
 export interface ImportDeps {
   db: Db;
   testHost?: string | undefined;
   fetchText?: (address: string, options: FetchOptions) => Promise<string>;
 }
-
-/** Keeps a draft within what the editor can save again (the API takes 256 KB). */
-const MAX_DOCUMENT_BYTES = 200 * 1024;
 
 /** The text of every JSON-LD block in the page. */
 export function jsonLdBlocks(html: string): string[] {
@@ -84,16 +82,6 @@ function parseJson(text: string): unknown {
   } catch {
     return undefined;
   }
-}
-
-/** A last check before insert: a number JSON can't hold, or a broken shape, would make a row nobody can save. */
-export function isSound(document: RecipeDocument): boolean {
-  let finite = true;
-  JSON.stringify(document, (_key, value: unknown) => {
-    if (typeof value === 'number' && !Number.isFinite(value)) finite = false;
-    return value;
-  });
-  return finite && documentProblems(document).length === 0;
 }
 
 type Outcome = { recipe: ImportedRecipe; url: string } | { failure: ImportFailure };
