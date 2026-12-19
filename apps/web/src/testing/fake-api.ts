@@ -38,6 +38,7 @@ export const instanceBody = (over: Record<string, unknown> = {}): Record<string,
   socialProviders: [],
   emailVerification: false,
   viewCounts: false,
+  aiImport: false,
   features: { subscriptions: false },
   ...over,
 });

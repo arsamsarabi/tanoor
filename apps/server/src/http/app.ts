@@ -5,6 +5,7 @@ import type { Context } from 'hono';
 import { serveStatic } from 'hono/bun';
 import { etag } from 'hono/etag';
 import { secureHeaders } from 'hono/secure-headers';
+import { type AiImporter, aiImportApi } from '@/ai-import';
 import { type Auth, CLIENT_IP_HEADER } from '@/auth';
 import { backupApi } from '@/backup';
 import { calendarApi, davRoutes, feedRoutes } from '@/calendar';
@@ -83,6 +84,8 @@ export interface AppDeps {
   readonly media?: MediaDeps;
   /** The import queue. */
   readonly enqueueImport?: EnqueueImport;
+  /** AI-assisted import; absent when the operator set no key (the routes answer 404 and the instance says so). */
+  readonly aiImport?: AiImporter;
 }
 
 export function createApp(deps: AppDeps): OpenAPIHono {
@@ -103,6 +106,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
             passkeys: Boolean(deps.passkeys),
             socialProviders: [...(deps.socialProviders ?? [])],
             viewCounts: Boolean(deps.viewCounts?.enabled),
+            aiImport: Boolean(deps.aiImport),
           }
         : undefined,
     ),
@@ -131,6 +135,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
     '/',
     importsApi(userDeps && deps.enqueueImport ? { ...userDeps, enqueueImport: deps.enqueueImport } : undefined),
   );
+  api.route('/', aiImportApi(userDeps && { ...userDeps, aiImport: deps.aiImport }));
   api.route('/', organisationApi(userDeps));
   api.route('/', searchApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));
   api.route('/', profilesApi(userDeps && { ...userDeps, trustedProxy: deps.trustedProxy }));

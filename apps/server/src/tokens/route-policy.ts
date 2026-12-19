@@ -1,7 +1,7 @@
 // Which routes an API token may call, and with which scope. The list is the whole rule: a route that is not
 // here is closed to tokens, and route-policy.test.ts fails until a new route is listed (as a scope, or as
 // SESSION_ONLY on purpose). Scopes never imply each other. Left to the session on purpose: admin, account and
-// auth, tokens, households, calendar, imports (an outbound fetch, no lower bucket yet), deleting a recipe, reports,
+// auth, tokens, households, calendar, imports (an outbound fetch, no lower bucket yet; AI imports spend the operator's key), deleting a recipe, reports,
 // follows and blocks (the social graph), view counting, other cooks' pages, onboarding and every profile or
 // preference write. Keys are `METHOD path` as the API declares them, without the /api prefix.
 import type { ApiTokenScope } from '@tanoor/core/tokens';
@@ -84,6 +84,8 @@ export const ROUTE_POLICY: Readonly<Record<string, RoutePolicy>> = {
   'GET /households/:id/shared': 'SESSION_ONLY',
   'GET /imports': 'SESSION_ONLY',
   'POST /imports': 'SESSION_ONLY',
+  'POST /imports/ai': 'SESSION_ONLY',
+  'POST /imports/ai/photo': 'SESSION_ONLY',
   'GET /imports/:id': 'SESSION_ONLY',
   'GET /instance': 'SESSION_ONLY',
   'GET /lineage/recipes/:id': 'recipes:read',

@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { clean, emptyDocument } from '@tanoor/core/import';
+import { clean } from '@tanoor/core/import';
+import { FetchError } from '@tanoor/core/safe-fetch';
 import { repo } from '@tanoor/db';
 import { type FreshDb, freshDb, testDatabaseUrl } from '@tanoor/db/testing';
-import { FetchError } from '../import/fetch';
-import { type ImportDeps, importRecipe, isSound, jsonLdBlocks, pluginNotes } from './recipe-import';
+import { type ImportDeps, importRecipe, jsonLdBlocks, pluginNotes } from './recipe-import';
 
 const recipe = { '@type': 'Recipe', name: 'Soup', recipeIngredient: ['2 cups lentils'], recipeInstructions: 'Boil.' };
 const html = `<html><head><script type="application/ld+json">${JSON.stringify(recipe)}</script></head></html>`;
@@ -21,12 +21,6 @@ test('pluginNotes takes the first WP Recipe Maker card, a line per paragraph', (
     .map((l) => l.trim());
   expect(lines.filter(Boolean)).toEqual(['1. Use jasmine rice.', '2. Or cranberries.']);
   expect(pluginNotes('<p>No card here</p>')).toBe('');
-});
-
-test('isSound refuses a number JSON cannot hold', () => {
-  const document = emptyDocument('Soup');
-  expect(isSound(document)).toBe(true);
-  expect(isSound({ ...document, recipeYield: { value: Number.POSITIVE_INFINITY, unitText: 'servings' } })).toBe(false);
 });
 
 describe.skipIf(!testDatabaseUrl)('recipe import job', () => {

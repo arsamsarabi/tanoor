@@ -97,6 +97,7 @@ export function instanceApi(deps?: {
   passkeys: boolean;
   socialProviders: string[];
   viewCounts: boolean;
+  aiImport: boolean;
 }): OpenAPIHono<UserVars> {
   const app = newApi<UserVars>();
   app.use('/admin/*', requireAdmin(deps?.auth));
@@ -114,6 +115,7 @@ export function instanceApi(deps?: {
           passkeys: d().passkeys,
           socialProviders: d().socialProviders,
           viewCounts: d().viewCounts,
+          aiImport: d().aiImport,
         }),
         200,
       ),

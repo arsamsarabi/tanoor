@@ -64,6 +64,8 @@ export const PublicInstance = z
     socialProviders: z.array(z.string()),
     /** Whether views of shared recipes are counted, so the page knows to report them and to show the owner's count. */
     viewCounts: z.boolean(),
+    /** The operator set an AI key: the import page offers "Import with AI". */
+    aiImport: z.boolean(),
   })
   .openapi('PublicInstance');
 

@@ -1,6 +1,6 @@
 // What an importer hands the worker: a document the editor can save, and what nobody has checked yet.
 import type { RecipeDocument } from '../recipes';
-import { RECIPE_LIMITS } from '../recipes';
+import { documentProblems, RECIPE_LIMITS } from '../recipes';
 
 export interface ImportedRecipe {
   document: RecipeDocument;
@@ -91,3 +91,16 @@ export const emptyDocument = (name: string): RecipeDocument => ({
   citation: null,
   additionalProperty: [],
 });
+
+/** Keeps a draft within what the editor can save again (the API takes 256 KB). */
+export const MAX_DOCUMENT_BYTES = 200 * 1024;
+
+/** A last check before insert: a number JSON can't hold, or a broken shape, would make a row nobody can save. */
+export function isSound(document: RecipeDocument): boolean {
+  let finite = true;
+  JSON.stringify(document, (_key, value: unknown) => {
+    if (typeof value === 'number' && !Number.isFinite(value)) finite = false;
+    return value;
+  });
+  return finite && documentProblems(document).length === 0;
+}

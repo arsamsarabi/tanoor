@@ -28,3 +28,31 @@ export function useCreateImport() {
     },
   });
 }
+
+export type AiImportInput =
+  | { kind: 'text'; text: string }
+  | { kind: 'link'; url: string }
+  | { kind: 'photo'; file: File };
+
+/** AI import answers with the draft in one request; it opens as soon as it is made. */
+// biome-ignore lint/nursery/useExplicitType: TanStack infers the mutation's types from the function.
+export function useAiImport() {
+  const qc = useQueryClient();
+  return useMutation<Schemas['AiImportResult'], ApiError, AiImportInput>({
+    mutationFn: async (input: AiImportInput): Promise<Schemas['AiImportResult']> => {
+      if (input.kind === 'photo') {
+        const form = new FormData();
+        form.append('file', input.file, input.file.name);
+        return unwrap(
+          await api.POST('/imports/ai/photo', {
+            // The generated type describes the form's field; the body sent is the FormData itself.
+            body: form as never,
+            bodySerializer: (body: unknown): FormData => body as FormData,
+          }),
+        );
+      }
+      return unwrap(await api.POST('/imports/ai', { body: input }));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['recipes'] }),
+  });
+}

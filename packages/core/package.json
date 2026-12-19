@@ -15,6 +15,7 @@
     "./media": "./src/media/index.ts",
     "./profiles": "./src/profiles/index.ts",
     "./recipes": "./src/recipes/index.ts",
+    "./safe-fetch": "./src/safe-fetch/index.ts",
     "./shopping": "./src/shopping/index.ts",
     "./tokens": "./src/tokens/index.ts",
     "./views": "./src/views/index.ts"

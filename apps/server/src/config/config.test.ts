@@ -159,3 +159,26 @@ test('MCP is on by default, TANOOR_MCP=false turns it off, junk fails', () => {
   expect(loadConfig({ ...base, TANOOR_MCP: 'false' }).mcp).toBe(false);
   expect(() => loadConfig({ ...base, TANOOR_MCP: 'maybe' })).toThrow(/TANOOR_MCP/);
 });
+
+test('AI import is off without a key, and its settings have defaults', () => {
+  expect(loadConfig(base).ai).toBeNull();
+  expect(loadConfig({ ...base, TANOOR_AI_API_KEY: '' }).ai).toBeNull();
+  expect(loadConfig({ ...base, TANOOR_AI_API_KEY: 'k' }).ai).toEqual({
+    apiKey: 'k',
+    model: 'claude-sonnet-5-5',
+    baseUrl: 'https://api.anthropic.com',
+    userDaily: 20,
+    daily: 500,
+  });
+  const env = { ...base, TANOOR_AI_API_KEY: 'k', TANOOR_AI_MODEL: 'm', TANOOR_AI_BASE_URL: 'http://gw:8080/' };
+  expect(loadConfig({ ...env, TANOOR_AI_USER_DAILY_LIMIT: '0' }).ai).toMatchObject({
+    model: 'm',
+    baseUrl: 'http://gw:8080',
+    userDaily: 0,
+  });
+  expect(() => loadConfig({ ...env, TANOOR_AI_DAILY_LIMIT: '-1' })).toThrow(/TANOOR_AI_DAILY_LIMIT/);
+  // The error names the variables, never their values.
+  expect(() => loadConfig({ ...env, TANOOR_AI_API_KEY: 'topsecretkey', TANOOR_AI_BASE_URL: 'nope' })).not.toThrow(
+    /topsecretkey/,
+  );
+});
