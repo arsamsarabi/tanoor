@@ -10,6 +10,10 @@ The docs in this repository, for people running Tanoor and people working on it.
 - [Email and accounts](./self-hosting/email-and-accounts.md): the first-run setup code, registration, email and confirmation.
 - [Running an instance for creators](./self-hosting/creator-instances.md): invite-only first, what becomes public, the moderation minimum.
 
+## API
+
+- [API guide](./api/README.md): personal API tokens, scopes, limits, errors and examples.
+
 ## Product
 
 - [Architecture](./product/architecture.md): stack, topology and key designs.

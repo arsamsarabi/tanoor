@@ -66,6 +66,7 @@ A cook can let a script or an AI assistant read their recipes with an API token.
 - **Revoking.** Revoking a token, deleting its owner or banning them stops it at once. Backups do not carry tokens: after a restore everyone makes new ones.
 - **Outer layer.** [Cloudflare rate limiting rules](https://developers.cloudflare.com/waf/rate-limiting-rules/) in front of Tanoor remain the first line against floods; token limits are the second.
 - Serve Tanoor over HTTPS: the token travels with every request.
+- **For people using tokens**: the [API guide](../api/README.md) and the OpenAPI description at `/api/openapi-tokens.json`. Turning `TANOOR_API_TOKENS` off also turns that document off (it answers `404`).
 
 ## Calendar apps
 

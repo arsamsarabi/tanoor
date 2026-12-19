@@ -3,6 +3,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import type { Db } from '@tanoor/db';
 import type { Context } from 'hono';
 import { serveStatic } from 'hono/bun';
+import { etag } from 'hono/etag';
 import { secureHeaders } from 'hono/secure-headers';
 import { type Auth, CLIENT_IP_HEADER } from '@/auth';
 import { backupApi } from '@/backup';
@@ -42,6 +43,7 @@ import { handleError } from './errors';
 import { type GlobalLimitOptions, globalRateLimit } from './global-rate-limit';
 import { healthApi } from './health';
 import { version } from './openapi';
+import { publicDocument } from './public-openapi';
 import { type Ping, readyApi } from './ready';
 
 export interface AppDeps {
@@ -147,7 +149,8 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   );
   api.route('/', reimportApi(userDeps && deps.media ? { ...userDeps, media: deps.media } : undefined));
   api.route('/', mediaApi(userDeps && deps.media ? { ...userDeps, media: deps.media } : undefined));
-  api.doc('/openapi.json', { openapi: '3.1.0', info: { title: 'Tanoor API', version } });
+  const fullDoc = { openapi: '3.1.0', info: { title: 'Tanoor API', version } } as const;
+  api.doc('/openapi.json', fullDoc);
 
   const app = new OpenAPIHono();
   app.onError(handleError);
@@ -157,6 +160,17 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   );
   const { auth } = deps;
   if (deps.rateLimit) app.use('/api/*', globalRateLimit(deps.rateLimit, deps.trustedProxy));
+  // The token-facing API description: public, cacheable, and gone (404) when the operator turns API tokens off.
+  // Declared before bearerAuth, so a token sent along does not get a 403 for it.
+  if (tokenSettings.enabled) {
+    const serverUrl = deps.appUrl?.replace(/\/$/, '') ?? 'https://your-tanoor.example.com';
+    let body: string | undefined;
+    app.get('/api/openapi-tokens.json', etag(), (c) => {
+      body ??= JSON.stringify(publicDocument(api.getOpenAPIDocument(fullDoc) as never, serverUrl));
+      c.header('Cache-Control', 'public, max-age=3600');
+      return c.body(body, 200, { 'Content-Type': 'application/json' });
+    });
+  }
   // After every route is declared, so the policy lookup knows them all; until then no token request arrives.
   const lookup: RouteLookup = routeLookup(api.routes);
   if (deps.db && tokenSettings.enabled) {
