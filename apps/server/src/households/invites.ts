@@ -3,7 +3,7 @@ import { ConflictError, NotFoundError, ValidationError } from '@tanoor/core/erro
 import { canInviteAs, canManage, HOUSEHOLD_LIMITS, type HouseholdRole } from '@tanoor/core/households';
 import { log } from '@tanoor/core/log';
 import { type Db, repo } from '@tanoor/db';
-import { householdInviteEmail, type SendMail } from '@/email';
+import { householdInviteEmail, mailContext, type SendMail } from '@/email';
 import { INVITE_DAYS } from '@/instance/invites';
 import { hashHouseholdCode, newHouseholdCode } from './codes';
 import { assertRoomForAnother, FULL, inHousehold, membershipOf, notAllowed } from './members';
@@ -55,7 +55,8 @@ export async function createHouseholdInvite(
   if (input.email && sendMail) {
     const inviter = (await repo.findUserName(db, userId)) ?? '';
     // Not awaited: a slow mail server mustn't hold the request, and the code is shown either way.
-    sendMail(householdInviteEmail({ to: input.email, household, inviter, url, code })).catch((err: unknown) =>
+    const ctx = await mailContext(db, appUrl);
+    sendMail(householdInviteEmail({ to: input.email, household, inviter, url, code }, ctx)).catch((err: unknown) =>
       // Not the message: nodemailer's include recipient addresses.
       log.warn('household invite email failed', {
         userId,

@@ -6,7 +6,8 @@
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
     "typecheck": "tsc -p .",
-    "test": "bun test"
+    "test": "bun test",
+    "mail:preview": "bun scripts/mail-preview.ts"
   },
   "dependencies": {
     "@hono/zod-openapi": "1.6.4",

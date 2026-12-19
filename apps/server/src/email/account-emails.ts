@@ -1,37 +1,27 @@
-// The emails Better Auth asks for: confirm your address, reset your password. Plain text plus a
-// minimal HTML part; callers pass plain text, escaped here. English only in Phase 1.
+// The emails Better Auth asks for: confirm your address, reset your password.
+
 import type { Mail } from './mailer';
+import { type MailContext, oneLine, renderLayout } from './templates/layout';
+import { strings } from './templates/strings';
 
 export type AccountEmailKind = 'verify' | 'reset';
 
-export const escapeHtml = (s: string): string =>
-  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+export { escapeHtml } from './templates/layout';
 
-const copy: Record<AccountEmailKind, { subject: string; lead: string; button: string; note: string }> = {
-  verify: {
-    subject: 'Confirm your email for Tanoor',
-    lead: 'Confirm your email address to finish setting up your Tanoor account.',
-    button: 'Confirm email',
-    note: "This link expires in 1 hour. If you didn't create an account, you can ignore this email.",
-  },
-  reset: {
-    subject: 'Reset your Tanoor password',
-    lead: 'Someone asked to reset the password for your Tanoor account.',
-    button: 'Choose a new password',
-    note: "This link expires in 1 hour. If you didn't ask, you can ignore this email: your password stays the same.",
-  },
-};
-
-export function accountEmail(kind: AccountEmailKind, user: { name: string; email: string }, url: string): Mail {
-  const c = copy[kind];
-  const hello = `Hello ${user.name},`;
-  return {
-    to: user.email,
-    subject: c.subject,
-    text: `${hello}\n\n${c.lead}\n\n${c.button}: ${url}\n\n${c.note}\n`,
-    html: `<!doctype html><html lang="en"><body style="font-family:system-ui,sans-serif;line-height:1.5">
-<p>${escapeHtml(hello)}</p><p>${escapeHtml(c.lead)}</p>
-<p><a href="${escapeHtml(url)}">${escapeHtml(c.button)}</a></p>
-<p style="color:#666">${escapeHtml(c.note)}</p></body></html>`,
-  };
+export function accountEmail(
+  kind: AccountEmailKind,
+  user: { name: string; email: string },
+  url: string,
+  ctx: MailContext,
+): Mail {
+  const s = strings[kind];
+  const instance = oneLine(ctx.instanceName);
+  const rendered = renderLayout(s.subject(instance), ctx, {
+    preheader: s.preheader,
+    heading: s.heading,
+    paragraphs: [s.hello(oneLine(user.name)), s.body(instance)],
+    button: { label: s.button, url },
+    notes: [s.expiry],
+  });
+  return { to: user.email, ...rendered };
 }

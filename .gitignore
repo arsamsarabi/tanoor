@@ -24,3 +24,4 @@ deploy/docker/.env
 .swarm/
 # TanStack Router scratch files
 .tanstack/
+.mail-preview/
