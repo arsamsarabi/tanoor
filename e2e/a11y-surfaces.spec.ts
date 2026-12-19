@@ -10,6 +10,8 @@ import { expectNoAxeViolations } from './axe';
 // where the operator left passkeys off. SHOTS=<dir> saves screenshots at 1440 and 390 px.
 const admin = { name: 'Ada', email: 'ada@example.com', password: 'correct horse battery' };
 const shots = process.env.SHOTS;
+/** Better Auth allows three sign-ins per ten seconds from one address; this spec signs in several times. */
+const RATE_WINDOW_MS = 11_000;
 
 async function signIn(page: Page): Promise<void> {
   await page.goto('/');
@@ -27,7 +29,12 @@ async function signIn(page: Page): Promise<void> {
   } else if (page.url().includes('/sign-in')) {
     await page.getByLabel('Email').fill(admin.email);
     await page.getByLabel('Password').fill(admin.password);
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    for (let attempt = 1; ; attempt++) {
+      const answered = page.waitForResponse((r) => r.url().includes('/api/auth/sign-in/email'));
+      await page.getByRole('button', { name: 'Sign in' }).click();
+      if ((await answered).status() !== 429 || attempt === 3) break;
+      await page.waitForTimeout(RATE_WINDOW_MS);
+    }
   }
   await expect(page.getByRole('button', { name: 'Your account' })).toBeVisible();
 }
