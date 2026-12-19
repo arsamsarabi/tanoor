@@ -444,6 +444,8 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
     afterAll(() => t2.drop());
 
     test('replaces the rows and photo files, signs everyone out and keeps the data identical', async () => {
+      // API tokens are credentials and are never in a backup: a restore clears them like sessions.
+      expect((await api2.call('POST', '/api-tokens', zed, { name: 'Zed', scopes: ['recipes:read'] })).status).toBe(201);
       const res = await api2.app.request('/api/admin/restore', {
         method: 'POST',
         headers: { 'content-type': 'application/gzip', origin, cookie: zed },
@@ -463,6 +465,7 @@ describe.skipIf(!testDatabaseUrl)('backup and restore', () => {
       // Zed's session is gone, and Zed's recipe with the old account.
       expect((await api2.call('GET', '/admin/instance', zed)).status).toBe(401);
       expect((await t2.pool.query('select count(*)::int as n from sessions')).rows[0]?.n).toBe(0);
+      expect((await t2.pool.query('select count(*)::int as n from api_tokens')).rows[0]?.n).toBe(0);
       // The photo is readable from the second instance's storage, to its owner.
       const variant = manifestOf(backup).media.find((f) => f.key.includes('display'));
       expect(await api2.storage.get(variant?.key ?? '')).toEqual(backup.get(`media/${variant?.key}`) ?? null);

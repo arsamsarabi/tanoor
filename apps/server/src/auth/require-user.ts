@@ -5,6 +5,19 @@ import type { MiddlewareHandler } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import type { Auth } from './auth';
 
+/** Who an `Authorization: Bearer tnr_...` request is, set by the token middleware (tokens/bearer-auth.ts) before the routes run. */
+export interface ApiTokenAuth {
+  readonly id: string;
+  readonly userId: string;
+  readonly emailVerified: boolean;
+}
+
+declare module 'hono' {
+  interface ContextVariableMap {
+    apiToken?: ApiTokenAuth;
+  }
+}
+
 export interface UserVars {
   Variables: { userId: string };
 }
@@ -26,10 +39,13 @@ export function requireUser(
   opts: { requireVerified?: boolean } = {},
 ): MiddlewareHandler<UserVars> {
   return createMiddleware<UserVars>(async (c, next) => {
-    const session = auth && (await auth.api.getSession({ headers: c.req.raw.headers }));
-    if (!session) return c.json({ error: NOT_SIGNED_IN }, 401);
-    if (opts.requireVerified && !session.user.emailVerified) return c.json({ error: CONFIRM_EMAIL_FIRST }, 403);
-    c.set('userId', session.user.id);
+    // A token request is a session with fewer permissions: the same variables, the same services.
+    const token = c.get('apiToken');
+    const session = token ? undefined : auth && (await auth.api.getSession({ headers: c.req.raw.headers }));
+    const who = token ? { id: token.userId, emailVerified: token.emailVerified } : session?.user;
+    if (!who) return c.json({ error: NOT_SIGNED_IN }, 401);
+    if (opts.requireVerified && !who.emailVerified) return c.json({ error: CONFIRM_EMAIL_FIRST }, 403);
+    c.set('userId', who.id);
     await next();
   });
 }
@@ -43,9 +59,10 @@ export function optionalUser(
   opts: { requireVerified?: boolean } = {},
 ): MiddlewareHandler<ViewerVars> {
   return createMiddleware<ViewerVars>(async (c, next) => {
-    const session = auth && (await auth.api.getSession({ headers: c.req.raw.headers }));
-    const allowed = session && (!opts.requireVerified || session.user.emailVerified);
-    c.set('viewerId', allowed ? session.user.id : null);
+    const token = c.get('apiToken');
+    const session = token ? undefined : auth && (await auth.api.getSession({ headers: c.req.raw.headers }));
+    const who = token ? { id: token.userId, emailVerified: token.emailVerified } : session?.user;
+    c.set('viewerId', who && (!opts.requireVerified || who.emailVerified) ? who.id : null);
     await next();
   });
 }
@@ -53,6 +70,8 @@ export function optionalUser(
 /** Like requireUser, but only for the instance admin: 401 signed out, 403 for everyone else. */
 export function requireAdmin(auth: Auth | undefined): MiddlewareHandler<UserVars> {
   return createMiddleware<UserVars>(async (c, next) => {
+    // Never for a token, even if its route map were wrong.
+    if (c.get('apiToken')) return c.json({ error: ADMIN_ONLY }, 403);
     const session = auth && (await auth.api.getSession({ headers: c.req.raw.headers }));
     if (!session) return c.json({ error: NOT_SIGNED_IN }, 401);
     // The role is read from the users row on every request, never from the client.

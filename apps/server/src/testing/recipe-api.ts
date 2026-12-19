@@ -9,7 +9,7 @@ import type { FreshDb } from '@tanoor/db/testing';
 import { LocalStorage, PIPELINE_VERSION, variant } from '@tanoor/media';
 import sharp from 'sharp';
 import type { SendMail } from '@/email';
-import { createApp } from '@/http';
+import { type AppDeps, createApp } from '@/http';
 import { testAuth } from './test-auth';
 
 /** A small JPEG photo, with a GPS position in its EXIF. */
@@ -84,6 +84,8 @@ export function recipeApi(
     sendMail?: SendMail;
     trustedProxy?: boolean;
     viewCounts?: { enabled: boolean; secret: string };
+    apiTokens?: AppDeps['apiTokens'];
+    rateLimit?: AppDeps['rateLimit'];
   } = {},
 ): RecipeApi {
   const storage = new LocalStorage(mkdtempSync(join(tmpdir(), 'tanoor-api-media-')));

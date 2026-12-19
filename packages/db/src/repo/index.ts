@@ -18,6 +18,7 @@ export * from './recipes';
 export * from './search';
 export * from './shopping';
 export * from './social';
+export * from './tokens';
 export * from './users';
 export * from './versions';
 export * from './views';

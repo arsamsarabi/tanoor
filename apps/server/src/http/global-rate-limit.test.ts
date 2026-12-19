@@ -63,6 +63,19 @@ describe('globalRateLimit', () => {
     expect((await get(app, '/api/x')).status).toBe(200);
   });
 
+  test("an API token is keyed on its bearer string: tokens share neither the address bucket nor each other's", async () => {
+    const { app } = setup({ anon: 1, user: 2 });
+    const get = (auth?: string): Promise<Response> =>
+      Promise.resolve(app.request('/api/x', { headers: auth ? { authorization: auth } : {} }));
+    const a = `Bearer tnr_${'a'.repeat(43)}`;
+    const b = `Bearer tnr_${'b'.repeat(43)}`;
+    expect([(await get(a)).status, (await get(a)).status, (await get(a)).status]).toEqual([200, 200, 429]);
+    expect((await get(b)).status).toBe(200);
+    // The address bucket is untouched, and a bearer that is not ours falls back to it.
+    expect((await get()).status).toBe(200);
+    expect((await get('Bearer something-else')).status).toBe(429);
+  });
+
   test('a cookie with a bad signature or the wrong secret is limited as signed out', async () => {
     const { app } = setup({ user: 50, anon: 1 });
     expect((await get(app, '/api/x', { cookie: signed('t1', 'y'.repeat(32)) })).status).toBe(200);

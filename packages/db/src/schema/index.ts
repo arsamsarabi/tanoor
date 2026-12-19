@@ -13,3 +13,4 @@ export * from './organisation';
 export * from './recipes';
 export * from './shopping';
 export * from './social';
+export * from './tokens';
