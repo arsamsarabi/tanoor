@@ -95,4 +95,4 @@ Every change is named in the [changelog](../CHANGELOG.md). A removal is announce
 
 ## What comes next
 
-All seven scopes can be granted. Deleting a recipe, imports, reports, follows and blocks, account data and every admin route stay closed to tokens. Over MCP, an AI assistant can read recipes today; write tools for the other scopes follow. See [MCP](../self-hosting/environment.md#mcp).
+All seven scopes can be granted. Deleting a recipe, imports, reports, follows and blocks, account data and every admin route stay closed to tokens. Over MCP, an AI assistant gets tools for every scope the token holds, reading and writing recipes, the library, the meal plan and shopping lists (no photo upload). See [MCP](../self-hosting/environment.md#mcp).

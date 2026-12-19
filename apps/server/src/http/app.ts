@@ -147,8 +147,12 @@ export function createApp(deps: AppDeps): OpenAPIHono {
     api.route(
       '/',
       mcpApi({
-        call: (path: string, authorization: string): Response | Promise<Response> =>
-          app.request(path, { headers: { authorization } }),
+        call: (method: string, path: string, authorization: string, body?: unknown): Response | Promise<Response> =>
+          app.request(path, {
+            method,
+            headers: { authorization, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+          }),
       }),
     );
   }

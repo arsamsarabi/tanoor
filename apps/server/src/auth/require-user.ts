@@ -10,6 +10,8 @@ export interface ApiTokenAuth {
   readonly id: string;
   readonly userId: string;
   readonly emailVerified: boolean;
+  /** What the token may do; the MCP endpoint lists tools from it. */
+  readonly scopes: readonly string[];
 }
 
 declare module 'hono' {
