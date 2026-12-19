@@ -32,6 +32,7 @@ Every variable Tanoor reads today. The Compose file reads the four below, plus `
 | `TANOOR_RATE_LIMIT_ANON` | No | `120` | Requests a minute one address may make to `/api` when signed out. `0` turns this limit off. |
 | `TANOOR_API_TOKENS` | No | `true` | Lets cooks make [API tokens](#api-tokens) in their settings. `false` turns the feature off: none can be made and a token sent to the API is ignored. Tokens already made are kept. |
 | `TANOOR_MCP` | No | `true` | The [MCP endpoint](#mcp) at `/api/mcp`. `false` makes it a `404`. It also needs `TANOOR_API_TOKENS`. |
+| `TANOOR_PASSKEYS` | No | `true` | Sign in with [passkeys](#passkeys). `false` hides them in the sign-in page and Settings and makes the passkey endpoints answer `404`; passkeys already made are kept. |
 | `TANOOR_TOKEN_RATE_LIMIT_MINUTE` | No | `120` | Requests a minute one API token may make. `0` turns this limit off. |
 | `TANOOR_TOKEN_RATE_LIMIT_DAY` | No | `5000` | Requests a UTC day one API token may make. `0` turns this limit off. |
 | `TANOOR_TOKEN_MAX_DAYS` | No | `365` | The longest an API token may live, in days (1 to 3650). Tokens last a year unless the cook picks less. |
@@ -114,6 +115,15 @@ Tanoor can talk to AI assistants over [MCP](https://modelcontextprotocol.io) at 
   There are no tools for deleting a recipe, imports, reports, follows and blocks, households, account data or admin work (their routes stay closed to tokens), and none for uploading photos (a file upload does not fit a tool call; use the API).
 - **Limits.** A tool call counts as one request against the token's minute and day limits (`initialize`, `tools/list` and `ping` cost the token nothing). It counts twice against the baseline `/api` bucket, which is also the one the endpoint itself uses. A `429` reaches the assistant as a tool error that says how many seconds to wait. A hidden or private recipe is "not found", the same as over REST.
 - **Safety.** Recipe text, comments and imported pages are written by other people. Tanoor returns them as data fields and the tool descriptions say so, but the assistant reading them can still be misled by what they say: give a token only to assistants you trust with that recipe text, and keep tokens short-lived. No tool runs free-form commands. Write tools change data as the token owner: give an assistant write scopes only when you accept that, and note that `set_recipe_visibility` can publish a recipe. Messages are one JSON-RPC message per request (no batches), at most 64 KB.
+
+## Passkeys
+
+Cooks can add passkeys (a fingerprint, face, device PIN or security key) under **Preferences → Passkeys** and sign in with one from the sign-in page, either with the button or from the browser's autofill on the email field. A passkey signs in exactly like a password: the same session cookie, the same email-confirmation rule, banned accounts are refused, and an invite-only or closed instance still decides who may have an account. A cook who has no password cannot remove their last passkey, so nobody locks themselves out.
+
+- **HTTPS and `TANOOR_URL`.** Browsers only offer passkeys on `https://` pages, or on `localhost`. Tanoor takes the WebAuthn relying party id (the host of `TANOOR_URL`) and the allowed origin (its scheme, host and port) from `TANOOR_URL`. If `TANOOR_URL` does not match the address people open Tanoor at, adding and using passkeys fails. Changing the host later also makes every existing passkey stop working, because a passkey belongs to its host name. Passwords keep working.
+- **What is stored.** Per passkey: a public key, a counter, the device type and a name the cook chose. A public key cannot sign anyone in on its own, but passkeys count as credentials: a backup does not include them and restoring a backup removes them, so people add them again.
+- **Limits.** Each passkey endpoint is limited per client address (10 sign-in attempts a minute, 20 for the sign-in challenge, 30 for the rest), keyed like the other sign-in limits (see `TANOOR_TRUSTED_PROXY` and `TANOOR_CLIENT_IP_HEADER`).
+- **Turning it off.** `TANOOR_PASSKEYS=false`. Deleting an account deletes its passkeys.
 
 ## Calendar apps
 
