@@ -40,6 +40,7 @@ export async function getPublicInstance(
     requireEmailVerification: boolean;
     captchaSiteKey?: string | undefined;
     passkeys: boolean;
+    socialProviders: string[];
     viewCounts: boolean;
   },
 ): Promise<z.infer<typeof PublicInstance>> {
@@ -58,6 +59,7 @@ export async function getPublicInstance(
     features: s.features,
     captchaSiteKey: opts.captchaSiteKey ?? null,
     passkeys: opts.passkeys,
+    socialProviders: opts.socialProviders,
     viewCounts: opts.viewCounts,
   };
 }

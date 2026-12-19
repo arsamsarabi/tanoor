@@ -95,6 +95,7 @@ export function instanceApi(deps?: {
   requireEmailVerification: boolean;
   captchaSiteKey?: string | undefined;
   passkeys: boolean;
+  socialProviders: string[];
   viewCounts: boolean;
 }): OpenAPIHono<UserVars> {
   const app = newApi<UserVars>();
@@ -111,6 +112,7 @@ export function instanceApi(deps?: {
           requireEmailVerification: d().requireEmailVerification,
           captchaSiteKey: d().captchaSiteKey,
           passkeys: d().passkeys,
+          socialProviders: d().socialProviders,
           viewCounts: d().viewCounts,
         }),
         200,

@@ -111,6 +111,12 @@
           "passkeys": {
             "type": "boolean"
           },
+          "socialProviders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "viewCounts": {
             "type": "boolean"
           }
@@ -129,6 +135,7 @@
           "features",
           "captchaSiteKey",
           "passkeys",
+          "socialProviders",
           "viewCounts"
         ]
       },

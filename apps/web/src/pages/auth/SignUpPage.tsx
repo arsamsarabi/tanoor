@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { type PublicInstance, useSignUp } from '@/hooks';
 import { authErrorMessage } from './auth-error';
 import { field } from './form-data';
+import { SocialButtons } from './SocialButtons';
 
 /** `invite` is the `?invite=` token from an invite link; `household` the `?household=` code from a household's. */
 export function SignUpPage({
@@ -70,6 +71,9 @@ export function SignUpPage({
         const invalid = Boolean(signUp.error);
         return (
           <AuthCard title={title} footer={footer}>
+            {instance.needsSetup ? null : (
+              <SocialButtons providers={instance.socialProviders} invite={invite} household={household} />
+            )}
             <form onSubmit={submit} className="flex flex-col gap-4">
               <FormError message={authErrorMessage(signUp.error, t)} />
               {household ? <p className="text-small">{t('auth.signUp.household')}</p> : null}

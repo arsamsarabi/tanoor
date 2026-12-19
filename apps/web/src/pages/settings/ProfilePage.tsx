@@ -21,9 +21,18 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { UserAvatar } from '@/components/user-avatar';
-import { type Profile, useChangePassword, useDeleteAccount, useProfile, useSaveProfile, useSession } from '@/hooks';
+import {
+  type Profile,
+  useChangePassword,
+  useDeleteAccount,
+  useLinkedAccounts,
+  useProfile,
+  useSaveProfile,
+  useSession,
+} from '@/hooks';
 import { Passkeys } from './Passkeys';
 import { PeopleCard } from './PeopleCard';
+import { SignInMethods } from './SignInMethods';
 
 const BIO_MAX = 500;
 const PASSWORD_MIN = 10;
@@ -212,7 +221,7 @@ function PasswordForm(): ReactElement {
   );
 }
 
-function DeleteAccount(): ReactElement {
+function DeleteAccount({ hasPassword }: { readonly hasPassword: boolean }): ReactElement {
   const { t } = useTranslation();
   const remove = useDeleteAccount();
   const [password, setPassword] = useState('');
@@ -234,13 +243,15 @@ function DeleteAccount(): ReactElement {
           <AlertDialogTitle>{t('profile.delete.title')}</AlertDialogTitle>
           <AlertDialogDescription>{t('profile.delete.body')}</AlertDialogDescription>
         </AlertDialogHeader>
-        <TextField
-          label={t('profile.delete.password')}
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e: ChangeEvent<HTMLInputElement>): void => setPassword(e.currentTarget.value)}
-        />
+        {hasPassword ? (
+          <TextField
+            label={t('profile.delete.password')}
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e: ChangeEvent<HTMLInputElement>): void => setPassword(e.currentTarget.value)}
+          />
+        ) : null}
         {remove.isError ? (
           <FormError
             message={
@@ -255,7 +266,7 @@ function DeleteAccount(): ReactElement {
           <AlertDialogAction
             variant="destructive"
             className="h-11 px-4"
-            disabled={!password || remove.isPending}
+            disabled={(hasPassword && !password) || remove.isPending}
             onClick={(e: MouseEvent<HTMLButtonElement>): void => {
               // Stay open until it worked, so a wrong password shows here.
               e.preventDefault();
@@ -274,6 +285,9 @@ function DeleteAccount(): ReactElement {
 export function ProfilePage(): ReactElement {
   const { t } = useTranslation();
   const profile = useProfile();
+  const accounts = useLinkedAccounts();
+  // Unknown while loading or when the list fails: show the password card then, as before.
+  const hasPassword = !accounts.data || accounts.data.some((a) => a.providerId === 'credential');
   return (
     <Page title={t('preferences.title')} tabs={<SectionTabs section="preferences" />}>
       {profile.data ? (
@@ -286,12 +300,15 @@ export function ProfilePage(): ReactElement {
             <PublicPage saved={profile.data} />
           </SettingsCard>
           <PeopleCard />
-          <SettingsCard title={t('profile.password.title')} description={t('profile.password.intro')}>
-            <PasswordForm />
-          </SettingsCard>
+          {hasPassword ? (
+            <SettingsCard title={t('profile.password.title')} description={t('profile.password.intro')}>
+              <PasswordForm />
+            </SettingsCard>
+          ) : null}
+          <SignInMethods />
           <Passkeys />
           <SettingsCard title={t('profile.delete.title')} description={t('profile.delete.intro')}>
-            <DeleteAccount />
+            <DeleteAccount hasPassword={hasPassword} />
           </SettingsCard>
         </>
       ) : profile.isError ? (

@@ -60,6 +60,8 @@ export const PublicInstance = z
     captchaSiteKey: z.string().nullable(),
     /** Passkeys are on: the sign-in page offers them and Settings lists them. */
     passkeys: z.boolean(),
+    /** Providers people can sign in with besides email: `google`, `github`. Empty when none is set up. */
+    socialProviders: z.array(z.string()),
     /** Whether views of shared recipes are counted, so the page knows to report them and to show the owner's count. */
     viewCounts: z.boolean(),
   })

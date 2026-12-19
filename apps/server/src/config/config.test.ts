@@ -134,6 +134,26 @@ test('passkeys are on by default, TANOOR_PASSKEYS=false turns them off, junk fai
   expect(() => loadConfig({ ...base, TANOOR_PASSKEYS: 'maybe' })).toThrow(/TANOOR_PASSKEYS/);
 });
 
+test('Google and GitHub need both their id and secret, and are off without them', () => {
+  expect(loadConfig(base).oauth).toEqual({});
+  const google = { TANOOR_OAUTH_GOOGLE_CLIENT_ID: 'gid', TANOOR_OAUTH_GOOGLE_CLIENT_SECRET: 'gsecret' };
+  expect(loadConfig({ ...base, ...google }).oauth).toEqual({ google: { clientId: 'gid', clientSecret: 'gsecret' } });
+  // Compose passes unset variables through as empty strings.
+  expect(
+    loadConfig({ ...base, TANOOR_OAUTH_GITHUB_CLIENT_ID: '', TANOOR_OAUTH_GITHUB_CLIENT_SECRET: '' }).oauth,
+  ).toEqual({});
+  expect(() => loadConfig({ ...base, TANOOR_OAUTH_GOOGLE_CLIENT_ID: 'gid' })).toThrow(
+    /TANOOR_OAUTH_GOOGLE_CLIENT_SECRET/,
+  );
+  expect(() => loadConfig({ ...base, TANOOR_OAUTH_GITHUB_CLIENT_SECRET: 's' })).toThrow(
+    /TANOOR_OAUTH_GITHUB_CLIENT_ID/,
+  );
+  // The error names the variables, never their values.
+  expect(() => loadConfig({ ...base, TANOOR_OAUTH_GITHUB_CLIENT_SECRET: 'topsecretvalue' })).not.toThrow(
+    /topsecretvalue/,
+  );
+});
+
 test('MCP is on by default, TANOOR_MCP=false turns it off, junk fails', () => {
   expect(loadConfig(base).mcp).toBe(true);
   expect(loadConfig({ ...base, TANOOR_MCP: 'false' }).mcp).toBe(false);

@@ -1,6 +1,6 @@
 # Environment variables
 
-Every variable Tanoor reads today. The Compose file reads the four below, plus `TANOOR_URL`, `TANOOR_SMTP_URL`, `TANOOR_MAIL_FROM`, `TANOOR_TURNSTILE_SITE_KEY`, `TANOOR_TURNSTILE_SECRET_KEY`, `TANOOR_REQUIRE_EMAIL_VERIFICATION`, `TANOOR_TRUSTED_PROXY`, `TANOOR_VIEW_COUNTS`, `TANOOR_SOFT_LIMIT_USERS`, `TANOOR_SOFT_LIMIT_STORAGE_GB` and `TANOOR_SETUP_CODE`, from `deploy/docker/.env` (or your shell); the rest are set for you in the image or in the development setup.
+Every variable Tanoor reads today. The Compose file reads the four below, plus `TANOOR_URL`, `TANOOR_SMTP_URL`, `TANOOR_MAIL_FROM`, `TANOOR_TURNSTILE_SITE_KEY`, `TANOOR_TURNSTILE_SECRET_KEY`, `TANOOR_REQUIRE_EMAIL_VERIFICATION`, `TANOOR_TRUSTED_PROXY`, `TANOOR_VIEW_COUNTS`, `TANOOR_SOFT_LIMIT_USERS`, `TANOOR_SOFT_LIMIT_STORAGE_GB`, `TANOOR_SETUP_CODE` and the four `TANOOR_OAUTH_*` variables, from `deploy/docker/.env` (or your shell); the rest are set for you in the image or in the development setup.
 
 ## Compose (`deploy/docker/compose.yaml`)
 
@@ -32,6 +32,10 @@ Every variable Tanoor reads today. The Compose file reads the four below, plus `
 | `TANOOR_RATE_LIMIT_ANON` | No | `120` | Requests a minute one address may make to `/api` when signed out. `0` turns this limit off. |
 | `TANOOR_API_TOKENS` | No | `true` | Lets cooks make [API tokens](#api-tokens) in their settings. `false` turns the feature off: none can be made and a token sent to the API is ignored. Tokens already made are kept. |
 | `TANOOR_MCP` | No | `true` | The [MCP endpoint](#mcp) at `/api/mcp`. `false` makes it a `404`. It also needs `TANOOR_API_TOKENS`. |
+| `TANOOR_OAUTH_GOOGLE_CLIENT_ID` | No | unset | Turns on [Sign in with Google](#sign-in-with-google-and-github). Set together with the secret; an id without its secret is a configuration error. |
+| `TANOOR_OAUTH_GOOGLE_CLIENT_SECRET` | No | unset | The Google OAuth client's secret. Keep it with your other secrets. |
+| `TANOOR_OAUTH_GITHUB_CLIENT_ID` | No | unset | Turns on [Sign in with GitHub](#sign-in-with-google-and-github). Set together with the secret. |
+| `TANOOR_OAUTH_GITHUB_CLIENT_SECRET` | No | unset | The GitHub OAuth app's client secret. |
 | `TANOOR_PASSKEYS` | No | `true` | Sign in with [passkeys](#passkeys). `false` hides them in the sign-in page and Settings and makes the passkey endpoints answer `404`; passkeys already made are kept. |
 | `TANOOR_TOKEN_RATE_LIMIT_MINUTE` | No | `120` | Requests a minute one API token may make. `0` turns this limit off. |
 | `TANOOR_TOKEN_RATE_LIMIT_DAY` | No | `5000` | Requests a UTC day one API token may make. `0` turns this limit off. |
@@ -124,6 +128,23 @@ Cooks can add passkeys (a fingerprint, face, device PIN or security key) under *
 - **What is stored.** Per passkey: a public key, a counter, the device type and a name the cook chose. A public key cannot sign anyone in on its own, but passkeys count as credentials: a backup does not include them and restoring a backup removes them, so people add them again.
 - **Limits.** Each passkey endpoint is limited per client address (10 sign-in attempts a minute, 20 for the sign-in challenge, 30 for the rest), keyed like the other sign-in limits (see `TANOOR_TRUSTED_PROXY` and `TANOOR_CLIENT_IP_HEADER`).
 - **Turning it off.** `TANOOR_PASSKEYS=false`. Deleting an account deletes its passkeys.
+
+## Sign in with Google and GitHub
+
+Set a provider's client id and secret and its "Continue with Google" or "Continue with GitHub" button appears on the sign-in and sign-up pages, and under **Preferences → Profile** for linking. Leave them unset and nothing is shown. Each provider needs both variables; an id without a secret stops Tanoor at start.
+
+1. Create an OAuth client with the provider and register this redirect URI, exactly, using your own `TANOOR_URL`:
+   - Google: `https://recipes.example.com/api/auth/callback/google` (Google Cloud console, APIs & Services, Credentials, OAuth client ID, Web application).
+   - GitHub: `https://recipes.example.com/api/auth/callback/github` (Settings, Developer settings, OAuth Apps, Authorization callback URL).
+2. Set `TANOOR_OAUTH_<PROVIDER>_CLIENT_ID` and `TANOOR_OAUTH_<PROVIDER>_CLIENT_SECRET` and restart. A wrong `TANOOR_URL` makes the provider refuse the redirect.
+
+What Tanoor asks for and keeps:
+
+- **Scopes.** Google: `openid email profile`. GitHub: `user:email` only (enough to read the profile and the verified address). Tanoor never reads anything else from the provider, and it does not keep the provider's access, refresh or ID tokens: they are dropped when the account is linked, so nothing in the database or a backup lets anyone act as the person at the provider.
+- **Accounts stay Tanoor's own.** A provider only proves who someone is. A new person gets an ordinary account through the same sign-up path as email: the instance's registration setting applies (an invite-only instance needs an invite link, opened first, then "Continue with Google"; a closed instance turns new people away), household invite codes still work, and the usual sign-up limits and rate limits apply. The Turnstile check is only for the email sign-up form. The first account on an instance (the admin) is always made with an email, a password and the setup code; Google and GitHub can be added afterwards. Banned people cannot sign in this way either, and a provider sign-in makes the same session cookie as a password sign-in.
+- **Email addresses.** Tanoor takes the address from the provider only when the provider says it is verified. If it is not, sign-in is refused with a message and no account is made. A provider sign-in is **never linked to an existing account on a guess**: it joins an existing account with the same address only when the provider reports the address as verified **and** that account's own address is confirmed. Otherwise the person signs in with their password and links the provider under **Preferences → Profile**. No provider is trusted by name.
+- **Linking and unlinking.** Signed-in people can link Google or GitHub (the provider's address may differ from their account's) and unlink them. The last way to sign in (a password, a passkey or a provider) cannot be removed. An account made through a provider has no password: it signs in with the provider or a passkey, and deleting it needs only a recent sign-in.
+- **Limits.** Starting a provider sign-in and returning from one are limited to 20 a minute per address each.
 
 ## Calendar apps
 

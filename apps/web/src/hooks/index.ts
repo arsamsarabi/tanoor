@@ -18,6 +18,7 @@ export * from './organisation';
 export * from './passkeys';
 export * from './preferences';
 export * from './profile';
+export * from './providers';
 export * from './public-profile';
 export * from './recipes';
 export * from './reimport';
