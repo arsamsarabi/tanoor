@@ -4,9 +4,10 @@ import { Page, SectionTabs } from '@/components';
 import { useInstanceSettings } from '@/hooks';
 import { InvitesPanel } from './InvitesPanel';
 import { SettingsSection } from './SettingsSection';
+import { TokensPanel } from './TokensPanel';
 import { UsagePanel } from './UsagePanel';
 
-/** Admin only: who can sign up, the invite links, and how full this Tanoor is. */
+/** Admin only: who can sign up, the invite links, how full this Tanoor is, and the API tokens people made. */
 export function PeoplePage(): ReactElement {
   const { t } = useTranslation();
   const settings = useInstanceSettings();
@@ -15,6 +16,7 @@ export function PeoplePage(): ReactElement {
       <SettingsSection part="registration" />
       {settings.data?.registration === 'invite_only' ? <InvitesPanel /> : null}
       {settings.data ? <UsagePanel /> : null}
+      <TokensPanel />
     </Page>
   );
 }

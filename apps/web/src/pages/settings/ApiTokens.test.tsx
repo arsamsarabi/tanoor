@@ -112,3 +112,39 @@ test('the lifetimes on offer stop at what the operator allows', () => {
   expect(expiryChoices(90)).toEqual([30, 90]);
   expect(expiryChoices(7)).toEqual([7]);
 });
+
+const ALL = [
+  'recipes:read',
+  'recipes:write',
+  'library:read',
+  'library:write',
+  'planner:read',
+  'planner:write',
+  'profile:read',
+];
+
+test('all seven scopes are listed in Read and Write groups with a plain line each; only recipes:read starts ticked, and writes carry a warning', async () => {
+  const net = fakeApi({
+    '/api/api-tokens': (req) =>
+      req.method === 'POST'
+        ? Response.json({ token, secret: `tnr_${'s'.repeat(43)}` }, { status: 201 })
+        : Response.json(list({ grantableScopes: ALL, tokens: [] })),
+  });
+  renderWithProviders(<ApiTokens />);
+  const scopes = await screen.findByRole('group', { name: 'What it may do' });
+  expect(within(scopes).getAllByRole('checkbox')).toHaveLength(7);
+  expect(within(scopes).getByText('Read')).toBeTruthy();
+  expect(within(scopes).getByText('Write')).toBeTruthy();
+  expect(within(scopes).getByText(/Write scopes let the token change your data/)).toBeTruthy();
+  expect(within(scopes).getByText(/Change your meal plan and shopping lists/)).toBeTruthy();
+  const ticked = within(scopes)
+    .getAllByRole('checkbox')
+    .filter((c) => c.getAttribute('aria-checked') === 'true');
+  expect(ticked).toHaveLength(1);
+  await userEvent.click(within(scopes).getByRole('checkbox', { name: /library:write/ }));
+  await userEvent.type(screen.getByLabelText('Name of the token'), 'Bot');
+  await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
+  await screen.findByLabelText('New API token');
+  const body = (await net.requests.find((r) => r.method === 'POST')?.json()) as { scopes: string[] };
+  expect(body.scopes).toEqual(['recipes:read', 'library:write']);
+});

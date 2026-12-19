@@ -1,6 +1,6 @@
 # Tanoor API
 
-Read your recipes from a script or an AI assistant with a personal API token. This guide covers what a token can do today; write scopes and an MCP server follow (see [what comes next](#what-comes-next)).
+Read your recipes from a script or an AI assistant with a personal API token. This guide covers what a token can do today. Scopes do not imply each other: a token with a write scope cannot read unless it also holds the matching read scope.
 
 The machine-readable description is at `GET /api/openapi-tokens.json` on your instance. It needs no sign-in, carries an `ETag`, and lists only what a token may call, each operation with the scope it needs. (Operators: `TANOOR_API_TOKENS=false` turns the document off, and it answers `404`.)
 
@@ -21,12 +21,12 @@ A token sees what its owner would see in the app: a Private recipe is a `404` to
 | Scope | Status | Lets a token |
 | --- | --- | --- |
 | `recipes:read` | Available | Read recipes, search, Explore, family trees, comments and ratings, and recipe photos |
-| `recipes:write` | Planned | Create and change recipes |
-| `library:read` | Planned | Read collections, labels, favourites and the pantry |
-| `library:write` | Planned | Change them |
-| `planner:read` | Planned | Read meal plans and shopping lists |
-| `planner:write` | Planned | Change them |
-| `profile:read` | Planned | Read the owner's profile and preferences |
+| `recipes:write` | Available | Create and change recipes, remix, set visibility, comment, vote and rate, and upload photos |
+| `library:read` | Available | Read collections, labels, tags, favourites and cooking notes |
+| `library:write` | Available | Change collections, labels, tags, favourites and cooking notes |
+| `planner:read` | Available | Read the meal plan and shopping lists |
+| `planner:write` | Available | Change the meal plan, shopping lists and the pantry |
+| `profile:read` | Available | Read the owner's own profile and preferences (never email or sessions) |
 
 Every other route (account, tokens, backups, admin, households, calendar) is closed to tokens. The operations each available scope opens are in the OpenAPI document (`x-required-scope`), which is generated from the same list the server enforces.
 
@@ -95,4 +95,4 @@ Every change is named in the [changelog](../CHANGELOG.md). A removal is announce
 
 ## What comes next
 
-Only `recipes:read` can be granted today. Write scopes, the rest of the scope list above and an MCP server for AI assistants follow; this guide and the OpenAPI document will grow with them.
+All seven scopes can be granted. Deleting a recipe, imports, reports, follows and blocks, account data and every admin route stay closed to tokens. Over MCP, an AI assistant can read recipes today; write tools for the other scopes follow. See [MCP](../self-hosting/environment.md#mcp).

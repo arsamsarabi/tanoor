@@ -78,7 +78,15 @@ describe.skipIf(!testDatabaseUrl)('API tokens', () => {
       tokens: { id: string; revokedAt: string | null; lastUsedAt: string | null }[];
     };
     expect(list.enabled).toBe(true);
-    expect(list.grantableScopes).toEqual(['recipes:read']);
+    expect(list.grantableScopes).toEqual([
+      'recipes:read',
+      'recipes:write',
+      'library:read',
+      'library:write',
+      'planner:read',
+      'planner:write',
+      'profile:read',
+    ]);
     expect(list.maxLive).toBe(20);
     expect(list.tokens.find((k) => k.id === token.id)?.lastUsedAt).toBeNull();
     expect((await withToken(secret, '/recipes')).status).toBe(200);
@@ -106,8 +114,7 @@ describe.skipIf(!testDatabaseUrl)('API tokens', () => {
     await bad({ name: '', scopes: ['recipes:read'] }, 400);
     await bad({ name: 'x', scopes: [] }, 400);
     await bad({ name: 'x', scopes: ['everything'] }, 400);
-    // Known scope, but nothing grants it yet.
-    await bad({ name: 'x', scopes: ['recipes:write'] }, 400);
+    await bad({ name: 'x', scopes: ['recipes:read', 'admin:all'] }, 400);
     await bad({ name: 'x', scopes: ['recipes:read'], expiresAt: new Date(Date.now() - 1000).toISOString() }, 400);
     await bad(
       { name: 'x', scopes: ['recipes:read'], expiresAt: new Date(Date.now() + 400 * 86_400_000).toISOString() },

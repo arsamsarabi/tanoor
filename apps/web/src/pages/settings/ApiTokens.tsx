@@ -109,7 +109,7 @@ function ApiTokensCard({ data }: { readonly data: ApiTokensData }): ReactElement
   const id = useId();
   const choices = expiryChoices(data.maxDays);
   const [name, setName] = useState('');
-  const [scopes, setScopes] = useState<Scope[]>(data.grantableScopes.slice(0, 1));
+  const [scopes, setScopes] = useState<Scope[]>(data.grantableScopes.filter((x: Scope) => x === 'recipes:read'));
   const [days, setDays] = useState<number>(choices.includes(365) ? 365 : (choices.at(-1) ?? 30));
   const create = useCreateApiToken();
   const revoke = useRevokeApiToken();
@@ -153,23 +153,33 @@ function ApiTokensCard({ data }: { readonly data: ApiTokensData }): ReactElement
               onChange={(e: ChangeEvent<HTMLInputElement>): void => setName(e.target.value)}
             />
           </div>
-          <fieldset className="flex flex-col gap-2">
+          <fieldset className="flex flex-col gap-4">
             <legend className="text-small font-medium">{t('apiTokens.scopes')}</legend>
-            {data.grantableScopes.map((scope: Scope) => (
-              <div key={scope} className="flex min-h-11 items-center gap-3">
-                <Checkbox
-                  id={`${id}-${scope}`}
-                  checked={scopes.includes(scope)}
-                  onCheckedChange={(v: boolean | 'indeterminate'): void => toggle(scope, v === true)}
-                />
-                <Label htmlFor={`${id}-${scope}`} className="flex flex-col items-start gap-0.5">
-                  <span className="font-mono">{scope}</span>
-                  <span className="text-small font-normal text-muted-foreground">
-                    {t(`apiTokens.scope.${scopeKey(scope)}`)}
-                  </span>
-                </Label>
-              </div>
-            ))}
+            {(['read', 'write'] as const).map((kind) => {
+              const group = data.grantableScopes.filter((x: Scope) => x.endsWith(`:${kind}`));
+              if (!group.length) return null;
+              return (
+                <div key={kind} className="flex flex-col gap-2">
+                  <p className="text-small font-medium text-muted-foreground">{t(`apiTokens.group.${kind}`)}</p>
+                  {kind === 'write' ? <p className="text-small">{t('apiTokens.writeNote')}</p> : null}
+                  {group.map((scope: Scope) => (
+                    <div key={scope} className="flex min-h-11 items-center gap-3">
+                      <Checkbox
+                        id={`${id}-${scope}`}
+                        checked={scopes.includes(scope)}
+                        onCheckedChange={(v: boolean | 'indeterminate'): void => toggle(scope, v === true)}
+                      />
+                      <Label htmlFor={`${id}-${scope}`} className="flex flex-col items-start gap-0.5">
+                        <span className="font-mono">{scope}</span>
+                        <span className="text-small font-normal text-muted-foreground">
+                          {t(`apiTokens.scope.${scopeKey(scope)}`)}
+                        </span>
+                      </Label>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
           </fieldset>
           <div className="flex flex-col gap-2">
             <Label htmlFor={`${id}-expiry`}>{t('apiTokens.expiry')}</Label>

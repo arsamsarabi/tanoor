@@ -142,3 +142,61 @@ export async function sweepTokenWindows(db: Executor, minutesBefore: Date, daysB
     where (window_kind = 'minute' and window_start < ${minutesBefore.toISOString()}::timestamptz)
        or (window_kind = 'day' and window_start < ${daysBefore.toISOString()}::timestamptz)`);
 }
+
+export interface AdminApiTokenRow extends ApiTokenRow {
+  ownerName: string;
+  ownerHandle: string | null;
+  requestsToday: number;
+  requestsThisMinute: number;
+}
+
+export interface AdminTokenPage {
+  total: number;
+  items: AdminApiTokenRow[];
+}
+
+/**
+ * Every token on the instance with its owner and today's and this minute's request counts (from the windows
+ * that start at `dayStart` and `minuteStart`). `recent` is newest first; `usage` lists only tokens used today,
+ * busiest first. Never the hash.
+ */
+export async function listAllApiTokens(
+  db: Executor,
+  opts: { sort: 'recent' | 'usage'; limit: number; offset: number; dayStart: Date; minuteStart: Date },
+): Promise<AdminTokenPage> {
+  const count = (kind: ApiTokenWindowKind, start: Date): SQL<number> =>
+    sql<number>`coalesce((select sum(u.count) from api_token_usage u where u.token_id = ${apiTokens.id} and u.window_kind = ${kind} and u.window_start = ${start.toISOString()}::timestamptz), 0)::int`;
+  const today = count('day', opts.dayStart);
+  const filter = opts.sort === 'usage' ? sql`${today} > 0` : undefined;
+  const items = await db
+    .select({
+      ...listed,
+      ownerName: users.name,
+      ownerHandle: users.handle,
+      requestsToday: today,
+      requestsThisMinute: count('minute', opts.minuteStart),
+    })
+    .from(apiTokens)
+    .innerJoin(users, eq(users.id, apiTokens.ownerUserId))
+    .where(filter)
+    .orderBy(
+      ...(opts.sort === 'usage'
+        ? [sql`${today} desc`, sql`${apiTokens.lastUsedAt} desc nulls last`]
+        : [sql`${apiTokens.dateCreated} desc`]),
+      asc(apiTokens.id),
+    )
+    .limit(opts.limit)
+    .offset(opts.offset);
+  const [{ n = 0 } = {}] = await db.select({ n: sql<number>`count(*)::int` }).from(apiTokens).where(filter);
+  return { total: n, items };
+}
+
+/** Revokes any live token, whoever owns it (the operator's switch). True when it was live. */
+export async function revokeApiTokenAsAdmin(db: Executor, id: string, now: Date): Promise<boolean> {
+  const done = await db
+    .update(apiTokens)
+    .set({ revokedAt: now })
+    .where(and(eq(apiTokens.id, id), isNull(apiTokens.revokedAt)))
+    .returning({ id: apiTokens.id });
+  return done.length > 0;
+}

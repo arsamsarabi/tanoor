@@ -12,8 +12,8 @@ export const API_TOKEN_SCOPES = [
 ] as const;
 export type ApiTokenScope = (typeof API_TOKEN_SCOPES)[number];
 
-/** The scopes a token may be created with so far; the rest of the vocabulary waits for the routes behind it. */
-export const GRANTABLE_SCOPES: readonly ApiTokenScope[] = ['recipes:read'];
+/** The scopes a token may be created with: the whole vocabulary. Scopes never imply each other. */
+export const GRANTABLE_SCOPES: readonly ApiTokenScope[] = API_TOKEN_SCOPES;
 
 export const API_TOKEN_WINDOW_KINDS = ['minute', 'day'] as const;
 export type ApiTokenWindowKind = (typeof API_TOKEN_WINDOW_KINDS)[number];
