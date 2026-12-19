@@ -91,6 +91,7 @@ export const ROUTE_POLICY: Readonly<Record<string, RoutePolicy>> = {
   'GET /lineage/recipes/:id': 'recipes:read',
   'GET /mcp': 'ANY_TOKEN',
   'POST /mcp': 'ANY_TOKEN',
+  'GET /me/cookbook': 'recipes:read',
   'GET /me/explore-show': 'profile:read',
   'PUT /me/explore-show': 'SESSION_ONLY',
   'GET /me/export': 'SESSION_ONLY',

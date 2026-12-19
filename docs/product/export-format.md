@@ -63,6 +63,10 @@ Each recipe:
 | `cookingNote` | Your private cooking note on the recipe, or `null`. |
 | `media` | The asset ids the recipe's current `document` uses that are in the bundle. |
 
+## The cookbook PDF is not an export
+
+`GET /api/me/cookbook` makes a styled PDF to print or share. It is a one-way, human-readable rendering of recipes you can read (your own, a collection, or recipes others shared with you), not this format: nothing can be re-imported from it.
+
 ## What is never included
 
 Other people's recipes, their notes and names (the author named in `isBasedOn` of your own adaptation excepted, a household member's included), editor ids, account ids and emails, sessions and passwords. A recipe shared with you stays its owner's and is not in your export; an adaptation you made of it is yours and is.

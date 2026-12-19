@@ -83,6 +83,15 @@ const page = await (
 ).json();
 ```
 
+Make a cookbook PDF (needs `recipes:read`; leave out `recipe` and `collection` for your whole library):
+
+```sh
+curl -H "Authorization: Bearer $TANOOR_TOKEN" -o cookbook.pdf \
+  "https://recipes.example.com/api/me/cookbook?recipe=$ID1&recipe=$ID2&title=Winter&size=A4"
+```
+
+`recipe` (repeat it, up to 100) or `collection` pick the recipes; `title`, `photos=false`, `notes=false` and `size=A4|LETTER` shape the book. Only recipes the token's owner may read go in: an unreadable or unknown id is left out, and when none is left the answer is `404`. More than 100 recipes is `400`. At most 10 cookbooks a minute per person and 2 being made at once on the server (`429` otherwise). The PDF has a cover, contents, one recipe per page with its cover photo, and page numbers. The font covers Latin letters (including accents) only; other scripts print as `?`.
+
 ## Versioning and deprecation
 
 The document's `info.version` is the API version, separate from Tanoor's own. It follows semantic versioning:

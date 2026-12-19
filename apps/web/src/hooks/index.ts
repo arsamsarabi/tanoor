@@ -1,6 +1,7 @@
 export * from './auth';
 export * from './backup';
 export * from './calendar';
+export * from './cookbook';
 export * from './cooking';
 export * from './direction';
 export * from './engagement';

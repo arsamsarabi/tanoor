@@ -9,6 +9,7 @@ import { type AiImporter, aiImportApi } from '@/ai-import';
 import { type Auth, CLIENT_IP_HEADER } from '@/auth';
 import { backupApi } from '@/backup';
 import { calendarApi, davRoutes, feedRoutes } from '@/calendar';
+import { cookbookApi } from '@/cookbook';
 import { cookingNotesApi } from '@/cooking-notes';
 import type { SendMail } from '@/email';
 import { engagementApi } from '@/engagement';
@@ -177,6 +178,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
         : undefined,
     ),
   );
+  api.route('/', cookbookApi(userDeps && deps.media ? { ...userDeps, storage: deps.media.storage } : undefined));
   api.route('/', reimportApi(userDeps && deps.media ? { ...userDeps, media: deps.media } : undefined));
   api.route('/', mediaApi(userDeps && deps.media ? { ...userDeps, media: deps.media } : undefined));
   const fullDoc = { openapi: '3.1.0', info: { title: 'Tanoor API', version } } as const;
