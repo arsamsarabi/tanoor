@@ -1,7 +1,7 @@
 // The API description for people who use API tokens: only the operations a token may call, each with the
 // scope it needs, read from ROUTE_POLICY so the two cannot drift. The full document (/api/openapi.json) stays
 // as it is for the web client generator.
-import { ROUTE_POLICY, SESSION_ONLY } from '@/tokens';
+import { ANY_TOKEN, ROUTE_POLICY, SESSION_ONLY } from '@/tokens';
 
 /**
  * The version of the token-facing API, separate from the app version. Bump the minor number when an operation,
@@ -26,7 +26,7 @@ const policyKey = (method: string, path: string): string =>
 
 /** The scope of every operation a token may call, keyed as ROUTE_POLICY is. */
 export function tokenScopes(): Record<string, string> {
-  return Object.fromEntries(Object.entries(ROUTE_POLICY).filter(([, p]) => p !== SESSION_ONLY));
+  return Object.fromEntries(Object.entries(ROUTE_POLICY).filter(([, p]) => p !== SESSION_ONLY && p !== ANY_TOKEN));
 }
 
 /** `full` is the API's own document, whose paths are without the /api prefix; the result's paths carry it. */
@@ -35,7 +35,7 @@ export function publicDocument(full: Json, serverUrl: string): Json {
   for (const [path, ops] of Object.entries((full.paths ?? {}) as Record<string, Json>)) {
     for (const [method, op] of Object.entries(ops)) {
       const scope = ROUTE_POLICY[policyKey(method, path)];
-      if (!scope || scope === SESSION_ONLY) continue;
+      if (!scope || scope === SESSION_ONLY || scope === ANY_TOKEN) continue;
       const o = op as { responses?: Json };
       const served = `/api${path}`;
       paths[served] = {
