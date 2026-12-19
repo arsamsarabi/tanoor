@@ -1,7 +1,7 @@
 // Making, listing and revoking a person's API tokens. Every call is for the signed-in user only.
 import type { z } from '@hono/zod-openapi';
 import { ConflictError, NotFoundError, ValidationError } from '@tanoor/core/errors';
-import { type ApiTokenScope, GRANTABLE_SCOPES, MAX_LIVE_TOKENS } from '@tanoor/core/tokens';
+import { GRANTABLE_SCOPES, MAX_LIVE_TOKENS } from '@tanoor/core/tokens';
 import { type Db, repo } from '@tanoor/db';
 import type { ApiToken, ApiTokens, CreatedApiToken, NewApiToken } from './schemas';
 import { displayPrefix, hashTokenSecret, newTokenSecret } from './secrets';
@@ -50,8 +50,6 @@ export async function createToken(
 ): Promise<z.infer<typeof CreatedApiToken>> {
   if (!settings.enabled) throw new NotFoundError(TOKENS_OFF);
   const scopes = [...new Set(input.scopes)];
-  const refused = scopes.find((s: ApiTokenScope) => !GRANTABLE_SCOPES.includes(s));
-  if (refused) throw new ValidationError(`The ${refused} scope cannot be given to a token yet.`);
   const longest = now.getTime() + settings.maxDays * DAY_MS;
   const expiresAt = input.expiresAt
     ? new Date(input.expiresAt)

@@ -49,3 +49,22 @@ export const CreatedApiToken = z
   .openapi('CreatedApiToken');
 
 export const ApiTokenId = z.object({ id: z.uuid() });
+
+export const AdminTokenQuery = z.object({
+  /** `recent`: newest first. `usage`: only tokens used today, busiest first. */
+  sort: z.enum(['recent', 'usage']).default('recent'),
+  limit: z.coerce.number().int().min(1).max(50).default(25),
+  offset: z.coerce.number().int().min(0).max(100_000).default(0),
+});
+
+export const AdminApiToken = ApiToken.extend({
+  ownerName: z.string(),
+  ownerHandle: z.string().nullable(),
+  /** Requests in the current UTC day and minute; 0 when that limit is off. */
+  requestsToday: z.number().int(),
+  requestsThisMinute: z.number().int(),
+}).openapi('AdminApiToken');
+
+export const AdminApiTokens = z
+  .object({ total: z.number().int(), items: z.array(AdminApiToken) })
+  .openapi('AdminApiTokens');

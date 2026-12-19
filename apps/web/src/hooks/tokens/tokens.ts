@@ -43,3 +43,29 @@ export function useRevokeApiToken(): UseMutationResult<void, ApiError, string> {
     onSettled: () => refresh(qc),
   });
 }
+
+export type AdminApiTokens = Schemas['AdminApiTokens'];
+export type AdminApiToken = Schemas['AdminApiToken'];
+export type AdminTokenSort = 'recent' | 'usage';
+
+/** Operator view: a page of every token on the instance. */
+export const useAdminApiTokens = (
+  sort: AdminTokenSort,
+  offset: number,
+  limit: number,
+): UseQueryResult<AdminApiTokens, ApiError> =>
+  useQuery({
+    queryKey: ['admin-api-tokens', sort, offset, limit],
+    queryFn: async (): Promise<AdminApiTokens> =>
+      unwrap(await api.GET('/admin/api-tokens', { params: { query: { sort, offset, limit } } })),
+  });
+
+export function useRevokeAnyApiToken(): UseMutationResult<void, ApiError, string> {
+  const qc = useQueryClient();
+  return useMutation<void, ApiError, string>({
+    mutationFn: async (id: string): Promise<void> => {
+      unwrap(await api.DELETE('/admin/api-tokens/{id}', { params: { path: { id } } }));
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['admin-api-tokens'] }),
+  });
+}

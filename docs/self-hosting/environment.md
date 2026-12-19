@@ -53,10 +53,23 @@ Everything under `/api` has a baseline limit, on top of the stricter limits some
 
 ## API tokens
 
-A cook can let a script or an AI assistant read their recipes with an API token. A token is a password with fewer permissions: it can do only what its scopes allow, and never more than its owner can. It sees exactly what the owner would see in the web app, so a Private recipe is a `404` to anyone else's token as it is to anyone else.
+A cook can let a script or an AI assistant use their account with an API token. A token is a password with fewer permissions: it can do only what its scopes allow, and never more than its owner can. It sees exactly what the owner would see in the web app, so a Private recipe is a `404` to anyone else's token as it is to anyone else.
 
 - **Make one** in **Preferences → Data → API tokens**: name it, pick what it may do and when it expires. The secret (it starts with `tnr_`) is shown once. Tanoor keeps only a SHA-256 of it, so a lost token cannot be shown again; revoke it and make a new one. Each cook can hold 20 live tokens, and must have signed in within the last day to make one.
-- **Scopes.** Only `recipes:read` can be granted so far: read recipes, search, Explore, family trees, comments and ratings the owner can see, and recipe photos. Everything else (the account, tokens, backups, admin, households, calendar, meal plans, shopping, writes) is closed to tokens.
+- **Scopes.** Seven, picked when the token is made. Scopes never imply each other: a token with `recipes:write` cannot read until it also has `recipes:read`. A write still needs the owner's ordinary rights (their recipes, their household's grants, a confirmed email when that is required), so a token never gains power its owner lacks, and loses it when they do.
+
+  | Scope | Lets the token |
+  | ----- | -------------- |
+  | `recipes:read` | Read recipes (and their version history), search, Explore, family trees, comments, ratings and recipe photos the owner can see |
+  | `recipes:write` | Create and edit the owner's recipes, restore a version, mark an import checked, remix, set who sees a recipe, comment, vote, rate, and upload photos (the same size and type rules as the web app) |
+  | `library:read` | Collections, categories, tags, hearts and cooking notes |
+  | `library:write` | Change them, and file a recipe under a category and tags |
+  | `planner:read` | The meal plan and shopping lists |
+  | `planner:write` | Change them, including the pantry |
+  | `profile:read` | The owner's name, bio, photo, diets, allergens, measurement and Explore choice. Never email, sessions or account settings |
+
+  Never open to a token, whatever its scopes: the admin pages, backup and restore, exports and account imports, deleting a recipe or the account, sign-in and passwords, API tokens themselves, households (members, invites, grants), the calendar, importing from a web page, reports, follows and blocks, view counting, other cooks' pages, and every change to the profile or preferences. A token that calls one gets `403`.
+- **Watching and revoking as the operator.** **Admin → People → API tokens on this Tanoor** lists every token: owner, name, prefix (never the secret), scopes, last use, requests today and this minute, and whether it is live, expired or revoked. **Busiest today** lists the tokens used today, most requests first. **Revoke** stops anyone's token at once. Counts are zero for a limit that is turned off.
 - **Use it** with an `Authorization` header:
 
   ```sh

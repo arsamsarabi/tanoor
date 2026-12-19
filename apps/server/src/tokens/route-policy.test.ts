@@ -33,17 +33,43 @@ test('the policy lists no route that no longer exists, and only known scopes', (
   }
 });
 
-test('account, token, admin, household, calendar and backup routes are session-only', () => {
-  const closed = /^[A-Z]+ \/(api-tokens|admin|me\/|households|household-invites|grants|calendar-connections|openapi)/;
+test('account export and import, token, admin, household, calendar and backup routes are session-only', () => {
+  const closed =
+    /^[A-Z]+ \/(api-tokens|admin|me\/(export|import|onboarding)|households|household-invites|grants|calendar-connections|openapi)/;
   const open = endpoints.filter((e) => closed.test(e) && ROUTE_POLICY[e] !== SESSION_ONLY);
   expect(open).toEqual([]);
 });
 
-test('only reads are open to tokens so far', () => {
-  const open = Object.entries(ROUTE_POLICY).filter(([k, p]) => p !== SESSION_ONLY && k !== 'POST /mcp');
-  expect(open.length).toBeGreaterThan(0);
-  expect(open.filter(([k]) => !k.startsWith('GET '))).toEqual([]);
-  expect(open.filter(([, p]) => p !== 'recipes:read' && p !== ANY_TOKEN)).toEqual([]);
+test('the routes a token may call match their scope: reads for :read, writes for :write', () => {
+  const open = Object.entries(ROUTE_POLICY).filter(([, p]) => p !== SESSION_ONLY && p !== ANY_TOKEN);
+  for (const [key, policy] of open) {
+    const read = key.startsWith('GET ');
+    const reads = policy.endsWith(':read');
+    // GET /media/:id polls an upload the token made, so it sits with the write scope that uploads.
+    if (key === 'GET /media/:id') continue;
+    expect([key, read]).toEqual([key, reads]);
+  }
+  const count = (s: string): number => open.filter(([, p]) => p === s).length;
+  for (const s of API_TOKEN_SCOPES) expect([s, count(s)]).not.toEqual([s, 0]);
+});
+
+test('never open to a token whatever the scope: deleting a recipe, imports, reports, the social graph, view counts, other cooks, onboarding, profile and preference writes', () => {
+  const closed = [
+    'DELETE /recipes/:id',
+    'POST /imports',
+    'POST /recipes/:id/report',
+    'POST /engagement/comments/:id/report',
+    'POST /engagement/reviews/:id/report',
+    'POST /social/follows',
+    'POST /social/blocks',
+    'POST /views/recipes/:id',
+    'GET /profiles/:handle',
+    'PATCH /me/profile',
+    'PUT /me/preferences',
+    'PUT /me/explore-show',
+    'PUT /me/onboarding',
+  ];
+  expect(closed.filter((k) => ROUTE_POLICY[k] !== SESSION_ONLY)).toEqual([]);
 });
 
 test('each route is found as itself, so none is shadowed by another with a different policy', async () => {

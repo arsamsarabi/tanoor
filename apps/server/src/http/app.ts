@@ -29,6 +29,7 @@ import { searchApi } from '@/search';
 import { shoppingApi } from '@/shopping';
 import { socialApi } from '@/social';
 import {
+  adminTokensApi,
   bearerAuth,
   DEFAULT_DAY_LIMIT,
   DEFAULT_MINUTE_LIMIT,
@@ -151,6 +152,7 @@ export function createApp(deps: AppDeps): OpenAPIHono {
       }),
     );
   }
+  api.route('/', adminTokensApi(userDeps && { ...userDeps, now: deps.apiTokens?.now }));
   api.route('/', backupApi(userDeps && deps.media ? { ...userDeps, storage: deps.media.storage } : undefined));
   api.route(
     '/',
