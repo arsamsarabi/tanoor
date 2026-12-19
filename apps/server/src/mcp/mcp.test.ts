@@ -3,6 +3,7 @@ import { repo } from '@tanoor/db';
 import { type FreshDb, freshDb, testDatabaseUrl } from '@tanoor/db/testing';
 import { type RecipeApi, recipeApi, recipeBody } from '@/testing';
 import { MAX_BODY_BYTES } from './routes';
+import * as tools from './tools';
 
 interface Rpc {
   jsonrpc: string;
@@ -119,13 +120,20 @@ describe.skipIf(!testDatabaseUrl)('MCP over HTTP', () => {
     expect((await post(gone.secret, body)).status).toBe(401);
   });
 
-  test('a token without the scope gets a tool error 403', async () => {
+  test('a token without the scope sees no tools and the tool is unknown; the API call is refused anyway', async () => {
     const { secret, id } = await make(ann, 'Bare');
     await t.pool.query(`update api_tokens set scopes = '{}' where id = $1`, [id]);
-    const res = await call(secret, 'get_recipe', { id: ids.public });
-    expect(res.result?.isError).toBe(true);
-    expect(res.result?.structuredContent.status).toBe(403);
-    expect(res.result?.content[0].text).toContain('recipes:read');
+    expect((await rpc(secret, 'tools/list')).result?.tools).toEqual([]);
+    expect((await call(secret, 'get_recipe', { id: ids.public })).error?.code).toBe(-32602);
+    // What the endpoint would do for a tool it did not hide: the inner request meets the scope check.
+    const get = tools.TOOLS.find((x) => x.name === 'get_recipe');
+    if (!get) throw new Error('get_recipe is missing');
+    const res = await tools.runTool(get, { id: ids.public }, (m, p) =>
+      api.app.request(p, { method: m, headers: { authorization: `Bearer ${secret}` } }),
+    );
+    expect(res.isError).toBe(true);
+    expect(res.structuredContent?.status).toBe(403);
+    expect(res.content[0]?.text).toContain('recipes:read');
   });
 
   test('a private recipe is 404 through MCP exactly as through REST', async () => {

@@ -60,7 +60,7 @@ export function bearerAuth(opts: BearerOptions): MiddlewareHandler {
     if (!policy || policy === SESSION_ONLY) return c.json({ error: SESSION_ROUTE }, 403);
     // The MCP endpoint is not counted: each tool call it makes arrives here again, and that one is.
     if (policy === ANY_TOKEN) {
-      c.set('apiToken', { id: row.id, userId: row.ownerUserId, emailVerified: row.emailVerified });
+      c.set('apiToken', { id: row.id, userId: row.ownerUserId, emailVerified: row.emailVerified, scopes: row.scopes });
       return next();
     }
     if (!row.scopes.includes(policy)) return c.json({ error: `This token does not have the ${policy} scope` }, 403);
@@ -80,7 +80,7 @@ export function bearerAuth(opts: BearerOptions): MiddlewareHandler {
     if (!row.lastUsedAt || t - row.lastUsedAt.getTime() > USED_EVERY_MS) {
       await repo.markApiTokenUsed(db, row.id, new Date(t));
     }
-    c.set('apiToken', { id: row.id, userId: row.ownerUserId, emailVerified: row.emailVerified });
+    c.set('apiToken', { id: row.id, userId: row.ownerUserId, emailVerified: row.emailVerified, scopes: row.scopes });
     await next();
     for (const [k, v] of Object.entries(headers)) c.res.headers.set(k, v);
   });

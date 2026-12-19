@@ -86,7 +86,7 @@ A cook can let a script or an AI assistant use their account with an API token. 
 
 Tanoor can talk to AI assistants over [MCP](https://modelcontextprotocol.io) at `https://recipes.example.com/api/mcp` (Streamable HTTP; there is no stdio server). It signs in with the same [API tokens](#api-tokens) and nothing else: no cookie works. It is a thin layer: each tool makes one call to the normal API with the caller's own token, so scopes, limits and "can this cook see this recipe" are decided by the API exactly as for a `curl` call. `TANOOR_MCP=false` (or `TANOOR_API_TOKENS=false`) turns it off with a `404`.
 
-- **Add it to a client.** Make a token with `recipes:read`, then, for Claude Code:
+- **Add it to a client.** Make a token with the scopes you want the assistant to have (`recipes:read` for read-only), then, for Claude Code:
 
   ```sh
   claude mcp add --transport http tanoor https://recipes.example.com/api/mcp --header "Authorization: Bearer tnr_..."
@@ -99,9 +99,21 @@ Tanoor can talk to AI assistants over [MCP](https://modelcontextprotocol.io) at 
   ```
 
   For Claude Desktop, which cannot send a custom header to a remote server itself, run it through a bridge such as `npx mcp-remote https://recipes.example.com/api/mcp --header "Authorization:Bearer tnr_..."`. These snippets are the clients' usual forms, written without testing against each client; check the client's own MCP documentation if one does not work.
-- **Tools** (all read-only, all need `recipes:read`): `search_recipes` (the owner's library), `explore_recipes` (shared recipes, with the Show filter and sorts), `get_recipe`, `get_recipe_family_tree` and `get_recipe_engagement` (votes, ratings and comments, which the API serves together). Write tools will come with their own scopes.
+- **Tools.** A token sees only the tools of the scopes it holds: `tools/list` leaves the others out and calling one is "unknown tool". Each tool makes exactly one API call, so the owner's ordinary rules apply (you cannot edit another cook's recipe, a private recipe is "not found").
+
+  | Scope | Tools |
+  | --- | --- |
+  | `recipes:read` | `search_recipes` (the owner's library), `explore_recipes`, `get_recipe`, `get_recipe_family_tree`, `get_recipe_engagement` |
+  | `recipes:write` | `create_recipe` (always Private), `update_recipe`, `set_recipe_visibility` (anything but Private shows the recipe to others), `remix_recipe`, `add_comment`, `vote_on_recipe`, `rate_recipe` |
+  | `library:read` | `list_collections`, `list_categories`, `list_tags`, `get_cooking_note` |
+  | `library:write` | `add_to_collection`, `remove_from_collection`, `favourite_recipe`, `unfavourite_recipe`, `set_recipe_labels`, `set_cooking_note` |
+  | `planner:read` | `get_meal_plan`, `list_shopping_lists`, `get_shopping_list` |
+  | `planner:write` | `add_meal_plan_entry`, `update_meal_plan_entry`, `remove_meal_plan_entry`, `create_shopping_list`, `add_shopping_item`, `shopping_list_from_plan` |
+  | `profile:read` | `get_my_profile` |
+
+  There are no tools for deleting a recipe, imports, reports, follows and blocks, households, account data or admin work (their routes stay closed to tokens), and none for uploading photos (a file upload does not fit a tool call; use the API).
 - **Limits.** A tool call counts as one request against the token's minute and day limits (`initialize`, `tools/list` and `ping` cost the token nothing). It counts twice against the baseline `/api` bucket, which is also the one the endpoint itself uses. A `429` reaches the assistant as a tool error that says how many seconds to wait. A hidden or private recipe is "not found", the same as over REST.
-- **Safety.** Recipe text, comments and imported pages are written by other people. Tanoor returns them as data fields and the tool descriptions say so, but the assistant reading them can still be misled by what they say: give a token only to assistants you trust with that recipe text, and keep tokens short-lived. No tool runs free-form commands. Messages are one JSON-RPC message per request (no batches), at most 64 KB.
+- **Safety.** Recipe text, comments and imported pages are written by other people. Tanoor returns them as data fields and the tool descriptions say so, but the assistant reading them can still be misled by what they say: give a token only to assistants you trust with that recipe text, and keep tokens short-lived. No tool runs free-form commands. Write tools change data as the token owner: give an assistant write scopes only when you accept that, and note that `set_recipe_visibility` can publish a recipe. Messages are one JSON-RPC message per request (no batches), at most 64 KB.
 
 ## Calendar apps
 
