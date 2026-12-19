@@ -140,7 +140,7 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
                 n={n}
                 errorFor={errorFor}
                 onChange={(next: IngredientDraft): void =>
-                  update({ ingredients: updateItem(draft.ingredients, item.id, next) })
+                  update((d) => ({ ingredients: updateItem(d.ingredients, item.id, next) }))
                 }
               />
             )}
@@ -149,14 +149,14 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
                 item={item}
                 n={n}
                 onChange={(next: IngredientDraft): void =>
-                  update({ ingredients: updateItem(draft.ingredients, item.id, next) })
+                  update((d) => ({ ingredients: updateItem(d.ingredients, item.id, next) }))
                 }
               />
             )}
             groupActions={(section: SectionDraft<IngredientDraft>): ReactNode => (
               <PasteList
                 onAdd={(items: IngredientDraft[]): void =>
-                  update({ ingredients: addIngredients(draft.ingredients, section.key, items) })
+                  update((d) => ({ ingredients: addIngredients(d.ingredients, section.key, items) }))
                 }
               />
             )}
@@ -178,15 +178,16 @@ export function RecipeEditor({ initial, onSave, onCancel, saving, saveError }: P
                   placeholder={t('recipes.editor.steps.placeholder')}
                   value={step.text}
                   maxLength={LONG}
-                  onChange={(e: ChangeEvent<HTMLTextAreaElement>): void =>
-                    update({ steps: updateItem(draft.steps, step.id, { text: e.currentTarget.value }) })
-                  }
+                  onChange={(e: ChangeEvent<HTMLTextAreaElement>): void => {
+                    const text = e.currentTarget.value;
+                    update((d) => ({ steps: updateItem(d.steps, step.id, { text }) }));
+                  }}
                 />
                 <PhotoPicker
                   compact
                   value={step.image}
                   onChange={(image: string | null): void =>
-                    update({ steps: updateItem(draft.steps, step.id, { image }) })
+                    update((d) => ({ steps: updateItem(d.steps, step.id, { image }) }))
                   }
                   label={t('photos.step.add', { n })}
                   alt={t('photos.step.label', { n })}

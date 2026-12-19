@@ -1,5 +1,5 @@
 import { IconKey, IconTrash } from '@tabler/icons-react';
-import { type ChangeEvent, type FormEvent, type ReactElement, useId, useState } from 'react';
+import { type ChangeEvent, type FormEvent, type ReactElement, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CopyLinkField, FormError, LoadError } from '@/components';
 import { SettingsCard } from '@/components/settings-card';
@@ -24,6 +24,7 @@ import {
   type ApiTokens as ApiTokensData,
   useApiTokens,
   useCreateApiToken,
+  useFocusAfterConfirm,
   useRevokeApiToken,
 } from '@/hooks';
 import { formatDay } from '@/services';
@@ -52,13 +53,19 @@ function TokenRow({
   readonly onRevoke: (id: string) => void;
 }): ReactElement {
   const { t } = useTranslation();
+  const row = useRef<HTMLLIElement>(null);
+  const focus = useFocusAfterConfirm(() => row.current);
   const ended = token.revokedAt
     ? t('apiTokens.revokedOn', { date: day(token.revokedAt) })
     : token.expiresAt && new Date(token.expiresAt).getTime() <= Date.now()
       ? t('apiTokens.expiredOn', { date: day(token.expiresAt) })
       : null;
   return (
-    <li className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-border py-2 first:border-t-0">
+    <li
+      ref={row}
+      tabIndex={-1}
+      className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-border py-2 outline-none first:border-t-0"
+    >
       <div className="min-w-0 text-small">
         <p className="break-words font-medium">
           {token.name} <span className="font-mono text-muted-foreground">{token.prefix}…</span>
@@ -85,14 +92,22 @@ function TokenRow({
               {t('apiTokens.revoke')}
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent>
+          {/* The Revoke button goes away with the token, so focus moves to its row instead of being dropped. */}
+          <AlertDialogContent onCloseAutoFocus={focus.onCloseAutoFocus}>
             <AlertDialogHeader>
               <AlertDialogTitle>{t('apiTokens.revokeTitle', { name: token.name })}</AlertDialogTitle>
               <AlertDialogDescription>{t('apiTokens.revokeBody')}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel className="h-11 px-4">{t('apiTokens.cancel')}</AlertDialogCancel>
-              <AlertDialogAction variant="destructive" className="h-11 px-4" onClick={() => onRevoke(token.id)}>
+              <AlertDialogAction
+                variant="destructive"
+                className="h-11 px-4"
+                onClick={() => {
+                  focus.confirm();
+                  onRevoke(token.id);
+                }}
+              >
                 {t('apiTokens.revoke')}
               </AlertDialogAction>
             </AlertDialogFooter>

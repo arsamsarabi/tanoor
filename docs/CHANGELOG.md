@@ -4,6 +4,11 @@ Changes go under `[Unreleased]`. Every release moves them into a new `## [x.y.z]
 
 ## [Unreleased]
 
+### Fixed
+
+- The recipe editor no longer loses a step's new photo, an ingredient edit or a gallery change when a photo upload finishes after you kept typing: edits now apply to the latest draft.
+- Keyboard and screen reader users no longer lose their place after revoking an API token (Preferences and Admin), removing a passkey or unlinking a Google or GitHub sign-in: focus moves to the row or the card instead of the top of the page.
+
 ### Changed
 
 - Branded emails: confirmation, password reset and household invitation mails now use one Tanoor design (a table layout that works in mail clients, with a dark-mode variant and a plain-text twin) and carry your instance's name. They are built in, not editable in Admin. `bun run mail:preview` in `apps/server` renders them to files without sending. See [the emails Tanoor sends](./self-hosting/email-and-accounts.md#the-emails-tanoor-sends).

@@ -6,6 +6,7 @@ export * from './cooking';
 export * from './direction';
 export * from './engagement';
 export * from './explore';
+export * from './focus-after-confirm';
 export * from './households';
 export * from './imports';
 export * from './instance';

@@ -5,10 +5,11 @@ import { PhotoPicker } from '@/components';
 import { Button } from '@/components/ui/button';
 import { MAX_GALLERY, moveAt, type RecipeDraft } from '@/services';
 import { ListError } from './fields';
+import type { RecipeEditor } from './useRecipeEditor';
 
 interface Props {
   readonly draft: RecipeDraft;
-  readonly update: (patch: Partial<RecipeDraft>) => void;
+  readonly update: RecipeEditor['update'];
   readonly err: (field: string) => string | undefined;
 }
 
@@ -17,7 +18,9 @@ export function EditorPhotos({ draft, update, err }: Props): ReactElement {
   const { t } = useTranslation();
   const name = draft.name.trim() || t('recipes.editor.untitled');
   const gallery = draft.gallery;
-  const set = (next: readonly string[]): void => update({ gallery: next });
+  // From the latest gallery: a photo's upload can finish after other edits.
+  const set = (next: (latest: readonly string[]) => readonly string[]): void =>
+    update((d) => ({ gallery: next(d.gallery) }));
   return (
     <>
       <section className="flex flex-col gap-3">
@@ -41,8 +44,8 @@ export function EditorPhotos({ draft, update, err }: Props): ReactElement {
               <PhotoPicker
                 value={id}
                 onChange={(next: string | null): void =>
-                  set(
-                    next ? gallery.map((g: string) => (g === id ? next : g)) : gallery.filter((g: string) => g !== id),
+                  set((latest) =>
+                    next ? latest.map((g: string) => (g === id ? next : g)) : latest.filter((g: string) => g !== id),
                   )
                 }
                 label={t('photos.gallery.add')}
@@ -57,7 +60,7 @@ export function EditorPhotos({ draft, update, err }: Props): ReactElement {
                   aria-label={t('photos.gallery.moveUp', { n: i + 1 })}
                   title={t('photos.gallery.moveUp', { n: i + 1 })}
                   disabled={i === 0}
-                  onClick={(): void => set(moveAt(gallery, i, -1))}
+                  onClick={(): void => set((latest) => moveAt(latest, i, -1))}
                 >
                   <IconArrowUp aria-hidden />
                 </Button>
@@ -68,7 +71,7 @@ export function EditorPhotos({ draft, update, err }: Props): ReactElement {
                   aria-label={t('photos.gallery.moveDown', { n: i + 1 })}
                   title={t('photos.gallery.moveDown', { n: i + 1 })}
                   disabled={i === gallery.length - 1}
-                  onClick={(): void => set(moveAt(gallery, i, 1))}
+                  onClick={(): void => set((latest) => moveAt(latest, i, 1))}
                 >
                   <IconArrowDown aria-hidden />
                 </Button>
@@ -81,7 +84,7 @@ export function EditorPhotos({ draft, update, err }: Props): ReactElement {
           <PhotoPicker
             key={gallery.length}
             value={null}
-            onChange={(id: string | null): void => void (id && set([...gallery, id]))}
+            onChange={(id: string | null): void => void (id && set((latest) => [...latest, id]))}
             label={t('photos.gallery.add')}
             alt={name}
           />
