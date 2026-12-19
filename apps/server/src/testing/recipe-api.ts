@@ -86,6 +86,7 @@ export function recipeApi(
     viewCounts?: { enabled: boolean; secret: string };
     apiTokens?: AppDeps['apiTokens'];
     rateLimit?: AppDeps['rateLimit'];
+    mcpEnabled?: boolean;
   } = {},
 ): RecipeApi {
   const storage = new LocalStorage(mkdtempSync(join(tmpdir(), 'tanoor-api-media-')));

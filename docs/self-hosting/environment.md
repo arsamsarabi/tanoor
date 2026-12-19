@@ -31,6 +31,7 @@ Every variable Tanoor reads today. The Compose file reads the four below, plus `
 | `TANOOR_RATE_LIMIT_USER` | No | `600` | Requests a minute a signed-in session may make to `/api`. `0` turns this limit off. See [request limits](#request-limits). |
 | `TANOOR_RATE_LIMIT_ANON` | No | `120` | Requests a minute one address may make to `/api` when signed out. `0` turns this limit off. |
 | `TANOOR_API_TOKENS` | No | `true` | Lets cooks make [API tokens](#api-tokens) in their settings. `false` turns the feature off: none can be made and a token sent to the API is ignored. Tokens already made are kept. |
+| `TANOOR_MCP` | No | `true` | The [MCP endpoint](#mcp) at `/api/mcp`. `false` makes it a `404`. It also needs `TANOOR_API_TOKENS`. |
 | `TANOOR_TOKEN_RATE_LIMIT_MINUTE` | No | `120` | Requests a minute one API token may make. `0` turns this limit off. |
 | `TANOOR_TOKEN_RATE_LIMIT_DAY` | No | `5000` | Requests a UTC day one API token may make. `0` turns this limit off. |
 | `TANOOR_TOKEN_MAX_DAYS` | No | `365` | The longest an API token may live, in days (1 to 3650). Tokens last a year unless the cook picks less. |
@@ -67,6 +68,27 @@ A cook can let a script or an AI assistant read their recipes with an API token.
 - **Outer layer.** [Cloudflare rate limiting rules](https://developers.cloudflare.com/waf/rate-limiting-rules/) in front of Tanoor remain the first line against floods; token limits are the second.
 - Serve Tanoor over HTTPS: the token travels with every request.
 - **For people using tokens**: the [API guide](../api/README.md) and the OpenAPI description at `/api/openapi-tokens.json`. Turning `TANOOR_API_TOKENS` off also turns that document off (it answers `404`).
+
+## MCP
+
+Tanoor can talk to AI assistants over [MCP](https://modelcontextprotocol.io) at `https://recipes.example.com/api/mcp` (Streamable HTTP; there is no stdio server). It signs in with the same [API tokens](#api-tokens) and nothing else: no cookie works. It is a thin layer: each tool makes one call to the normal API with the caller's own token, so scopes, limits and "can this cook see this recipe" are decided by the API exactly as for a `curl` call. `TANOOR_MCP=false` (or `TANOOR_API_TOKENS=false`) turns it off with a `404`.
+
+- **Add it to a client.** Make a token with `recipes:read`, then, for Claude Code:
+
+  ```sh
+  claude mcp add --transport http tanoor https://recipes.example.com/api/mcp --header "Authorization: Bearer tnr_..."
+  ```
+
+  Any client that takes a remote server with headers uses the same three facts (a `.mcp.json` file, for example):
+
+  ```json
+  { "mcpServers": { "tanoor": { "type": "http", "url": "https://recipes.example.com/api/mcp", "headers": { "Authorization": "Bearer tnr_..." } } } }
+  ```
+
+  For Claude Desktop, which cannot send a custom header to a remote server itself, run it through a bridge such as `npx mcp-remote https://recipes.example.com/api/mcp --header "Authorization:Bearer tnr_..."`. These snippets are the clients' usual forms, written without testing against each client; check the client's own MCP documentation if one does not work.
+- **Tools** (all read-only, all need `recipes:read`): `search_recipes` (the owner's library), `explore_recipes` (shared recipes, with the Show filter and sorts), `get_recipe`, `get_recipe_family_tree` and `get_recipe_engagement` (votes, ratings and comments, which the API serves together). Write tools will come with their own scopes.
+- **Limits.** A tool call counts as one request against the token's minute and day limits (`initialize`, `tools/list` and `ping` cost the token nothing). It counts twice against the baseline `/api` bucket, which is also the one the endpoint itself uses. A `429` reaches the assistant as a tool error that says how many seconds to wait. A hidden or private recipe is "not found", the same as over REST.
+- **Safety.** Recipe text, comments and imported pages are written by other people. Tanoor returns them as data fields and the tool descriptions say so, but the assistant reading them can still be misled by what they say: give a token only to assistants you trust with that recipe text, and keep tokens short-lived. No tool runs free-form commands. Messages are one JSON-RPC message per request (no batches), at most 64 KB.
 
 ## Calendar apps
 

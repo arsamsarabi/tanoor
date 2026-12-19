@@ -8,7 +8,7 @@ import type { MiddlewareHandler } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import { failureLimit } from '@/calendar/failure-limit';
 import { clientIp } from '@/http/client-ip';
-import { ROUTE_POLICY, type RouteLookup, SESSION_ONLY } from './route-policy';
+import { ANY_TOKEN, ROUTE_POLICY, type RouteLookup, SESSION_ONLY } from './route-policy';
 import { bearerSecret, hashTokenSecret, SECRET_PATTERN, sameHash } from './secrets';
 import type { TokenLimiter } from './token-limit';
 
@@ -58,6 +58,11 @@ export function bearerAuth(opts: BearerOptions): MiddlewareHandler {
     const key = await opts.lookup(method, c.req.path.replace(/^\/api(?=\/)/, ''));
     const policy = key ? ROUTE_POLICY[key] : undefined;
     if (!policy || policy === SESSION_ONLY) return c.json({ error: SESSION_ROUTE }, 403);
+    // The MCP endpoint is not counted: each tool call it makes arrives here again, and that one is.
+    if (policy === ANY_TOKEN) {
+      c.set('apiToken', { id: row.id, userId: row.ownerUserId, emailVerified: row.emailVerified });
+      return next();
+    }
     if (!row.scopes.includes(policy)) return c.json({ error: `This token does not have the ${policy} scope` }, 403);
 
     const hit = await opts.limiter.hit(row.id);

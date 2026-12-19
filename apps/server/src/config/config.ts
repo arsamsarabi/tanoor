@@ -46,6 +46,8 @@ const Env = z
     // API tokens: `false` turns them off (none can be made, bearer headers are ignored). Per-token limits per
     // minute and per UTC day (0 switches one off), and the longest a token may live, in days.
     TANOOR_API_TOKENS: z.preprocess(blankIsUnset, bool.default(true)),
+    // The MCP endpoint (/api/mcp); needs API tokens on as well. `false` answers 404 there.
+    TANOOR_MCP: z.preprocess(blankIsUnset, bool.default(true)),
     TANOOR_TOKEN_RATE_LIMIT_MINUTE: z.preprocess(
       blankIsUnset,
       z.coerce.number().int().min(0).max(1_000_000).default(120),
@@ -87,6 +89,7 @@ const Env = z
     trustedProxy: env.TANOOR_TRUSTED_PROXY,
     viewCounts: env.TANOOR_VIEW_COUNTS,
     rateLimit: { user: env.TANOOR_RATE_LIMIT_USER, anon: env.TANOOR_RATE_LIMIT_ANON },
+    mcp: env.TANOOR_MCP,
     apiTokens: {
       enabled: env.TANOOR_API_TOKENS,
       maxDays: env.TANOOR_TOKEN_MAX_DAYS,
