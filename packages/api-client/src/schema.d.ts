@@ -1729,6 +1729,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/cookbook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A styled PDF cookbook: the recipes you list, a collection, or with neither your whole library. Only recipes you may read go in; others are left out. */
+        get: operations["exportCookbookPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/import": {
         parameters: {
             query?: never;
@@ -10437,6 +10454,82 @@ export interface operations {
                 };
             };
             /** @description Too many exports */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    exportCookbookPdf: {
+        parameters: {
+            query?: {
+                /** @description A recipe to include; repeat for several. */
+                recipe?: string[];
+                /** @description Include every recipe you may see in this collection. */
+                collection?: string;
+                title?: string;
+                /** @description Include each recipe's cover photo (default true). */
+                photos?: "true" | "false";
+                /** @description Include the recipe's notes and your cooking note (default true). */
+                notes?: "true" | "false";
+                size?: "A4" | "LETTER";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many cookbooks, or the server is busy */
             429: {
                 headers: {
                     [name: string]: unknown;

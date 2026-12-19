@@ -70,7 +70,7 @@ A cook can let a script or an AI assistant use their account with an API token. 
 
   | Scope | Lets the token |
   | ----- | -------------- |
-  | `recipes:read` | Read recipes (and their version history), search, Explore, family trees, comments, ratings and recipe photos the owner can see |
+  | `recipes:read` | Read recipes (and their version history), search, Explore, family trees, comments, ratings, recipe photos the owner can see, and make a cookbook PDF of them |
   | `recipes:write` | Create and edit the owner's recipes, restore a version, mark an import checked, remix, set who sees a recipe, comment, vote, rate, and upload photos (the same size and type rules as the web app) |
   | `library:read` | Collections, categories, tags, hearts and cooking notes |
   | `library:write` | Change them, and file a recipe under a category and tags |

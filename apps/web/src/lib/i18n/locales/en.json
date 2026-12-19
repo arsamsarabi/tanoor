@@ -843,6 +843,31 @@
       "download": "Export my recipes",
       "hint": "You can export up to five times a minute."
     },
+    "cookbook": {
+      "title": "Make a cookbook PDF",
+      "body": "A printable cookbook with a cover, contents, and one recipe per page: photo, ingredients, method, notes and who it is by. Only recipes you can read go in.",
+      "defaultTitle": "My cookbook",
+      "titleLabel": "Cookbook title",
+      "sourceLabel": "Which recipes",
+      "source": {
+        "library": "All my recipes",
+        "collection": "A collection",
+        "recipes": "Recipes I pick"
+      },
+      "collection": "Collection",
+      "collectionPlaceholder": "Choose a collection",
+      "pickCountOne": "{{count}} recipe picked (up to {{max}})",
+      "pickCountOther": "{{count}} recipes picked (up to {{max}})",
+      "noRecipes": "You have no recipes yet.",
+      "loadMore": "Show more recipes",
+      "photos": "Include each recipe's cover photo",
+      "notes": "Include notes and my cooking notes",
+      "size": "Paper size",
+      "make": "Download PDF",
+      "making": "Making your cookbook...",
+      "hint": "Up to {{max}} recipes. Text outside the Latin alphabet (Greek, Cyrillic, Arabic, Chinese and so on) prints as question marks.",
+      "error": "Couldn't make the cookbook. Try again in a minute."
+    },
     "import": {
       "title": "Import an export",
       "body": "Bring back the recipes, photos, shopping lists, pantry and your own meal plan from an export, from this Tanoor or another one. New recipes arrive as Private. Importing the same file again adds nothing twice.",

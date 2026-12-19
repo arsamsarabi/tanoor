@@ -1,5 +1,6 @@
 export * from './backup';
 export * from './converter';
+export * from './cookbook';
 export * from './cooking';
 export * from './instance-settings';
 export * from './meal-plan';

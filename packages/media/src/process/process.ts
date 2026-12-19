@@ -71,3 +71,16 @@ export async function variant(original: Uint8Array, kind: VariantKind): Promise<
     .toBuffer({ resolveWithObject: true });
   return { data, width: info.width, height: info.height };
 }
+
+/**
+ * A stored photo as a plain JPEG at most `edge` px on its long side, for places that cannot embed WebP
+ * (the cookbook PDF). Transparency goes onto white. Throws on a corrupt image.
+ */
+export async function toJpeg(stored: Uint8Array, edge = 1100): Promise<Buffer> {
+  return await sharp(stored, { limitInputPixels: MAX_INPUT_PIXELS })
+    .rotate()
+    .resize({ width: edge, height: edge, fit: 'inside', withoutEnlargement: true })
+    .flatten({ background: '#ffffff' })
+    .jpeg({ quality: 78, mozjpeg: true })
+    .toBuffer();
+}

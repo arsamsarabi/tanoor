@@ -13876,6 +13876,157 @@
         }
       }
     },
+    "/me/cookbook": {
+      "get": {
+        "operationId": "exportCookbookPdf",
+        "tags": [
+          "Account"
+        ],
+        "summary": "A styled PDF cookbook: the recipes you list, a collection, or with neither your whole library. Only recipes you may read go in; others are left out.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "description": "A recipe to include; repeat for several."
+            },
+            "required": false,
+            "description": "A recipe to include; repeat for several.",
+            "name": "recipe",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Include every recipe you may see in this collection."
+            },
+            "required": false,
+            "description": "Include every recipe you may see in this collection.",
+            "name": "collection",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "default": "Cookbook"
+            },
+            "required": false,
+            "name": "title",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "Include each recipe's cover photo (default true)."
+            },
+            "required": false,
+            "description": "Include each recipe's cover photo (default true).",
+            "name": "photos",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "Include the recipe's notes and your cooking note (default true)."
+            },
+            "required": false,
+            "description": "Include the recipe's notes and your cooking note (default true).",
+            "name": "notes",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A4",
+                "LETTER"
+              ],
+              "default": "A4"
+            },
+            "required": false,
+            "name": "size",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PDF",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many cookbooks, or the server is busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/import": {
       "post": {
         "operationId": "importMyExport",
