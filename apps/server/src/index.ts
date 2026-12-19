@@ -60,6 +60,7 @@ const app = createApp({
   softLimits: config.softLimits,
   rateLimit: { ...config.rateLimit, sessionSecret: config.BETTER_AUTH_SECRET },
   apiTokens: config.apiTokens,
+  mcpEnabled: config.mcp,
   enqueueImport: async (tx: Executor, importId: string): Promise<void> => {
     const payload: RecipeImportPayload = { importId };
     await boss.send(RECIPE_IMPORT_JOB, payload, { db: rawSql(tx) });

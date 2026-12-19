@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { API_TOKEN_SCOPES, GRANTABLE_SCOPES } from '@tanoor/core/tokens';
-import { ROUTE_POLICY, SESSION_ONLY } from '@/tokens';
+import { ANY_TOKEN, ROUTE_POLICY, SESSION_ONLY } from '@/tokens';
 import { createApp } from './app';
 import { API_VERSION } from './public-openapi';
 
@@ -27,7 +27,7 @@ test('the token document lists exactly the operations the route policy gives a s
     })),
   );
   const expected = Object.entries(ROUTE_POLICY)
-    .filter(([, p]) => p !== SESSION_ONLY)
+    .filter(([, p]) => p !== SESSION_ONLY && p !== ANY_TOKEN)
     .map(([k]) => k)
     .sort();
   expect(listed.map((l) => l.key).sort()).toEqual(expected);

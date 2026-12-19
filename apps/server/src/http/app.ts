@@ -16,6 +16,7 @@ import { householdsApi } from '@/households';
 import { type EnqueueImport, importsApi } from '@/imports';
 import { instanceApi } from '@/instance';
 import { lineageApi } from '@/lineage';
+import { mcpApi } from '@/mcp';
 import { mealPlanApi } from '@/meal-plan';
 import { type MediaDeps, mediaApi } from '@/media';
 import { moderationApi } from '@/moderation';
@@ -69,6 +70,8 @@ export interface AppDeps {
   readonly rateLimit?: GlobalLimitOptions;
   /** API tokens (see tokens/): the operator switch, the longest life in days and the per-token limits. */
   readonly apiTokens?: { enabled: boolean; maxDays: number; limits: TokenLimits; now?: () => number };
+  /** TANOOR_MCP: the MCP endpoint at /api/mcp (needs API tokens on too). On when absent. */
+  readonly mcpEnabled?: boolean;
   /** Warn-only limits on accounts and photo bytes (0 = off). */
   readonly softLimits?: { users: number; storageBytes: number };
   /** Photo storage and the variants queue. */
@@ -138,6 +141,16 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   api.route('/', cookingNotesApi(userDeps));
   const tokenSettings = { enabled: deps.apiTokens?.enabled ?? true, maxDays: deps.apiTokens?.maxDays ?? 365 };
   api.route('/', tokensApi(userDeps && { ...userDeps, settings: tokenSettings }));
+  if (deps.db && tokenSettings.enabled && (deps.mcpEnabled ?? true)) {
+    // Tool calls go back through the whole app (limiter, bearer check, route policy, rules), not to services.
+    api.route(
+      '/',
+      mcpApi({
+        call: (path: string, authorization: string): Response | Promise<Response> =>
+          app.request(path, { headers: { authorization } }),
+      }),
+    );
+  }
   api.route('/', backupApi(userDeps && deps.media ? { ...userDeps, storage: deps.media.storage } : undefined));
   api.route(
     '/',
@@ -173,6 +186,8 @@ export function createApp(deps: AppDeps): OpenAPIHono {
   }
   // After every route is declared, so the policy lookup knows them all; until then no token request arrives.
   const lookup: RouteLookup = routeLookup(api.routes);
+  // Tokens on, MCP off: say 404, not the 403 a token gets on a route it may not use.
+  if (!(deps.mcpEnabled ?? true)) app.all('/api/mcp', (c) => c.json({ error: 'Not found' }, 404));
   if (deps.db && tokenSettings.enabled) {
     const limits = deps.apiTokens?.limits ?? { minute: DEFAULT_MINUTE_LIMIT, day: DEFAULT_DAY_LIMIT };
     app.use(

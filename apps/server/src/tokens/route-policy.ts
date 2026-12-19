@@ -5,7 +5,9 @@ import type { ApiTokenScope } from '@tanoor/core/tokens';
 import { Hono } from 'hono';
 
 export const SESSION_ONLY = 'SESSION_ONLY';
-export type RoutePolicy = ApiTokenScope | typeof SESSION_ONLY;
+/** A route that needs a valid token but no scope itself: the MCP endpoint, whose tools each call a scoped route. */
+export const ANY_TOKEN = 'ANY_TOKEN';
+export type RoutePolicy = ApiTokenScope | typeof SESSION_ONLY | typeof ANY_TOKEN;
 
 export const ROUTE_POLICY: Readonly<Record<string, RoutePolicy>> = {
   'GET /admin/backup': 'SESSION_ONLY',
@@ -80,6 +82,8 @@ export const ROUTE_POLICY: Readonly<Record<string, RoutePolicy>> = {
   'GET /imports/:id': 'SESSION_ONLY',
   'GET /instance': 'SESSION_ONLY',
   'GET /lineage/recipes/:id': 'recipes:read',
+  'GET /mcp': 'ANY_TOKEN',
+  'POST /mcp': 'ANY_TOKEN',
   'GET /me/explore-show': 'SESSION_ONLY',
   'PUT /me/explore-show': 'SESSION_ONLY',
   'GET /me/export': 'SESSION_ONLY',
