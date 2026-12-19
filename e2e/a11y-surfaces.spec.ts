@@ -5,7 +5,7 @@ import { expectNoAxeViolations } from './axe';
 
 // Browser and accessibility pass over the Settings security cards (API tokens, passkeys, sign-in providers),
 // the sign-in screen, the admin token panel and the creator and social screens: axe in the palettes, no sideways
-// scroll at 390 px, keyboard-only flows, dialog focus and reduced motion. Runs after `bun run e2e:onboarding`
+// scroll at 390 px, keyboard-only flows, dialog focus. Runs after `bun run e2e:onboarding`
 // as the admin that spec made (or makes one on a fresh stack: SETUP_CODE, default 4242). Passkey checks skip
 // where the operator left passkeys off. SHOTS=<dir> saves screenshots at 1440 and 390 px.
 const admin = { name: 'Ada', email: 'ada@example.com', password: 'correct horse battery' };
