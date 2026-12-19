@@ -5,6 +5,8 @@ import { type Auth, requireUser, type UserVars } from '@/auth';
 import { errorResponses as errors, jsonBody, jsonContent, newApi, writeLimit } from '@/http/openapi';
 import { fromPlan } from './from-plan';
 import {
+  Expiring,
+  ExpiringQuery,
   ItemParams,
   ListId,
   ShoppingFromPlan,
@@ -30,6 +32,15 @@ const r = {
     tags,
     summary: 'Your pantry, made if you have none',
     responses: { 200: jsonContent(ShoppingList, 'Your pantry'), ...signedIn },
+  }),
+  expiring: createRoute({
+    method: 'get',
+    path: '/pantry/expiring',
+    operationId: 'listExpiringPantryItems',
+    tags,
+    summary: 'Items in every pantry you may view that are past their date or expire within your reminder lead time',
+    request: { query: ExpiringQuery },
+    responses: { 200: jsonContent(Expiring, 'The items, earliest first'), 400: errors[400], ...signedIn },
   }),
   lists: createRoute({
     method: 'get',
@@ -131,13 +142,16 @@ export function shoppingApi(deps?: { db: Db; auth: Auth; requireEmailVerificatio
     return deps.db;
   };
   const app = newApi<UserVars>();
-  const paths = ['/shopping-lists', '/shopping-lists/*', '/pantry'];
+  const paths = ['/shopping-lists', '/shopping-lists/*', '/pantry', '/pantry/expiring'];
   const user = requireUser(deps?.auth, { requireVerified: Boolean(deps?.requireEmailVerification) });
   for (const path of paths) app.use(path, user);
   app.on(['POST', 'PATCH', 'PUT'], paths, writeLimit);
 
   return app
     .openapi(r.pantry, async (c) => c.json(await shopping.ensurePantry(db(), c.var.userId), 200))
+    .openapi(r.expiring, async (c) =>
+      c.json(await shopping.expiringItems(db(), c.var.userId, c.req.valid('query').today), 200),
+    )
     .openapi(r.lists, async (c) => c.json(await shopping.listLists(db(), c.var.userId), 200))
     .openapi(r.create, async (c) =>
       c.json(await shopping.createList(db(), c.var.userId, c.req.valid('json').name), 201),

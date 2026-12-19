@@ -19,6 +19,7 @@ import {
   jsonb,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
@@ -158,6 +159,8 @@ export const userPreferences = pgTable(
     measurement: text('measurement', { enum: MEASUREMENTS }),
     /** Extension: Explore's Show filter, saved per person (schema.org has no term for a list preference). */
     exploreShow: text('explore_show', { enum: EXPLORE_SHOWS }).notNull().default('everyone'),
+    /** Extension: email and badge pantry items this many days before they expire; null is off (the default). */
+    pantryReminderDays: smallint('pantry_reminder_days'),
   },
   (t) => [
     check(
@@ -165,6 +168,7 @@ export const userPreferences = pgTable(
       sql`${t.measurement} is null or ${t.measurement} in ('metric','imperial','as_authored')`,
     ),
     check('user_preferences_explore_show_vocab', sql`${t.exploreShow} = any(${list(EXPLORE_SHOWS)})`),
+    check('user_preferences_pantry_reminder_days', sql`${t.pantryReminderDays} between 0 and 14`),
     check('user_preferences_suitable_for_diet_vocab', sql`${t.suitableForDiet} <@ ${list(RESTRICTED_DIETS)}`),
     check('user_preferences_allergens_vocab', sql`${t.allergens} <@ ${list(ALLERGENS)}`),
   ],

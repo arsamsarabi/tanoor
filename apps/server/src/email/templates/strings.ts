@@ -32,6 +32,22 @@ export const strings = {
     code: (code: string): string => `Or enter this code under Households: ${code}`,
     expiry: 'The link and the code work once and expire in 7 days.',
   },
+  pantryDigest: {
+    subject: (n: number, instance: string): string =>
+      `${n === 1 ? '1 pantry item is' : `${n} pantry items are`} about to expire on ${instance}`,
+    preheader: 'Use them up before they go to waste.',
+    heading: 'Expiring in your pantry',
+    hello: (name: string): string => `Hi ${name},`,
+    body: 'These pantry items reach their date soon:',
+    line: (name: string, when: string, place: string | null, owner: string | null): string =>
+      `${name}: ${when}${place ? `, ${place}` : ''}${owner ? ` (${owner}'s pantry)` : ''}`,
+    today: 'today',
+    tomorrow: 'tomorrow',
+    inDays: (n: number): string => `in ${n} days`,
+    more: (n: number): string => `And ${n} more.`,
+    button: 'Open the pantry',
+    why: 'Change or stop these mails under Settings, Pantry reminders. Each item is mentioned once.',
+  },
   common: {
     linkFallback: 'If the button does not work, copy this link into your browser:',
     why: (instance: string): string =>

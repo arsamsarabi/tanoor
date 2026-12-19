@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import type { Executor } from '../client';
 import { userPreferences } from '../schema';
 
-export type PreferencesRow = Omit<typeof userPreferences.$inferSelect, 'userId' | 'exploreShow'>;
+export type PreferencesRow = Omit<typeof userPreferences.$inferSelect, 'userId' | 'exploreShow' | 'pantryReminderDays'>;
 
 /** Empty lists until the user saves something. */
 export async function findPreferences(db: Executor, userId: string): Promise<PreferencesRow> {
@@ -46,4 +46,20 @@ export async function saveExploreShow(db: Executor, userId: string, show: Explor
     .values({ userId, suitableForDiet: [], allergens: [], exploreShow: show })
     .onConflictDoUpdate({ target: userPreferences.userId, set: { exploreShow: show } });
   return show;
+}
+
+/** Days before a pantry item expires to email and badge it; null is off. */
+export async function findPantryReminderDays(db: Executor, userId: string): Promise<number | null> {
+  const [row] = await db
+    .select({ v: userPreferences.pantryReminderDays })
+    .from(userPreferences)
+    .where(eq(userPreferences.userId, userId));
+  return row?.v ?? null;
+}
+
+export async function savePantryReminderDays(db: Executor, userId: string, days: number | null): Promise<void> {
+  await db
+    .insert(userPreferences)
+    .values({ userId, suitableForDiet: [], allergens: [], pantryReminderDays: days })
+    .onConflictDoUpdate({ target: userPreferences.userId, set: { pantryReminderDays: days } });
 }

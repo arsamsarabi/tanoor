@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LoadError, Page, SectionTabs } from '@/components';
 import { type ShoppingListSummary, useEnsurePantry, useOnline, useShoppingLists } from '@/hooks';
+import { ExpiringPanel } from './ExpiringPanel';
 import { PantryContents, PantrySkeleton } from './PantryContents';
 
 /** Your pantry, then the pantries shared with you. Yours is made the first time there is none. */
@@ -24,6 +25,7 @@ export function PantryPage(): ReactElement {
   return (
     <Page title={t('nav.shopping')} tabs={<SectionTabs section="shopping" />}>
       <p className="text-small text-muted-foreground">{t('shopping.pantry.intro')}</p>
+      <ExpiringPanel />
       {id ? (
         <PantryContents listId={id} />
       ) : ensured.isError || !online ? (

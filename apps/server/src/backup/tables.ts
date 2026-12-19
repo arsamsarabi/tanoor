@@ -153,6 +153,7 @@ export const ROW_SCHEMAS: Record<repo.BackupTable, z.ZodType<Record<string, unkn
       measurement: z.enum(MEASUREMENTS).nullable(),
       // Older archives predate it.
       exploreShow: z.enum(EXPLORE_SHOWS).default('everyone'),
+      pantryReminderDays: z.number().int().min(0).max(14).nullable().default(null),
     })
     .strict(),
   categories: filing,

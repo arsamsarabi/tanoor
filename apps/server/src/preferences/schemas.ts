@@ -2,6 +2,7 @@ import { z } from '@hono/zod-openapi';
 import { MEASUREMENTS } from '@tanoor/core/instance';
 import { handleProblem } from '@tanoor/core/profiles';
 import { ALLERGENS, EXPLORE_SHOWS, RESTRICTED_DIETS } from '@tanoor/core/recipes';
+import { PANTRY_REMINDER_MAX_DAYS } from '@tanoor/core/shopping';
 
 /** The cook's own diets and allergens, in the recipe vocabulary. */
 export const Preferences = z
@@ -65,3 +66,9 @@ export const ExploreShow = z
   .object({ show: z.enum(EXPLORE_SHOWS) })
   .strict()
   .openapi('ExploreShow');
+
+/** Email and badge pantry items this many days before they expire (0 is the day itself); null turns the email off. */
+export const PantryReminders = z
+  .object({ days: z.number().int().min(0).max(PANTRY_REMINDER_MAX_DAYS).nullable() })
+  .strict()
+  .openapi('PantryReminders');
