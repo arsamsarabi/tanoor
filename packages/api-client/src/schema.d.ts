@@ -1757,6 +1757,7 @@ export interface components {
             emailVerification: boolean;
             features: components["schemas"]["Features"];
             captchaSiteKey: string | null;
+            passkeys: boolean;
             viewCounts: boolean;
         };
         Features: {

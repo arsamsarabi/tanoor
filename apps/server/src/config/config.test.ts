@@ -128,6 +128,12 @@ test('API tokens are on by default with 120 a minute, 5,000 a day and a year at 
   expect(() => loadConfig({ ...base, TANOOR_API_TOKENS: 'maybe' })).toThrow(/TANOOR_API_TOKENS/);
 });
 
+test('passkeys are on by default, TANOOR_PASSKEYS=false turns them off, junk fails', () => {
+  expect(loadConfig(base).passkeys).toBe(true);
+  expect(loadConfig({ ...base, TANOOR_PASSKEYS: 'false' }).passkeys).toBe(false);
+  expect(() => loadConfig({ ...base, TANOOR_PASSKEYS: 'maybe' })).toThrow(/TANOOR_PASSKEYS/);
+});
+
 test('MCP is on by default, TANOOR_MCP=false turns it off, junk fails', () => {
   expect(loadConfig(base).mcp).toBe(true);
   expect(loadConfig({ ...base, TANOOR_MCP: 'false' }).mcp).toBe(false);

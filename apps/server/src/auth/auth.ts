@@ -5,13 +5,15 @@
 // With email set up, Better Auth sends password reset links and, when required, new accounts confirm
 // their address before signing in. The admin's address counts as confirmed: the setup code already
 // proves they run the server, and a mail server that isn't working yet mustn't lock them out.
+
+import { type PasskeyOptions, passkey } from '@better-auth/passkey';
 import { HOUSEHOLD_LIMITS } from '@tanoor/core/households';
 import { admitSignUp } from '@tanoor/core/instance';
 import { log } from '@tanoor/core/log';
 import { type Db, repo, schema } from '@tanoor/db';
 import { type BetterAuthOptions, betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { admin, captcha } from 'better-auth/plugins';
 import { type AccountEmailKind, accountEmail, mailContext, type SendMail } from '@/email';
 import { HOUSEHOLD_INVITE_HEADER, hashHouseholdCode } from '@/households/codes';
@@ -27,7 +29,14 @@ export const HOUSEHOLD_CODE_REFUSED =
 export const WRONG_SETUP_CODE = "That setup code isn't right. Find the current one in the server log.";
 export const NAME_TOO_LONG = 'Use a name of 100 characters or fewer.';
 export const ADMIN_CANNOT_DELETE = "The admin account can't be deleted: it runs this Tanoor.";
+export const LAST_SIGN_IN_METHOD =
+  "That's your only way to sign in. Add a password or another passkey first, so you can't lock yourself out.";
+export const CONFIRM_EMAIL_TO_SIGN_IN = 'Confirm your email address first: check your inbox for the link.';
 export const SETUP_LOCKED = 'Too many wrong setup codes. Restart Tanoor, then use the new code from the server log.';
+
+type AfterPasskeyVerification = Parameters<
+  NonNullable<NonNullable<PasskeyOptions['authentication']>['afterVerification']>
+>[0];
 
 /** The header the HTTP app puts the resolved client address in before Better Auth sees a request. */
 export const CLIENT_IP_HEADER = 'x-tanoor-client-ip';
@@ -49,6 +58,8 @@ export interface AuthOptions {
   requireEmailVerification?: boolean;
   /** Set to make sign-up (and only sign-up) need a solved Cloudflare Turnstile check. */
   turnstileSecretKey?: string | undefined;
+  /** TANOOR_PASSKEYS: sign in with passkeys. On when absent; off leaves the /passkey endpoints unmounted (404). */
+  passkeys?: boolean;
   /** Removes stored files (a deleted account's photos). Failures are logged, not thrown: a stray file costs disk only. */
   deleteFiles?: ((keys: readonly string[]) => Promise<void>) | undefined;
 }
@@ -106,7 +117,18 @@ function authConfig(db: Db, opts: AuthOptions) {
     secret: opts.secret,
     baseURL: opts.baseURL,
     basePath: '/api/auth',
-    ...(opts.rateLimit === false && { rateLimit: { enabled: false } }),
+    rateLimit:
+      opts.rateLimit === false
+        ? { enabled: false }
+        : {
+            ...(opts.rateLimit === true && { enabled: true }),
+            // Per address and path. Guessing is pointless against a passkey, but each call costs a database write.
+            customRules: {
+              '/passkey/verify-authentication': { window: 60, max: 10 },
+              '/passkey/generate-authenticate-options': { window: 60, max: 20 },
+              '/passkey/*': { window: 60, max: 30 },
+            },
+          },
     database: drizzleAdapter(db, { provider: 'pg', schema, usePlural: true }),
     emailAndPassword: {
       enabled: true,
@@ -134,6 +156,15 @@ function authConfig(db: Db, opts: AuthOptions) {
       },
     },
     hooks: {
+      before: createAuthMiddleware(async (ctx): Promise<void> => {
+        if (ctx.path !== '/passkey/delete-passkey') return;
+        // Better Auth checks who owns the passkey; this only keeps the last way in.
+        const userId = (await getSessionFromCtx(ctx))?.user.id;
+        const passkeyId = (ctx.body as { id?: unknown } | null)?.id;
+        if (!userId || typeof passkeyId !== 'string') return;
+        if ((await repo.countOtherSignInMethods(db, userId, { passkeyId })) === 0)
+          throw new APIError('BAD_REQUEST', { message: LAST_SIGN_IN_METHOD, code: 'LAST_SIGN_IN_METHOD' });
+      }),
       after: createAuthMiddleware(async (ctx): Promise<void> => {
         if (ctx.context.returned instanceof APIError) return;
         const revoked = OWN_REVOKES.has(ctx.path)
@@ -155,6 +186,24 @@ function authConfig(db: Db, opts: AuthOptions) {
     }),
     plugins: [
       admin(),
+      ...(opts.passkeys === false
+        ? []
+        : [
+            passkey({
+              rpName: 'Tanoor',
+              // rpID and origin come from baseURL (TANOOR_URL): a wrong TANOOR_URL breaks passkeys.
+              authentication: {
+                // A passkey sign-in follows the password rules: an unconfirmed address can't sign in.
+                afterVerification: async ({ ctx, clientData }: AfterPasskeyVerification): Promise<void> => {
+                  if (!opts.requireEmailVerification || !sendMail) return;
+                  const userId = await repo.findPasskeyOwner(db, String(clientData.id));
+                  const user = userId ? await ctx.context.internalAdapter.findUserById(userId) : null;
+                  if (user && !user.emailVerified)
+                    throw new APIError('FORBIDDEN', { message: CONFIRM_EMAIL_TO_SIGN_IN, code: 'EMAIL_NOT_VERIFIED' });
+                },
+              },
+            }),
+          ]),
       ...(opts.turnstileSecretKey
         ? [
             captcha({
