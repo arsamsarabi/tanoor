@@ -1,0 +1,98 @@
+# Tanoor API
+
+Read your recipes from a script or an AI assistant with a personal API token. This guide covers what a token can do today; write scopes and an MCP server follow (see [what comes next](#what-comes-next)).
+
+The machine-readable description is at `GET /api/openapi-tokens.json` on your instance. It needs no sign-in, carries an `ETag`, and lists only what a token may call, each operation with the scope it needs. (Operators: `TANOOR_API_TOKENS=false` turns the document off, and it answers `404`.)
+
+## Make a token
+
+In the app: **Preferences → Data → API tokens**. Name it, pick its scopes and when it expires. The secret starts with `tnr_` and is shown once; Tanoor keeps only a hash. Lost it? Revoke and make a new one. A cook can hold 20 live tokens. See [API tokens](../self-hosting/environment.md#api-tokens) for the operator side.
+
+## Send it
+
+```sh
+curl -H "Authorization: Bearer tnr_..." https://recipes.example.com/api/recipes
+```
+
+A token sees what its owner would see in the app: a Private recipe is a `404` to anyone else's token. Serve Tanoor over HTTPS, since the token travels with every request.
+
+## Scopes
+
+| Scope | Status | Lets a token |
+| --- | --- | --- |
+| `recipes:read` | Available | Read recipes, search, Explore, family trees, comments and ratings, and recipe photos |
+| `recipes:write` | Planned | Create and change recipes |
+| `library:read` | Planned | Read collections, labels, favourites and the pantry |
+| `library:write` | Planned | Change them |
+| `planner:read` | Planned | Read meal plans and shopping lists |
+| `planner:write` | Planned | Change them |
+| `profile:read` | Planned | Read the owner's profile and preferences |
+
+Every other route (account, tokens, backups, admin, households, calendar) is closed to tokens. The operations each available scope opens are in the OpenAPI document (`x-required-scope`), which is generated from the same list the server enforces.
+
+## Limits and headers
+
+Each token may make 120 requests a minute and 5,000 a UTC day by default (operators change this). Responses carry:
+
+- `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` (seconds) for the tighter of the two windows.
+- `Retry-After` (seconds) on a `429`.
+
+Back off for `Retry-After` seconds when you get a `429`. Many wrong secrets from one address in a minute also get a `429`.
+
+## Errors
+
+Every error is JSON: `{ "error": "message" }`.
+
+| Status | Meaning |
+| --- | --- |
+| `400` | The request is invalid (message says why) |
+| `401` | The token is unknown, revoked, expired, or its owner is banned |
+| `403` | The token lacks the scope, or the route is closed to tokens |
+| `404` | Not found, or not visible to the token's owner |
+| `429` | Over a limit; see `Retry-After` |
+
+## Pagination
+
+List routes (`/api/recipes`, `/api/explore`, `/api/profiles/{handle}/recipes`) take `limit` and `offset` and answer `{ "items": [...], "nextOffset": number | null }`. Ask again with `offset=nextOffset` until it is `null`. `limit` has a per-route maximum, shown in the document.
+
+## Examples
+
+Search your recipes:
+
+```sh
+curl -H "Authorization: Bearer $TANOOR_TOKEN" "https://recipes.example.com/api/recipes?q=lentil&limit=10"
+```
+
+Get one recipe:
+
+```js
+const res = await fetch(`https://recipes.example.com/api/recipes/${id}`, {
+  headers: { Authorization: `Bearer ${process.env.TANOOR_TOKEN}` },
+});
+if (!res.ok) throw new Error((await res.json()).error);
+const recipe = await res.json();
+```
+
+Explore public recipes, newest first by default:
+
+```js
+const page = await (
+  await fetch('https://recipes.example.com/api/explore?q=soup&maxMinutes=30', {
+    headers: { Authorization: `Bearer ${process.env.TANOOR_TOKEN}` },
+  })
+).json();
+```
+
+## Versioning and deprecation
+
+The document's `info.version` is the API version, separate from Tanoor's own. It follows semantic versioning:
+
+- **Minor**: an operation, a scope or an optional field is added. Safe for clients that ignore what they do not know.
+- **Patch**: the description changes, the behaviour does not.
+- **Major**: something is removed or changes meaning.
+
+Every change is named in the [changelog](../CHANGELOG.md). A removal is announced there first and kept for at least one release before it goes; clients should ignore fields they do not recognise.
+
+## What comes next
+
+Only `recipes:read` can be granted today. Write scopes, the rest of the scope list above and an MCP server for AI assistants follow; this guide and the OpenAPI document will grow with them.
