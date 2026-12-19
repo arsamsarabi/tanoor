@@ -279,7 +279,7 @@ test('admin token usage panel with a used token, and the revoke dialog trap @a11
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await look(page, 'admin-people-token-usage');
   await page
-    .getByRole('button', { name: /^Revoke/ })
+    .getByRole('button', { name: /^Revoke Usage/ })
     .first()
     .press('Enter');
   const dialog = page.getByRole('alertdialog');
@@ -291,7 +291,7 @@ test('admin token usage panel with a used token, and the revoke dialog trap @a11
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await page
-    .getByRole('button', { name: /^Revoke/ })
+    .getByRole('button', { name: /^Revoke Usage/ })
     .first()
     .press('Enter');
   await dialog.getByRole('button', { name: 'Revoke' }).press('Enter');
