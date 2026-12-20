@@ -10,13 +10,13 @@
     "mail:preview": "bun scripts/mail-preview.ts"
   },
   "dependencies": {
-    "@better-auth/passkey": "1.7.29",
+    "@better-auth/passkey": "1.7.30",
     "@hono/zod-openapi": "1.6.4",
     "@tanoor/core": "workspace:*",
     "@tanoor/db": "workspace:*",
     "@tanoor/media": "workspace:*",
     "@xmldom/xmldom": "0.9.12",
-    "better-auth": "1.7.29",
+    "better-auth": "1.7.30",
     "hono": "4.13.23",
     "nodemailer": "10.5.0",
     "pdfmake": "0.3.16",
