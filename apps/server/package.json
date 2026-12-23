@@ -17,7 +17,7 @@
     "@tanoor/media": "workspace:*",
     "@xmldom/xmldom": "0.9.12",
     "better-auth": "1.7.29",
-    "hono": "4.13.23",
+    "hono": "4.13.26",
     "nodemailer": "10.5.0",
     "pdfmake": "0.3.16",
     "pg-boss": "12.41.0",
